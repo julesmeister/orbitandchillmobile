@@ -18,16 +18,25 @@ orbitandchillmobile/
 │   │   ├── AstroCalculationService.kt ✅
 │   │   ├── CelestialPointsService.kt ✅
 │   │   ├── HouseSystemService.kt ✅
-│   │   └── ChartRenderingService.kt ✅
+│   │   ├── ChartRenderingService.kt ✅ (natal charts)
+│   │   ├── ChartConstants.kt ✅ (colors, symbols)
+│   │   ├── ChartHelpers.kt ✅ (utility functions)
+│   │   ├── BiWheelChartService.kt ✅ (transit charts)
+│   │   ├── TransitService.kt ✅ (transit calculations)
+│   │   ├── MoonTransitService.kt ✅ (moon transits & phases)
+│   │   └── MoonCorrespondences.kt ✅ (magical correspondences)
 │   ├── ui/
 │   │   ├── screens/
 │   │   │   ├── ChartScreen.kt ✅
 │   │   │   ├── PersonsScreen.kt ✅
+│   │   │   ├── MoonScreen.kt ✅
 │   │   │   └── SynastryScreen.kt ⏳ (future)
 │   │   ├── components/
 │   │   │   ├── FormTextField.kt ✅
 │   │   │   ├── FormDatePicker.kt ✅
-│   │   │   └── FormTimePicker.kt ✅
+│   │   │   ├── FormTimePicker.kt ✅
+│   │   │   ├── ChartContentView.kt ✅ (chart display)
+│   │   │   └── AspectsComponents.kt ✅ (aspects & transits UI)
 │   │   └── dialogs/
 │   │       ├── AddPersonDialog.kt ✅
 │   │       └── LocationPickerDialog.kt ✅
@@ -71,6 +80,19 @@ orbitandchillmobile/
   - `CELESTIAL_POINTS` - Special points (Lilith, Chiron, Nodes, etc.)
   - `ASPECTS` - Aspect definitions with orbs
   - `ASTRONOMY_BODIES` - Astronomy Engine body mapping
+
+- [x] **TransitData.kt** - Transit system data models
+  - `Transit` - Current planetary position with retrograde status
+  - `TransitAspect` - Transit-to-natal aspect with orb and applying/separating
+  - `GroupedTransitAspects` - Aspects grouped by transiting planet
+  - `AspectTone` - Overall tone classification (beneficial/challenging)
+  - Helper functions for interpretations, weights, and summaries
+
+- [x] **MoonData.kt** - Moon transit data models
+  - `MoonTransit` - Moon through zodiac signs
+  - `MoonPhase` - Phase name, illumination, emoji
+  - `MoonDay` - Daily moon calendar entry with VOC info
+  - `MoonSignCorrespondences` - Magical correspondences per sign
 
 #### Service Layer
 - [x] **HouseSystemService.kt** - Placidus house calculations
@@ -135,7 +157,51 @@ orbitandchillmobile/
   - Material Icons Extended
   - ViewModel Compose
 
-- [x] **ChartRenderingService.kt** - SVG chart generation (COMPLETELY REWRITTEN to match React)
+- [x] **TransitService.kt** - Real-time planetary transit calculations
+  - `getCurrentTransits()` - Calculate current planetary positions with retrograde detection
+  - `checkRetrograde()` - Detect retrograde motion by comparing positions 1 day apart
+  - `calculateTransitAspects()` - Find aspects between transiting and natal planets
+  - `groupTransitAspects()` - Group aspects by transiting planet with weighted summaries
+  - `getPlanetGlyph()` - Get Unicode symbols for planets
+
+- [x] **MoonTransitService.kt** - Lunar transit and phase calculations
+  - `getMoonSign()` - Current moon's zodiac sign
+  - `calculateMoonTransits()` - Moon sign changes over date range (binary search precision to 1 minute)
+  - `findExactTransitTime()` - Precise sign change timing using binary search
+  - `getCurrentMoonPhase()` - Phase name and illumination percentage
+  - `generateMoonCalendar()` - Daily moon calendar with VOC info
+  - `checkVoidOfCourse()` - VOC detection (6 hours before sign change)
+  - `getMoonLongitude()` - Current ecliptic longitude
+  - `findNextSignEntry()` - When moon enters specific sign
+
+- [x] **MoonCorrespondences.kt** - Magical correspondences database
+  - `getMoonSignCorrespondences()` - Sign-specific magical data
+  - `getPhaseEmoji()` - Moon phase emoji symbols
+  - Comprehensive spell types and correspondences for all 12 signs
+  - Herbs, crystals, colors, energies per sign
+
+- [x] **ChartConstants.kt** - Chart rendering constants (NEW - refactored from ChartRenderingService)
+  - `ZODIAC_COLORS` - 12 zodiac colors
+  - `HOUSE_COLORS` - 12 house colors
+  - `PLANET_SYMBOLS` - Unicode planet glyphs
+  - `PLANET_COLORS` - Natal planet colors
+  - `TRANSIT_COLORS` - Transit planet colors (brighter)
+  - `SIGN_NAMES` - Zodiac sign names
+
+- [x] **ChartHelpers.kt** - Chart rendering utilities (NEW - refactored from ChartRenderingService)
+  - `darkenColor()` - Hex color darkening
+  - `getChartCoordinates()` - Astronomical longitude to SVG coordinates (Ascendant at 9 o'clock)
+  - `renderZodiacSymbol()` - Custom SVG paths for all 12 zodiac signs
+  - `getStrokeDashArray()` - Aspect line dash patterns
+
+- [x] **BiWheelChartService.kt** - Bi-wheel chart generation (NEW - refactored from ChartRenderingService)
+  - `generateBiWheelChartSVG()` - Main bi-wheel (natal + transits) chart generator
+  - `generateTransitPlanets()` - Transit planets on outer wheel (no circles, larger symbols)
+  - `generateNatalZodiacDegreeMarkers()` - Detailed 360° degree markers (4 sizes)
+  - `generateBiWheelHouseCusps()` - House lines extending to outer transit ring
+  - Separate inner natal wheel (420-525) and outer transit wheel (525-610, touching)
+
+- [x] **ChartRenderingService.kt** - SVG natal chart generation (REFACTORED - now focused on natal charts only)
   - `generateNatalChartSVG()` - Main SVG with `preserveAspectRatio="xMidYMid meet"` for full height
   - `getChartCoordinates()` - Unified coordinate conversion (Ascendant at 9 o'clock/180°)
   - `renderZodiacSymbol()` - **Custom SVG paths for all 12 zodiac signs** (not Unicode, accepts size multiplier)

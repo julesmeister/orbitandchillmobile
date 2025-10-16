@@ -62,6 +62,8 @@ All recent critical fixes and feature additions (January 2025).
 - ✅ Accurate astronomical calculations (Astronomy Engine v2.1.19)
 - ✅ Timezone-aware UTC conversion
 - ✅ Beautiful SVG chart rendering (matches React design)
+- ✅ **Bi-wheel transit charts** - Natal + current transits overlay
+- ✅ **Moon magic features** - Moon transits, phases, void of course, correspondences
 - ✅ Interactive planet information dialogs
 - ✅ Cardinal angle labels (ASC, DSC, IC, MC)
 - ✅ Person management with database persistence
@@ -70,8 +72,16 @@ All recent critical fixes and feature additions (January 2025).
 ### Notable Achievements
 - ✅ **Ascendant accuracy fix** - Proper UTC conversion ensures correct calculations
 - ✅ **Planet info alignment** - Perfect synchronization between symbols and data
-- ✅ **Cosmic UI** - Planet-specific gradients andgreat elegant dialog design
+- ✅ **Cosmic UI** - Planet-specific gradients and elegant dialog design
 - ✅ **Professional quality** - Matches features of commercial astrology software
+- ✅ **Transit system** - Real-time planetary positions with aspect calculations
+- ✅ **Modular codebase** - Chart rendering split into maintainable modules
+- ✅ **Moon astrology** - Complete lunar transit tracking with magical correspondences
+
+### Recent Updates (Latest)
+- ✅ **Code refactoring** - Split ChartRenderingService into 4 organized modules
+- ✅ **Transit features** - Bi-wheel charts, transit aspects, planet filtering
+- ✅ **Moon screen** - Zodiac transits, phases, VOC detection, spell correspondences
 
 ## 🎯 Next Priorities
 
@@ -79,14 +89,16 @@ All recent critical fixes and feature additions (January 2025).
    - Port interpretation services from React project
    - Planet in sign/house descriptions
    - Aspect interpretations
+   - Transit interpretations
 
 2. **Testing & Validation**
    - Edge cases and polar latitudes
    - Comparison with professional software
+   - Transit accuracy verification
 
 3. **Features**
    - Export charts as images
-   - Transit calculations
+   - Progressive/Solar Return charts
    - Synastry charts
 
 ## 📖 Additional Resources

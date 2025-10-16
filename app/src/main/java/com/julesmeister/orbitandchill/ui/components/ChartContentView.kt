@@ -25,6 +25,19 @@ fun ChartContentView(
     val selectedPlanet = chartData?.planets?.find { it.name == selectedPlanetName }
     var selectedTabIndex by remember { mutableStateOf(0) }
 
+    // Generate bi-wheel chart when transits tab is selected
+    val displayedChartSvg = remember(selectedTabIndex, chartData) {
+        if (selectedTabIndex == 1 && chartData != null) {
+            // Get current transits
+            val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits()
+            // Generate bi-wheel chart
+            com.julesmeister.orbitandchill.service.generateBiWheelChartSVG(chartData, currentTransits)
+        } else {
+            // Use natal chart
+            chartSvg
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -86,7 +99,7 @@ fun ChartContentView(
                         </style>
                     </head>
                     <body>
-                        $chartSvg
+                        $displayedChartSvg
                     </body>
                     </html>
                 """.trimIndent()
@@ -179,7 +192,7 @@ fun ChartContentView(
             // Tab content
             when (selectedTabIndex) {
                 0 -> AspectsTable(chartData = chartData)
-                1 -> TransitsContent()
+                1 -> TransitsContent(person = person, chartData = chartData)
             }
         }
     }

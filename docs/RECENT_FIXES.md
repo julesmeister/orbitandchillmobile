@@ -1,5 +1,124 @@
 # Recent Critical Fixes & Improvements (January 2025)
 
+## ✅ Code Refactoring - Modular Chart Rendering (Latest)
+
+### What Changed
+Split the large `ChartRenderingService.kt` (786 lines) into 4 organized modules for better maintainability:
+
+1. **ChartConstants.kt** (65 lines) - All color constants and symbols
+   - Zodiac colors, house colors, planet symbols
+   - Natal and transit color schemes
+   - Sign names array
+
+2. **ChartHelpers.kt** (85 lines) - Utility functions
+   - `darkenColor()` - Color manipulation
+   - `getChartCoordinates()` - SVG coordinate conversion
+   - `renderZodiacSymbol()` - All 12 custom zodiac symbols
+   - `getStrokeDashArray()` - Aspect line styling
+
+3. **BiWheelChartService.kt** (181 lines) - Transit chart generation
+   - `generateBiWheelChartSVG()` - Main bi-wheel generator
+   - `generateTransitPlanets()` - Outer wheel transit planets
+   - `generateNatalZodiacDegreeMarkers()` - 360° degree markers
+   - `generateBiWheelHouseCusps()` - Extended house lines
+
+4. **ChartRenderingService.kt** (413 lines) - Natal chart only
+   - Focused solely on natal chart generation
+   - Simplified and easier to maintain
+
+### Benefits
+✅ Better code organization - Each file has single, clear purpose
+✅ Easier maintenance - Smaller files easier to navigate
+✅ Improved readability - Related functions grouped together
+✅ No functionality changes - All features work exactly as before
+✅ BUILD SUCCESSFUL in 14s - All modules compile cleanly
+
+---
+
+## ✅ Transit System & Bi-Wheel Charts
+
+### What Was Added
+Complete transit calculation and visualization system:
+
+1. **TransitService.kt** - Real-time planetary positions
+   - Calculate current positions for all 10 planets
+   - Retrograde detection (compare positions 1 day apart)
+   - Transit-to-natal aspect calculations with orbs
+   - Grouped aspects by transiting planet
+   - Weighted summary generation with tone analysis
+
+2. **TransitData.kt** - Data models
+   - `Transit` - Planet position with retrograde status
+   - `TransitAspect` - Aspect with orb, applying/separating
+   - `GroupedTransitAspects` - Aspects grouped by planet
+   - `AspectTone` - 5-level tone classification
+   - Helper functions for weights and interpretations
+
+3. **Bi-Wheel Chart Visualization**
+   - Inner wheel: Natal chart (420-525 radius)
+   - Outer wheel: Current transits (525-610, touching inner)
+   - Transit planets larger (32sp), no circles
+   - House lines extend through both wheels
+   - Detailed 360° degree markers on natal ring
+   - Automatic toggle on Transits tab selection
+
+4. **Transits Tab UI** (ChartContentView.kt, AspectsComponents.kt)
+   - Planet filtering with chips
+   - Grouped transit aspect cards
+   - Color-coded tone backgrounds
+   - Collapsible transit position section
+   - Detailed transit dialogs with interpretations
+
+### Files Added/Modified
+- `TransitService.kt` - NEW
+- `TransitData.kt` - NEW
+- `BiWheelChartService.kt` - NEW (refactored from ChartRenderingService)
+- `ChartContentView.kt` - Toggle between natal/bi-wheel
+- `AspectsComponents.kt` - TransitsContent() UI
+
+---
+
+## ✅ Moon Magic Features
+
+### What Was Added
+Complete lunar astrology system with magical correspondences:
+
+1. **MoonTransitService.kt** - Lunar calculations
+   - Moon sign tracking with binary search precision (1 minute accuracy)
+   - Moon phase detection with illumination percentage
+   - Void of Course (VOC) detection
+   - 30-day moon calendar generation
+   - Next sign entry calculations
+
+2. **MoonCorrespondences.kt** - Magical database
+   - Sign-specific spell types (60+ spells)
+   - Herbs and crystals for each sign
+   - Colors and energies
+   - Best times for specific magical work
+
+3. **MoonData.kt** - Data models
+   - `MoonTransit` - Sign changes with timing
+   - `MoonPhase` - Phase info with emoji
+   - `MoonDay` - Daily calendar with VOC
+   - `MoonSignCorrespondences` - Complete magical data
+
+4. **MoonScreen.kt** - Beautiful UI
+   - Current moon status with crescent icon
+   - Moon phase card with illumination
+   - Daily transit cards with best spells
+   - Moon calendar with VOC warnings
+   - Collapsible zodiac correspondences
+   - Complementary color scheme (primary, secondary, tertiary, error containers)
+
+### Files Added
+- `MoonTransitService.kt` - NEW
+- `MoonCorrespondences.kt` - NEW
+- `MoonData.kt` - NEW
+- `MoonScreen.kt` - NEW
+- Navigation updated with Moon tab
+
+---
+
 ## ✅ Timezone & UTC Conversion Fix
 
 ### Problem
