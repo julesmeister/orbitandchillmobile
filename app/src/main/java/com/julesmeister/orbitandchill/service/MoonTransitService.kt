@@ -1,0 +1,297 @@
+package com.julesmeister.orbitandchill.service
+
+import com.julesmeister.orbitandchill.constants.SIGNS
+import com.julesmeister.orbitandchill.data.*
+import io.github.cosinekitty.astronomy.*
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.*
+import kotlin.math.abs
+import kotlin.math.floor
+
+/**
+ * Service for calculating Moon transits and phases
+ */
+object MoonTransitService {
+
+    /**
+     * Convert LocalDateTime to Astronomy Engine Time
+     */
+    private fun localDateTimeToTime(dateTime: LocalDateTime): Time {
+        return Time(
+            dateTime.year,
+            dateTime.monthValue,
+            dateTime.dayOfMonth,
+            dateTime.hour,
+            dateTime.minute,
+            dateTime.second.toDouble()
+        )
+    }
+
+    /**
+     * Convert Astronomy Engine Time to LocalDateTime
+     */
+    private fun timeToLocalDateTime(time: Time): LocalDateTime {
+        val date = Date(((time.ut + 10957.5) * 86400000).toLong())
+        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
+    }
+
+    /**
+     * Get Moon's zodiac sign at a specific time
+     */
+    fun getMoonSign(dateTime: LocalDateTime): String {
+        val astroTime = localDateTimeToTime(dateTime)
+        val geoVec = geoVector(Body.Moon, astroTime, Aberration.Corrected)
+        val eclipticCoords = equatorialToEcliptic(geoVec)
+        val longitude = eclipticCoords.elon
+
+        return SIGNS[floor(longitude / 30).toInt()]
+    }
+
+    /**
+     * Calculate moon transits through zodiac signs for a date range
+     */
+    fun calculateMoonTransits(startDate: LocalDateTime, daysAhead: Int): List<MoonTransit> {
+        val transits = mutableListOf<MoonTransit>()
+        var currentDate = startDate
+        val endDate = startDate.plusDays(daysAhead.toLong())
+
+        var currentSign = getMoonSign(currentDate)
+        var transitStartTime = currentDate
+
+        // Check every 6 hours to detect sign changes (Moon stays in a sign for ~2.5 days)
+        while (currentDate.isBefore(endDate)) {
+            currentDate = currentDate.plusHours(6)
+            val newSign = getMoonSign(currentDate)
+
+            if (newSign != currentSign) {
+                // Find exact transit time (refine to within an hour)
+                val exactTransitTime = findExactTransitTime(
+                    transitStartTime,
+                    currentDate,
+                    currentSign
+                )
+
+                // Get moon longitude at transit start
+                val astroTime = localDateTimeToTime(transitStartTime)
+                val geoVec = geoVector(Body.Moon, astroTime, Aberration.Corrected)
+                val eclipticCoords = equatorialToEcliptic(geoVec)
+
+                transits.add(
+                    MoonTransit(
+                        sign = currentSign,
+                        startTime = transitStartTime,
+                        endTime = exactTransitTime,
+                        longitude = eclipticCoords.elon,
+                        description = "Moon in ${currentSign.replaceFirstChar { it.uppercase() }}"
+                    )
+                )
+
+                transitStartTime = exactTransitTime
+                currentSign = newSign
+            }
+        }
+
+        // Add the final transit segment
+        val astroTime = localDateTimeToTime(transitStartTime)
+        val geoVec = geoVector(Body.Moon, astroTime, Aberration.Corrected)
+        val eclipticCoords = equatorialToEcliptic(geoVec)
+
+        transits.add(
+            MoonTransit(
+                sign = currentSign,
+                startTime = transitStartTime,
+                endTime = endDate,
+                longitude = eclipticCoords.elon,
+                description = "Moon in ${currentSign.replaceFirstChar { it.uppercase() }}"
+            )
+        )
+
+        return transits
+    }
+
+    /**
+     * Find exact time of moon sign change
+     */
+    private fun findExactTransitTime(
+        startTime: LocalDateTime,
+        endTime: LocalDateTime,
+        startSign: String
+    ): LocalDateTime {
+        var start = startTime
+        var end = endTime
+
+        // Binary search to find exact transition time (within 1 minute)
+        while (java.time.Duration.between(start, end).toMinutes() > 1) {
+            val midTime = start.plusMinutes(
+                java.time.Duration.between(start, end).toMinutes() / 2
+            )
+            val midSign = getMoonSign(midTime)
+
+            if (midSign == startSign) {
+                start = midTime
+            } else {
+                end = midTime
+            }
+        }
+
+        return end
+    }
+
+    /**
+     * Get current moon phase name and illumination
+     */
+    fun getCurrentMoonPhase(dateTime: LocalDateTime): MoonPhase {
+        val astroTime = localDateTimeToTime(dateTime)
+        val illumination = illumination(Body.Moon, astroTime)
+        val phaseAngle = illumination.phaseAngle
+
+        // Determine phase name based on phase angle
+        val phaseName = when {
+            phaseAngle < 22.5 -> "New Moon"
+            phaseAngle < 67.5 -> "Waxing Crescent"
+            phaseAngle < 112.5 -> "First Quarter"
+            phaseAngle < 157.5 -> "Waxing Gibbous"
+            phaseAngle < 202.5 -> "Full Moon"
+            phaseAngle < 247.5 -> "Waning Gibbous"
+            phaseAngle < 292.5 -> "Last Quarter"
+            phaseAngle < 337.5 -> "Waning Crescent"
+            else -> "New Moon"
+        }
+
+        return MoonPhase(
+            phaseName = phaseName,
+            illumination = illumination.phaseFraction,
+            dateTime = dateTime,
+            nextPhaseDate = null, // Could calculate this if needed
+            emoji = getPhaseEmoji(phaseName)
+        )
+    }
+
+    /**
+     * Generate moon calendar for date range
+     */
+    fun generateMoonCalendar(startDate: LocalDateTime, days: Int): List<MoonDay> {
+        val calendar = mutableListOf<MoonDay>()
+        val transits = calculateMoonTransits(startDate, days)
+
+        for (day in 0 until days) {
+            val currentDate = startDate.plusDays(day.toLong())
+            val moonSign = getMoonSign(currentDate)
+            val moonPhase = getCurrentMoonPhase(currentDate)
+            val correspondences = getMoonSignCorrespondences(moonSign)
+
+            // Check if Moon is void of course on this day
+            val vocInfo = checkVoidOfCourse(currentDate, transits)
+
+            calendar.add(
+                MoonDay(
+                    date = currentDate,
+                    sign = moonSign,
+                    phase = moonPhase.phaseName,
+                    illumination = moonPhase.illumination,
+                    isVoidOfCourse = vocInfo.first,
+                    voidStart = vocInfo.second,
+                    voidEnd = vocInfo.third,
+                    magicalCorrespondences = correspondences
+                )
+            )
+        }
+
+        return calendar
+    }
+
+    /**
+     * Check if Moon is void of course on a given day
+     * VOC occurs when Moon makes its last major aspect before changing signs
+     * Simplified: We assume VOC is the last 6 hours before sign change
+     */
+    private fun checkVoidOfCourse(
+        date: LocalDateTime,
+        transits: List<MoonTransit>
+    ): Triple<Boolean, LocalDateTime?, LocalDateTime?> {
+        // Find the transit that ends on or after this date
+        val relevantTransit = transits.find { transit ->
+            val transitEnd = transit.endTime
+            val dayStart = date.withHour(0).withMinute(0).withSecond(0)
+            val dayEnd = date.withHour(23).withMinute(59).withSecond(59)
+
+            // Check if transit end time falls within this day
+            transitEnd.isAfter(dayStart) && transitEnd.isBefore(dayEnd)
+        }
+
+        return if (relevantTransit != null) {
+            // VOC period is approximately 6 hours before sign change
+            val vocStart = relevantTransit.endTime.minusHours(6)
+            val vocEnd = relevantTransit.endTime
+
+            // Check if current date overlaps with VOC period
+            val dayStart = date.withHour(0).withMinute(0).withSecond(0)
+            val dayEnd = date.withHour(23).withMinute(59).withSecond(59)
+
+            val isVOC = (vocStart.isBefore(dayEnd) || vocStart.isEqual(dayEnd)) &&
+                        (vocEnd.isAfter(dayStart) || vocEnd.isEqual(dayStart))
+
+            Triple(isVOC, if (isVOC) vocStart else null, if (isVOC) vocEnd else null)
+        } else {
+            Triple(false, null, null)
+        }
+    }
+
+    /**
+     * Get Moon's current longitude
+     */
+    fun getMoonLongitude(dateTime: LocalDateTime): Double {
+        val astroTime = localDateTimeToTime(dateTime)
+        val geoVec = geoVector(Body.Moon, astroTime, Aberration.Corrected)
+        val eclipticCoords = equatorialToEcliptic(geoVec)
+        return eclipticCoords.elon
+    }
+
+    /**
+     * Calculate when Moon will enter a specific sign
+     */
+    fun findNextSignEntry(currentDate: LocalDateTime, targetSign: String): LocalDateTime? {
+        var checkDate = currentDate
+        val maxDaysToCheck = 30 // Moon cycles through all signs in ~28 days
+
+        for (day in 0 until maxDaysToCheck) {
+            checkDate = currentDate.plusDays(day.toLong())
+            val sign = getMoonSign(checkDate)
+
+            if (sign.equals(targetSign, ignoreCase = true)) {
+                // Refine to find exact entry time
+                return findExactSignEntry(checkDate.minusDays(1), checkDate, targetSign)
+            }
+        }
+
+        return null
+    }
+
+    /**
+     * Find exact time Moon enters a sign
+     */
+    private fun findExactSignEntry(
+        startTime: LocalDateTime,
+        endTime: LocalDateTime,
+        targetSign: String
+    ): LocalDateTime {
+        var start = startTime
+        var end = endTime
+
+        while (java.time.Duration.between(start, end).toMinutes() > 1) {
+            val midTime = start.plusMinutes(
+                java.time.Duration.between(start, end).toMinutes() / 2
+            )
+            val midSign = getMoonSign(midTime)
+
+            if (midSign.equals(targetSign, ignoreCase = true)) {
+                end = midTime
+            } else {
+                start = midTime
+            }
+        }
+
+        return end
+    }
+}

@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebSearch",
+      "Read(//c/Users/User/Documents/orbit-and-chill/**)",
+      "Bash(dir \"C:\\Users\\User\\Documents\\orbit-and-chill\\src\" /s /b)",
+      "Bash(findstr:*)",
+      "Bash(dir \"C:\\Users\\User\\Documents\" /b)",
+      "Bash(./gradlew:*)",
+      "Bash(.gradlew.bat build:*)",
+      "Bash(Select-String -Pattern \"BUILD|FAILED|error:|warning:|ChartScreen\" -Context 0,2)",
+      "Bash(gradlew.bat build:*)",
+      "Bash(gradlew.bat assembleDebug:*)",
+      "Bash(Select-String -Pattern \"error:|Error\" -Context 2,2)",
+      "Read(//c/Users/User/Documents/**)",
+      "Bash(./gradlew.bat assembleDebug:*)",
+      "Bash(Select-String -Pattern \"BUILD|FAILED|error:|warning:|MoonScreen\" -Context 0,2)",
+      "Bash(cmd.exe /c \"gradlew.bat assembleDebug\")",
+      "Bash(./gradlew.bat:*)",
+      "Bash(cmd.exe /c \"gradlew.bat clean assembleDebug\")",
+      "Bash(git init:*)",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

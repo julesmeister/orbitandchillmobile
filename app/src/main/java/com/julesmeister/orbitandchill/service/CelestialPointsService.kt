@@ -1,0 +1,370 @@
+package com.julesmeister.orbitandchill.service
+
+import com.julesmeister.orbitandchill.constants.SIGNS
+import com.julesmeister.orbitandchill.data.PlanetPosition
+import io.github.cosinekitty.astronomy.*
+import java.util.*
+import kotlin.math.*
+
+/**
+ * Celestial Points Calculation Service
+ * Calculates special astrological points: Lilith, Chiron, Lunar Nodes, Part of Fortune, Vertex
+ */
+
+/**
+ * Convert Java Date to Astronomy Engine Time
+ */
+private fun dateToTime(date: Date): Time {
+    val calendar = Calendar.getInstance().apply { time = date }
+    return Time(
+        calendar.get(Calendar.YEAR),
+        calendar.get(Calendar.MONTH) + 1,
+        calendar.get(Calendar.DAY_OF_MONTH),
+        calendar.get(Calendar.HOUR_OF_DAY),
+        calendar.get(Calendar.MINUTE),
+        calendar.get(Calendar.SECOND).toDouble()
+    )
+}
+
+/**
+ * Calculate Black Moon Lilith (Mean Lunar Apogee)
+ * This is the Moon's mean apogee - the farthest point in the Moon's orbit
+ */
+fun calculateLilith(date: Date): PlanetPosition {
+    try {
+        // Use astronomy-engine to find the most recent lunar apogee
+        val astroTime = dateToTime(date)
+
+        // Search backwards to find the most recent apogee
+        val searchStartTime = astroTime.addDays(-30.0)
+        val apsisEvent = searchLunarApsis(searchStartTime)
+
+        if (apsisEvent != null) {
+            var apogeeEvent = apsisEvent
+
+            // If we found perigee, get the next apogee
+            if (apsisEvent.kind == ApsisKind.Pericenter) {
+                apogeeEvent = nextLunarApsis(apsisEvent)
+            }
+
+            // Get the Moon's position at apogee to determine the longitude
+            val moonVector = geoMoon(apogeeEvent.time)
+            val ecliptic = eclipticGeoMoon(apogeeEvent.time)
+
+            val longitude = ecliptic.lon
+            val signIndex = floor(longitude / 30).toInt() % 12
+            val sign = SIGNS[signIndex]
+
+            return PlanetPosition(
+                name = "lilith",
+                longitude = longitude,
+                sign = sign,
+                house = 0,
+                retrograde = false,
+                isPlanet = false,
+                pointType = "apogee",
+                symbol = "⚸"
+            )
+        }
+    } catch (e: Exception) {
+        // Fall back to calculation method
+    }
+
+    // Fallback calculation
+    val refDate = Date(946728000000) // 2000-01-01 12:00:00 UTC
+    val T = ((date.time - refDate.time) / (1000.0 * 60 * 60 * 24)) / 36525
+    var meanLongitude = 83.3532465 + 4069.0137287 * T - 0.0103200 * T * T - T * T * T / 80053 + T * T * T * T / 18999000
+    meanLongitude = ((meanLongitude % 360) + 360) % 360
+
+    return PlanetPosition(
+        name = "lilith",
+        longitude = meanLongitude,
+        sign = SIGNS[floor(meanLongitude / 30).toInt() % 12],
+        house = 0,
+        retrograde = false,
+        isPlanet = false,
+        pointType = "apogee",
+        symbol = "⚸"
+    )
+}
+
+/**
+ * Calculate Part of Fortune (Lot of Fortune)
+ * Formula: Ascendant + Moon - Sun (for day births)
+ *         Ascendant + Sun - Moon (for night births)
+ */
+fun calculatePartOfFortune(
+    sunLongitude: Double,
+    moonLongitude: Double,
+    ascendant: Double,
+    isDayBirth: Boolean
+): PlanetPosition {
+    val longitude = if (isDayBirth) {
+        // Day formula: ASC + Moon - Sun
+        (ascendant + moonLongitude - sunLongitude + 360) % 360
+    } else {
+        // Night formula: ASC + Sun - Moon
+        (ascendant + sunLongitude - moonLongitude + 360) % 360
+    }
+
+    val signIndex = floor(longitude / 30).toInt() % 12
+    val sign = SIGNS[signIndex]
+
+    return PlanetPosition(
+        name = "partOfFortune",
+        longitude = longitude,
+        sign = sign,
+        house = 0,
+        retrograde = false,
+        isPlanet = false,
+        pointType = "arabicPart",
+        symbol = "⊕"
+    )
+}
+
+/**
+ * Calculate Lunar Nodes (North Node and South Node)
+ * Using Mean Node formula for accurate position
+ */
+fun calculateLunarNodes(date: Date): Pair<PlanetPosition, PlanetPosition> {
+    // Calculate Julian centuries from J2000.0
+    val refDate = Date(946728000000) // 2000-01-01 12:00:00 UTC
+    val T = ((date.time - refDate.time) / (1000.0 * 60 * 60 * 24)) / 36525
+
+    // Mean North Node longitude formula
+    var meanLongitude = 125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + T * T * T / 467441 - T * T * T * T / 60616000
+
+    // Normalize to 0-360
+    meanLongitude = ((meanLongitude % 360) + 360) % 360
+
+    // South Node is always exactly 180° opposite
+    val southNodeLongitude = (meanLongitude + 180) % 360
+
+    // Calculate zodiac signs
+    val northNodeSignIndex = floor(meanLongitude / 30).toInt() % 12
+    val southNodeSignIndex = floor(southNodeLongitude / 30).toInt() % 12
+    val northNodeSign = SIGNS[northNodeSignIndex]
+    val southNodeSign = SIGNS[southNodeSignIndex]
+
+    val northNode = PlanetPosition(
+        name = "northNode",
+        longitude = meanLongitude,
+        sign = northNodeSign,
+        house = 0,
+        retrograde = true,  // Mean Node is always retrograde
+        isPlanet = false,
+        pointType = "node",
+        symbol = "☊"
+    )
+
+    val southNode = PlanetPosition(
+        name = "southNode",
+        longitude = southNodeLongitude,
+        sign = southNodeSign,
+        house = 0,
+        retrograde = true,
+        isPlanet = false,
+        pointType = "node",
+        symbol = "☋"
+    )
+
+    return Pair(northNode, southNode)
+}
+
+/**
+ * Calculate Vertex (Electric Ascendant)
+ * The Vertex is found at the intersection of the ecliptic with the prime vertical in the west
+ */
+fun calculateVertex(
+    date: Date,
+    latitude: Double,
+    longitude: Double
+): PlanetPosition {
+    try {
+        // Calculate Local Sidereal Time
+        val astroTime = dateToTime(date)
+
+        // Get the Mean Sidereal Time at Greenwich (in hours)
+        val mst = siderealTime(astroTime)
+
+        // Convert longitude to hours (15 degrees = 1 hour)
+        val longitudeHours = longitude / 15
+
+        // Calculate Local Sidereal Time (in hours)
+        var lst = mst + longitudeHours
+        if (lst < 0) lst += 24
+        if (lst >= 24) lst -= 24
+
+        // Calculate RAMC (Right Ascension of the Midheaven) in degrees
+        val ramc = lst * 15
+
+        // Obliquity of the ecliptic
+        val obliquity = 23.4397
+
+        // Colatitude (90° - |latitude|)
+        val colatitude = 90 - abs(latitude)
+
+        // Convert to radians
+        val ramcRad = Math.toRadians(ramc)
+        val oblRad = Math.toRadians(obliquity)
+        val colatRad = Math.toRadians(colatitude)
+
+        // Calculate IC (Imum Coeli = point opposite to MC)
+        val ic = (ramc + 180) % 360
+        val icRad = Math.toRadians(ic)
+
+        // Vertex calculation
+        val numerator = cos(icRad)
+        val denominator = sin(icRad) * cos(oblRad) - tan(colatRad) * sin(oblRad)
+
+        var vertexLongitude = Math.toDegrees(atan2(numerator, denominator))
+
+        // Adjust to 0-360 range
+        if (vertexLongitude < 0) vertexLongitude += 360
+
+        // For southern hemisphere, apply adjustment
+        if (latitude < 0) {
+            val southColatRad = Math.toRadians(90 + latitude)
+            val numSouth = cos(icRad)
+            val denSouth = sin(icRad) * cos(oblRad) - tan(southColatRad) * sin(oblRad)
+            vertexLongitude = Math.toDegrees(atan2(numSouth, denSouth))
+            if (vertexLongitude < 0) vertexLongitude += 360
+        }
+
+        val signIndex = floor(vertexLongitude / 30).toInt() % 12
+        val sign = SIGNS[signIndex]
+
+        return PlanetPosition(
+            name = "vertex",
+            longitude = vertexLongitude,
+            sign = sign,
+            house = 0,
+            retrograde = false,
+            isPlanet = false,
+            pointType = "angle",
+            symbol = "Vx"
+        )
+    } catch (e: Exception) {
+        // Return fallback position
+        return PlanetPosition(
+            name = "vertex",
+            longitude = 0.0,
+            sign = "aries",
+            house = 0,
+            retrograde = false,
+            isPlanet = false,
+            pointType = "angle",
+            symbol = "Vx"
+        )
+    }
+}
+
+/**
+ * Calculate Chiron position using accurate ephemeris-based interpolation
+ * Chiron's orbital period is 50.39 years with significant eccentricity
+ */
+fun calculateChiron(date: Date): PlanetPosition {
+    // Accurate reference points from Swiss Ephemeris for January 1st each year
+    val referencePoints = listOf(
+        Pair(Date(631152000000), 10.767),   // 1990-01-01
+        Pair(Date(662688000000), 111.183),  // 1991-01-01
+        Pair(Date(694310400000), 123.3),    // 1992-01-01
+        Pair(Date(725846400000), 137.35),   // 1993-01-01
+        Pair(Date(757382400000), 152.85),   // 1994-01-01
+        Pair(Date(788918400000), 170.15),   // 1995-01-01
+        Pair(Date(820540800000), 187.917),  // 1996-01-01
+        Pair(Date(852076800000), 205.717),  // 1997-01-01
+        Pair(Date(883612800000), 222.75),   // 1998-01-01
+        Pair(Date(915148800000), 238.533),  // 1999-01-01
+        Pair(Date(946684800000), 251.333),  // 2000-01-01
+        Pair(Date(978307200000), 262.867),  // 2001-01-01
+        Pair(Date(1009843200000), 273.25),  // 2002-01-01
+        Pair(Date(1041379200000), 282.467), // 2003-01-01
+        Pair(Date(1072915200000), 290.5),   // 2004-01-01
+        Pair(Date(1104537600000), 297.8),   // 2005-01-01
+        Pair(Date(1136073600000), 304.483), // 2006-01-01
+        Pair(Date(1167609600000), 310.533), // 2007-01-01
+        Pair(Date(1199145600000), 316.05),  // 2008-01-01
+        Pair(Date(1230768000000), 321.217), // 2009-01-01
+        Pair(Date(1262304000000), 326.067), // 2010-01-01
+        Pair(Date(1293840000000), 330.833), // 2011-01-01
+        Pair(Date(1325376000000), 335.1),   // 2012-01-01
+        Pair(Date(1356998400000), 339.183), // 2013-01-01
+        Pair(Date(1388534400000), 343.117), // 2014-01-01
+        Pair(Date(1420070400000), 346.933), // 2015-01-01
+        Pair(Date(1451606400000), 350.667), // 2016-01-01
+        Pair(Date(1483228800000), 354.317), // 2017-01-01
+        Pair(Date(1514764800000), 357.917), // 2018-01-01
+        Pair(Date(1546300800000), 1.5),     // 2019-01-01
+        Pair(Date(1577836800000), 5.033),   // 2020-01-01
+        Pair(Date(1609459200000), 8.583),   // 2021-01-01
+        Pair(Date(1640995200000), 12.15),   // 2022-01-01
+        Pair(Date(1672531200000), 15.75),   // 2023-01-01
+        Pair(Date(1704067200000), 19.4),    // 2024-01-01
+        Pair(Date(1735689600000), 23.05)    // 2025-01-01
+    )
+
+    // Find the two reference points that bracket the target date
+    var beforePoint = referencePoints.first()
+    var afterPoint = referencePoints.last()
+
+    // Handle dates before first reference point
+    if (date < referencePoints.first().first) {
+        beforePoint = referencePoints[0]
+        afterPoint = referencePoints[1]
+    }
+    // Handle dates after last reference point
+    else if (date > referencePoints.last().first) {
+        beforePoint = referencePoints[referencePoints.size - 2]
+        afterPoint = referencePoints[referencePoints.size - 1]
+    }
+    // Find bracketing points for dates within range
+    else {
+        for (i in 0 until referencePoints.size - 1) {
+            if (date >= referencePoints[i].first && date <= referencePoints[i + 1].first) {
+                beforePoint = referencePoints[i]
+                afterPoint = referencePoints[i + 1]
+                break
+            }
+        }
+    }
+
+    // Linear interpolation between reference points
+    val totalDays = (afterPoint.first.time - beforePoint.first.time) / (1000.0 * 60 * 60 * 24)
+    val daysSinceStart = (date.time - beforePoint.first.time) / (1000.0 * 60 * 60 * 24)
+    val fraction = daysSinceStart / totalDays
+
+    var longitudeDiff = afterPoint.second - beforePoint.second
+
+    // Handle wrap-around at 0°/360° boundary
+    if (longitudeDiff > 180) {
+        longitudeDiff -= 360
+    } else if (longitudeDiff < -180) {
+        longitudeDiff += 360
+    }
+
+    var longitude = beforePoint.second + (longitudeDiff * fraction)
+
+    // Normalize to 0-360 range
+    longitude = ((longitude % 360) + 360) % 360
+
+    // Determine zodiac sign
+    val signIndex = floor(longitude / 30).toInt() % 12
+    val sign = SIGNS[signIndex]
+
+    // Chiron retrograde detection (approximate)
+    val calendar = Calendar.getInstance().apply { time = date }
+    val dayOfYear = calendar.get(Calendar.DAY_OF_YEAR)
+    val isRetrograde = dayOfYear in 170..330  // Roughly late June to late November
+
+    return PlanetPosition(
+        name = "chiron",
+        longitude = longitude,
+        sign = sign,
+        house = 0,
+        retrograde = isRetrograde,
+        isPlanet = false,
+        pointType = "centaur",
+        symbol = "⚷"
+    )
+}

@@ -1,0 +1,104 @@
+package com.julesmeister.orbitandchill
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.screens.ChartScreen
+import com.julesmeister.orbitandchill.ui.screens.MoonScreen
+import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
+import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            OrbitAndChillTheme {
+                OrbitAndChillApp()
+            }
+        }
+    }
+}
+
+@PreviewScreenSizes
+@Composable
+fun OrbitAndChillApp() {
+    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
+
+    NavigationSuiteScaffold(
+        layoutType = NavigationSuiteType.NavigationBar,
+        navigationSuiteItems = {
+            AppDestinations.entries.forEach {
+                item(
+                    icon = {
+                        Icon(
+                            it.icon,
+                            contentDescription = it.label
+                        )
+                    },
+                    label = { Text(it.label) },
+                    selected = it == currentDestination,
+                    onClick = { currentDestination = it }
+                )
+            }
+        }
+    ) {
+        when (currentDestination) {
+            AppDestinations.CHART -> ChartScreen(
+                onNavigateToPersons = { currentDestination = AppDestinations.PERSONS }
+            )
+            AppDestinations.PERSONS -> PersonsScreen()
+            AppDestinations.MOON -> MoonScreen()
+            AppDestinations.SYNASTRY -> PlaceholderScreen("Synastry")
+        }
+    }
+}
+
+enum class AppDestinations(
+    val label: String,
+    val icon: ImageVector,
+) {
+    CHART("Chart", Icons.Default.Home),
+    PERSONS("Persons", Icons.Default.Person),
+    MOON("Moon", Icons.Default.DarkMode),
+    SYNASTRY("Synastry", Icons.Default.Favorite),
+}
+
+@Composable
+fun PlaceholderScreen(name: String) {
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = "$name Screen - Coming Soon!")
+        }
+    }
+}
