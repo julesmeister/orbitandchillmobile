@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
 import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
+import com.julesmeister.orbitandchill.ui.screens.SynastryScreen
 import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
 
 class MainActivity : ComponentActivity() {
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun OrbitAndChillApp() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
+    var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
 
     NavigationSuiteScaffold(
         layoutType = NavigationSuiteType.NavigationBar,
@@ -70,11 +72,17 @@ fun OrbitAndChillApp() {
     ) {
         when (currentDestination) {
             AppDestinations.CHART -> ChartScreen(
-                onNavigateToPersons = { currentDestination = AppDestinations.PERSONS }
+                onNavigateToPersons = { currentDestination = AppDestinations.PERSONS },
+                preselectedPersonId = selectedPersonId
             )
-            AppDestinations.PERSONS -> PersonsScreen()
+            AppDestinations.PERSONS -> PersonsScreen(
+                onPersonClick = { person ->
+                    selectedPersonId = person.id
+                    currentDestination = AppDestinations.CHART
+                }
+            )
             AppDestinations.MOON -> MoonScreen()
-            AppDestinations.SYNASTRY -> PlaceholderScreen("Synastry")
+            AppDestinations.SYNASTRY -> SynastryScreen()
         }
     }
 }

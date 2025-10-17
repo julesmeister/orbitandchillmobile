@@ -12,19 +12,16 @@ package com.julesmeister.orbitandchill.service
  * - Detriment: Planet is in opposite of home sign (challenged)
  * - Fall: Planet is in opposite of exaltation (weakened)
  *
- * Ported from React project's dignityInterpretations.ts
+ * Enhanced with practical guidance:
+ * - For strong dignities (Domicile/Exaltation): How to use advantages
+ * - For weak dignities (Detriment/Fall): How to work around challenges
+ *
+ * Architecture:
+ * - DignityInterpretationData.kt: Structured data classes
+ * - DignityInterpretations.kt: Detailed interpretations with practical guidance
+ * - This service: Main API with backward compatibility
  */
 object DignityInterpretationService {
-
-    /**
-     * Dignity types
-     */
-    enum class DignityType {
-        DOMICILE,    // Ruler - planet in its home sign
-        EXALTATION,  // Planet elevated/honored
-        DETRIMENT,   // Planet in opposite of home
-        FALL         // Planet in opposite of exaltation
-    }
 
     /**
      * Get dignity type for a planet in a sign
@@ -46,25 +43,65 @@ object DignityInterpretationService {
     }
 
     /**
+     * Get structured dignity interpretation with practical guidance
+     * @param planet Planet name (lowercase)
+     * @param sign Sign name (lowercase)
+     * @return DignityInterpretation object or null if no special dignity
+     */
+    fun getStructuredInterpretation(planet: String, sign: String): DignityInterpretation? {
+        val dignity = getDignity(planet, sign) ?: return null
+        val p = planet.lowercase()
+
+        return DignityInterpretations.getAllDignityInterpretations()[p]?.get(dignity)
+    }
+
+    /**
      * Get interpretation for a planet's dignity in a sign
      * @param planet Planet name (lowercase)
      * @param sign Sign name (lowercase)
+     * @param format Output format: "full" for complete interpretation, "summary" for brief, "legacy" for old format
      * @return Interpretation string or empty if no special dignity
      */
-    fun getDignityInterpretation(planet: String, sign: String): String {
+    fun getDignityInterpretation(planet: String, sign: String, format: String = "full"): String {
         val dignity = getDignity(planet, sign) ?: return ""
         val p = planet.lowercase()
 
+        // Try structured interpretation first (new format with practical guidance)
+        val structured = getStructuredInterpretation(planet, sign)
+        if (structured != null) {
+            return when (format) {
+                "summary" -> structured.toSummary()
+                "legacy" -> getLegacyInterpretation(p, dignity)
+                else -> structured.toFullInterpretation()
+            }
+        }
+
+        // Fallback to legacy interpretations
+        return getLegacyInterpretation(p, dignity)
+    }
+
+    /**
+     * Get legacy interpretation (backward compatibility)
+     */
+    private fun getLegacyInterpretation(planet: String, dignity: DignityType): String {
         return when (dignity) {
-            DignityType.DOMICILE -> domicileInterpretations[p] ?: ""
-            DignityType.EXALTATION -> exaltationInterpretations[p] ?: ""
-            DignityType.DETRIMENT -> detrimentInterpretations[p] ?: ""
-            DignityType.FALL -> fallInterpretations[p] ?: ""
+            DignityType.DOMICILE -> domicileInterpretations[planet] ?: ""
+            DignityType.EXALTATION -> exaltationInterpretations[planet] ?: ""
+            DignityType.DETRIMENT -> detrimentInterpretations[planet] ?: ""
+            DignityType.FALL -> fallInterpretations[planet] ?: ""
         }
     }
 
     /**
+     * Check if detailed structured interpretation is available
+     */
+    fun hasDetailedInterpretation(planet: String, sign: String): Boolean {
+        return getStructuredInterpretation(planet, sign) != null
+    }
+
+    /**
      * Domicile (Rulership) - Planets in their home signs
+     * Includes modern rulerships for outer planets
      */
     private val domicileMap = mapOf(
         "sun" to listOf("leo"),
@@ -73,11 +110,15 @@ object DignityInterpretationService {
         "venus" to listOf("taurus", "libra"),
         "mars" to listOf("aries", "scorpio"),
         "jupiter" to listOf("sagittarius", "pisces"),
-        "saturn" to listOf("capricorn", "aquarius")
+        "saturn" to listOf("capricorn", "aquarius"),
+        "uranus" to listOf("aquarius"),
+        "neptune" to listOf("pisces"),
+        "pluto" to listOf("scorpio")
     )
 
     /**
      * Exaltation - Planets at their highest expression
+     * Includes modern exaltations for outer planets
      */
     private val exaltationMap = mapOf(
         "sun" to "aries",
@@ -86,11 +127,15 @@ object DignityInterpretationService {
         "venus" to "pisces",
         "mars" to "capricorn",
         "jupiter" to "cancer",
-        "saturn" to "libra"
+        "saturn" to "libra",
+        "uranus" to "scorpio",
+        "neptune" to "cancer",
+        "pluto" to "aries"
     )
 
     /**
      * Detriment - Planets opposite their home (challenged)
+     * Includes modern detriments for outer planets
      */
     private val detrimentMap = mapOf(
         "sun" to listOf("aquarius"),
@@ -99,11 +144,15 @@ object DignityInterpretationService {
         "venus" to listOf("scorpio", "aries"),
         "mars" to listOf("libra", "taurus"),
         "jupiter" to listOf("gemini", "virgo"),
-        "saturn" to listOf("cancer", "leo")
+        "saturn" to listOf("cancer", "leo"),
+        "uranus" to listOf("leo"),
+        "neptune" to listOf("virgo"),
+        "pluto" to listOf("taurus")
     )
 
     /**
      * Fall - Planets opposite their exaltation (weakened)
+     * Includes modern falls for outer planets
      */
     private val fallMap = mapOf(
         "sun" to "libra",
@@ -112,7 +161,10 @@ object DignityInterpretationService {
         "venus" to "virgo",
         "mars" to "cancer",
         "jupiter" to "capricorn",
-        "saturn" to "aries"
+        "saturn" to "aries",
+        "uranus" to "taurus",
+        "neptune" to "capricorn",
+        "pluto" to "libra"
     )
 
     /**

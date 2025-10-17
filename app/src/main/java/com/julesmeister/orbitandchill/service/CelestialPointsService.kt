@@ -262,9 +262,10 @@ fun calculateVertex(
 /**
  * Calculate Chiron position using accurate ephemeris-based interpolation
  * Chiron's orbital period is 50.39 years with significant eccentricity
+ * 2025 monthly data from Swiss Ephemeris via Serennu.com
  */
 fun calculateChiron(date: Date): PlanetPosition {
-    // Accurate reference points from Swiss Ephemeris for January 1st each year
+    // Accurate reference points from Swiss Ephemeris
     val referencePoints = listOf(
         Pair(Date(631152000000), 10.767),   // 1990-01-01
         Pair(Date(662688000000), 111.183),  // 1991-01-01
@@ -301,7 +302,20 @@ fun calculateChiron(date: Date): PlanetPosition {
         Pair(Date(1640995200000), 12.15),   // 2022-01-01
         Pair(Date(1672531200000), 15.75),   // 2023-01-01
         Pair(Date(1704067200000), 19.4),    // 2024-01-01
-        Pair(Date(1735689600000), 23.05)    // 2025-01-01
+        Pair(Date(1735689600000), 19.0),    // 2025-01-01 (CORRECTED from 23.05)
+        // 2025 monthly positions for better accuracy
+        Pair(Date(1738368000000), 19.5),    // 2025-02-01
+        Pair(Date(1740787200000), 20.6),    // 2025-03-01
+        Pair(Date(1743465600000), 22.3),    // 2025-04-01
+        Pair(Date(1746057600000), 24.1),    // 2025-05-01
+        Pair(Date(1748736000000), 25.7),    // 2025-06-01
+        Pair(Date(1751328000000), 26.8),    // 2025-07-01
+        Pair(Date(1754006400000), 27.15),   // 2025-08-01 (peak, retrograde starts)
+        Pair(Date(1756684800000), 26.7),    // 2025-09-01 (retrograde)
+        Pair(Date(1759276800000), 25.6),    // 2025-10-01 (retrograde)
+        Pair(Date(1761955200000), 24.2),    // 2025-11-01 (retrograde)
+        Pair(Date(1764547200000), 23.1),    // 2025-12-01 (retrograde)
+        Pair(Date(1767225600000), 22.5)     // 2026-01-01
     )
 
     // Find the two reference points that bracket the target date
@@ -352,10 +366,40 @@ fun calculateChiron(date: Date): PlanetPosition {
     val signIndex = floor(longitude / 30).toInt() % 12
     val sign = SIGNS[signIndex]
 
-    // Chiron retrograde detection (approximate)
-    val calendar = Calendar.getInstance().apply { time = date }
-    val dayOfYear = calendar.get(Calendar.DAY_OF_YEAR)
-    val isRetrograde = dayOfYear in 170..330  // Roughly late June to late November
+    // Chiron retrograde detection - check if longitude is decreasing
+    // Calculate position 1 day ahead to determine direction of motion
+    val oneDayAhead = Date(date.time + (24 * 60 * 60 * 1000))
+
+    // Find bracketing points for tomorrow's date
+    var beforePointAhead = referencePoints.first()
+    var afterPointAhead = referencePoints.last()
+
+    for (i in 0 until referencePoints.size - 1) {
+        if (oneDayAhead >= referencePoints[i].first && oneDayAhead <= referencePoints[i + 1].first) {
+            beforePointAhead = referencePoints[i]
+            afterPointAhead = referencePoints[i + 1]
+            break
+        }
+    }
+
+    // Calculate tomorrow's longitude
+    val totalDaysAhead = (afterPointAhead.first.time - beforePointAhead.first.time) / (1000.0 * 60 * 60 * 24)
+    val daysSinceStartAhead = (oneDayAhead.time - beforePointAhead.first.time) / (1000.0 * 60 * 60 * 24)
+    val fractionAhead = daysSinceStartAhead / totalDaysAhead
+    var longitudeDiffAhead = afterPointAhead.second - beforePointAhead.second
+    if (longitudeDiffAhead > 180) longitudeDiffAhead -= 360
+    else if (longitudeDiffAhead < -180) longitudeDiffAhead += 360
+    var longitudeAhead = beforePointAhead.second + (longitudeDiffAhead * fractionAhead)
+    longitudeAhead = ((longitudeAhead % 360) + 360) % 360
+
+    // Retrograde if tomorrow's longitude is less than today's (accounting for 360° wraparound)
+    val isRetrograde = if (abs(longitudeAhead - longitude) > 180) {
+        // Wraparound case
+        longitudeAhead > longitude
+    } else {
+        // Normal case
+        longitudeAhead < longitude
+    }
 
     return PlanetPosition(
         name = "chiron",

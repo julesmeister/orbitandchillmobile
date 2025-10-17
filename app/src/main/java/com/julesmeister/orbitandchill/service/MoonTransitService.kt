@@ -146,17 +146,32 @@ object MoonTransitService {
         val illumination = illumination(Body.Moon, astroTime)
         val phaseAngle = illumination.phaseAngle
 
-        // Determine phase name based on phase angle
+        // Calculate Sun and Moon longitudes to determine if moon is waxing or waning
+        val moonVec = geoVector(Body.Moon, astroTime, Aberration.Corrected)
+        val sunVec = geoVector(Body.Sun, astroTime, Aberration.Corrected)
+        val moonEcliptic = equatorialToEcliptic(moonVec)
+        val sunEcliptic = equatorialToEcliptic(sunVec)
+
+        // Calculate elongation (angle between Sun and Moon as seen from Earth)
+        // Normalize to 0-360 range
+        var elongation = moonEcliptic.elon - sunEcliptic.elon
+        if (elongation < 0) elongation += 360.0
+        if (elongation >= 360) elongation -= 360.0
+
+        // Moon is waxing when elongation is 0-180° (New Moon to Full Moon)
+        // Moon is waning when elongation is 180-360° (Full Moon to New Moon)
+        val isWaxing = elongation < 180.0
+
+        // Determine phase name based on elongation
         val phaseName = when {
-            phaseAngle < 22.5 -> "New Moon"
-            phaseAngle < 67.5 -> "Waxing Crescent"
-            phaseAngle < 112.5 -> "First Quarter"
-            phaseAngle < 157.5 -> "Waxing Gibbous"
-            phaseAngle < 202.5 -> "Full Moon"
-            phaseAngle < 247.5 -> "Waning Gibbous"
-            phaseAngle < 292.5 -> "Last Quarter"
-            phaseAngle < 337.5 -> "Waning Crescent"
-            else -> "New Moon"
+            elongation < 22.5 || elongation >= 337.5 -> "New Moon"
+            elongation < 67.5 -> "Waxing Crescent"
+            elongation < 112.5 -> "First Quarter"
+            elongation < 157.5 -> "Waxing Gibbous"
+            elongation < 202.5 -> "Full Moon"
+            elongation < 247.5 -> "Waning Gibbous"
+            elongation < 292.5 -> "Last Quarter"
+            else -> "Waning Crescent"
         }
 
         return MoonPhase(

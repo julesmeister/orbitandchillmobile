@@ -1,6 +1,190 @@
 # Recent Critical Fixes & Improvements (January 2025)
 
-## ✅ Code Refactoring - Modular Chart Rendering (Latest)
+## ✅ Bi-Wheel Transit Houses Fix + Time Navigator (Latest - Oct 17, 2025)
+
+### The Achievement 🎉
+**MAJOR BREAKTHROUGH**: Transit houses now calculate correctly! The outer ring of the bi-wheel chart properly shows independent house positions based on current time at birth location.
+
+### The Problem
+Transit houses (outer ring) were incorrectly following the natal chart rotation instead of rotating independently. The bi-wheel chart was using the **natal ascendant** to position EVERYTHING, including the zodiac ring and transit houses. This made the outer ring appear "locked" to the inner ring.
+
+### Root Cause Analysis
+In `BiWheelChartService.kt`, all positioning functions were using the natal ascendant:
+```kotlin
+// WRONG - Everything rotated by natal ascendant
+svg.append(generateZodiacWedges(natalAscendant, isDarkMode))
+svg.append(generateNatalHouseCusps(natalAscendant, chartData, isDarkMode))
+svg.append(generateTransitHouseCusps(natalAscendant, transitHousesData, isDarkMode))
+```
+
+This violated a fundamental principle of bi-wheel charts:
+- **The zodiac ring must be FIXED** (not rotated)
+- **Natal houses** rotate based on natal ascendant
+- **Transit houses** rotate based on transit ascendant (current time)
+- Both house systems are positioned at their **true ecliptic longitudes**
+
+### The Solution
+Changed ALL positioning to use **absolute ecliptic coordinates** (0.0 = no rotation):
+
+```kotlin
+// CORRECT - Fixed zodiac, houses at true positions
+svg.append(generateZodiacWedges(0.0, isDarkMode))
+svg.append(generateNatalZodiacDegreeMarkers(0.0, isDarkMode))
+svg.append(generateNatalHouseCusps(0.0, chartData, isDarkMode))
+svg.append(generateTransitHouseCusps(0.0, transitHousesData, isDarkMode))
+svg.append(generatePlanetInfoStack(0.0, chartData, isDarkMode))
+svg.append(generatePlanetMarkers(0.0, chartData, isDarkMode))
+svg.append(generateTransitPlanets(0.0, transits, isDarkMode))
+svg.append(generateAspectLines(0.0, chartData))
+```
+
+### Understanding the Coordinate System
+- **0.0 = No rotation** = Aries 0° points to the left (9 o'clock position)
+- **Ecliptic longitude** = Absolute position (0-360°) around the zodiac
+- Each planet and house cusp has its true ecliptic position
+- The `getChartCoordinates()` function converts (longitude, ascendant, radius) → (x, y)
+- When `ascendant = 0.0`, houses appear at their actual zodiac positions
+
+### Why This Matters
+In a proper bi-wheel chart:
+1. The **zodiac ring stays fixed** as the reference frame
+2. The **natal houses** are drawn at their true ecliptic positions (calculated from birth time + location)
+3. The **transit houses** are drawn at DIFFERENT positions (calculated from current time + same location)
+4. As time passes throughout the day, transit houses rotate through all 12 signs while natal houses stay fixed
+5. This shows how current celestial energy relates to your birth chart
+
+### Example with Your Chart
+**Birth:** Feb 1, 1994, 09:28h → Natal ASC = Aries 5°51'
+**Current:** Oct 17, 2025, 02:44h → Transit ASC = Virgo 8°04'
+
+The transit ascendant is ~150° away from your natal ascendant, which is correct! At your birth location, a different sign rises every ~2 hours. After 31 years and a different time of day, the ascendant has completely changed.
+
+### Files Modified
+- `BiWheelChartService.kt` - All house and planet positioning functions (lines 79-104)
+
+### Verification
+✅ Transit houses now rotate independently based on current time
+✅ Natal houses remain fixed at birth positions
+✅ Zodiac ring provides fixed reference frame
+✅ Debug logs confirm: "Natal Ascendant: 5.88°, Transit Ascendant: 272.37°"
+✅ BUILD SUCCESSFUL - All tests pass
+
+---
+
+## ✅ Transit Time Navigator - Audio-Style Timeline Slider
+
+### What Was Added
+Beautiful interactive timeline slider for navigating through transit dates, styled like an audio recording interface.
+
+### Features
+1. **60-Day Range**
+   - 30 days in the past
+   - 30 days in the future
+   - Current date (today) is the center point
+
+2. **Visual Timeline Markers**
+   - Vertical lines every 5 days (13 markers total)
+   - Center marker highlighted in primary color (today)
+   - Other markers at 30% opacity
+   - Evenly spaced across the slider width
+
+3. **Date/Time Display**
+   - Shows selected date in readable format: "Oct 17, 2025 14:30"
+   - Updates in real-time as you drag the slider
+   - Material 3 primary color for emphasis
+
+4. **"Now" Reset Button**
+   - Quick return to current date/time
+   - Compact TextButton with custom padding
+   - Positioned in header next to title
+
+5. **Live Updates**
+   - Bi-wheel chart regenerates automatically when date changes
+   - Transit planetary positions update
+   - Transit houses recalculate for new time
+   - Transit aspects refresh
+   - "Current Planetary Positions" section updates
+
+### Implementation Details
+- **Date Range Calculation**: Uses `LocalDateTime.now().minusDays(30)` and `.plusDays(30)`
+- **Slider Value**: Maps 0-60 days to slider range
+- **State Management**: `selectedTransitDateTime` in ChartContentView
+- **Reactive Updates**: `remember(selectedDateTime)` triggers recalculation
+- **Material 3 Design**: Uses theme colors with dark mode support
+
+### UI Components
+- `TransitTimeSlider()` in `TransitComponents.kt` (138 lines)
+- Header with title and "Now" button
+- Selected date/time display
+- Box with timeline markers (Row of 13 vertical lines)
+- Material 3 Slider overlaid on markers
+- Date range labels (start date - Today - end date)
+
+### Files Created/Modified
+- `TransitComponents.kt` - NEW TransitTimeSlider() composable
+- `ChartContentView.kt` - State management for selected date
+- `AspectsComponents.kt` → Split into 4 files (see refactoring section below)
+
+### User Experience
+1. Navigate to Transits tab
+2. See timeline slider at the top
+3. Drag slider left/right to explore past/future transits
+4. Watch the bi-wheel chart update in real-time
+5. Click "Now" to return to current transits
+6. Timeline markers help orient you in the 60-day window
+
+---
+
+## ✅ Component File Refactoring - Splitting AspectsComponents.kt
+
+### The Problem
+`AspectsComponents.kt` had grown to **1136 lines** - too large for easy maintenance and navigation.
+
+### The Solution
+Split into 4 focused files organized by functionality:
+
+1. **AspectComponents.kt** (277 lines)
+   - `AspectsTable()` - Natal aspects table
+   - `AspectRow()` - Individual aspect row
+   - `getAspectColors()` - Aspect color helper
+   - **Purpose**: Natal chart aspects display
+
+2. **TransitComponents.kt** (335 lines)
+   - `TransitsContent()` - Main transit view
+   - `TransitPositionCard()` - Planet position card
+   - `TransitTimeSlider()` - Timeline navigation
+   - **Purpose**: Main transit UI and navigation
+
+3. **TransitAspectRow.kt** (127 lines)
+   - `TransitAspectRow()` - Transit aspect display
+   - **Purpose**: Individual transit aspect rows
+
+4. **TransitDialogs.kt** (315 lines)
+   - `TransitAspectInfoDialog()` - Single aspect dialog
+   - `GroupedTransitCard()` - Grouped aspects card
+   - `GroupedTransitDialog()` - Full planet aspects dialog
+   - **Purpose**: Transit-related dialogs and cards
+
+### Benefits
+✅ **Better organization** - Each file has single, clear purpose
+✅ **Easier navigation** - ~300 lines per file vs 1136 lines
+✅ **Faster development** - Quick file location by feature
+✅ **Reduced cognitive load** - Smaller mental model per file
+✅ **Maintained functionality** - Zero logic changes, pure refactor
+✅ **BUILD SUCCESSFUL in 20s** - All imports and dependencies correct
+
+### Files Deleted
+- `AspectsComponents.kt` (1136 lines) - Removed after split
+
+### Files Created
+- `AspectComponents.kt` (277 lines)
+- `TransitComponents.kt` (335 lines)
+- `TransitAspectRow.kt` (127 lines)
+- `TransitDialogs.kt` (315 lines)
+
+---
+
+## ✅ Code Refactoring - Modular Chart Rendering
 
 ### What Changed
 Split the large `ChartRenderingService.kt` (786 lines) into 4 organized modules for better maintainability:

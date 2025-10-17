@@ -30,9 +30,9 @@ val PLANET_SYMBOLS = mapOf(
 
 // Planet colors (natal chart)
 val PLANET_COLORS = mapOf(
-    "sun" to "#FFD700", "moon" to "#C0C0C0", "mercury" to "#FFA500",
+    "sun" to "#FF8C00", "moon" to "#C0C0C0", "mercury" to "#FFA500",
     "venus" to "#FF69B4", "mars" to "#FF4500", "jupiter" to "#9932CC",
-    "saturn" to "#8B4513", "uranus" to "#4169E1", "neptune" to "#00CED1",
+    "saturn" to "#8B4513", "uranus" to "#4169E1", "neptune" to "#4682B4",  // Changed from cyan to steel blue
     "pluto" to "#8B0000", "lilith" to "#800080", "chiron" to "#228B22",
     "northNode" to "#4682B4", "southNode" to "#708090", "partOfFortune" to "#DAA520",
     "vertex" to "#DC143C"
@@ -40,9 +40,9 @@ val PLANET_COLORS = mapOf(
 
 // Transit planet colors (brighter scheme)
 val TRANSIT_COLORS = mapOf(
-    "Sun" to "#FFEA00", "Moon" to "#E0E0E0", "Mercury" to "#FFB347",
+    "Sun" to "#FF8C00", "Moon" to "#E0E0E0", "Mercury" to "#FFB347",
     "Venus" to "#FF1493", "Mars" to "#FF0000", "Jupiter" to "#DA70D6",
-    "Saturn" to "#D2691E", "Uranus" to "#1E90FF", "Neptune" to "#00FFFF",
+    "Saturn" to "#D2691E", "Uranus" to "#1E90FF", "Neptune" to "#1E90FF",  // Changed from cyan to dodger blue
     "Pluto" to "#DC143C"
 )
 

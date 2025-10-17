@@ -1,11 +1,14 @@
 package com.julesmeister.orbitandchill.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.julesmeister.orbitandchill.data.AppDatabase
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
 import com.julesmeister.orbitandchill.service.generateNatalChartSVG
+import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -19,15 +22,47 @@ sealed class ChartUiState {
     data class Error(val message: String) : ChartUiState()
 }
 
-class ChartViewModel : ViewModel() {
+class ChartViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedPerson = MutableStateFlow<Person?>(null)
     val selectedPerson: StateFlow<Person?> = _selectedPerson
 
     private val _chartUiState = MutableStateFlow<ChartUiState>(ChartUiState.Empty)
     val chartUiState: StateFlow<ChartUiState> = _chartUiState
 
+    init {
+        // Auto-load last selected person on initialization
+        loadLastSelectedPerson()
+    }
+
+    /**
+     * Load the last selected person from SharedPreferences
+     */
+    private fun loadLastSelectedPerson() {
+        viewModelScope.launch {
+            try {
+                val lastPersonId = UserPreferences.getLastSelectedPersonId(getApplication())
+                if (lastPersonId != null) {
+                    // Fetch person from database
+                    val personDao = AppDatabase.getDatabase(getApplication()).personDao()
+                    val person = personDao.getPersonById(lastPersonId)
+                    if (person != null) {
+                        _selectedPerson.value = person
+                        calculateChart(person)
+                    }
+                }
+            } catch (e: Exception) {
+                // If loading fails, just start with empty state
+                println("Failed to load last selected person: ${e.message}")
+            }
+        }
+    }
+
     fun selectPerson(person: Person?) {
         _selectedPerson.value = person
+
+        // Save to SharedPreferences
+        UserPreferences.saveLastSelectedPersonId(getApplication(), person?.id)
+
         if (person != null) {
             calculateChart(person)
         } else {

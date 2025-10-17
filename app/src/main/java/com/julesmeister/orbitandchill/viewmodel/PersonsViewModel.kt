@@ -31,6 +31,12 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun updatePerson(person: Person) {
+        viewModelScope.launch {
+            repository.updatePerson(person)
+        }
+    }
+
     fun removePerson(person: Person) {
         viewModelScope.launch {
             repository.deletePerson(person)

@@ -15,63 +15,70 @@ import kotlin.math.*
 fun generateNatalChartSVG(
     chartData: NatalChartData,
     width: Int = 1200,
-    height: Int = 1200
+    height: Int = 1200,
+    isDarkMode: Boolean = false,
+    selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile")
 ): String {
     val ascendant = chartData.ascendant
+
+    // Dark mode colors
+    val lineColor = if (isDarkMode) "#ffffff" else "#e5e7eb"
+    val textColor = if (isDarkMode) "#e5e7eb" else "#374151"
+    val labelColor = if (isDarkMode) "#ff6b6b" else "#dc2626"
 
     val svg = StringBuilder()
     // Fixed viewBox, no width/height to allow full height usage
     svg.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 -600 1200 1200" preserveAspectRatio="xMidYMid meet">""")
 
     // Background circles
-    svg.append("""<circle cx="0" cy="0" r="525" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>""")
-    svg.append("""<circle cx="0" cy="0" r="420" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>""")
+    svg.append("""<circle cx="0" cy="0" r="525" fill="none" stroke="$lineColor" stroke-width="1.5"/>""")
+    svg.append("""<circle cx="0" cy="0" r="420" fill="none" stroke="$lineColor" stroke-width="1.5"/>""")
 
     // Angle labels (ASC, DSC, IC, MC) - positioned vertically/horizontally outside the chart
     // ASC (1st house cusp) - left side, vertical
     val ascSign = (ascendant / 30).toInt()
     val ascDegree = (ascendant % 30).toInt()
     val ascSignName = if (ascSign < 12) SIGN_NAMES[ascSign] else "?"
-    svg.append("""<text x="-570" y="0" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="bold" transform="rotate(-90, -570, 0)">ASC: ${ascDegree}° ${ascSignName} (${String.format("%.2f", ascendant)}°)</text>""")
+    svg.append("""<text x="-570" y="0" text-anchor="middle" font-size="14" fill="$labelColor" font-weight="bold" transform="rotate(-90, -570, 0)">ASC: ${ascDegree}° ${ascSignName} (${String.format("%.2f", ascendant)}°)</text>""")
 
     // DSC (7th house cusp) - right side, vertical
     val dsc = chartData.houses[6].cusp
     val dscSign = (dsc / 30).toInt()
     val dscDegree = (dsc % 30).toInt()
     val dscSignName = if (dscSign < 12) SIGN_NAMES[dscSign] else "?"
-    svg.append("""<text x="570" y="0" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="bold" transform="rotate(90, 570, 0)">DSC: ${dscDegree}° ${dscSignName} (${String.format("%.2f", dsc)}°)</text>""")
+    svg.append("""<text x="570" y="0" text-anchor="middle" font-size="14" fill="$labelColor" font-weight="bold" transform="rotate(90, 570, 0)">DSC: ${dscDegree}° ${dscSignName} (${String.format("%.2f", dsc)}°)</text>""")
 
     // MC (10th house cusp) - top, horizontal
     val mc = chartData.houses[9].cusp
     val mcSign = (mc / 30).toInt()
     val mcDegree = (mc % 30).toInt()
     val mcSignName = if (mcSign < 12) SIGN_NAMES[mcSign] else "?"
-    svg.append("""<text x="0" y="-570" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="bold">MC: ${mcDegree}° ${mcSignName} (${String.format("%.2f", mc)}°)</text>""")
+    svg.append("""<text x="0" y="-570" text-anchor="middle" font-size="14" fill="$labelColor" font-weight="bold">MC: ${mcDegree}° ${mcSignName} (${String.format("%.2f", mc)}°)</text>""")
 
     // IC (4th house cusp) - bottom, horizontal
     val ic = chartData.houses[3].cusp
     val icSign = (ic / 30).toInt()
     val icDegree = (ic % 30).toInt()
     val icSignName = if (icSign < 12) SIGN_NAMES[icSign] else "?"
-    svg.append("""<text x="0" y="570" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="bold">IC: ${icDegree}° ${icSignName} (${String.format("%.2f", ic)}°)</text>""")
+    svg.append("""<text x="0" y="570" text-anchor="middle" font-size="14" fill="$labelColor" font-weight="bold">IC: ${icDegree}° ${icSignName} (${String.format("%.2f", ic)}°)</text>""")
 
     // Degree markers (positioned relative to Ascendant)
-    svg.append(generateDegreeMarkers(ascendant))
+    svg.append(generateDegreeMarkers(ascendant, isDarkMode))
 
     // Zodiac wedges with custom SVG symbols
-    svg.append(generateZodiacWedges(ascendant))
+    svg.append(generateZodiacWedges(ascendant, isDarkMode))
 
     // House cusp lines and wedges
-    svg.append(generateHouseWedges(ascendant, chartData))
+    svg.append(generateHouseWedges(ascendant, chartData, isDarkMode))
 
     // Planet info stack (degrees, signs, minutes, retrograde)
-    svg.append(generatePlanetInfoStack(ascendant, chartData))
+    svg.append(generatePlanetInfoStack(ascendant, chartData, isDarkMode))
 
     // Planet markers with dashed circles
-    svg.append(generatePlanetMarkers(ascendant, chartData))
+    svg.append(generatePlanetMarkers(ascendant, chartData, isDarkMode))
 
     // Aspect lines
-    svg.append(generateAspectLines(ascendant, chartData))
+    svg.append(generateAspectLines(ascendant, chartData, selectedAspects))
 
     svg.append("</svg>")
     return svg.toString()
@@ -80,7 +87,7 @@ fun generateNatalChartSVG(
 /**
  * Generate degree markers (decorative tick marks) - positioned relative to Ascendant
  */
-private fun generateDegreeMarkers(ascendant: Double): String {
+private fun generateDegreeMarkers(ascendant: Double, isDarkMode: Boolean = false): String {
     val svg = StringBuilder()
     svg.append("""<g class="degree-markers">""")
 
@@ -92,7 +99,11 @@ private fun generateDegreeMarkers(ascendant: Double): String {
         val signIndex = (eclipticLongitude / 30).toInt() % 12
 
         val baseColor = ZODIAC_COLORS[signIndex]
-        val darkerColor = darkenColor(baseColor, 0.3)
+        val darkerColor = if (isDarkMode) {
+            baseColor  // Use base color in dark mode for better visibility
+        } else {
+            darkenColor(baseColor, 0.3)
+        }
 
         // Position degree markers using the same coordinate system as zodiac wedges
         val innerR = if (i % 3 == 0) 510.0 else 518.0
@@ -112,12 +123,15 @@ private fun generateDegreeMarkers(ascendant: Double): String {
 /**
  * Generate zodiac sign wedges with custom SVG symbols
  */
-fun generateZodiacWedges(ascendant: Double): String {
+fun generateZodiacWedges(ascendant: Double, isDarkMode: Boolean = false): String {
     val svg = StringBuilder()
     svg.append("""<g class="zodiac-ring">""")
 
     val innerRadius = 420.0
     val outerRadius = 525.0
+
+    val strokeColor = if (isDarkMode) "#ffffff" else "#19181a"
+    val opacity = if (isDarkMode) "0.4" else "0.6"
 
     println("=== ZODIAC WEDGE DEBUG ===")
     println("Ascendant: $ascendant")
@@ -146,13 +160,13 @@ fun generateZodiacWedges(ascendant: Double): String {
 
         val color = ZODIAC_COLORS[index]
 
-        svg.append("""<path d="$pathData" fill="$color" opacity="0.6" stroke="#19181a" stroke-width="2"/>""")
+        svg.append("""<path d="$pathData" fill="$color" opacity="$opacity" stroke="$strokeColor" stroke-width="2"/>""")
 
         // Add custom zodiac symbol
         val textRadius = (innerRadius + outerRadius) / 2
         val textPos = getChartCoordinates(signStartLongitude + 15, ascendant, textRadius)
 
-        svg.append(renderZodiacSymbol(index, textPos.first, textPos.second))
+        svg.append(renderZodiacSymbol(index, textPos.first, textPos.second, 1.0, isDarkMode))
     }
 
     svg.append("</g>")
@@ -162,7 +176,7 @@ fun generateZodiacWedges(ascendant: Double): String {
 /**
  * Generate house wedges and cusp lines
  */
-private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData): String {
+private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData, isDarkMode: Boolean = false): String {
     val svg = StringBuilder()
     svg.append("""<g class="house-cusp-lines">""")
 
@@ -170,6 +184,12 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData): S
     val outerRadius = 200.0
     val lineInnerR = 200.0
     val lineOuterR = 420.0
+
+    // Dark mode colors
+    val houseStrokeColor = if (isDarkMode) "#ffffff" else "#19181a"
+    val houseTextColor = if (isDarkMode) "#1f2937" else "#374151"
+    val cuspStrokeAngular = if (isDarkMode) "#d1d5db" else "#374151"
+    val cuspStrokeNormal = if (isDarkMode) "#9ca3af" else "#94a3b8"
 
     for (i in 0 until 12) {
         val house = chartData.houses[i]
@@ -204,7 +224,7 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData): S
 
         val color = HOUSE_COLORS[i]
 
-        svg.append("""<path d="$pathData" fill="$color" opacity="0.5" stroke="#19181a" stroke-width="2"/>""")
+        svg.append("""<path d="$pathData" fill="$color" opacity="0.5" stroke="$houseStrokeColor" stroke-width="2"/>""")
 
         val midAngle = (currentHouseCusp + endAngle) / 2
         val textRadius = (innerRadius + outerRadius) / 2
@@ -212,7 +232,7 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData): S
 
         svg.append("""
             <text x="${textPos.first}" y="${textPos.second}" text-anchor="middle" dominant-baseline="middle"
-                  font-size="24" fill="#374151" font-weight="400" font-family="Arial">
+                  font-size="24" fill="$houseTextColor" font-weight="400" font-family="Arial">
                 ${house.number}
             </text>
         """.trimIndent())
@@ -223,7 +243,7 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData): S
         val isAngularHouse = listOf(1, 4, 7, 10).contains(house.number)
         val strokeWidth = if (isAngularHouse) "3" else "1.5"
         val opacity = if (isAngularHouse) "0.9" else "0.6"
-        val strokeColor = if (isAngularHouse) "#374151" else "#94a3b8"
+        val strokeColor = if (isAngularHouse) cuspStrokeAngular else cuspStrokeNormal
 
         svg.append("""<line x1="${lineInner.first}" y1="${lineInner.second}" x2="${lineOuter.first}" y2="${lineOuter.second}" stroke="$strokeColor" stroke-width="$strokeWidth" opacity="$opacity"/>""")
     }
@@ -235,9 +255,14 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData): S
 /**
  * Generate planet info stack (degrees, zodiac symbols, minutes, retrograde indicators)
  */
-fun generatePlanetInfoStack(ascendant: Double, chartData: NatalChartData): String {
+fun generatePlanetInfoStack(ascendant: Double, chartData: NatalChartData, isDarkMode: Boolean = false): String {
     val svg = StringBuilder()
     svg.append("""<g class="planet-info-stack">""")
+
+    // Dark mode colors
+    val degreesColor = if (isDarkMode) "#e5e7eb" else "#374151"
+    val minutesColor = if (isDarkMode) "#9ca3af" else "#64748b"
+    val retrogradeColor = if (isDarkMode) "#ff6b6b" else "#dc2626"
 
     // Use ORIGINAL planet positions to align with planet markers
     chartData.planets.forEach { planet ->
@@ -259,7 +284,7 @@ fun generatePlanetInfoStack(ascendant: Double, chartData: NatalChartData): Strin
         // Degrees text
         svg.append("""
             <text x="${degreesPos.first}" y="${degreesPos.second}" text-anchor="middle" dominant-baseline="middle"
-                  font-size="14" fill="#374151" font-weight="600" font-family="Arial">
+                  font-size="14" fill="$degreesColor" font-weight="600" font-family="Arial">
                 ${degreeInSign}°
             </text>
         """.trimIndent())
@@ -268,14 +293,14 @@ fun generatePlanetInfoStack(ascendant: Double, chartData: NatalChartData): Strin
         val symbolScale = 0.8
         svg.append("""
             <g transform="translate(${signPos.first}, ${signPos.second})">
-                ${renderZodiacSymbol(signIndex, 0.0, 0.0, symbolScale)}
+                ${renderZodiacSymbol(signIndex, 0.0, 0.0, symbolScale, isDarkMode)}
             </g>
         """.trimIndent())
 
         // Minutes text
         svg.append("""
             <text x="${minutesPos.first}" y="${minutesPos.second}" text-anchor="middle" dominant-baseline="middle"
-                  font-size="12" fill="#64748b" font-family="Arial">
+                  font-size="12" fill="$minutesColor" font-family="Arial">
                 ${minuteInSign}'
             </text>
         """.trimIndent())
@@ -284,7 +309,7 @@ fun generatePlanetInfoStack(ascendant: Double, chartData: NatalChartData): Strin
         if (planet.retrograde) {
             svg.append("""
                 <text x="${retrogradePos.first}" y="${retrogradePos.second}" text-anchor="middle" dominant-baseline="middle"
-                      font-size="14" fill="#dc2626" font-weight="bold" font-family="Arial">
+                      font-size="14" fill="$retrogradeColor" font-weight="bold" font-family="Arial">
                     ℞
                 </text>
             """.trimIndent())
@@ -298,12 +323,15 @@ fun generatePlanetInfoStack(ascendant: Double, chartData: NatalChartData): Strin
 /**
  * Generate planet markers with dashed circles
  */
-fun generatePlanetMarkers(ascendant: Double, chartData: NatalChartData): String {
+fun generatePlanetMarkers(ascendant: Double, chartData: NatalChartData, isDarkMode: Boolean = false): String {
     val svg = StringBuilder()
     svg.append("""<g class="planets-ring">""")
 
     val planetRadius = 380.0
     val circleRadius = 20.0
+
+    // Dark mode colors
+    val retrogradeColor = if (isDarkMode) "#ff6b6b" else "#FF0000"
 
     // Use ORIGINAL planet positions for visual placement (not adjusted)
     chartData.planets.forEach { planet ->
@@ -331,7 +359,7 @@ fun generatePlanetMarkers(ascendant: Double, chartData: NatalChartData): String 
         if (planet.retrograde) {
             svg.append("""
                 <text x="${pos.first + 14}" y="${pos.second - 12}" text-anchor="middle" dominant-baseline="middle"
-                      font-size="10" fill="#FF0000" font-weight="bold">R</text>
+                      font-size="10" fill="$retrogradeColor" font-weight="bold">R</text>
             """.trimIndent())
         }
 
@@ -345,7 +373,11 @@ fun generatePlanetMarkers(ascendant: Double, chartData: NatalChartData): String 
 /**
  * Generate aspect lines INSIDE the inner circle at r=150 (hiding celestial point aspects)
  */
-fun generateAspectLines(ascendant: Double, chartData: NatalChartData): String {
+fun generateAspectLines(
+    ascendant: Double,
+    chartData: NatalChartData,
+    selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile")
+): String {
     val svg = StringBuilder()
     svg.append("""<g class="aspect-lines">""")
 
@@ -353,8 +385,11 @@ fun generateAspectLines(ascendant: Double, chartData: NatalChartData): String {
     val mainPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
 
     // Filter aspects to only include main planet-to-planet aspects (hide celestial point aspects)
+    // AND filter by selected aspect types
     val filteredAspects = chartData.aspects.filter { aspect ->
-        mainPlanets.contains(aspect.planet1) && mainPlanets.contains(aspect.planet2)
+        mainPlanets.contains(aspect.planet1) &&
+        mainPlanets.contains(aspect.planet2) &&
+        selectedAspects.contains(aspect.aspect.lowercase())
     }
 
     // Aspect lines are drawn at r=150 (INSIDE the inner circle)

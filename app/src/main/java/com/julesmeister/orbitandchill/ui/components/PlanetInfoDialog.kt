@@ -284,3 +284,186 @@ fun PlanetInfoDialog(
         }
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TransitPlanetInfoDialog(
+    transit: com.julesmeister.orbitandchill.data.Transit,
+    onDismiss: () -> Unit
+) {
+    val planetInfo = getPlanetInfo(transit.planetName)
+
+    // Get planet-specific colors
+    val planetColors = getPlanetGradientColors(transit.planetName)
+
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 500.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Cosmic header section with gradient
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                ) {
+                    // Gradient background - planet-specific colors
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = planetColors
+                                )
+                            )
+                    )
+
+                    // Large planet symbol
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .offset(y = (-10).dp)
+                    ) {
+                        // Glow effect
+                        Box(
+                            modifier = Modifier
+                                .size(90.dp)
+                                .background(
+                                    Color.White.copy(alpha = 0.1f),
+                                    CircleShape
+                                )
+                        )
+                        Text(
+                            text = planetInfo.symbol,
+                            style = MaterialTheme.typography.displayLarge,
+                            fontSize = 64.sp,
+                            color = Color.White,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+
+                    // Planet name and position overlay at bottom
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        planetColors.last().copy(alpha = 0.9f)
+                                    )
+                                )
+                            )
+                            .padding(16.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Transit ${planetInfo.displayName}",
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "${transit.sign} ${transit.degree.toInt()}°",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Color.White.copy(alpha = 0.9f)
+                            )
+                            if (transit.retrograde) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color(0xFFFF6B6B).copy(alpha = 0.3f)
+                                ) {
+                                    Text(
+                                        text = "℞ Retrograde",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Content section
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Description
+                    Text(
+                        text = "Current transit position of ${planetInfo.displayName}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFF2d3436),
+                        lineHeight = 22.sp
+                    )
+
+                    HorizontalDivider(
+                        color = Color(0xFFe0e0e0),
+                        thickness = 1.dp,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+
+                    // Transit interpretation
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "${planetInfo.displayName} transiting ${transit.sign}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = planetColors[1]
+                        )
+                        val signInterpretation = SignInterpretationService.getInterpretation(transit.planetName, transit.sign)
+                        Text(
+                            text = signInterpretation,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFF2d3436),
+                            lineHeight = 22.sp
+                        )
+                    }
+                }
+
+                // Close button
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = planetColors.last(),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 0.dp,
+                        pressedElevation = 2.dp
+                    )
+                ) {
+                    Text(
+                        "Close",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}

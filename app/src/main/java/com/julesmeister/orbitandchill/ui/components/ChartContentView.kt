@@ -3,8 +3,10 @@ package com.julesmeister.orbitandchill.ui.components
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,15 +27,30 @@ fun ChartContentView(
     val selectedPlanet = chartData?.planets?.find { it.name == selectedPlanetName }
     var selectedTabIndex by remember { mutableStateOf(0) }
 
-    // Generate bi-wheel chart when transits tab is selected
-    val displayedChartSvg = remember(selectedTabIndex, chartData) {
-        if (selectedTabIndex == 1 && chartData != null) {
-            // Get current transits
-            val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits()
-            // Generate bi-wheel chart
-            com.julesmeister.orbitandchill.service.generateBiWheelChartSVG(chartData, currentTransits)
+    // Transit grouped aspects selection state
+    var selectedGroupedTransit by remember { mutableStateOf<com.julesmeister.orbitandchill.data.GroupedTransitAspects?>(null) }
+
+    // Transit time slider state - default to current time
+    var selectedTransitDateTime by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+
+    // Aspect filter state - all aspects enabled by default
+    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // Detect dark mode
+    val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
+
+    // Generate charts with dark mode support
+    val displayedChartSvg = remember(selectedTabIndex, chartData, isDarkMode, selectedTransitDateTime, selectedAspects) {
+        if (selectedTabIndex == 2 && chartData != null) {
+            // Get transits for selected date/time
+            val transitsForSelectedTime = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
+            // Generate bi-wheel chart with dark mode support, selected transit time, and aspect filter
+            com.julesmeister.orbitandchill.service.generateBiWheelChartSVG(chartData, person, transitsForSelectedTime, selectedTransitDateTime, isDarkMode = isDarkMode, selectedAspects = selectedAspects)
+        } else if (chartData != null) {
+            // Regenerate natal chart with dark mode support and aspect filter
+            com.julesmeister.orbitandchill.service.generateNatalChartSVG(chartData, isDarkMode = isDarkMode, selectedAspects = selectedAspects)
         } else {
-            // Use natal chart
+            // Fallback to original chart SVG
             chartSvg
         }
     }
@@ -46,6 +63,14 @@ fun ChartContentView(
     ) {
         // Use the ChartHeader component
         ChartHeader(person = person, chartData = chartData)
+
+        // Aspect filter buttons - show on all tabs when chartData is available
+        if (chartData != null) {
+            AspectFilterButtons(
+                selectedAspects = selectedAspects,
+                onAspectsChanged = { selectedAspects = it }
+            )
+        }
 
         // Chart visualization using WebView with transparent background
         AndroidView(
@@ -70,6 +95,25 @@ fun ChartContentView(
                         @JavascriptInterface
                         fun onPlanetClick(planetName: String) {
                             selectedPlanetName = planetName
+                        }
+
+                        @JavascriptInterface
+                        fun onTransitPlanetClick(planetName: String, sign: String, degree: Double, retrograde: Boolean) {
+                            // Calculate the grouped transit for this planet
+                            if (chartData != null) {
+                                val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
+                                val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
+                                    currentTransits,
+                                    chartData.planets
+                                )
+                                val groupedAspects = com.julesmeister.orbitandchill.service.TransitService.groupTransitAspects(
+                                    currentTransits,
+                                    transitAspects
+                                )
+
+                                // Find the grouped transit for the clicked planet
+                                selectedGroupedTransit = groupedAspects.find { it.transitingPlanet == planetName }
+                            }
                         }
                     }, "Android")
                 }
@@ -108,7 +152,7 @@ fun ChartContentView(
             }
         )
 
-        // Split button style tabs for Aspects and Transits
+        // Split button style tabs for Qualities, Aspects and Transits
         if (chartData != null) {
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -120,7 +164,7 @@ fun ChartContentView(
                     .height(48.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                // Aspects tab
+                // Qualities tab
                 Surface(
                     onClick = { selectedTabIndex = 0 },
                     modifier = Modifier
@@ -143,7 +187,7 @@ fun ChartContentView(
                         contentAlignment = androidx.compose.ui.Alignment.Center
                     ) {
                         Text(
-                            text = "Aspects",
+                            text = "Qualities",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                             color = if (selectedTabIndex == 0)
@@ -154,7 +198,7 @@ fun ChartContentView(
                     }
                 }
 
-                // Transits tab
+                // Aspects tab
                 Surface(
                     onClick = { selectedTabIndex = 1 },
                     modifier = Modifier
@@ -163,8 +207,8 @@ fun ChartContentView(
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(
                         topStart = 4.dp,
                         bottomStart = 4.dp,
-                        topEnd = 16.dp,
-                        bottomEnd = 16.dp
+                        topEnd = 4.dp,
+                        bottomEnd = 4.dp
                     ),
                     color = if (selectedTabIndex == 1)
                         MaterialTheme.colorScheme.primaryContainer
@@ -177,10 +221,44 @@ fun ChartContentView(
                         contentAlignment = androidx.compose.ui.Alignment.Center
                     ) {
                         Text(
-                            text = "Transits",
+                            text = "Aspects",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                             color = if (selectedTabIndex == 1)
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            else
+                                MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                // Transits tab
+                Surface(
+                    onClick = { selectedTabIndex = 2 },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                        topStart = 4.dp,
+                        bottomStart = 4.dp,
+                        topEnd = 16.dp,
+                        bottomEnd = 16.dp
+                    ),
+                    color = if (selectedTabIndex == 2)
+                        MaterialTheme.colorScheme.primaryContainer
+                    else
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = if (selectedTabIndex == 2) 3.dp else 1.dp
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) {
+                        Text(
+                            text = "Transits",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            color = if (selectedTabIndex == 2)
                                 MaterialTheme.colorScheme.onPrimaryContainer
                             else
                                 MaterialTheme.colorScheme.onSurface
@@ -191,17 +269,88 @@ fun ChartContentView(
 
             // Tab content
             when (selectedTabIndex) {
-                0 -> AspectsTable(chartData = chartData)
-                1 -> TransitsContent(person = person, chartData = chartData)
+                0 -> QualitiesTable(chartData = chartData)
+                1 -> AspectsTable(chartData = chartData)
+                2 -> TransitsContent(
+                    person = person,
+                    chartData = chartData,
+                    selectedDateTime = selectedTransitDateTime,
+                    onDateTimeChange = { selectedTransitDateTime = it }
+                )
             }
         }
     }
 
-    // Planet info dialog
+    // Natal planet info dialog
     if (selectedPlanet != null) {
         PlanetInfoDialog(
             planet = selectedPlanet,
             onDismiss = { selectedPlanetName = null }
         )
+    }
+
+    // Grouped transit dialog
+    selectedGroupedTransit?.let { groupedTransit ->
+        GroupedTransitDialog(
+            groupedTransit = groupedTransit,
+            onDismiss = { selectedGroupedTransit = null }
+        )
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun AspectFilterButtons(
+    selectedAspects: Set<String>,
+    onAspectsChanged: (Set<String>) -> Unit
+) {
+    val aspectData = listOf(
+        "conjunction" to androidx.compose.ui.graphics.Color(0xFFFFD700),  // Gold
+        "opposition" to androidx.compose.ui.graphics.Color(0xFFFF6B6B),   // Red
+        "trine" to androidx.compose.ui.graphics.Color(0xFF4ECDC4),        // Teal
+        "square" to androidx.compose.ui.graphics.Color(0xFFFF8C00),       // Orange
+        "sextile" to androidx.compose.ui.graphics.Color(0xFF9B59B6)       // Purple
+    )
+
+    androidx.compose.foundation.layout.FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        aspectData.forEach { (aspectName, aspectColor) ->
+            FilterChip(
+                selected = aspectName in selectedAspects,
+                onClick = {
+                    val newSelection = if (aspectName in selectedAspects) {
+                        selectedAspects - aspectName
+                    } else {
+                        selectedAspects + aspectName
+                    }
+                    onAspectsChanged(newSelection)
+                },
+                label = {
+                    Text(
+                        text = aspectName.replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                leadingIcon = {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(
+                                color = aspectColor,
+                                shape = CircleShape
+                            )
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = aspectColor.copy(alpha = 0.3f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
+        }
     }
 }

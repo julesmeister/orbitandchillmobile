@@ -16,7 +16,8 @@ import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChartScreen(
-    onNavigateToPersons: () -> Unit
+    onNavigateToPersons: () -> Unit,
+    preselectedPersonId: String? = null
 ) {
     val context = LocalContext.current
 
@@ -30,13 +31,30 @@ fun ChartScreen(
         }
     )
 
-    val chartViewModel: ChartViewModel = viewModel()
+    val chartViewModel: ChartViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return ChartViewModel(context.applicationContext as android.app.Application) as T
+            }
+        }
+    )
 
     val persons by personsViewModel.persons.collectAsState()
     val selectedPerson by chartViewModel.selectedPerson.collectAsState()
     val chartUiState by chartViewModel.chartUiState.collectAsState()
 
     var expanded by remember { mutableStateOf(false) }
+
+    // Handle preselected person from navigation
+    LaunchedEffect(preselectedPersonId, persons) {
+        if (preselectedPersonId != null && persons.isNotEmpty()) {
+            val person = persons.find { it.id == preselectedPersonId }
+            if (person != null && selectedPerson?.id != preselectedPersonId) {
+                chartViewModel.selectPerson(person)
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
