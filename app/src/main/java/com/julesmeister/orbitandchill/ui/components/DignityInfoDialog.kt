@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -20,45 +19,44 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.DignityInterpretationService
+import com.julesmeister.orbitandchill.service.DignityInterpretations
 import com.julesmeister.orbitandchill.service.SignInterpretationService
+import com.julesmeister.orbitandchill.service.CelestialPointSignInterpretationService
+import com.julesmeister.orbitandchill.service.HouseRulershipService
 import com.julesmeister.orbitandchill.service.DignityType
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import com.julesmeister.orbitandchill.ui.components.dignity.getQualityTraits
+import com.julesmeister.orbitandchill.service.DignityInterpretation
+import com.julesmeister.orbitandchill.ui.components.dignity.*
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Dignity Info Dialog - Modular version
+ * Shows detailed information about a planet's dignity, sign placement, and house rulerships
+ * Now split into smaller components for better maintainability
+ */
 @Composable
 fun DignityInfoDialog(
     planet: PlanetPosition,
     dignity: DignityType?,
+    houses: List<HousePosition> = emptyList(),
     onDismiss: () -> Unit
 ) {
-    // Get structured interpretation - show even if no dignity for planet info
+    // Get data
+    val rulesHouses = HouseRulershipService.getHousesRuled(planet.name, houses)
     val interpretation = if (dignity != null) {
-        DignityInterpretationService.getStructuredInterpretation(
-            planet.name.lowercase(),
-            planet.sign.lowercase()
-        )
+        DignityInterpretations.getInterpretation(planet.name.lowercase(), dignity)
     } else null
-
-    // Get personality traits
     val traits = getQualityTraits(planet.name, planet.sign, dignity)
 
-    // Animation state for dialog
+    // Animation state
     var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
 
-    LaunchedEffect(Unit) {
-        visible = true
-    }
-
-    // Handle dismissal with animation
     fun dismissWithAnimation() {
         visible = false
     }
 
-    // Wait for animation to complete before actually dismissing
     LaunchedEffect(visible) {
         if (!visible) {
             kotlinx.coroutines.delay(300)
@@ -123,7 +121,7 @@ fun DignityInfoDialog(
                                     }.copy(alpha = 0.85f)
                                 )
                             ),
-                            shape = RoundedCornerShape(32.dp)
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(32.dp)
                         )
                         .padding(24.dp)
                 ) {
@@ -175,383 +173,187 @@ fun DignityInfoDialog(
                 }
 
                 // Scrollable content with bubbles
-                if (interpretation != null) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Overview bubble
-                        AnimatedBubble(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFFF8F9FA),
-                            delay = 100,
-                            straightEdgeOnLeft = false,
-                            dialogVisible = visible
-                        ) {
-                            Text(
-                                text = interpretation.overview,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFF1a1a1a),
-                                lineHeight = 24.sp
-                            )
-                        }
-
-                        // For strong dignities (Domicile, Exaltation)
-                        if (dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION) {
-                            // Strengths bubble
-                            if (interpretation.strengths.isNotEmpty()) {
-                                AnimatedBubble(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = Color(0xFFD4F4DD),
-                                    delay = 200,
-                                    straightEdgeOnLeft = true,
-                                    dialogVisible = visible
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text(
-                                            text = "✨ Natural Strengths",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF0A5D2E)
-                                        )
-                                        interpretation.strengths.forEach { strength ->
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Text(
-                                                    text = "•",
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = Color(0xFF0A5D2E),
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Text(
-                                                    text = strength,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = Color(0xFF0F4C2A),
-                                                    modifier = Modifier.weight(1f),
-                                                    lineHeight = 22.sp
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            // How to use bubble
-                            interpretation.howToUse?.let { howToUse ->
-                                AnimatedBubble(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = Color(0xFFDBEAFE),
-                                    delay = 300,
-                                    straightEdgeOnLeft = false,
-                                    dialogVisible = visible
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text(
-                                            text = "🎯 How to Use This Advantage",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1E3A8A)
-                                        )
-                                        Text(
-                                            text = howToUse,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = Color(0xFF1E3A8A),
-                                            lineHeight = 22.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        // For weak dignities (Detriment, Fall)
-                        else {
-                            // Challenges bubble
-                            interpretation.challenges?.let { challenges ->
-                                if (challenges.isNotEmpty()) {
-                                    AnimatedBubble(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        color = Color(0xFFFFE4D6),
-                                        delay = 200,
-                                        straightEdgeOnLeft = true,
-                                        dialogVisible = visible
-                                    ) {
-                                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Text(
-                                                text = "⚡ Common Challenges",
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF92400E)
-                                            )
-                                            challenges.forEach { challenge ->
-                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                    Text(
-                                                        text = "•",
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        color = Color(0xFF92400E),
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                    Text(
-                                                        text = challenge,
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        color = Color(0xFF7C2D12),
-                                                        modifier = Modifier.weight(1f),
-                                                        lineHeight = 22.sp
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            // How to work around bubble
-                            interpretation.howToWorkAround?.let { howToWorkAround ->
-                                AnimatedBubble(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = Color(0xFFE9D5FF),
-                                    delay = 300,
-                                    straightEdgeOnLeft = false,
-                                    dialogVisible = visible
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text(
-                                            text = "🔮 How to Work With This Placement",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF581C87)
-                                        )
-                                        Text(
-                                            text = howToWorkAround,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = Color(0xFF6B21A8),
-                                            lineHeight = 22.sp
-                                        )
-                                    }
-                                }
-                            }
-
-                            // Potential strengths bubble
-                            if (interpretation.strengths.isNotEmpty()) {
-                                AnimatedBubble(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = Color(0xFFCCFBF1),
-                                    delay = 400,
-                                    straightEdgeOnLeft = true,
-                                    dialogVisible = visible
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text(
-                                            text = "💎 Potential Strengths Through Conscious Work",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF134E4A)
-                                        )
-                                        interpretation.strengths.forEach { strength ->
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Text(
-                                                    text = "•",
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = Color(0xFF134E4A),
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Text(
-                                                    text = strength,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = Color(0xFF115E59),
-                                                    modifier = Modifier.weight(1f),
-                                                    lineHeight = 22.sp
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Examples bubble
-                        interpretation.examples?.let { examples ->
-                            if (examples.isNotEmpty()) {
-                                AnimatedBubble(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = Color(0xFFFEF3C7),
-                                    delay = if (dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION) 400 else 500,
-                                    straightEdgeOnLeft = false,
-                                    dialogVisible = visible
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text(
-                                            text = if (dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION)
-                                                "📋 Practical Examples"
-                                            else
-                                                "📋 Real-World Examples",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF78350F)
-                                        )
-                                        examples.forEach { example ->
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Text(
-                                                    text = "•",
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = Color(0xFF78350F),
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Text(
-                                                    text = example,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = Color(0xFF92400E),
-                                                    modifier = Modifier.weight(1f),
-                                                    lineHeight = 22.sp
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Personality traits bubble (at the bottom)
-                        if (traits.isNotEmpty()) {
-                            AnimatedBubble(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Color(0xFFE8F5E9),
-                                delay = if (dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION) 500 else 600,
-                                straightEdgeOnLeft = true,
-                                dialogVisible = visible
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text(
-                                        text = "💫 Personality Traits",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1B5E20)
-                                    )
-                                    FlowRow(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        traits.forEach { trait ->
-                                            Surface(
-                                                shape = RoundedCornerShape(16.dp),
-                                                color = when (dignity) {
-                                                    DignityType.DOMICILE -> Color(0xFF15803D).copy(alpha = 0.2f)
-                                                    DignityType.EXALTATION -> Color(0xFF1E40AF).copy(alpha = 0.2f)
-                                                    DignityType.DETRIMENT -> Color(0xFFB45309).copy(alpha = 0.2f)
-                                                    DignityType.FALL -> Color(0xFF991B1B).copy(alpha = 0.2f)
-                                                    null -> Color(0xFF6B21A8).copy(alpha = 0.2f)
-                                                },
-                                                tonalElevation = 2.dp
-                                            ) {
-                                                Text(
-                                                    text = trait,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Medium,
-                                                    color = Color(0xFF1B5E20),
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Bottom spacing
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-                } else {
-                    // Show planet-sign interpretation when no dignity
-                    val signInterpretation = SignInterpretationService.getInterpretation(
-                        planet.name.lowercase(),
-                        planet.sign.lowercase()
-                    )
-
-                    // Check if interpretation is available
-                    val hasInterpretation = !signInterpretation.startsWith("Interpretation not available")
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Main interpretation bubble
-                        AnimatedBubble(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = if (hasInterpretation) Color(0xFFF8F9FA) else Color(0xFFFEF3C7),
-                            delay = 100,
-                            straightEdgeOnLeft = false,
-                            dialogVisible = visible
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(
-                                    text = "${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (hasInterpretation) Color(0xFF6B21A8) else Color(0xFF78350F)
-                                )
-                                Text(
-                                    text = if (hasInterpretation) {
-                                        signInterpretation
-                                    } else {
-                                        "${planet.name.replaceFirstChar { it.uppercase() }} is in ${planet.sign.replaceFirstChar { it.uppercase() }} at ${String.format("%.2f", planet.longitude % 30)}° in house ${planet.house}. This placement combines ${planet.name.replaceFirstChar { it.uppercase() }}'s energy with ${planet.sign.replaceFirstChar { it.uppercase() }}'s characteristics.\n\nDetailed interpretation coming soon! For now, check the personality traits below to understand this placement."
-                                    },
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = if (hasInterpretation) Color(0xFF1a1a1a) else Color(0xFF78350F),
-                                    lineHeight = 24.sp
-                                )
-                            }
-                        }
-
-                        // Personality traits bubble for neutral placements
-                        if (traits.isNotEmpty()) {
-                            AnimatedBubble(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Color(0xFFE8F5E9),
-                                delay = 200,
-                                straightEdgeOnLeft = true,
-                                dialogVisible = visible
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text(
-                                        text = "💫 Personality Traits",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1B5E20)
-                                    )
-                                    FlowRow(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        traits.forEach { trait ->
-                                            Surface(
-                                                shape = RoundedCornerShape(16.dp),
-                                                color = Color(0xFF6B21A8).copy(alpha = 0.2f),
-                                                tonalElevation = 2.dp
-                                            ) {
-                                                Text(
-                                                    text = trait,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Medium,
-                                                    color = Color(0xFF1B5E20),
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Bottom spacing
-                        Spacer(modifier = Modifier.height(16.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Show appropriate bubbles based on dignity
+                    if (interpretation != null) {
+                        DignifiedPlacementContent(interpretation, dignity, traits, planet, rulesHouses, houses, visible)
+                    } else {
+                        NeutralPlacementContent(planet, traits, rulesHouses, houses, visible)
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DialogHeader(
+    planet: PlanetPosition,
+    dignity: DignityType?,
+    onClose: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(80.dp)
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = when (dignity) {
+                        DignityType.DOMICILE -> listOf(Color(0xFF10B981), Color(0xFF059669))
+                        DignityType.EXALTATION -> listOf(Color(0xFF3B82F6), Color(0xFF2563EB))
+                        DignityType.DETRIMENT -> listOf(Color(0xFFF59E0B), Color(0xFFD97706))
+                        DignityType.FALL -> listOf(Color(0xFFEF4444), Color(0xFFDC2626))
+                        null -> listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED))
+                    }
+                )
+            )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                if (dignity != null) {
+                    Text(
+                        text = dignity.name.lowercase().replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                }
+            }
+
+            IconButton(
+                onClick = onClose,
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(Color.White.copy(alpha = 0.2f), CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Close",
+                    tint = Color.White
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DignifiedPlacementContent(
+    interpretation: DignityInterpretation,
+    dignity: DignityType?,
+    traits: List<String>,
+    planet: PlanetPosition,
+    rulesHouses: List<Int>,
+    houses: List<HousePosition>,
+    visible: Boolean
+) {
+    val isStrongDignity = dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION
+
+    // Overview
+    OverviewBubble(interpretation.overview, visible)
+
+    if (isStrongDignity) {
+        // Strong dignities: Strengths → How to Use → Examples → Traits → Rulership
+        StrengthsBubble(interpretation.strengths, visible)
+        interpretation.howToUse?.let { HowToUseBubble(it, visible) }
+    } else {
+        // Weak dignities: Challenges → How to Work Around → Potential Strengths → Examples → Traits → Rulership
+        ChallengesBubble(interpretation.challenges ?: emptyList(), visible)
+        interpretation.howToWorkAround?.let { HowToWorkAroundBubble(it, visible) }
+        PotentialStrengthsBubble(interpretation.strengths, visible)
+    }
+
+    ExamplesBubble(
+        interpretation.examples ?: emptyList(),
+        delay = if (isStrongDignity) 400 else 500,
+        visible
+    )
+
+    PersonalityTraitsBubble(
+        traits,
+        delay = if (isStrongDignity) 500 else 600,
+        straightEdgeOnLeft = true,
+        visible,
+        isDignified = true
+    )
+
+    HouseRulershipBubble(
+        planet.name,
+        rulesHouses,
+        houses,
+        delay = if (isStrongDignity) 600 else 700,
+        straightEdgeOnLeft = false,
+        visible
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
+}
+
+@Composable
+private fun NeutralPlacementContent(
+    planet: PlanetPosition,
+    traits: List<String>,
+    rulesHouses: List<Int>,
+    houses: List<HousePosition>,
+    visible: Boolean
+) {
+    val isCelestialPoint = CelestialPointSignInterpretationService.isCelestialPoint(planet.name)
+    val signInterpretation = if (isCelestialPoint) {
+        CelestialPointSignInterpretationService.getInterpretation(
+            planet.name.lowercase(),
+            planet.sign.lowercase()
+        )
+    } else {
+        SignInterpretationService.getInterpretation(
+            planet.name.lowercase(),
+            planet.sign.lowercase()
+        )
+    }
+    val hasInterpretation = !signInterpretation.startsWith("Interpretation not available") &&
+                           !signInterpretation.contains("coming soon")
+
+    SignInterpretationBubble(
+        planet.name.replaceFirstChar { it.uppercase() },
+        planet.sign.replaceFirstChar { it.uppercase() },
+        planet.longitude,
+        planet.house,
+        signInterpretation,
+        hasInterpretation,
+        visible
+    )
+
+    PersonalityTraitsBubble(
+        traits,
+        delay = 200,
+        straightEdgeOnLeft = true,
+        visible,
+        isDignified = false
+    )
+
+    HouseRulershipBubble(
+        planet.name,
+        rulesHouses,
+        houses,
+        delay = 300,
+        straightEdgeOnLeft = false,
+        visible
+    )
+
+    Spacer(modifier = Modifier.height(16.dp))
 }
