@@ -3,6 +3,11 @@ package com.julesmeister.orbitandchill.service
 import com.julesmeister.orbitandchill.data.PlacementAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInAriesAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInAquariusAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInCapricornAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInGeminiAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInLibraAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInPiscesAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInVirgoAttributes
 
 /**
  * Combined Interpretation Service
@@ -47,7 +52,12 @@ object CombinedInterpretationService {
         return when (sign) {
             "aries" -> SunInAriesAttributes.getAttributes(house)
             "aquarius" -> SunInAquariusAttributes.getAttributes(house)
-            // TODO: Add remaining signs as they're created
+            "capricorn" -> SunInCapricornAttributes.getAttributes(house)
+            "gemini" -> SunInGeminiAttributes.getAttributes(house)
+            "libra" -> SunInLibraAttributes.getAttributes(house)
+            "pisces" -> SunInPiscesAttributes.getAttributes(house)
+            "virgo" -> SunInVirgoAttributes.getAttributes(house)
+            // TODO: Add remaining signs (Taurus, Cancer, Leo, Scorpio, Sagittarius)
             else -> null
         }
     }
