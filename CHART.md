@@ -191,12 +191,43 @@ All recent critical fixes and feature additions (January 2025).
    - ⏳ Port Event interpretations
    - ⏳ Expand transit interpretations to cover more planet pairs
 
-2. **Testing & Validation**
+2. **Chart Scoring & Weighting System** (New Priority - Based on Cafe Astrology)
+   - ⏳ Create ChartScoringService.kt
+     - Implement aspect scoring algorithm (type + orb + planets involved)
+     - Weight personal planets (Sun, Moon, Mercury, Venus, Mars) higher than outer planets
+     - Calculate total positive vs negative aspect scores
+     - Generate net chart balance score
+   - ⏳ Add aspect strength calculation
+     - Conjunction weight formula
+     - Trine/Sextile positive weights (harmonious)
+     - Square/Opposition negative weights (challenging)
+     - Orb-based strength multiplier (tighter = stronger)
+   - ⏳ Planet importance hierarchy
+     - Luminaries (Sun, Moon): Highest weight
+     - Ascendant/Chart Ruler: Very high weight
+     - Personal planets: High weight
+     - Social planets (Jupiter, Saturn): Moderate weight
+     - Outer planets: Lower weight for personal reading
+     - Angles & Points: Contextual weight
+   - ⏳ UI Integration
+     - Add "Chart Strengths" section to Chart screen
+     - Display top 5 most important aspects with scores
+     - Show harmonious vs challenging ratio
+     - Visual indicators for aspect strength (color-coded by value)
+     - Overall chart balance indicator (positive/negative/net)
+   - ⏳ Aspect priority list
+     - Sort all aspects by absolute value (importance)
+     - Highlight exact aspects (0° orb) with special badges
+     - Group by aspect type (harmonious/challenging)
+     - Show percentage breakdown
+
+3. **Testing & Validation**
    - Edge cases and polar latitudes
    - Comparison with professional software
    - Transit accuracy verification
+   - Verify chart scoring matches Cafe Astrology algorithm
 
-3. **Features**
+4. **Features**
    - Export charts as images
    - Progressive/Solar Return charts
    - Synastry charts
