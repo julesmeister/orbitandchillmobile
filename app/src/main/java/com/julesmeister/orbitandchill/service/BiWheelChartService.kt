@@ -223,7 +223,13 @@ fun generateSynastryAspectLines(
                             else -> "0.4"
                         }
 
+                        // Draw aspect line
                         svg.append("""<line x1="${pos1.first}" y1="${pos1.second}" x2="${pos2.first}" y2="${pos2.second}" stroke="$color" stroke-width="$strokeWidth" opacity="$opacity" stroke-dasharray="5,3"/>""")
+
+                        // Add aspect shape symbol at midpoint
+                        val midX = (pos1.first + pos2.first) / 2
+                        val midY = (pos1.second + pos2.second) / 2
+                        svg.append(getAspectShapeSymbol(midX, midY, aspectType, color))
                     }
                 }
             }
