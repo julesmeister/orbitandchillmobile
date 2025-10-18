@@ -692,6 +692,560 @@ object OuterPlanetSynastry {
             relationshipTheme = "Violent Power Battles",
             strengths = listOf("Transformation through crisis", "Empowerment after struggle", "Breaking patterns", "Depth"),
             challenges = listOf("Violence potential", "Abuse risk", "Control battles", "Explosive rage", "Destruction", "Obsession")
+        ),
+
+        // ========== SEXTILE ASPECTS - Opportunity and Growth ==========
+
+        // Sun-Jupiter Sextile
+        "Sun-Jupiter-Sextile" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Jupiter",
+            aspect = "Sextile",
+            interpretation = "Supportive growth and positive encouragement. The Jupiter person gently expands the Sun person's confidence and opportunities when actively engaged. This aspect creates easy optimism and mutual support with conscious effort.",
+            relationshipTheme = "Growing Confidence",
+            strengths = listOf("Positive support", "Growth opportunities", "Optimistic outlook", "Mutual encouragement", "Shared adventures"),
+            challenges = listOf("Requires conscious effort", "May not activate without intention", "Can be too comfortable")
+        ),
+
+        // Sun-Saturn Sextile
+        "Sun-Saturn-Sextile" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Saturn",
+            aspect = "Sextile",
+            interpretation = "Supportive structure and realistic growth. The Saturn person offers practical guidance to the Sun person's goals when invited. This aspect creates steady, mature support with active collaboration.",
+            relationshipTheme = "Practical Support",
+            strengths = listOf("Realistic guidance", "Steady progress", "Mutual respect", "Practical help", "Long-term support"),
+            challenges = listOf("Needs active engagement", "May feel too practical", "Requires effort")
+        ),
+
+        // Sun-Uranus Sextile
+        "Sun-Uranus-Sextile" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Uranus",
+            aspect = "Sextile",
+            interpretation = "Stimulating innovation and fresh perspectives. The Uranus person brings exciting new ideas to the Sun person's identity with conscious engagement. This aspect creates progressive growth through mutual openness.",
+            relationshipTheme = "Innovative Growth",
+            strengths = listOf("Fresh perspectives", "Innovation", "Intellectual stimulation", "Progressive thinking", "Mutual growth"),
+            challenges = listOf("Requires openness", "May not activate spontaneously", "Needs conscious effort")
+        ),
+
+        // Sun-Neptune Sextile
+        "Sun-Neptune-Sextile" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Neptune",
+            aspect = "Sextile",
+            interpretation = "Gentle spiritual inspiration and creative support. The Neptune person offers artistic and compassionate insights to the Sun person when welcomed. This aspect creates subtle spiritual growth with intention.",
+            relationshipTheme = "Creative Inspiration",
+            strengths = listOf("Spiritual support", "Creative inspiration", "Compassion", "Artistic collaboration", "Gentle growth"),
+            challenges = listOf("Subtle influence", "Requires conscious attention", "May be overlooked")
+        ),
+
+        // Sun-Pluto Sextile
+        "Sun-Pluto-Sextile" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Pluto",
+            aspect = "Sextile",
+            interpretation = "Gradual empowerment and gentle transformation. The Pluto person offers powerful insights to the Sun person's growth when invited. This aspect creates deep personal development through willing engagement.",
+            relationshipTheme = "Empowering Growth",
+            strengths = listOf("Gradual empowerment", "Deep insights", "Personal transformation", "Psychological growth", "Mutual strength"),
+            challenges = listOf("Requires openness to depth", "May not activate without intention", "Needs trust")
+        ),
+
+        // Moon-Jupiter Sextile
+        "Moon-Jupiter-Sextile" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Jupiter",
+            aspect = "Sextile",
+            interpretation = "Gentle emotional uplift and optimistic support. The Jupiter person encourages the Moon person's emotional well-being with conscious care. This aspect creates comfortable emotional growth when nurtured.",
+            relationshipTheme = "Emotional Uplift",
+            strengths = listOf("Emotional encouragement", "Optimistic support", "Comfort", "Growth together", "Mutual joy"),
+            challenges = listOf("Requires active nurturing", "May feel too easy", "Needs engagement")
+        ),
+
+        // Moon-Saturn Sextile
+        "Moon-Saturn-Sextile" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Saturn",
+            aspect = "Sextile",
+            interpretation = "Gentle emotional grounding and supportive structure. The Saturn person provides steady emotional security to the Moon person when trusted. This aspect creates mature emotional support with mutual effort.",
+            relationshipTheme = "Emotional Security",
+            strengths = listOf("Emotional stability", "Gentle grounding", "Steady support", "Mature care", "Reliable comfort"),
+            challenges = listOf("Needs trust to develop", "May feel restrained", "Requires effort")
+        ),
+
+        // Moon-Uranus Sextile
+        "Moon-Uranus-Sextile" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Uranus",
+            aspect = "Sextile",
+            interpretation = "Refreshing emotional freedom and gentle awakening. The Uranus person brings fresh emotional perspectives to the Moon person with openness. This aspect creates progressive emotional growth through conscious exploration.",
+            relationshipTheme = "Emotional Renewal",
+            strengths = listOf("Emotional freshness", "Gentle freedom", "Progressive feelings", "Mutual openness", "Exciting growth"),
+            challenges = listOf("Requires openness to change", "May not manifest spontaneously", "Needs engagement")
+        ),
+
+        // Moon-Neptune Sextile
+        "Moon-Neptune-Sextile" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Neptune",
+            aspect = "Sextile",
+            interpretation = "Gentle psychic empathy and spiritual emotional connection. The Neptune person offers intuitive understanding to the Moon person when welcomed. This aspect creates subtle emotional and spiritual bonding with conscious attention.",
+            relationshipTheme = "Intuitive Connection",
+            strengths = listOf("Psychic empathy", "Spiritual bonding", "Compassion", "Artistic sensitivity", "Gentle understanding"),
+            challenges = listOf("Subtle connection", "May be overlooked", "Requires conscious attention")
+        ),
+
+        // Moon-Pluto Sextile
+        "Moon-Pluto-Sextile" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Pluto",
+            aspect = "Sextile",
+            interpretation = "Gradual emotional transformation and gentle empowerment. The Pluto person offers deep emotional healing to the Moon person through trust. This aspect creates profound emotional growth with willing participation.",
+            relationshipTheme = "Emotional Healing",
+            strengths = listOf("Gentle transformation", "Emotional healing", "Deep trust", "Empowerment", "Psychological insight"),
+            challenges = listOf("Requires emotional openness", "Needs trust", "May not activate without intention")
+        ),
+
+        // Venus-Jupiter Sextile
+        "Venus-Jupiter-Sextile" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Jupiter",
+            aspect = "Sextile",
+            interpretation = "Gentle romantic generosity and growing affection. The Jupiter person expands the Venus person's capacity for joy and love with conscious engagement. This aspect creates pleasant romantic growth when nurtured.",
+            relationshipTheme = "Growing Affection",
+            strengths = listOf("Romantic generosity", "Growing love", "Joyful connection", "Mutual celebration", "Comfortable romance"),
+            challenges = listOf("Requires active engagement", "May feel too comfortable", "Needs conscious effort")
+        ),
+
+        // Venus-Saturn Sextile
+        "Venus-Saturn-Sextile" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Saturn",
+            aspect = "Sextile",
+            interpretation = "Gradual commitment and stable affection. The Saturn person offers steady, reliable love to the Venus person through trust. This aspect creates mature romantic bonds with mutual effort.",
+            relationshipTheme = "Stable Romance",
+            strengths = listOf("Steady affection", "Growing commitment", "Reliable love", "Mature romance", "Long-term potential"),
+            challenges = listOf("Needs time to develop", "May lack initial passion", "Requires patience")
+        ),
+
+        // Venus-Uranus Sextile
+        "Venus-Uranus-Sextile" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Uranus",
+            aspect = "Sextile",
+            interpretation = "Refreshing romantic innovation and gentle excitement. The Uranus person brings fresh romantic energy to the Venus person with openness. This aspect creates progressive love through conscious exploration.",
+            relationshipTheme = "Fresh Romance",
+            strengths = listOf("Romantic freshness", "Gentle excitement", "Innovation", "Mutual freedom", "Progressive love"),
+            challenges = listOf("Requires openness", "May not manifest without effort", "Needs conscious engagement")
+        ),
+
+        // Venus-Neptune Sextile
+        "Venus-Neptune-Sextile" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Neptune",
+            aspect = "Sextile",
+            interpretation = "Gentle romantic idealism and spiritual affection. The Neptune person offers compassionate, artistic love to the Venus person when welcomed. This aspect creates subtle romantic and spiritual connection with attention.",
+            relationshipTheme = "Gentle Idealism",
+            strengths = listOf("Spiritual romance", "Compassionate love", "Artistic affection", "Gentle connection", "Subtle beauty"),
+            challenges = listOf("Subtle influence", "May be overlooked", "Requires conscious attention")
+        ),
+
+        // Venus-Pluto Sextile
+        "Venus-Pluto-Sextile" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Pluto",
+            aspect = "Sextile",
+            interpretation = "Gradual romantic transformation and deepening passion. The Pluto person offers powerful romantic growth to the Venus person through trust. This aspect creates deep love with willing participation.",
+            relationshipTheme = "Deepening Love",
+            strengths = listOf("Deep romantic growth", "Transformative love", "Growing passion", "Empowerment", "Intense intimacy"),
+            challenges = listOf("Requires emotional openness", "Needs trust to develop", "May not activate without intention")
+        ),
+
+        // Mars-Jupiter Sextile
+        "Mars-Jupiter-Sextile" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Jupiter",
+            aspect = "Sextile",
+            interpretation = "Supportive action and growing confidence. The Jupiter person encourages the Mars person's initiatives with conscious support. This aspect creates mutual motivation and accomplishment through effort.",
+            relationshipTheme = "Motivated Action",
+            strengths = listOf("Mutual motivation", "Supportive action", "Growing confidence", "Shared goals", "Positive energy"),
+            challenges = listOf("Requires active engagement", "May not manifest without effort", "Needs conscious support")
+        ),
+
+        // Mars-Saturn Sextile
+        "Mars-Saturn-Sextile" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Saturn",
+            aspect = "Sextile",
+            interpretation = "Constructive discipline and productive action. The Saturn person helps the Mars person channel energy effectively with trust. This aspect creates steady accomplishment through mutual effort.",
+            relationshipTheme = "Productive Discipline",
+            strengths = listOf("Constructive action", "Productive discipline", "Steady progress", "Mutual respect", "Strategic planning"),
+            challenges = listOf("Needs trust to develop", "May feel restrictive", "Requires patience")
+        ),
+
+        // Mars-Uranus Sextile
+        "Mars-Uranus-Sextile" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Uranus",
+            aspect = "Sextile",
+            interpretation = "Innovative action and refreshing energy. The Uranus person inspires the Mars person's originality with openness. This aspect creates progressive action through conscious collaboration.",
+            relationshipTheme = "Innovative Drive",
+            strengths = listOf("Original action", "Innovative energy", "Fresh approaches", "Mutual inspiration", "Progressive drive"),
+            challenges = listOf("Requires openness to change", "May not manifest spontaneously", "Needs engagement")
+        ),
+
+        // Mars-Neptune Sextile
+        "Mars-Neptune-Sextile" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Neptune",
+            aspect = "Sextile",
+            interpretation = "Gentle creative action and spiritual drive. The Neptune person offers compassionate, artistic motivation to the Mars person when welcomed. This aspect creates inspired action with conscious intention.",
+            relationshipTheme = "Inspired Action",
+            strengths = listOf("Creative drive", "Spiritual action", "Compassionate motivation", "Artistic collaboration", "Inspired energy"),
+            challenges = listOf("Subtle influence", "May lack direction", "Requires conscious focus")
+        ),
+
+        // Mars-Pluto Sextile
+        "Mars-Pluto-Sextile" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Pluto",
+            aspect = "Sextile",
+            interpretation = "Gradual empowerment and transformative action. The Pluto person offers powerful motivation to the Mars person through trust. This aspect creates deep accomplishment with willing effort.",
+            relationshipTheme = "Empowered Drive",
+            strengths = listOf("Growing power", "Transformative action", "Deep motivation", "Accomplishment", "Strategic intensity"),
+            challenges = listOf("Requires trust", "Needs conscious engagement", "May not activate without intention")
+        ),
+
+        // Mercury-Jupiter Sextile
+        "Mercury-Jupiter-Sextile" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Jupiter",
+            aspect = "Sextile",
+            interpretation = "Supportive intellectual growth and optimistic communication. The Jupiter person expands the Mercury person's thinking with conscious encouragement. This aspect creates positive learning through active engagement.",
+            relationshipTheme = "Intellectual Growth",
+            strengths = listOf("Learning together", "Optimistic thinking", "Supportive communication", "Shared ideas", "Positive discussions"),
+            challenges = listOf("Requires active engagement", "May not manifest without effort", "Needs conscious communication")
+        ),
+
+        // Mercury-Saturn Sextile
+        "Mercury-Saturn-Sextile" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Saturn",
+            aspect = "Sextile",
+            interpretation = "Constructive mental discipline and practical thinking. The Saturn person offers realistic guidance to the Mercury person's ideas with trust. This aspect creates productive communication through mutual effort.",
+            relationshipTheme = "Practical Wisdom",
+            strengths = listOf("Practical communication", "Mental discipline", "Realistic thinking", "Productive discussions", "Careful planning"),
+            challenges = listOf("Needs trust to develop", "May feel limiting", "Requires patience")
+        ),
+
+        // Mercury-Uranus Sextile
+        "Mercury-Uranus-Sextile" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Uranus",
+            aspect = "Sextile",
+            interpretation = "Stimulating intellectual innovation and fresh ideas. The Uranus person brings original thinking to the Mercury person with openness. This aspect creates progressive communication through conscious exploration.",
+            relationshipTheme = "Innovative Thinking",
+            strengths = listOf("Original ideas", "Intellectual stimulation", "Fresh perspectives", "Progressive thinking", "Mutual inspiration"),
+            challenges = listOf("Requires openness", "May not manifest spontaneously", "Needs engagement")
+        ),
+
+        // Mercury-Neptune Sextile
+        "Mercury-Neptune-Sextile" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Neptune",
+            aspect = "Sextile",
+            interpretation = "Gentle intuitive communication and creative thinking. The Neptune person offers artistic, spiritual insights to the Mercury person when welcomed. This aspect creates subtle mental and spiritual connection with attention.",
+            relationshipTheme = "Intuitive Ideas",
+            strengths = listOf("Intuitive communication", "Creative thinking", "Spiritual rapport", "Artistic ideas", "Compassionate understanding"),
+            challenges = listOf("Subtle influence", "May be overlooked", "Requires conscious attention")
+        ),
+
+        // Mercury-Pluto Sextile
+        "Mercury-Pluto-Sextile" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Pluto",
+            aspect = "Sextile",
+            interpretation = "Gradual mental transformation and deepening insight. The Pluto person offers powerful psychological understanding to the Mercury person through trust. This aspect creates profound mental growth with willing participation.",
+            relationshipTheme = "Deep Insight",
+            strengths = listOf("Psychological insight", "Deep understanding", "Transformative thinking", "Growing wisdom", "Mental empowerment"),
+            challenges = listOf("Requires openness to depth", "Needs trust", "May not activate without intention")
+        ),
+
+        // ========== OPPOSITION ASPECTS - Attraction and Balance ==========
+
+        // Sun-Jupiter Opposition
+        "Sun-Jupiter-Opposition" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Jupiter",
+            aspect = "Opposition",
+            interpretation = "Magnetic attraction between ego and expansion. The Jupiter person sees the Sun person as someone to inspire and grow, while the Sun person sees Jupiter as the embodiment of optimism. This polarity creates mutual fascination but potential excess or over-extension.",
+            relationshipTheme = "Excessive Attraction",
+            strengths = listOf("Strong initial attraction", "Mutual inspiration", "Complementary energies", "Learning from each other", "Growth potential"),
+            challenges = listOf("Over-promising", "Excessive indulgence", "Different priorities", "Lack of boundaries", "Unrealistic expectations")
+        ),
+
+        // Sun-Saturn Opposition
+        "Sun-Saturn-Opposition" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Saturn",
+            aspect = "Opposition",
+            interpretation = "Polarized authority dynamics and karmic attraction. The Saturn person represents structure and limitation to the Sun person, while the Sun person embodies what Saturn must learn to support. This aspect creates powerful lessons through contrast.",
+            relationshipTheme = "Karmic Authority",
+            strengths = listOf("Complementary strengths", "Learning through contrast", "Maturity development", "Balancing freedom and responsibility", "Long-term potential"),
+            challenges = listOf("Authority conflicts", "Sun feels restricted", "Saturn feels irresponsible", "Power struggles", "Criticism")
+        ),
+
+        // Sun-Uranus Opposition
+        "Sun-Uranus-Opposition" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Uranus",
+            aspect = "Opposition",
+            interpretation = "Electric attraction between identity and revolution. The Uranus person represents freedom and change to the Sun person, while the Sun person embodies what Uranus seeks to liberate. This aspect creates exciting but unstable dynamics.",
+            relationshipTheme = "Revolutionary Polarity",
+            strengths = listOf("Intense attraction", "Mutual awakening", "Complementary perspectives", "Liberation", "Excitement"),
+            challenges = listOf("Instability", "Sudden changes", "Conflicting needs", "Unpredictability", "Commitment issues")
+        ),
+
+        // Sun-Neptune Opposition
+        "Sun-Neptune-Opposition" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Neptune",
+            aspect = "Opposition",
+            interpretation = "Mystical attraction between ego and dissolution. The Neptune person represents spiritual transcendence to the Sun person, while the Sun person gives form to Neptune's dreams. This aspect creates soulmate feelings but risks projection and disappointment.",
+            relationshipTheme = "Mystical Projection",
+            strengths = listOf("Spiritual attraction", "Soulmate feelings", "Complementary energies", "Artistic inspiration", "Compassionate bond"),
+            challenges = listOf("Projection", "Disappointment", "Illusions", "Identity confusion", "Unrealistic idealization")
+        ),
+
+        // Sun-Pluto Opposition
+        "Sun-Pluto-Opposition" to SynastryInterpretation(
+            planet1 = "Sun",
+            planet2 = "Pluto",
+            aspect = "Opposition",
+            interpretation = "Intense magnetic attraction between ego and power. The Pluto person represents transformation and intensity to the Sun person, while the Sun person embodies what Pluto seeks to transform. This aspect creates obsessive attraction and power dynamics.",
+            relationshipTheme = "Power Polarity",
+            strengths = listOf("Magnetic attraction", "Deep transformation", "Complementary power", "Intense connection", "Mutual growth"),
+            challenges = listOf("Power struggles", "Obsession", "Control battles", "Manipulation", "Intense conflicts")
+        ),
+
+        // Moon-Jupiter Opposition
+        "Moon-Jupiter-Opposition" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Jupiter",
+            aspect = "Opposition",
+            interpretation = "Emotional attraction between nurturing and expansion. The Jupiter person offers abundant emotional support to the Moon person, while the Moon person provides emotional grounding to Jupiter. This polarity creates warmth but potential emotional excess.",
+            relationshipTheme = "Emotional Abundance",
+            strengths = listOf("Emotional generosity", "Mutual support", "Complementary care", "Optimistic bond", "Warmth"),
+            challenges = listOf("Over-indulgence", "Emotional excess", "Different emotional needs", "Taking for granted", "Lack of boundaries")
+        ),
+
+        // Moon-Saturn Opposition
+        "Moon-Saturn-Opposition" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Saturn",
+            aspect = "Opposition",
+            interpretation = "Polarized emotional dynamic between nurturing and structure. The Saturn person represents emotional control to the Moon person, while the Moon person embodies emotional needs Saturn must address. This karmic aspect creates difficult lessons.",
+            relationshipTheme = "Emotional Polarity",
+            strengths = listOf("Complementary emotional strengths", "Learning through contrast", "Maturity development", "Balancing emotion and logic"),
+            challenges = listOf("Emotional coldness", "Moon feels rejected", "Saturn feels overwhelmed", "Criticism", "Emotional distance")
+        ),
+
+        // Moon-Uranus Opposition
+        "Moon-Uranus-Opposition" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Uranus",
+            aspect = "Opposition",
+            interpretation = "Electric emotional polarity between security and freedom. The Uranus person represents liberation from emotional patterns to the Moon person, while the Moon person embodies emotional needs Uranus resists. This aspect creates exciting but unstable emotional dynamics.",
+            relationshipTheme = "Emotional Liberation",
+            strengths = listOf("Exciting emotional connection", "Awakening", "Complementary needs", "Liberation", "Authenticity"),
+            challenges = listOf("Emotional instability", "Sudden changes", "Conflicting needs for security vs freedom", "Unpredictability", "Commitment issues")
+        ),
+
+        // Moon-Neptune Opposition
+        "Moon-Neptune-Opposition" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Neptune",
+            aspect = "Opposition",
+            interpretation = "Mystical emotional polarity between feeling and transcendence. The Neptune person represents spiritual dissolution to the Moon person, while the Moon person embodies emotions Neptune seeks to transcend. This aspect creates psychic bonds but confusion.",
+            relationshipTheme = "Psychic Polarity",
+            strengths = listOf("Psychic connection", "Spiritual empathy", "Complementary sensitivity", "Compassion", "Artistic bond"),
+            challenges = listOf("Codependency", "Emotional confusion", "Projection", "Boundary dissolution", "Victim/savior dynamics")
+        ),
+
+        // Moon-Pluto Opposition
+        "Moon-Pluto-Opposition" to SynastryInterpretation(
+            planet1 = "Moon",
+            planet2 = "Pluto",
+            aspect = "Opposition",
+            interpretation = "Intense emotional polarity between nurturing and transformation. The Pluto person represents emotional power and depth to the Moon person, while the Moon person embodies vulnerable emotions Pluto seeks to transform. This aspect creates obsessive emotional bonds.",
+            relationshipTheme = "Emotional Intensity",
+            strengths = listOf("Deep emotional connection", "Transformative bond", "Complementary emotional power", "Intensity", "Healing potential"),
+            challenges = listOf("Emotional manipulation", "Power struggles", "Obsession", "Control", "Volatile emotions")
+        ),
+
+        // Venus-Jupiter Opposition
+        "Venus-Jupiter-Opposition" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Jupiter",
+            aspect = "Opposition",
+            interpretation = "Abundant romantic polarity between love and expansion. The Jupiter person offers generous affection to the Venus person, while the Venus person provides beauty to Jupiter's optimism. This aspect creates warmth but potential romantic excess.",
+            relationshipTheme = "Romantic Abundance",
+            strengths = listOf("Generous love", "Mutual attraction", "Complementary affection", "Celebration", "Warmth"),
+            challenges = listOf("Over-indulgence", "Romantic excess", "Different love styles", "Unrealistic expectations", "Taking for granted")
+        ),
+
+        // Venus-Saturn Opposition
+        "Venus-Saturn-Opposition" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Saturn",
+            aspect = "Opposition",
+            interpretation = "Polarized romantic dynamic between love and commitment. The Saturn person represents serious commitment to the Venus person, while the Venus person embodies affection Saturn must learn to express. This karmic aspect creates difficult romantic lessons.",
+            relationshipTheme = "Love vs Duty",
+            strengths = listOf("Complementary romantic strengths", "Learning through contrast", "Commitment potential", "Balancing love and responsibility"),
+            challenges = listOf("Feeling unloved", "Coldness", "Rejection", "Different love needs", "Saturn feels burdened")
+        ),
+
+        // Venus-Uranus Opposition
+        "Venus-Uranus-Opposition" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Uranus",
+            aspect = "Opposition",
+            interpretation = "Electric romantic polarity between love and freedom. The Uranus person represents liberation in love to the Venus person, while the Venus person embodies connection Uranus resists. This aspect creates exciting but unstable romance.",
+            relationshipTheme = "Love vs Freedom",
+            strengths = listOf("Intense romantic attraction", "Excitement", "Complementary needs", "Authenticity", "Liberation"),
+            challenges = listOf("Romantic instability", "Sudden changes", "Conflicting needs", "Commitment issues", "Unpredictability")
+        ),
+
+        // Venus-Neptune Opposition
+        "Venus-Neptune-Opposition" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Neptune",
+            aspect = "Opposition",
+            interpretation = "Mystical romantic polarity between love and idealization. The Neptune person represents spiritual love to the Venus person, while the Venus person embodies romance Neptune idealizes. This aspect creates soulmate illusions and romantic projection.",
+            relationshipTheme = "Romantic Idealization",
+            strengths = listOf("Soulmate feelings", "Spiritual romance", "Complementary love", "Artistic connection", "Compassion"),
+            challenges = listOf("Illusions", "Disappointment", "Projection", "Unrealistic love", "Deception")
+        ),
+
+        // Venus-Pluto Opposition
+        "Venus-Pluto-Opposition" to SynastryInterpretation(
+            planet1 = "Venus",
+            planet2 = "Pluto",
+            aspect = "Opposition",
+            interpretation = "Intense romantic polarity between love and transformation. The Pluto person represents passionate transformation to the Venus person, while the Venus person embodies love Pluto seeks to possess. This aspect creates obsessive romantic attraction.",
+            relationshipTheme = "Passionate Possession",
+            strengths = listOf("Magnetic attraction", "Deep passion", "Transformative love", "Intense intimacy", "Complementary power"),
+            challenges = listOf("Obsession", "Jealousy", "Possessiveness", "Power games", "Control through love")
+        ),
+
+        // Mars-Jupiter Opposition
+        "Mars-Jupiter-Opposition" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Jupiter",
+            aspect = "Opposition",
+            interpretation = "Dynamic polarity between action and expansion. The Jupiter person encourages the Mars person's ambitions, while the Mars person energizes Jupiter's optimism. This aspect creates mutual motivation but potential recklessness.",
+            relationshipTheme = "Ambitious Polarity",
+            strengths = listOf("Mutual motivation", "Complementary drive", "Ambitious energy", "Confidence", "Shared goals"),
+            challenges = listOf("Recklessness", "Over-reaching", "Different approaches", "Excessive risk-taking", "Lack of caution")
+        ),
+
+        // Mars-Saturn Opposition
+        "Mars-Saturn-Opposition" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Saturn",
+            aspect = "Opposition",
+            interpretation = "Polarized energy dynamic between drive and discipline. The Saturn person represents control to the Mars person, while the Mars person embodies action Saturn must manage. This aspect creates productive tension or frustration.",
+            relationshipTheme = "Action vs Control",
+            strengths = listOf("Complementary energy", "Learning balance", "Productive discipline", "Strategic action"),
+            challenges = listOf("Frustration", "Blocked energy", "Anger", "Different approaches", "Power struggles")
+        ),
+
+        // Mars-Uranus Opposition
+        "Mars-Uranus-Opposition" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Uranus",
+            aspect = "Opposition",
+            interpretation = "Electric polarity between action and revolution. The Uranus person represents radical change to the Mars person, while the Mars person embodies direct action Uranus liberates. This volatile aspect creates excitement and sudden conflicts.",
+            relationshipTheme = "Explosive Polarity",
+            strengths = listOf("Intense energy", "Complementary action", "Liberation", "Excitement", "Breakthrough potential"),
+            challenges = listOf("Volatility", "Accidents", "Sudden conflicts", "Unstable energy", "Recklessness")
+        ),
+
+        // Mars-Neptune Opposition
+        "Mars-Neptune-Opposition" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Neptune",
+            aspect = "Opposition",
+            interpretation = "Mystical polarity between action and dissolution. The Neptune person represents spiritual action to the Mars person, while the Mars person embodies direct drive Neptune confuses. This aspect creates creative collaboration or passive-aggressive dynamics.",
+            relationshipTheme = "Action vs Confusion",
+            strengths = listOf("Creative collaboration", "Spiritual action", "Complementary energy", "Artistic work", "Compassion"),
+            challenges = listOf("Confusion", "Passive-aggression", "Lost direction", "Deception", "Victim/savior dynamics")
+        ),
+
+        // Mars-Pluto Opposition
+        "Mars-Pluto-Opposition" to SynastryInterpretation(
+            planet1 = "Mars",
+            planet2 = "Pluto",
+            aspect = "Opposition",
+            interpretation = "Explosive power polarity between action and transformation. The Pluto person represents intense power to the Mars person, while the Mars person embodies direct action Pluto seeks to control. This dangerous aspect creates power battles.",
+            relationshipTheme = "Power Opposition",
+            strengths = listOf("Powerful energy", "Transformative action", "Complementary power", "Deep intensity", "Accomplishment potential"),
+            challenges = listOf("Power struggles", "Violence potential", "Control battles", "Obsession", "Explosive conflicts")
+        ),
+
+        // Mercury-Jupiter Opposition
+        "Mercury-Jupiter-Opposition" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Jupiter",
+            aspect = "Opposition",
+            interpretation = "Intellectual polarity between details and big picture. The Jupiter person offers expansive thinking to the Mercury person, while the Mercury person provides practical details to Jupiter. This aspect creates learning through contrast.",
+            relationshipTheme = "Details vs Vision",
+            strengths = listOf("Complementary thinking", "Learning from each other", "Balanced perspectives", "Intellectual growth"),
+            challenges = listOf("Different scales of thinking", "Mercury feels dismissed", "Jupiter seems impractical", "Communication friction")
+        ),
+
+        // Mercury-Saturn Opposition
+        "Mercury-Saturn-Opposition" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Saturn",
+            aspect = "Opposition",
+            interpretation = "Polarized mental dynamic between ideas and structure. The Saturn person represents critical thinking to the Mercury person, while the Mercury person embodies communication Saturn must discipline. This aspect creates mental tension.",
+            relationshipTheme = "Ideas vs Structure",
+            strengths = listOf("Complementary mental strengths", "Learning through contrast", "Balancing creativity and realism"),
+            challenges = listOf("Harsh criticism", "Mercury feels inadequate", "Saturn feels frustrated", "Communication blocks", "Intellectual intimidation")
+        ),
+
+        // Mercury-Uranus Opposition
+        "Mercury-Uranus-Opposition" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Uranus",
+            aspect = "Opposition",
+            interpretation = "Electric mental polarity between logic and innovation. The Uranus person represents breakthrough thinking to the Mercury person, while the Mercury person embodies communication Uranus disrupts. This aspect creates exciting but chaotic mental dynamics.",
+            relationshipTheme = "Logic vs Innovation",
+            strengths = listOf("Complementary thinking", "Intellectual excitement", "Breakthrough insights", "Original ideas"),
+            challenges = listOf("Mental instability", "Communication chaos", "Unpredictable ideas", "Misunderstandings", "Erratic thinking")
+        ),
+
+        // Mercury-Neptune Opposition
+        "Mercury-Neptune-Opposition" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Neptune",
+            aspect = "Opposition",
+            interpretation = "Mystical mental polarity between logic and intuition. The Neptune person represents psychic communication to the Mercury person, while the Mercury person embodies clarity Neptune dissolves. This aspect creates psychic bonds or mental confusion.",
+            relationshipTheme = "Logic vs Intuition",
+            strengths = listOf("Complementary mental approaches", "Psychic communication", "Creative thinking", "Spiritual rapport"),
+            challenges = listOf("Confusion", "Miscommunication", "Deception", "Mercury feels deceived", "Neptune feels misunderstood")
+        ),
+
+        // Mercury-Pluto Opposition
+        "Mercury-Pluto-Opposition" to SynastryInterpretation(
+            planet1 = "Mercury",
+            planet2 = "Pluto",
+            aspect = "Opposition",
+            interpretation = "Intense mental polarity between communication and transformation. The Pluto person represents deep psychological power to the Mercury person, while the Mercury person embodies ideas Pluto seeks to control. This aspect creates powerful debates or mental manipulation.",
+            relationshipTheme = "Communication vs Power",
+            strengths = listOf("Deep conversations", "Complementary mental power", "Psychological insight", "Transformative thinking"),
+            challenges = listOf("Mental manipulation", "Power through words", "Intimidation", "Obsessive debates", "Control battles")
         )
     )
 }

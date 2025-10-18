@@ -9,17 +9,28 @@ package com.julesmeister.orbitandchill.service
 object HouseInterpretationService {
 
     /**
-     * Get interpretation for a planet in a specific house
-     * @param planet Planet name (lowercase: sun, moon, mercury, venus, mars, jupiter, saturn, uranus, neptune, pluto)
+     * Get interpretation for a planet or celestial point in a specific house
+     * @param planet Planet or celestial point name (lowercase)
+     *               Planets: sun, moon, mercury, venus, mars, jupiter, saturn, uranus, neptune, pluto
+     *               Celestial points: chiron, lilith, northnode, southnode, partoffortune, vertex
      * @param house House number (1-12)
-     * @return Interpretation text for the planet in that house
+     * @return Interpretation text for the planet/point in that house
      */
     fun getPlanetInHouseInterpretation(planet: String, house: Int): String {
         if (house < 1 || house > 12) {
             return "Invalid house number: $house"
         }
 
-        val interpretations = when (planet.lowercase()) {
+        // Check if this is a celestial point first
+        val planetNormalized = planet.lowercase().replace(" ", "")
+        val celestialPoints = listOf("chiron", "lilith", "blackmoonlilith", "northnode", "nn", "southnode", "sn", "partoffortune", "pof", "vertex")
+
+        if (planetNormalized in celestialPoints) {
+            return CelestialPointHouseInterpretationService.getCelestialPointInHouseInterpretation(planetNormalized, house)
+        }
+
+        // Otherwise, handle traditional planets
+        val interpretations = when (planetNormalized) {
             "sun" -> sunInHouse
             "moon" -> moonInHouse
             "mercury" -> mercuryInHouse

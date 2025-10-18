@@ -197,7 +197,7 @@ fun PersonalityTraitsChips(
                 color = if (isDignified) {
                     Color(0xFFB8E6C0) // Pastel mint green
                 } else {
-                    Color(0xFF6B21A8).copy(alpha = 0.2f) // Light purple
+                    Color(0xFFD1FAE5) // Light teal/emerald green (lighter shade)
                 },
                 tonalElevation = 2.dp
             ) {
@@ -205,7 +205,11 @@ fun PersonalityTraitsChips(
                     text = trait,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFF1B5E20), // Deep forest green
+                    color = if (isDignified) {
+                        Color(0xFF1B5E20) // Deep forest green
+                    } else {
+                        Color(0xFF065F46) // Darker emerald green
+                    },
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }

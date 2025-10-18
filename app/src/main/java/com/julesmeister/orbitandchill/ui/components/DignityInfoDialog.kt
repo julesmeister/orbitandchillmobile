@@ -47,7 +47,17 @@ fun DignityInfoDialog(
     val interpretation = if (dignity != null) {
         DignityInterpretations.getInterpretation(planet.name.lowercase(), dignity)
     } else null
-    val traits = getQualityTraits(planet.name, planet.sign, dignity)
+
+    // Get traits - combine sign traits with house-based celestial point traits
+    val signTraits = getQualityTraits(planet.name, planet.sign, dignity)
+    val houseTraits = getCelestialPointHouseTraits(planet.name, planet.house)
+    val traits = if (houseTraits.isNotEmpty()) {
+        // For celestial points, combine both sign and house traits (unique traits only)
+        (signTraits + houseTraits).distinct()
+    } else {
+        // For traditional planets, just use sign traits
+        signTraits
+    }
 
     // Animation state
     var visible by remember { mutableStateOf(false) }

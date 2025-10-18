@@ -106,6 +106,11 @@ fun TransitTimeSlider(
     // Track current slider position (starts at center, moves during drag)
     var sliderPosition by remember { mutableFloatStateOf(centerOffset) }
 
+    // Reset slider to center when selectedDateTime changes externally (e.g., from Now button)
+    LaunchedEffect(selectedDateTime, centerOffset) {
+        sliderPosition = centerOffset
+    }
+
     // Preview date/time while dragging
     val previewDateTime = remember(sliderPosition) {
         val offsetFromCenter = sliderPosition - centerOffset

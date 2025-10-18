@@ -31,14 +31,14 @@ import com.julesmeister.orbitandchill.service.synastry.*
  * - VenusMarsSynastry: Sexual chemistry (5 aspects)
  *
  * Outer Planet Aspects (Karmic, Generational, Transformational):
- * - OuterPlanetSynastry: Jupiter, Saturn, Uranus, Neptune, Pluto (80 aspects)
- *   - Sun with outer planets (15 aspects: 3 each for Jupiter, Saturn, Uranus, Neptune, Pluto)
- *   - Moon with outer planets (17 aspects)
- *   - Mercury with outer planets (15 aspects: 3 each for Jupiter, Saturn, Uranus, Neptune, Pluto)
- *   - Venus with outer planets (16 aspects)
- *   - Mars with outer planets (17 aspects)
+ * - OuterPlanetSynastry: Jupiter, Saturn, Uranus, Neptune, Pluto (125 aspects)
+ *   - Sun with outer planets (25 aspects: 5 each for Jupiter, Saturn, Uranus, Neptune, Pluto)
+ *   - Moon with outer planets (25 aspects: 5 each for Jupiter, Saturn, Uranus, Neptune, Pluto)
+ *   - Mercury with outer planets (25 aspects: 5 each for Jupiter, Saturn, Uranus, Neptune, Pluto)
+ *   - Venus with outer planets (25 aspects: 5 each for Jupiter, Saturn, Uranus, Neptune, Pluto)
+ *   - Mars with outer planets (25 aspects: 5 each for Jupiter, Saturn, Uranus, Neptune, Pluto)
  *
- * Total: 155 synastry aspect interpretations
+ * Total: 200 synastry aspect interpretations (complete coverage of all major aspects)
  */
 object SynastryInterpretationService {
 

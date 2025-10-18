@@ -38,7 +38,7 @@ object SunInPiscesAttributes {
         talents = listOf("Artistic vision", "Healing presence", "Psychic ability", "Musical gifts"),
         coreTraits = listOf("Dreamy", "Compassionate", "Sensitive", "Artistic", "Mystical"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Gentle, flowing, and compassionately visible to others",
 
         careerFields = listOf(
@@ -124,7 +124,7 @@ object SunInPiscesAttributes {
         talents = listOf("Intuitive investing", "Earning through art", "Manifesting abundance"),
         coreTraits = listOf("Generous", "Artistic values", "Spiritually wealthy", "Financially intuitive"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through compassionate values and creative resources",
 
         careerFields = listOf(
@@ -210,7 +210,7 @@ object SunInPiscesAttributes {
         talents = listOf("Poetry", "Music", "Storytelling", "Intuitive understanding"),
         coreTraits = listOf("Poetic", "Empathic communicator", "Dreamy thinker", "Artistic learner"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through compassionate communication and dreamy ideas",
 
         careerFields = listOf(
@@ -296,7 +296,7 @@ object SunInPiscesAttributes {
         talents = listOf("Home healing", "Creating sanctuary", "Family compassion"),
         coreTraits = listOf("Spiritually rooted", "Compassionate at core", "Artistic home", "Emotionally deep"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through compassionate home and spiritual roots",
 
         careerFields = listOf(
@@ -382,7 +382,7 @@ object SunInPiscesAttributes {
         talents = listOf("Arts", "Music", "Dance", "Romantic poetry", "Creative healing"),
         coreTraits = listOf("Artistically gifted", "Romantically idealistic", "Playfully spiritual", "Creatively compassionate"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through artistic creativity and romantic idealism",
 
         careerFields = listOf(
@@ -468,7 +468,7 @@ object SunInPiscesAttributes {
         talents = listOf("Healing touch", "Intuitive diagnosis", "Compassionate care", "Artistic service"),
         coreTraits = listOf("Service-oriented", "Healing presence", "Health-intuitive", "Compassionately dedicated"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through compassionate service and healing work",
 
         careerFields = listOf(
@@ -554,7 +554,7 @@ object SunInPiscesAttributes {
         talents = listOf("Empathic relating", "Romantic partnership", "Spiritual connection"),
         coreTraits = listOf("Idealistic partner", "Compassionate in relationships", "Spiritually connected", "Romantically devoted"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through compassionate partnerships and spiritual union",
 
         careerFields = listOf(
@@ -812,7 +812,7 @@ object SunInPiscesAttributes {
         talents = listOf("Artistic career", "Healing leadership", "Spiritual profession", "Compassionate public work"),
         coreTraits = listOf("Spiritually ambitious", "Artistically professional", "Compassionate leader", "Healing reputation"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through compassionate career and spiritual reputation",
 
         careerFields = listOf(
@@ -898,7 +898,7 @@ object SunInPiscesAttributes {
         talents = listOf("Compassionate networking", "Spiritual community building", "Artistic collaboration"),
         coreTraits = listOf("Universally compassionate", "Spiritually social", "Artistically networked", "Transcendent goals"),
 
-        energyType = EnergyType.RECEPTIVE,
+        energyType = EnergyType.PASSIVE,
         expressionStyle = "Identity through compassionate community and spiritual friendships",
 
         careerFields = listOf(

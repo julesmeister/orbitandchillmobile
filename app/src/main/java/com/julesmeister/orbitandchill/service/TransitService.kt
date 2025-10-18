@@ -141,8 +141,8 @@ object TransitService {
             val transitLongitude = getAbsoluteLongitude(transit.sign, transit.degree)
 
             for (natalPlanet in natalPlanets) {
-                // Skip aspects to non-major planets
-                if (natalPlanet.name.lowercase() in listOf("vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith")) {
+                // Skip aspects to calculated points (but include nodes, Lilith, and Chiron for house themes)
+                if (natalPlanet.name.lowercase() in listOf("vertex", "partoffortune")) {
                     continue
                 }
 
