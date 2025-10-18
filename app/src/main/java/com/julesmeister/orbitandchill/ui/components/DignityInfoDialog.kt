@@ -23,7 +23,73 @@ import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.DignityInterpretationService
 import com.julesmeister.orbitandchill.service.DignityType
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
+// Get personality traits for planet-sign combinations
+fun getQualityTraits(planet: String, sign: String, dignity: DignityType?): List<String> {
+    val planetLower = planet.lowercase()
+    val signLower = sign.lowercase()
+
+    // Base traits on planet type and dignity
+    return when (planetLower) {
+        "sun" -> when (dignity) {
+            DignityType.DOMICILE -> listOf("Confident", "Radiant", "Generous", "Warm")  // Leo
+            DignityType.EXALTATION -> listOf("Energetic", "Ambitious", "Dynamic", "Driven")  // Aries
+            DignityType.DETRIMENT -> listOf("Reserved", "Diplomatic", "Modest", "Cooperative")  // Aquarius
+            DignityType.FALL -> listOf("Balanced", "Fair", "Compromising", "Indecisive")  // Libra
+            else -> listOf("Expressive", "Creative", "Vital", "Proud")
+        }
+        "moon" -> when (dignity) {
+            DignityType.DOMICILE -> listOf("Nurturing", "Protective", "Sensitive", "Intuitive")  // Cancer
+            DignityType.EXALTATION -> listOf("Compassionate", "Patient", "Reliable", "Caring")  // Taurus
+            DignityType.DETRIMENT -> listOf("Ambitious", "Reserved", "Practical", "Controlled")  // Capricorn
+            DignityType.FALL -> listOf("Intense", "Strategic", "Passionate", "Guarded")  // Scorpio
+            else -> listOf("Emotional", "Receptive", "Gentle", "Moody")
+        }
+        "mercury" -> when (dignity) {
+            DignityType.DOMICILE -> listOf("Articulate", "Clever", "Adaptable", "Quick-witted")  // Gemini/Virgo
+            DignityType.EXALTATION -> listOf("Analytical", "Detail-oriented", "Methodical", "Precise")  // Virgo
+            DignityType.DETRIMENT -> listOf("Philosophical", "Idealistic", "Scattered", "Restless")  // Sagittarius/Pisces
+            DignityType.FALL -> listOf("Intuitive", "Imaginative", "Vague", "Dreamy")  // Pisces
+            else -> listOf("Communicative", "Curious", "Logical", "Versatile")
+        }
+        "venus" -> when (dignity) {
+            DignityType.DOMICILE -> listOf("Charming", "Artistic", "Sociable", "Harmonious")  // Taurus/Libra
+            DignityType.EXALTATION -> listOf("Romantic", "Compassionate", "Dreamy", "Idealistic")  // Pisces
+            DignityType.DETRIMENT -> listOf("Passionate", "Intense", "Magnetic", "Possessive")  // Aries/Scorpio
+            DignityType.FALL -> listOf("Practical", "Reserved", "Analytical", "Critical")  // Virgo
+            else -> listOf("Loving", "Pleasant", "Diplomatic", "Indulgent")
+        }
+        "mars" -> when (dignity) {
+            DignityType.DOMICILE -> listOf("Courageous", "Bold", "Energetic", "Direct")  // Aries/Scorpio
+            DignityType.EXALTATION -> listOf("Ambitious", "Determined", "Disciplined", "Strategic")  // Capricorn
+            DignityType.DETRIMENT -> listOf("Patient", "Gentle", "Diplomatic", "Passive")  // Taurus/Libra
+            DignityType.FALL -> listOf("Sensitive", "Emotional", "Protective", "Moody")  // Cancer
+            else -> listOf("Active", "Assertive", "Competitive", "Impulsive")
+        }
+        "jupiter" -> when (dignity) {
+            DignityType.DOMICILE -> listOf("Optimistic", "Philosophical", "Generous", "Wise")  // Sagittarius/Pisces
+            DignityType.EXALTATION -> listOf("Nurturing", "Protective", "Lucky", "Abundant")  // Cancer
+            DignityType.DETRIMENT -> listOf("Analytical", "Detailed", "Critical", "Anxious")  // Gemini/Virgo
+            DignityType.FALL -> listOf("Practical", "Ambitious", "Serious", "Restricted")  // Capricorn
+            else -> listOf("Expansive", "Joyful", "Faithful", "Extravagant")
+        }
+        "saturn" -> when (dignity) {
+            DignityType.DOMICILE -> listOf("Disciplined", "Responsible", "Ambitious", "Patient")  // Capricorn/Aquarius
+            DignityType.EXALTATION -> listOf("Balanced", "Fair", "Mature", "Structured")  // Libra
+            DignityType.DETRIMENT -> listOf("Nurturing", "Emotional", "Sensitive", "Burdened")  // Cancer/Leo
+            DignityType.FALL -> listOf("Impulsive", "Impatient", "Reckless", "Frustrated")  // Aries
+            else -> listOf("Cautious", "Reliable", "Serious", "Hardworking")
+        }
+        "uranus" -> listOf("Innovative", "Independent", "Eccentric", "Progressive")
+        "neptune" -> listOf("Intuitive", "Spiritual", "Imaginative", "Compassionate")
+        "pluto" -> listOf("Intense", "Transformative", "Powerful", "Deep")
+        else -> listOf("Unique", "Complex", "Evolving", "Multifaceted")
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DignityInfoDialog(
     planet: PlanetPosition,
@@ -37,6 +103,9 @@ fun DignityInfoDialog(
             planet.sign.lowercase()
         )
     } else null
+
+    // Get personality traits
+    val traits = getQualityTraits(planet.name, planet.sign, dignity)
 
     // Animation state for dialog
     var visible by remember { mutableStateOf(false) }
@@ -395,6 +464,53 @@ fun DignityInfoDialog(
                                                     color = Color(0xFF92400E),
                                                     modifier = Modifier.weight(1f),
                                                     lineHeight = 22.sp
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Personality traits bubble (at the bottom)
+                        if (traits.isNotEmpty()) {
+                            AnimatedBubble(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFFE8F5E9),
+                                delay = if (dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION) 500 else 600,
+                                straightEdgeOnLeft = true,
+                                dialogVisible = visible
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text(
+                                        text = "💫 Personality Traits",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF1B5E20)
+                                    )
+                                    FlowRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        traits.forEach { trait ->
+                                            Surface(
+                                                shape = RoundedCornerShape(16.dp),
+                                                color = when (dignity) {
+                                                    DignityType.DOMICILE -> Color(0xFF15803D).copy(alpha = 0.2f)
+                                                    DignityType.EXALTATION -> Color(0xFF1E40AF).copy(alpha = 0.2f)
+                                                    DignityType.DETRIMENT -> Color(0xFFB45309).copy(alpha = 0.2f)
+                                                    DignityType.FALL -> Color(0xFF991B1B).copy(alpha = 0.2f)
+                                                    null -> Color(0xFF6B21A8).copy(alpha = 0.2f)
+                                                },
+                                                tonalElevation = 2.dp
+                                            ) {
+                                                Text(
+                                                    text = trait,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = Color(0xFF1B5E20),
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                                 )
                                             }
                                         }
