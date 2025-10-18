@@ -22,6 +22,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.service.HouseInterpretationService
+import com.julesmeister.orbitandchill.service.HouseActivationService
 
 @Composable
 fun HouseCuspInfoDialog(
@@ -198,7 +199,7 @@ fun HouseCuspInfoDialog(
                                 color = Color(0xFF0A5D2E)
                             )
                             Text(
-                                text = getHouseActivation(house.number),
+                                text = HouseActivationService.getHouseActivation(house.number, house.sign.lowercase()),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color(0xFF0F4C2A),
                                 lineHeight = 22.sp
@@ -263,21 +264,3 @@ fun getHouseMeaning(houseNumber: Int): String {
     }
 }
 
-// Helper function to get house activation tips
-fun getHouseActivation(houseNumber: Int): String {
-    return when (houseNumber) {
-        1 -> "Even without planets here, activate this house by: updating your appearance or style, starting new projects with personal initiative, developing physical fitness, practicing self-awareness through journaling, or working with a life coach on identity development."
-        2 -> "Activate this house by: creating a budget and tracking expenses, developing a skill that can generate income, collecting items you truly value, practicing gratitude for what you have, investing in quality possessions, or taking a financial literacy course."
-        3 -> "Activate this house by: starting a blog or journal, learning a new language, taking short trips or exploring your neighborhood, connecting regularly with siblings or neighbors, reading diverse books, or enrolling in online courses that interest you."
-        4 -> "Activate this house by: redecorating your living space, researching your family history or ancestry, cooking traditional family recipes, creating emotional safety through therapy or inner child work, gardening or connecting with nature, or hosting family gatherings."
-        5 -> "Activate this house by: engaging in creative hobbies (painting, music, writing), pursuing romantic connections, playing games or sports, spending time with children, performing or entertaining others, or simply allowing yourself to have fun and express joy."
-        6 -> "Activate this house by: establishing healthy daily routines, volunteering or serving your community, improving your diet and exercise habits, organizing your workspace, learning about holistic health, adopting a pet, or developing practical skills."
-        7 -> "Activate this house by: working on existing relationships through couples counseling or heart-to-heart talks, seeking business partnerships, practicing compromise and diplomacy, exploring what you seek in others, or working with a relationship coach."
-        8 -> "Activate this house by: practicing deep meditation or shadow work, researching investments or joint financial planning, exploring psychology or occult studies, facing your fears consciously, discussing taboo topics, or working through trauma with a therapist."
-        9 -> "Activate this house by: traveling to foreign countries, studying philosophy or religion, taking college courses, reading wisdom literature, connecting with people from different cultures, publishing your ideas, or exploring your beliefs through spiritual practices."
-        10 -> "Activate this house by: setting clear career goals, building your professional network, developing leadership skills, working on your public image or personal brand, seeking mentorship, or taking on more responsibility at work."
-        11 -> "Activate this house by: joining groups aligned with your values, making new friends through shared interests, volunteering for humanitarian causes, networking in your field, setting long-term goals and vision boards, or engaging with social media communities."
-        12 -> "Activate this house by: practicing meditation or yoga, doing charity work anonymously, keeping a dream journal, spending time in solitude for reflection, exploring your subconscious through therapy, visiting spiritual retreats, or working in hospitals or institutions."
-        else -> "Activate this house by consciously engaging with the life areas it represents."
-    }
-}

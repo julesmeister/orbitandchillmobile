@@ -2,6 +2,7 @@ package com.julesmeister.orbitandchill.ui.screens.synastry
 
 import android.webkit.WebView
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.*
@@ -38,20 +39,20 @@ fun SynastryResultsView(
     var showAscDesc by remember { mutableStateOf(false) }
     var showFifthHouse by remember { mutableStateOf(false) }
 
-    // Trigger progressive loading with delays
+    // Trigger progressive loading with longer delays for smoother appearance
     LaunchedEffect(Unit) {
         showChart = true
-        delay(150)
+        delay(400)
         showOverallScore = true
-        delay(150)
+        delay(350)
         showVenus = true
-        delay(150)
+        delay(350)
         showMoon = true
-        delay(150)
+        delay(350)
         showJuno = true
-        delay(150)
+        delay(350)
         showAscDesc = true
-        delay(150)
+        delay(350)
         showFifthHouse = true
     }
 
@@ -73,7 +74,11 @@ fun SynastryResultsView(
         // Bi-wheel chart with progressive loading
         AnimatedVisibility(
             visible = showChart,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -122,7 +127,11 @@ fun SynastryResultsView(
         // Overall compatibility score with progressive loading
         AnimatedVisibility(
             visible = showOverallScore,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -160,7 +169,11 @@ fun SynastryResultsView(
         // Detailed scores with progressive loading
         AnimatedVisibility(
             visible = showVenus,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
         ) {
             CompatibilityScoreCard(
                 title = "💕 Venus (Romance)",
@@ -173,7 +186,11 @@ fun SynastryResultsView(
 
         AnimatedVisibility(
             visible = showMoon,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
         ) {
             CompatibilityScoreCard(
                 title = "🌙 Moon (Emotions)",
@@ -186,7 +203,11 @@ fun SynastryResultsView(
 
         AnimatedVisibility(
             visible = showJuno,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
         ) {
             CompatibilityScoreCard(
                 title = "💍 Juno (Partnership)",
@@ -199,7 +220,11 @@ fun SynastryResultsView(
 
         AnimatedVisibility(
             visible = showAscDesc,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
         ) {
             CompatibilityScoreCard(
                 title = "✨ Ascendant-Descendant",
@@ -212,7 +237,11 @@ fun SynastryResultsView(
 
         AnimatedVisibility(
             visible = showFifthHouse,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
         ) {
             CompatibilityScoreCard(
                 title = "🎉 5th House (Fun)",

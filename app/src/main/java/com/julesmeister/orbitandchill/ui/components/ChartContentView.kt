@@ -3,6 +3,10 @@ package com.julesmeister.orbitandchill.ui.components
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import kotlinx.coroutines.delay
 
 @Composable
 fun ChartContentView(
@@ -37,6 +42,26 @@ fun ChartContentView(
 
     // Aspect filter state - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // Progressive loading state - sections appear one by one
+    var showHeader by remember { mutableStateOf(false) }
+    var showAspectFilter by remember { mutableStateOf(false) }
+    var showChart by remember { mutableStateOf(false) }
+    var showTabs by remember { mutableStateOf(false) }
+    var showTabContent by remember { mutableStateOf(false) }
+
+    // Trigger progressive loading with longer delays for smoother appearance
+    LaunchedEffect(Unit) {
+        showHeader = true
+        delay(300)
+        showAspectFilter = true
+        delay(300)
+        showChart = true
+        delay(400)
+        showTabs = true
+        delay(300)
+        showTabContent = true
+    }
 
     // Detect dark mode
     val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
@@ -63,19 +88,45 @@ fun ChartContentView(
             .verticalScroll(rememberScrollState())
             .padding(paddingValues)
     ) {
-        // Use the ChartHeader component
-        ChartHeader(person = person, chartData = chartData)
+        // Use the ChartHeader component with progressive loading
+        AnimatedVisibility(
+            visible = showHeader,
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
+        ) {
+            ChartHeader(person = person, chartData = chartData)
+        }
 
         // Aspect filter buttons - show on all tabs when chartData is available
         if (chartData != null) {
-            AspectFilterButtons(
-                selectedAspects = selectedAspects,
-                onAspectsChanged = { selectedAspects = it }
-            )
+            AnimatedVisibility(
+                visible = showAspectFilter,
+                enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                        slideInVertically(
+                            initialOffsetY = { it / 3 },
+                            animationSpec = tween(durationMillis = 500)
+                        )
+            ) {
+                AspectFilterButtons(
+                    selectedAspects = selectedAspects,
+                    onAspectsChanged = { selectedAspects = it }
+                )
+            }
         }
 
         // Chart visualization using WebView with transparent background
-        AndroidView(
+        AnimatedVisibility(
+            visible = showChart,
+            enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                    slideInVertically(
+                        initialOffsetY = { it / 3 },
+                        animationSpec = tween(durationMillis = 500)
+                    )
+        ) {
+            AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f), // Makes it square to match the SVG viewBox
@@ -153,13 +204,22 @@ fun ChartContentView(
                 webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
             }
         )
+        }
 
         // Split button style tabs for Qualities, Aspects and Transits
         if (chartData != null) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Split button tab selector
-            Row(
+            // Split button tab selector with progressive loading
+            AnimatedVisibility(
+                visible = showTabs,
+                enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                        slideInVertically(
+                            initialOffsetY = { it / 3 },
+                            animationSpec = tween(durationMillis = 500)
+                        )
+            ) {
+                Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
@@ -268,17 +328,27 @@ fun ChartContentView(
                     }
                 }
             }
+            }
 
-            // Tab content
-            when (selectedTabIndex) {
-                0 -> QualitiesTable(chartData = chartData)
-                1 -> AspectsTable(chartData = chartData)
-                2 -> TransitsContent(
-                    person = person,
-                    chartData = chartData,
-                    selectedDateTime = selectedTransitDateTime,
-                    onDateTimeChange = { selectedTransitDateTime = it }
-                )
+            // Tab content with progressive loading
+            AnimatedVisibility(
+                visible = showTabContent,
+                enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                        slideInVertically(
+                            initialOffsetY = { it / 3 },
+                            animationSpec = tween(durationMillis = 500)
+                        )
+            ) {
+                when (selectedTabIndex) {
+                    0 -> QualitiesTable(chartData = chartData)
+                    1 -> AspectsTable(chartData = chartData)
+                    2 -> TransitsContent(
+                        person = person,
+                        chartData = chartData,
+                        selectedDateTime = selectedTransitDateTime,
+                        onDateTimeChange = { selectedTransitDateTime = it }
+                    )
+                }
             }
         }
     }
