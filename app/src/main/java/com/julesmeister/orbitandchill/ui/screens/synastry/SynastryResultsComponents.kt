@@ -27,6 +27,9 @@ fun SynastryResultsView(
     chart2: NatalChartData,
     compatibility: CompatibilityService.CompatibilityScore
 ) {
+    // Tab selection state
+    var selectedTabIndex by remember { mutableStateOf(0) }
+
     // Aspect filter state - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
 
@@ -68,6 +71,138 @@ fun SynastryResultsView(
         )
     }
 
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Tab selector - split-button style like Chart tab
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            // Compatibility tab
+            Surface(
+                onClick = { selectedTabIndex = 0 },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(
+                    topStart = 16.dp,
+                    bottomStart = 16.dp,
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp
+                ),
+                color = if (selectedTabIndex == 0)
+                    MaterialTheme.colorScheme.primaryContainer
+                else
+                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = if (selectedTabIndex == 0) 2.dp else 0.dp
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Compatibility",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selectedTabIndex == 0) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selectedTabIndex == 0)
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        else
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Aspects tab
+            Surface(
+                onClick = { selectedTabIndex = 1 },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 16.dp,
+                    bottomEnd = 16.dp
+                ),
+                color = if (selectedTabIndex == 1)
+                    MaterialTheme.colorScheme.primaryContainer
+                else
+                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = if (selectedTabIndex == 1) 2.dp else 0.dp
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Aspects",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selectedTabIndex == 1) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selectedTabIndex == 1)
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        else
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        // Tab content
+        when (selectedTabIndex) {
+            0 -> {
+                // Compatibility view (existing content)
+                CompatibilityView(
+                    person1 = person1,
+                    person2 = person2,
+                    chart1 = chart1,
+                    chart2 = chart2,
+                    compatibility = compatibility,
+                    chartSvg = chartSvg,
+                    selectedAspects = selectedAspects,
+                    onAspectsChanged = { selectedAspects = it },
+                    showChart = showChart,
+                    showOverallScore = showOverallScore,
+                    showVenus = showVenus,
+                    showMoon = showMoon,
+                    showJuno = showJuno,
+                    showAscDesc = showAscDesc,
+                    showFifthHouse = showFifthHouse
+                )
+            }
+            1 -> {
+                // Aspects view (new)
+                SynastryAspectsView(
+                    person1 = person1,
+                    person2 = person2,
+                    chart1 = chart1,
+                    chart2 = chart2
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CompatibilityView(
+    person1: Person,
+    person2: Person,
+    chart1: NatalChartData,
+    chart2: NatalChartData,
+    compatibility: CompatibilityService.CompatibilityScore,
+    chartSvg: String,
+    selectedAspects: Set<String>,
+    onAspectsChanged: (Set<String>) -> Unit,
+    showChart: Boolean,
+    showOverallScore: Boolean,
+    showVenus: Boolean,
+    showMoon: Boolean,
+    showJuno: Boolean,
+    showAscDesc: Boolean,
+    showFifthHouse: Boolean
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
