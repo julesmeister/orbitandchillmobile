@@ -37,7 +37,8 @@ fun AspectsTable(chartData: NatalChartData) {
         "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
     )
 
-    val filteredAspects = chartData.aspects.filter { aspect ->
+    // First, get aspects without tone filter to calculate counts
+    val aspectsForCounting = chartData.aspects.filter { aspect ->
         val planet1Lower = aspect.planet1.lowercase()
         val planet2Lower = aspect.planet2.lowercase()
         val planet1Capitalized = aspect.planet1.replaceFirstChar { it.uppercase() }
@@ -46,9 +47,28 @@ fun AspectsTable(chartData: NatalChartData) {
         val notCelestialPoint = !celestialPoints.contains(planet1Lower) && !celestialPoints.contains(planet2Lower)
         val matchesPlanetFilter = (planet1Capitalized in selectedPlanets || planet2Capitalized in selectedPlanets)
         val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
-        val matchesTone = selectedTone == "all" || getAspectTone(aspect.aspect) == selectedTone
 
-        notCelestialPoint && matchesPlanetFilter && matchesAspectType && matchesTone
+        notCelestialPoint && matchesPlanetFilter && matchesAspectType
+    }
+
+    // Calculate tone counts
+    val toneCounts = remember(aspectsForCounting) {
+        val counts = mutableMapOf(
+            "all" to aspectsForCounting.size,
+            "harmonious" to 0,
+            "challenging" to 0,
+            "neutral" to 0
+        )
+        aspectsForCounting.forEach { aspect ->
+            val tone = getAspectTone(aspect.aspect)
+            counts[tone] = (counts[tone] ?: 0) + 1
+        }
+        counts
+    }
+
+    // Now apply tone filter for display
+    val filteredAspects = aspectsForCounting.filter { aspect ->
+        selectedTone == "all" || getAspectTone(aspect.aspect) == selectedTone
     }
 
     Column(
@@ -103,7 +123,8 @@ fun AspectsTable(chartData: NatalChartData) {
         )
         ToneFilterButtons(
             selectedTone = selectedTone,
-            onToneChanged = { selectedTone = it }
+            onToneChanged = { selectedTone = it },
+            toneCounts = toneCounts
         )
         Spacer(modifier = Modifier.height(16.dp))
 

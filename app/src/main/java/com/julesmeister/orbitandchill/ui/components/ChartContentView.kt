@@ -6,7 +6,9 @@ import android.webkit.WebView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -61,6 +63,15 @@ fun ChartContentView(
         showTabs = true
         delay(300)
         showTabContent = true
+    }
+
+    // Re-trigger tab content animation when switching tabs
+    LaunchedEffect(selectedTabIndex) {
+        if (showTabs) { // Only animate if initial load is complete
+            showTabContent = false
+            delay(100) // Brief delay to allow exit animation
+            showTabContent = true
+        }
     }
 
     // Detect dark mode
@@ -330,13 +341,18 @@ fun ChartContentView(
             }
             }
 
-            // Tab content with progressive loading
+            // Tab content with progressive loading and smooth transitions
             AnimatedVisibility(
                 visible = showTabContent,
-                enter = fadeIn(animationSpec = tween(durationMillis = 500)) +
+                enter = fadeIn(animationSpec = tween(durationMillis = 400)) +
                         slideInVertically(
-                            initialOffsetY = { it / 3 },
-                            animationSpec = tween(durationMillis = 500)
+                            initialOffsetY = { it / 4 },
+                            animationSpec = tween(durationMillis = 400)
+                        ),
+                exit = fadeOut(animationSpec = tween(durationMillis = 200)) +
+                        slideOutVertically(
+                            targetOffsetY = { -it / 4 },
+                            animationSpec = tween(durationMillis = 200)
                         )
             ) {
                 when (selectedTabIndex) {
