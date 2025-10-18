@@ -180,7 +180,196 @@ All recent critical fixes and feature additions (January 2025).
 
 ## 🎯 Next Priorities
 
-1. **Complete Interpretation Services** (High Priority)
+1. **🚀 NEW: Combined Interpretation System** (IN PROGRESS - Revolutionary Feature!)
+
+   **Overview**: The combined interpretation system synthesizes Planet + Sign + House into actionable life guidance across 9 categories, with frequency-based scoring to highlight recommendations supported by multiple placements.
+
+   ### Architecture
+
+   **Data Model** (`PlacementAttributes.kt`):
+   - Comprehensive attributes for each Planet-Sign-House combination
+   - 50+ fields covering 9 life areas (Career, Love, Money, Learning, Health, Hobbies, Life Purpose, Home, Social)
+   - Includes strengths, challenges, motivations, talents, core traits
+   - EnergyType enum (ACTIVE, PASSIVE, BALANCED, DYNAMIC, INTENSE, GENTLE)
+   - LifeArea enum for categorization
+
+   **Service Layer** (`CombinedInterpretationService.kt`):
+   - Main orchestrator that delegates to modular placement files
+   - Clean lookup by planet, sign, and house
+   - Scalable architecture for 1,440 total combinations
+
+   **Modular Placement Files** (`service/placements/`):
+   - Each file handles one Planet-Sign combination across all 12 houses
+   - Example: `SunInAriesAttributes.kt`, `SunInAquariusAttributes.kt`
+   - Files kept under 300 lines for maintainability
+   - Pattern: `object SunInAriesAttributes { fun getAttributes(house: Int): PlacementAttributes? }`
+
+   **UI Implementation** (`LifeGuidanceView.kt`):
+   - ✅ Category-based tab navigation (Business, Love, Money, Hobbies, Health)
+   - ✅ Frequency-based scoring system with star ratings
+   - ✅ Aggregates attributes from ALL placements in chart
+   - ✅ Sorts items by frequency (highest first)
+   - ✅ Visual display: "Technology ⭐⭐⭐ (3)" shows 3 placements support this
+   - ✅ Split-button style tabs matching app design
+   - ✅ Integrated into QualitiesTable with Traditional/Life Guidance toggle
+
+   ### Life Area Categories
+
+   **💼 Career & Business**:
+   - Career fields suited to placement
+   - Business ideas you'd excel at
+   - Work style and ideal environment
+   - Leadership style
+   - **Scoring**: Items supported by multiple placements rank higher
+
+   **❤️ Love & Relationships**:
+   - Your love style
+   - Romantic needs
+   - Ideal partner traits
+   - Relationship challenges
+   - Dealbreakers
+
+   **💰 Money & Finances** (Coming Soon):
+   - Money approach and philosophy
+   - Income stream suggestions
+   - Spending tendencies
+   - Wealth building tips
+
+   **📚 Learning & Growth** (Future):
+   - Learning style
+   - Education approach
+   - Skill development areas
+   - Mental strengths
+
+   **🏋️ Health & Wellness** (Future):
+   - Health focus areas
+   - Wellness activities suited to you
+   - Stress management strategies
+   - Body areas to watch
+
+   **🎨 Hobbies & Interests** (Future):
+   - Hobby suggestions
+   - Creative outlets
+   - Leisure activities
+
+   **🌟 Life Path & Purpose** (Future):
+   - Life themes
+   - Soul purpose
+   - Karma lessons
+   - Spiritual gifts
+
+   **🏠 Home & Family** (Future):
+   - Home style preferences
+   - Family role
+   - Domestic needs
+
+   **👥 Social & Communication** (Future):
+   - Social style
+   - Communication strengths
+   - Networking approach
+   - Friendship style
+
+   ### Implementation Status
+
+   **✅ Complete**:
+   - PlacementAttributes data model (50+ fields)
+   - CombinedInterpretationService orchestrator
+   - Modular placement file architecture
+   - LifeGuidanceView UI with frequency scoring
+   - Business & Love category views with scoring
+   - Integration into QualitiesTable
+
+   **⏳ In Progress**:
+   - **Sun placements: 3/144 complete**
+     - ✅ Aries: 1st house, 10th house
+     - ✅ Aquarius: 1st house, 10th house, 11th house
+     - ⏳ Remaining: 139 Sun combinations
+   - **Other planets: 0/1,296 complete**
+     - ⏳ Moon (144 combinations)
+     - ⏳ Mercury (144 combinations)
+     - ⏳ Venus (144 combinations)
+     - ⏳ Mars (144 combinations)
+     - ⏳ Jupiter (144 combinations)
+     - ⏳ Saturn (144 combinations)
+     - ⏳ Uranus (144 combinations)
+     - ⏳ Neptune (144 combinations)
+     - ⏳ Pluto (144 combinations)
+
+   **Total Coverage**: 3/1,440 combinations (0.2%)
+
+   ### Example Placement
+
+   **Sun in Aquarius in 11th House** (from `SunInAquariusAttributes.kt`):
+
+   ```kotlin
+   PlacementAttributes(
+       planetName = "Sun",
+       signName = "Aquarius",
+       houseNumber = 11,
+
+       // Core
+       strengths = listOf("Community building", "Visionary friendships", "Social networking"),
+       coreTraits = listOf("Community-focused", "Networker", "Visionary friend"),
+
+       // Career & Business
+       careerFields = listOf("Community management", "Social media strategy",
+                             "Network building", "Nonprofit leadership"),
+       businessIdeas = listOf("Community platform or app", "Social network for causes",
+                              "Collaborative workspace", "Crowdfunding platform"),
+       workStyle = "Thrives in collaborative, community-oriented environments",
+
+       // Love & Relationships
+       loveStyle = "Needs friendship foundation, intellectual connection",
+       romanticNeeds = listOf("Friendship first", "Intellectual bond", "Shared social circles"),
+       idealPartnerTraits = listOf("Best friend quality", "Socially conscious", "Intellectual"),
+       dealbreakers = listOf("Social isolation", "Possessiveness over friendships"),
+
+       // ... 40+ more fields
+   )
+   ```
+
+   ### Frequency Scoring System
+
+   **How It Works**:
+   1. System iterates through ALL planets in chart
+   2. Gets PlacementAttributes for each planet's sign + house
+   3. Counts frequency of each attribute across all placements
+   4. Sorts by frequency (highest first)
+   5. Displays with star ratings: ⭐⭐⭐ (3) means 3 placements support this
+
+   **Example Output** (Business Category):
+   ```
+   Suitable Career Fields
+   • Technology ⭐⭐⭐ (3)
+   • Social activism ⭐⭐ (2)
+   • Innovation consulting ⭐⭐ (2)
+   • Community management ⭐ (1)
+
+   Business Ideas You'd Excel At
+   • Tech startup (AI, blockchain, Web3) ⭐⭐⭐ (3)
+   • Community platform building ⭐⭐ (2)
+   • Social impact company ⭐ (1)
+   ```
+
+   **Why This Matters**: Items supported by multiple placements represent stronger chart themes and more suitable life paths. A career field appearing 3 times is significantly more aligned with the native's chart than one appearing once.
+
+   ### Integration Points
+
+   - **HouseInterpretationService.kt**: Existing house interpretations inform placement attributes
+   - **SignInterpretationService.kt**: Sign meanings synthesized into attributes
+   - **AspectInterpretationService.kt**: Aspects not yet integrated (future enhancement)
+   - **DignityInterpretationService.kt**: Dignities modify attribute strength (future)
+
+   ### Next Steps
+
+   1. Complete remaining Sun placements (139 combinations)
+   2. Begin Moon placement attributes (144 combinations)
+   3. Implement Money, Hobbies, and Health category views
+   4. Add aspect integration (modify scoring based on aspects to placement planet)
+   5. Add dignity integration (boost scores for dignified planets)
+   6. Eventually cover all 10 planets across all signs/houses (1,440 total)
+
+2. **Complete Interpretation Services** (High Priority)
    - ✅ ~~Complete House Cusp Signs (houses 3-12)~~ DONE!
    - ✅ ~~Port Rising Sign interpretations~~ DONE!
    - ✅ ~~Add scenarios to all planet aspects (192 scenarios)~~ **DONE!**

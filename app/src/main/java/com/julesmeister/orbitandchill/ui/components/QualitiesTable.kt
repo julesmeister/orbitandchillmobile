@@ -17,6 +17,7 @@ import com.julesmeister.orbitandchill.ui.components.qualities.*
 /**
  * Main qualities table component
  * Displays planetary qualities, angular points, and house cusps
+ * NOW WITH: Tab navigation between Traditional View and Life Guidance View
  */
 @Composable
 fun QualitiesTable(chartData: NatalChartData) {
@@ -24,6 +25,10 @@ fun QualitiesTable(chartData: NatalChartData) {
     var selectedHouse by remember { mutableStateOf<HousePosition?>(null) }
     var selectedAnglePoint by remember { mutableStateOf<PlanetPosition?>(null) }
     var isLoading by remember { mutableStateOf(true) }
+
+    // Tab state: 0 = Traditional View, 1 = Life Guidance View
+    var selectedTab by remember { mutableStateOf(0) }
+    val tabs = listOf("Traditional", "Life Guidance")
 
     // Define planet order with Ascendant after Moon
     val planetOrder = listOf("Sun", "Moon", "Ascendant", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
@@ -117,93 +122,76 @@ fun QualitiesTable(chartData: NatalChartData) {
         }
     } else {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = "Planetary Qualities",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            if (allPlanets.isEmpty()) {
-                Text(
-                    text = "No planetary data found",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
-            } else {
-                allPlanets.forEach { planet ->
-                    QualityRow(
-                        planet = planet,
-                        houses = allHouses,  // Pass houses data for rulership detection
-                        onClick = { planetPos, dignity ->
-                            selectedQuality = Pair(planetPos, dignity)
+            // Split button style tabs (matching Qualities/Aspects/Transits style)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .height(48.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                tabs.forEachIndexed { index, title ->
+                    Surface(
+                        onClick = { selectedTab = index },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(
+                            topStart = if (index == 0) 16.dp else 4.dp,
+                            bottomStart = if (index == 0) 16.dp else 4.dp,
+                            topEnd = if (index == tabs.size - 1) 16.dp else 4.dp,
+                            bottomEnd = if (index == tabs.size - 1) 16.dp else 4.dp
+                        ),
+                        color = if (selectedTab == index)
+                            MaterialTheme.colorScheme.primaryContainer
+                        else
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selectedTab == index)
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                else
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    }
                 }
             }
 
-            // Angular Points section
-            if (angularPoints.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Angular Points",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 12.dp)
+            // Content based on selected tab
+            when (selectedTab) {
+                0 -> TraditionalQualitiesView(
+                    allPlanets = allPlanets,
+                    allHouses = allHouses,
+                    angularPoints = angularPoints,
+                    onPlanetClick = { planet, dignity -> selectedQuality = Pair(planet, dignity) },
+                    onHouseClick = { selectedHouse = it },
+                    onAnglePointClick = { selectedAnglePoint = it }
                 )
-                angularPoints.forEach { point ->
-                    AnglePointRow(
-                        point = point,
-                        onClick = { selectedAnglePoint = it }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-
-            // Add divider between angular points and houses
-            if (allPlanets.isNotEmpty() && allHouses.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "House Cusps",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 12.dp)
+                1 -> LifeGuidanceView(
+                    planets = allPlanets
                 )
-            }
-
-            // Show houses
-            if (allHouses.isNotEmpty()) {
-                allHouses.forEach { house ->
-                    HouseQualityRow(
-                        house = house,
-                        onClick = { selectedHouse = it }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
             }
         }
     }
 
-    // Show dialog when a quality is selected
+    // Dialogs remain outside
     selectedQuality?.let { (planet, dignity) ->
         DignityInfoDialog(
             planet = planet,
             dignity = dignity,
-            houses = allHouses,  // Pass houses for rulership info
+            houses = allHouses,
             onDismiss = { selectedQuality = null }
         )
     }
 
-    // Show dialog when a house is selected
     selectedHouse?.let { house ->
         HouseCuspInfoDialog(
             house = house,
@@ -211,11 +199,96 @@ fun QualitiesTable(chartData: NatalChartData) {
         )
     }
 
-    // Show dialog when an angular point is selected
     selectedAnglePoint?.let { point ->
         AnglePointInfoDialog(
             point = point,
             onDismiss = { selectedAnglePoint = null }
         )
+    }
+}
+
+/**
+ * Traditional Qualities View - The original table view
+ */
+@Composable
+private fun TraditionalQualitiesView(
+    allPlanets: List<PlanetPosition>,
+    allHouses: List<HousePosition>,
+    angularPoints: List<PlanetPosition>,
+    onPlanetClick: (PlanetPosition, DignityType?) -> Unit,
+    onHouseClick: (HousePosition) -> Unit,
+    onAnglePointClick: (PlanetPosition) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Planetary Qualities",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+
+            if (allPlanets.isEmpty()) {
+            Text(
+                text = "No planetary data found",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+        } else {
+            allPlanets.forEach { planet ->
+                QualityRow(
+                    planet = planet,
+                    houses = allHouses,
+                    onClick = onPlanetClick
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+
+        // Angular Points section
+        if (angularPoints.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Angular Points",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+            angularPoints.forEach { point ->
+                AnglePointRow(
+                    point = point,
+                    onClick = onAnglePointClick
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+
+        // House Cusps section
+        if (allPlanets.isNotEmpty() && allHouses.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "House Cusps",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+        }
+
+        if (allHouses.isNotEmpty()) {
+            allHouses.forEach { house ->
+                HouseQualityRow(
+                    house = house,
+                    onClick = onHouseClick
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
     }
 }
