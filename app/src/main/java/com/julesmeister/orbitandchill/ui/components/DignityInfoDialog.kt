@@ -22,6 +22,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.DignityInterpretationService
+import com.julesmeister.orbitandchill.service.SignInterpretationService
 import com.julesmeister.orbitandchill.service.DignityType
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -462,6 +463,11 @@ fun DignityInfoDialog(
                     }
                 } else {
                     // Show planet-sign interpretation when no dignity
+                    val signInterpretation = SignInterpretationService.getInterpretation(
+                        planet.name.lowercase(),
+                        planet.sign.lowercase()
+                    )
+
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -469,7 +475,7 @@ fun DignityInfoDialog(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // Basic info bubble
+                        // Main interpretation bubble
                         AnimatedBubble(
                             modifier = Modifier.fillMaxWidth(),
                             color = Color(0xFFF8F9FA),
@@ -477,12 +483,20 @@ fun DignityInfoDialog(
                             straightEdgeOnLeft = false,
                             dialogVisible = visible
                         ) {
-                            Text(
-                                text = "${planet.name.replaceFirstChar { it.uppercase() }} is in ${planet.sign.replaceFirstChar { it.uppercase() }} at ${String.format("%.2f", planet.longitude % 30)}° in house ${planet.house}. This is a neutral placement where ${planet.name.replaceFirstChar { it.uppercase() }}'s natural energy blends with ${planet.sign.replaceFirstChar { it.uppercase() }}'s characteristics.",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFF1a1a1a),
-                                lineHeight = 24.sp
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(
+                                    text = "${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF6B21A8)
+                                )
+                                Text(
+                                    text = signInterpretation,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Color(0xFF1a1a1a),
+                                    lineHeight = 24.sp
+                                )
+                            }
                         }
 
                         // Personality traits bubble for neutral placements
