@@ -346,12 +346,12 @@ fun ChartContentView(
                 visible = showTabContent,
                 enter = fadeIn(animationSpec = tween(durationMillis = 400)) +
                         slideInVertically(
-                            initialOffsetY = { it / 4 },
+                            initialOffsetY = { it / 6 }, // Slide in from below (positive value)
                             animationSpec = tween(durationMillis = 400)
                         ),
                 exit = fadeOut(animationSpec = tween(durationMillis = 200)) +
                         slideOutVertically(
-                            targetOffsetY = { -it / 4 },
+                            targetOffsetY = { it / 6 }, // Slide out downward (positive value)
                             animationSpec = tween(durationMillis = 200)
                         )
             ) {
