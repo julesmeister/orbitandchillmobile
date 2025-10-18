@@ -47,31 +47,10 @@ fun PersonalityTraitsBubble(
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF1B5E20)
             )
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                traits.forEach { trait ->
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (isDignified) {
-                            Color(0xFFB8E6C0) // Pastel mint green
-                        } else {
-                            Color(0xFF6B21A8).copy(alpha = 0.2f) // Light purple
-                        },
-                        tonalElevation = 2.dp
-                    ) {
-                        Text(
-                            text = trait,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = Color(0xFF1B5E20), // Deep forest green
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
+            PersonalityTraitsChips(
+                traits = traits,
+                isDignified = isDignified
+            )
         }
     }
 }
@@ -193,5 +172,43 @@ private fun getHouseOrdinal(house: Int): String {
         2 -> "2nd"
         3 -> "3rd"
         else -> "${house}th"
+    }
+}
+
+/**
+ * Personality Traits Chips - Shared component for rendering personality trait chips
+ * Can be used standalone without the bubble wrapper
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PersonalityTraitsChips(
+    traits: List<String>,
+    isDignified: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        traits.forEach { trait ->
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (isDignified) {
+                    Color(0xFFB8E6C0) // Pastel mint green
+                } else {
+                    Color(0xFF6B21A8).copy(alpha = 0.2f) // Light purple
+                },
+                tonalElevation = 2.dp
+            ) {
+                Text(
+                    text = trait,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF1B5E20), // Deep forest green
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
     }
 }

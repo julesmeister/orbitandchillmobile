@@ -24,6 +24,7 @@ import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.service.AspectInterpretationService
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import com.julesmeister.orbitandchill.ui.components.dignity.PersonalityTraitsChips
 
 // Get personality trait keywords based on planet pair and aspect type
 fun getPersonalityTraits(planet1: String, planet2: String, aspectType: String): List<String> {
@@ -422,6 +423,9 @@ fun AspectInfoDialog(
 
                     // Personality traits bubble (at the bottom)
                     if (traits.isNotEmpty()) {
+                        // Determine if this aspect is harmonious based on score or aspect type
+                        val isHarmoniousAspect = score > 0 || aspect.aspect.lowercase() in listOf("trine", "sextile", "conjunction")
+
                         AnimatedBubble(
                             modifier = Modifier.fillMaxWidth(),
                             color = Color(0xFFE8F5E9),
@@ -436,27 +440,10 @@ fun AspectInfoDialog(
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF1B5E20)
                                 )
-                                FlowRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    traits.forEach { trait ->
-                                        Surface(
-                                            shape = RoundedCornerShape(16.dp),
-                                            color = Color(0xFFB8E6C0), // Pastel mint green
-                                            tonalElevation = 2.dp
-                                        ) {
-                                            Text(
-                                                text = trait,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.Medium,
-                                                color = Color(0xFF1B5E20), // Deep forest green (matches bubble heading)
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                            )
-                                        }
-                                    }
-                                }
+                                PersonalityTraitsChips(
+                                    traits = traits,
+                                    isDignified = isHarmoniousAspect
+                                )
                             }
                         }
                     }
