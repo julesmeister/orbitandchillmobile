@@ -2,7 +2,12 @@
   "permissions": {
     "allow": [
       "Bash(git commit -m \"$(cat <<''EOF''\nAdd tablet adaptive layout to Synastry screen and magnifying indicator to alphabet scroller\n\nSynastry Screen Enhancements:\n- Add WindowSizeClass detection for responsive tablet layouts\n- Implement side-by-side Person selectors on tablets (Row layout)\n- Keep stacked vertical layout for phones (Column layout)  \n- Change heart icon to vibrant red color (Color(0xFFE53935))\n- Improve visual hierarchy with larger heart icon on tablets (40.dp)\n\nPersons Screen Enhancements:\n- Add drag gesture detection to AlphabeticalFastScroller\n- Implement magnifying bubble indicator showing selected letter\n- Display 80dp circular bubble with selected letter (36sp font)\n- Add shadow and border to magnifier for visual depth\n- Track isDragging state and selectedLetter for smooth UX\n- Position magnifier to left of scroller with -80dp offset\n\nTechnical Implementation:\n- Use ExperimentalMaterial3WindowSizeClassApi for responsive design\n- WindowWidthSizeClass.Expanded determines tablet mode\n- detectDragGestures with onDragStart, onDrag, onDragEnd, onDragCancel\n- Material 3 primaryContainer color for magnifier background\n- Proper state management with remember and mutableStateOf\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(timeout 60 powershell:*)",
+      "Bash(powershell -Command \"Get-ChildItem -Path ''app\\src\\main\\java\\com\\julesmeister\\orbitandchill\\ui\\components\\transit'' | Select-Object Name, Length\")",
+      "Bash(timeout 90 powershell:*)",
+      "Bash(.gradlew.bat assembleDebug:*)",
+      "Bash(powershell -Command:*)"
     ],
     "deny": [],
     "ask": []

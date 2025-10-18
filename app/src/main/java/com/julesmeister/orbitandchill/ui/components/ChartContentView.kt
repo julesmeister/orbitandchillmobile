@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -319,6 +321,32 @@ fun AspectFilterButtons(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // Clear All button with pastel background
+        FilterChip(
+            selected = false,
+            onClick = {
+                onAspectsChanged(emptySet())
+            },
+            label = {
+                Text(
+                    text = "Clear All",
+                    style = MaterialTheme.typography.labelMedium
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Clear,
+                    contentDescription = "Clear all aspects",
+                    modifier = Modifier.size(16.dp)
+                )
+            },
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+                labelColor = MaterialTheme.colorScheme.onErrorContainer
+            ),
+            border = null
+        )
+
         aspectData.forEach { (aspectName, aspectColor) ->
             FilterChip(
                 selected = aspectName in selectedAspects,
@@ -337,20 +365,100 @@ fun AspectFilterButtons(
                     )
                 },
                 leadingIcon = {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(
-                                color = aspectColor,
-                                shape = CircleShape
-                            )
-                    )
+                    AspectShapeIcon(aspectType = aspectName, color = aspectColor)
                 },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = aspectColor.copy(alpha = 0.3f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface
-                )
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = if (aspectName in selectedAspects) {
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = true
+                    )
+                } else {
+                    null  // No border when unselected
+                }
             )
+        }
+    }
+}
+
+@Composable
+fun AspectShapeIcon(
+    aspectType: String,
+    color: androidx.compose.ui.graphics.Color,
+    size: androidx.compose.ui.unit.Dp = 14.dp
+) {
+    androidx.compose.foundation.Canvas(
+        modifier = Modifier.size(size)
+    ) {
+        val canvasSize = size.toPx()
+        val center = androidx.compose.ui.geometry.Offset(canvasSize / 2, canvasSize / 2)
+        val shapeSize = canvasSize * 0.7f
+
+        when (aspectType.lowercase()) {
+            "square" -> {
+                // Draw square
+                val halfSize = shapeSize / 2
+                drawRect(
+                    color = color,
+                    topLeft = androidx.compose.ui.geometry.Offset(center.x - halfSize, center.y - halfSize),
+                    size = androidx.compose.ui.geometry.Size(shapeSize, shapeSize)
+                )
+            }
+            "trine" -> {
+                // Draw triangle (pointing up)
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(center.x, center.y - shapeSize * 0.577f)  // top
+                    lineTo(center.x - shapeSize * 0.5f, center.y + shapeSize * 0.289f)  // bottom left
+                    lineTo(center.x + shapeSize * 0.5f, center.y + shapeSize * 0.289f)  // bottom right
+                    close()
+                }
+                drawPath(
+                    path = path,
+                    color = color
+                )
+            }
+            "sextile" -> {
+                // Draw hexagon
+                val path = androidx.compose.ui.graphics.Path()
+                for (i in 0 until 6) {
+                    val angle = (i * 60f - 90f) * Math.PI.toFloat() / 180f
+                    val x = center.x + shapeSize * kotlin.math.cos(angle) * 0.5f
+                    val y = center.y + shapeSize * kotlin.math.sin(angle) * 0.5f
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.close()
+                drawPath(
+                    path = path,
+                    color = color
+                )
+            }
+            "conjunction", "opposition" -> {
+                // Draw circle
+                drawCircle(
+                    color = color,
+                    radius = shapeSize * 0.4f,
+                    center = center
+                )
+            }
+            else -> {
+                // Draw diamond for other aspects
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(center.x, center.y - shapeSize * 0.5f)  // top
+                    lineTo(center.x + shapeSize * 0.5f, center.y)  // right
+                    lineTo(center.x, center.y + shapeSize * 0.5f)  // bottom
+                    lineTo(center.x - shapeSize * 0.5f, center.y)  // left
+                    close()
+                }
+                drawPath(
+                    path = path,
+                    color = color
+                )
+            }
         }
     }
 }

@@ -5,21 +5,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.MoonDay
 import com.julesmeister.orbitandchill.data.MoonTransit
-import com.julesmeister.orbitandchill.data.getMoonSignCorrespondences
-import java.time.format.DateTimeFormatter
 
 /**
- * Components for Moon transit displays
+ * Main Moon Transits Content with compact cards and modals
  */
 @Composable
 fun MoonTransitsContent(transits: List<MoonTransit>, calendar: List<MoonDay>) {
+    var selectedTransit by remember { mutableStateOf<MoonTransit?>(null) }
+    var selectedMoonDay by remember { mutableStateOf<MoonDay?>(null) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -35,7 +35,10 @@ fun MoonTransitsContent(transits: List<MoonTransit>, calendar: List<MoonDay>) {
         }
 
         items(transits) { transit ->
-            MoonTransitCard(transit)
+            CompactMoonTransitCard(
+                transit = transit,
+                onClick = { selectedTransit = transit }
+            )
         }
 
         item {
@@ -49,95 +52,46 @@ fun MoonTransitsContent(transits: List<MoonTransit>, calendar: List<MoonDay>) {
         }
 
         items(calendar) { moonDay ->
-            MoonDayCard(moonDay)
+            CompactMoonDayCard(
+                moonDay = moonDay,
+                onClick = { selectedMoonDay = moonDay }
+            )
         }
+    }
+
+    // Modal dialogs
+    selectedTransit?.let { transit ->
+        MoonTransitDetailModal(
+            transit = transit,
+            onDismiss = { selectedTransit = null }
+        )
+    }
+
+    selectedMoonDay?.let { moonDay ->
+        MoonDayDetailModal(
+            moonDay = moonDay,
+            onDismiss = { selectedMoonDay = null }
+        )
     }
 }
 
+/**
+ * Legacy MoonTransitCard - kept for backward compatibility
+ * Consider migrating to CompactMoonTransitCard
+ */
 @Composable
 fun MoonTransitCard(transit: MoonTransit) {
-    val dateFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
-    val correspondences = getMoonSignCorrespondences(transit.sign)
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        tonalElevation = 2.dp
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text(
-                text = "Moon in ${transit.sign.replaceFirstChar { it.uppercase() }}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = "Enters",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = transit.startTime.format(dateFormatter),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "Exits",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = transit.endTime.format(dateFormatter),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Magical correspondences
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = "Best for:",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                )
-                correspondences.forEach { correspondence ->
-                    Text(
-                        text = correspondence,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-        }
-    }
+    // Deprecated - redirects to compact version with no-op onClick
+    CompactMoonTransitCard(transit = transit, onClick = {})
 }
 
+/**
+ * Legacy MoonDayCard - kept for backward compatibility
+ * Consider migrating to CompactMoonDayCard
+ */
 @Composable
 fun MoonDayCard(moonDay: MoonDay) {
-    val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d")
+    val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d")
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -156,7 +110,7 @@ fun MoonDayCard(moonDay: MoonDay) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -171,7 +125,6 @@ fun MoonDayCard(moonDay: MoonDay) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    // Void of Course indicator
                     if (moonDay.isVoidOfCourse) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(

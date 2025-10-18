@@ -1,6 +1,5 @@
 package com.julesmeister.orbitandchill.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,14 +7,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -23,15 +21,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.ui.screens.synastry.*
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
-import androidx.activity.ComponentActivity
+import com.julesmeister.orbitandchill.viewmodel.SynastryUiState
+import com.julesmeister.orbitandchill.viewmodel.SynastryViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SynastryScreen() {
     val context = LocalContext.current
 
-    val viewModel: PersonsViewModel = viewModel(
+    val personsViewModel: PersonsViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
@@ -40,15 +40,54 @@ fun SynastryScreen() {
         }
     )
 
-    val persons by viewModel.persons.collectAsState()
+    val synastryViewModel: SynastryViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return SynastryViewModel(context.applicationContext as android.app.Application) as T
+            }
+        }
+    )
+
+    val persons by personsViewModel.persons.collectAsState()
+    val synastryUiState by synastryViewModel.uiState.collectAsState()
+    val savedPerson1Id by synastryViewModel.selectedPerson1Id.collectAsState()
+    val savedPerson2Id by synastryViewModel.selectedPerson2Id.collectAsState()
+
     var person1 by remember { mutableStateOf<Person?>(null) }
     var person2 by remember { mutableStateOf<Person?>(null) }
     var expanded1 by remember { mutableStateOf(false) }
     var expanded2 by remember { mutableStateOf(false) }
 
-    // Get window size class for adaptive layout
-    val windowSizeClass = calculateWindowSizeClass(context as ComponentActivity)
-    val isTablet = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
+    // Restore saved selections when persons list loads
+    LaunchedEffect(persons, savedPerson1Id, savedPerson2Id) {
+        if (persons.isNotEmpty()) {
+            if (person1 == null && savedPerson1Id != null) {
+                person1 = persons.find { it.id.toString() == savedPerson1Id }
+            }
+            if (person2 == null && savedPerson2Id != null) {
+                person2 = persons.find { it.id.toString() == savedPerson2Id }
+            }
+        }
+    }
+
+    // Automatically analyze when both people are selected
+    LaunchedEffect(person1, person2) {
+        if (person1 != null && person2 != null) {
+            synastryViewModel.analyzeSynastry(person1!!, person2!!)
+        }
+    }
+
+    // Get window size for adaptive layout
+    val configuration = LocalConfiguration.current
+    val screenWidthDp = configuration.screenWidthDp
+
+    // Alternative approach: Use WindowSizeClass
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val windowWidthSizeClass = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass
+
+    // Consider it a tablet if width >= 600dp OR WindowWidthSizeClass is EXPANDED
+    val isTablet = screenWidthDp >= 600 || windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
     Scaffold(
         topBar = {
@@ -98,7 +137,7 @@ fun SynastryScreen() {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.Top
                     ) {
                         // Person 1 selector
                         PersonSelectorCard(
@@ -109,7 +148,10 @@ fun SynastryScreen() {
                             persons = persons,
                             expanded = expanded1,
                             onExpandChange = { expanded1 = it },
-                            onPersonSelected = { person1 = it },
+                            onPersonSelected = {
+                                person1 = it
+                                synastryViewModel.selectPerson1(it.id.toString())
+                            },
                             gradientColors = listOf(
                                 Color(0xFFE3F2FD),
                                 Color(0xFFBBDEFB)
@@ -134,7 +176,10 @@ fun SynastryScreen() {
                             persons = persons.filter { it.id != person1?.id },
                             expanded = expanded2,
                             onExpandChange = { expanded2 = it },
-                            onPersonSelected = { person2 = it },
+                            onPersonSelected = {
+                                person2 = it
+                                synastryViewModel.selectPerson2(it.id.toString())
+                            },
                             gradientColors = listOf(
                                 Color(0xFFFCE4EC),
                                 Color(0xFFF8BBD0)
@@ -153,7 +198,10 @@ fun SynastryScreen() {
                         persons = persons,
                         expanded = expanded1,
                         onExpandChange = { expanded1 = it },
-                        onPersonSelected = { person1 = it },
+                        onPersonSelected = {
+                            person1 = it
+                            synastryViewModel.selectPerson1(it.id.toString())
+                        },
                         gradientColors = listOf(
                             Color(0xFFE3F2FD),
                             Color(0xFFBBDEFB)
@@ -182,7 +230,10 @@ fun SynastryScreen() {
                         persons = persons.filter { it.id != person1?.id },
                         expanded = expanded2,
                         onExpandChange = { expanded2 = it },
-                        onPersonSelected = { person2 = it },
+                        onPersonSelected = {
+                            person2 = it
+                            synastryViewModel.selectPerson2(it.id.toString())
+                        },
                         gradientColors = listOf(
                             Color(0xFFFCE4EC),
                             Color(0xFFF8BBD0)
@@ -190,302 +241,36 @@ fun SynastryScreen() {
                     )
                 }
 
-                // Analyze button
+                // Display synastry results automatically
                 if (person1 != null && person2 != null) {
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(
-                        onClick = { /* TODO: Analyze compatibility */ },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        ),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Analyze Compatibility",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                    when (synastryUiState) {
+                        is SynastryUiState.Loading -> {
+                            LoadingCompatibilityCard()
+                        }
+                        is SynastryUiState.Success -> {
+                            val state = synastryUiState as SynastryUiState.Success
+                            SynastryResultsView(
+                                person1 = person1!!,
+                                person2 = person2!!,
+                                chart1 = state.chart1,
+                                chart2 = state.chart2,
+                                compatibility = state.compatibility
+                            )
+                        }
+                        is SynastryUiState.Error -> {
+                            ErrorCard((synastryUiState as SynastryUiState.Error).message)
+                        }
+                        else -> {
+                            // Show loading indicator while initial calculation happens
+                            LoadingCompatibilityCard()
+                        }
                     }
-
-                    // Placeholder for compatibility results
-                    CompatibilityResultsCard(person1!!, person2!!)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
             }
-        }
-    }
-}
-
-@Composable
-fun HeaderCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "Who Are You Compatible With?",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Text(
-                text = "Fun fact: Your sun signs don't really matter! Select two people to analyze their astrological compatibility based on Venus, Moon, Juno, Descendant, and 5th House.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PersonSelectorCard(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selectedPerson: Person?,
-    persons: List<Person>,
-    expanded: Boolean,
-    onExpandChange: (Boolean) -> Unit,
-    onPersonSelected: (Person) -> Unit,
-    gradientColors: List<Color>,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Column {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1a1a1a)
-                        )
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
-                        )
-                    }
-                }
-
-                // Person dropdown
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = onExpandChange
-                ) {
-                    OutlinedTextField(
-                        value = selectedPerson?.name ?: "",
-                        onValueChange = {},
-                        readOnly = true,
-                        placeholder = { Text("Select a person") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            focusedContainerColor = MaterialTheme.colorScheme.surface
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { onExpandChange(false) }
-                    ) {
-                        persons.forEach { person ->
-                            DropdownMenuItem(
-                                text = {
-                                    Column {
-                                        Text(
-                                            text = person.name,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                        Text(
-                                            text = person.birthPlace,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    onPersonSelected(person)
-                                    onExpandChange(false)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Person,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            )
-                        }
-                    }
-                }
-
-                // Show selected person details
-                if (selectedPerson != null) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "Birth Date:",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                )
-                                Text(
-                                    text = selectedPerson.birthDateTime.toLocalDate().toString(),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "Birth Time:",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                )
-                                Text(
-                                    text = selectedPerson.birthDateTime.toLocalTime().toString(),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "Location:",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                )
-                                Text(
-                                    text = selectedPerson.birthPlace,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.weight(1f),
-                                    textAlign = TextAlign.End
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CompatibilityResultsCard(person1: Person, person2: Person) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Star,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = "Compatibility Analysis",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
-                )
-            }
-
-            Text(
-                text = "Analyzing ${person1.name} and ${person2.name}...",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
-            )
-
-            // Placeholder for compatibility scores
-            Text(
-                text = "Coming Soon:\n• Venus Compatibility\n• Moon Compatibility\n• Juno Match\n• Descendant-Ascendant Match\n• 5th House Fun Factor",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f)
-            )
         }
     }
 }

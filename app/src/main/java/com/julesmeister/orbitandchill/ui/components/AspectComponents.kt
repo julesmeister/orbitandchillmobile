@@ -8,15 +8,29 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.NatalChartData
 
 @Composable
 fun AspectsTable(chartData: NatalChartData) {
     var selectedAspect by remember { mutableStateOf<ChartAspect?>(null) }
+
+    // Planet filter state - all major planets selected by default
+    var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")) }
+
+    // Aspect type filter state - all major aspects selected by default
+    var selectedAspectTypes by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // Tone filter state - "all" by default
+    var selectedTone by remember { mutableStateOf("all") }
 
     // Filter out celestial points - only show major planet aspects
     val celestialPoints = setOf(
@@ -26,7 +40,15 @@ fun AspectsTable(chartData: NatalChartData) {
     val filteredAspects = chartData.aspects.filter { aspect ->
         val planet1Lower = aspect.planet1.lowercase()
         val planet2Lower = aspect.planet2.lowercase()
-        !celestialPoints.contains(planet1Lower) && !celestialPoints.contains(planet2Lower)
+        val planet1Capitalized = aspect.planet1.replaceFirstChar { it.uppercase() }
+        val planet2Capitalized = aspect.planet2.replaceFirstChar { it.uppercase() }
+
+        val notCelestialPoint = !celestialPoints.contains(planet1Lower) && !celestialPoints.contains(planet2Lower)
+        val matchesPlanetFilter = (planet1Capitalized in selectedPlanets || planet2Capitalized in selectedPlanets)
+        val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
+        val matchesTone = selectedTone == "all" || getAspectTone(aspect.aspect) == selectedTone
+
+        notCelestialPoint && matchesPlanetFilter && matchesAspectType && matchesTone
     }
 
     Column(
@@ -41,6 +63,49 @@ fun AspectsTable(chartData: NatalChartData) {
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 12.dp)
         )
+
+        // Planet filter
+        Text(
+            text = "Filter by Planet",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        PlanetFilterButtons(
+            selectedPlanets = selectedPlanets,
+            onPlanetsChanged = { selectedPlanets = it },
+            showGlyphs = false
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Aspect type filter
+        Text(
+            text = "Filter by Aspect Type",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        AspectTypeFilterButtons(
+            selectedAspects = selectedAspectTypes,
+            onAspectsChanged = { selectedAspectTypes = it }
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Tone filter
+        Text(
+            text = "Filter by Tone",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        ToneFilterButtons(
+            selectedTone = selectedTone,
+            onToneChanged = { selectedTone = it }
+        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Display filtered aspects in adaptive split-button style
         if (filteredAspects.isEmpty()) {
@@ -78,6 +143,16 @@ fun AspectRow(
     // Get color for aspect type
     val aspectColors = getAspectColors(aspect.aspect)
 
+    // Get aspect shape color from ChartContentView mapping
+    val aspectShapeColor = when (aspect.aspect.lowercase()) {
+        "conjunction" -> androidx.compose.ui.graphics.Color(0xFFFFD700)  // Gold
+        "opposition" -> androidx.compose.ui.graphics.Color(0xFFFF6B6B)   // Red
+        "trine" -> androidx.compose.ui.graphics.Color(0xFF4ECDC4)        // Teal
+        "square" -> androidx.compose.ui.graphics.Color(0xFFFF8C00)       // Orange
+        "sextile" -> androidx.compose.ui.graphics.Color(0xFF9B59B6)      // Purple
+        else -> androidx.compose.ui.graphics.Color(0xFF666666)
+    }
+
     // M3 Split Button style with soft outer edges, sharper connecting edges
     Surface(
         onClick = onClick,
@@ -111,7 +186,35 @@ fun AspectRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Planet 1
+                // Planet 1 glyph with dashed ring
+                val planet1Glyph = getPlanetGlyph(aspect.planet1)
+                val planet1Color = getPlanetColor(aspect.planet1)
+                if (planet1Glyph.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .drawBehind {
+                                drawCircle(
+                                    color = planet1Color,
+                                    radius = size.minDimension / 2,
+                                    style = Stroke(
+                                        width = 2.dp.toPx(),
+                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
+                                    )
+                                )
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = planet1Glyph,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = planet1Color,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+
+                // Planet 1 name
                 Text(
                     text = aspect.planet1.replaceFirstChar { it.uppercase() },
                     style = MaterialTheme.typography.labelLarge,
@@ -119,20 +222,48 @@ fun AspectRow(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                // Arrow
-                Text(
-                    text = "→",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                // Aspect shape icon instead of arrow
+                AspectShapeIcon(
+                    aspectType = aspect.aspect,
+                    color = aspectShapeColor,
+                    size = 18.dp
                 )
 
-                // Planet 2
+                // Planet 2 name
                 Text(
                     text = aspect.planet2.replaceFirstChar { it.uppercase() },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+
+                // Planet 2 glyph with dashed ring
+                val planet2Glyph = getPlanetGlyph(aspect.planet2)
+                val planet2Color = getPlanetColor(aspect.planet2)
+                if (planet2Glyph.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .drawBehind {
+                                drawCircle(
+                                    color = planet2Color,
+                                    radius = size.minDimension / 2,
+                                    style = Stroke(
+                                        width = 2.dp.toPx(),
+                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
+                                    )
+                                )
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = planet2Glyph,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = planet2Color,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
             }
         }
 

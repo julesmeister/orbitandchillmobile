@@ -14,29 +14,26 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.julesmeister.orbitandchill.R
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.DignityInterpretationService
 import com.julesmeister.orbitandchill.service.DignityType
 import com.julesmeister.orbitandchill.service.RetrogradeInterpretationService
-
-// Load custom zodiac font
-private val zodiacFontFamily = FontFamily(
-    Font(R.font.mf_zodiac_dings)
-)
+import com.julesmeister.orbitandchill.ui.components.getZodiacGlyph
+import com.julesmeister.orbitandchill.ui.components.getZodiacPastelColor
+import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
 
 @Composable
 fun QualitiesTable(chartData: NatalChartData) {
     var selectedQuality by remember { mutableStateOf<Pair<PlanetPosition, DignityType?>?>(null) }
+    var selectedHouse by remember { mutableStateOf<com.julesmeister.orbitandchill.data.HousePosition?>(null) }
 
     // Show all planets including celestial points
     val allPlanets = chartData.planets
+    val allHouses = chartData.houses
 
     Column(
         modifier = Modifier
@@ -69,6 +66,29 @@ fun QualitiesTable(chartData: NatalChartData) {
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
+
+        // Add divider between planets and houses
+        if (allPlanets.isNotEmpty() && allHouses.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "House Cusps",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+        }
+
+        // Show houses
+        if (allHouses.isNotEmpty()) {
+            allHouses.forEach { house ->
+                HouseQualityRow(
+                    house = house,
+                    onClick = { selectedHouse = it }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
     }
 
     // Show dialog when a quality is selected
@@ -77,6 +97,14 @@ fun QualitiesTable(chartData: NatalChartData) {
             planet = planet,
             dignity = dignity,
             onDismiss = { selectedQuality = null }
+        )
+    }
+
+    // Show dialog when a house is selected
+    selectedHouse?.let { house ->
+        HouseCuspInfoDialog(
+            house = house,
+            onDismiss = { selectedHouse = null }
         )
     }
 }
@@ -91,24 +119,6 @@ fun getOrdinalHouse(house: Int): String {
     }
 }
 
-// Get zodiac sign glyph (using custom font characters 1-9ABC for Aries-Pisces)
-fun getZodiacGlyph(sign: String): String {
-    return when (sign.lowercase()) {
-        "aries" -> "a"
-        "taurus" -> "b"
-        "gemini" -> "e"
-        "cancer" -> "g"
-        "leo" -> "h"
-        "virgo" -> "i"
-        "libra" -> "j"
-        "scorpio" -> "k"
-        "sagittarius" -> "l"
-        "capricorn" -> "c"
-        "aquarius" -> "d"
-        "pisces" -> "f"
-        else -> ""
-    }
-}
 
 // Get planet color from ChartConstants
 fun getPlanetColor(planetName: String): Color {
@@ -133,53 +143,6 @@ fun getPlanetColor(planetName: String): Color {
     }
 }
 
-// Get zodiac sign pastel color (based on ZODIAC_COLORS from ChartConstants)
-fun getZodiacPastelColor(sign: String, isDarkMode: Boolean): androidx.compose.ui.graphics.Color {
-    val signIndex = when (sign.lowercase()) {
-        "aries" -> 0
-        "taurus" -> 1
-        "gemini" -> 2
-        "cancer" -> 3
-        "leo" -> 4
-        "virgo" -> 5
-        "libra" -> 6
-        "scorpio" -> 7
-        "sagittarius" -> 8
-        "capricorn" -> 9
-        "aquarius" -> 10
-        "pisces" -> 11
-        else -> 0
-    }
-
-    // Pastel versions of ZODIAC_COLORS
-    val pastelColors = listOf(
-        androidx.compose.ui.graphics.Color(0xFFFFB3B3), // Aries - pastel red
-        androidx.compose.ui.graphics.Color(0xFFB3F5EE), // Taurus - pastel teal
-        androidx.compose.ui.graphics.Color(0xFFFFF4B3), // Gemini - pastel yellow
-        androidx.compose.ui.graphics.Color(0xFFD4F4E7), // Cancer - pastel green
-        androidx.compose.ui.graphics.Color(0xFFFFCEA1), // Leo - pastel orange/pink
-        androidx.compose.ui.graphics.Color(0xFFE3E7F5), // Virgo - pastel blue/purple
-        androidx.compose.ui.graphics.Color(0xFFFFECA3), // Libra - pastel gold
-        androidx.compose.ui.graphics.Color(0xFFB5ACF0), // Scorpio - pastel purple
-        androidx.compose.ui.graphics.Color(0xFFFFBCD4), // Sagittarius - pastel pink
-        androidx.compose.ui.graphics.Color(0xFFB3F3E4), // Capricorn - pastel sea green
-        androidx.compose.ui.graphics.Color(0xFFB3D9F7), // Aquarius - pastel sky blue
-        androidx.compose.ui.graphics.Color(0xFFFFCDB3)  // Pisces - pastel coral
-    )
-
-    // In dark mode, slightly darken the pastels for better readability
-    val color = pastelColors[signIndex]
-    return if (isDarkMode) {
-        androidx.compose.ui.graphics.Color(
-            red = color.red * 0.7f,
-            green = color.green * 0.7f,
-            blue = color.blue * 0.7f,
-            alpha = 1f
-        )
-    } else {
-        color
-    }
-}
 
 // Format degree display
 fun formatDegree(longitude: Double): String {
@@ -492,5 +455,120 @@ fun getQualityInfo(
                 MaterialTheme.colorScheme.onSurfaceVariant
             )
         )
+    }
+}
+
+@Composable
+fun HouseQualityRow(
+    house: com.julesmeister.orbitandchill.data.HousePosition,
+    onClick: (com.julesmeister.orbitandchill.data.HousePosition) -> Unit = { }
+) {
+    // Get zodiac glyph and color
+    val zodiacGlyph = getZodiacGlyph(house.sign)
+    val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
+    val zodiacColor = getZodiacPastelColor(house.sign, isDarkMode)
+    val zodiacTextColor = if (isDarkMode)
+        MaterialTheme.colorScheme.onSurface
+    else
+        androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+
+    // Format degree display
+    val degreeText = formatDegree(house.cusp)
+
+    // M3 Split Button style
+    Surface(
+        onClick = { onClick(house) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            // Left section: House number (35%)
+            Surface(
+                modifier = Modifier
+                    .weight(0.35f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
+                    topStart = 16.dp,
+                    bottomStart = 16.dp,
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp
+                ),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 1.dp
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${getOrdinalHouse(house.number)} House",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // Right section: Sign label + glyph + degree (65%)
+            Surface(
+                modifier = Modifier
+                    .weight(0.65f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 16.dp,
+                    bottomEnd = 16.dp
+                ),
+                color = zodiacColor,
+                tonalElevation = 1.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Sign name
+                    Text(
+                        text = house.sign.replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = zodiacTextColor,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        // Zodiac glyph with custom font
+                        Text(
+                            text = zodiacGlyph,
+                            fontFamily = zodiacFontFamily,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontSize = 20.sp,
+                            color = zodiacTextColor
+                        )
+
+                        // Degree
+                        Text(
+                            text = degreeText,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = zodiacTextColor
+                        )
+                    }
+                }
+            }
+        }
     }
 }

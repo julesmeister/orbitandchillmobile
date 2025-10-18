@@ -413,10 +413,10 @@ fun generateAspectLines(
 
             svg.append("""<line x1="${pos1.first}" y1="${pos1.second}" x2="${pos2.first}" y2="${pos2.second}" stroke="${aspect.color}" stroke-width="$strokeWidth" $strokeDashAttr opacity="$opacity"/>""")
 
-            // Small circle at midpoint of aspect line
+            // Shape at midpoint of aspect line (different shapes for different aspects)
             val midX = (pos1.first + pos2.first) / 2
             val midY = (pos1.second + pos2.second) / 2
-            svg.append("""<circle cx="$midX" cy="$midY" r="4" fill="${aspect.color}" opacity="0.7"/>""")
+            svg.append(getAspectShapeSymbol(midX, midY, aspect.aspect, aspect.color))
         }
     }
 

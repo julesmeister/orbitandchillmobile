@@ -1,0 +1,226 @@
+package com.julesmeister.orbitandchill.ui.screens.synastry
+
+import android.webkit.WebView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.service.CompatibilityService
+import kotlinx.coroutines.delay
+
+@Composable
+fun SynastryResultsView(
+    person1: Person,
+    person2: Person,
+    chart1: NatalChartData,
+    chart2: NatalChartData,
+    compatibility: CompatibilityService.CompatibilityScore
+) {
+    // Aspect filter state - all aspects enabled by default
+    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // Progressive loading state - sections appear one by one
+    var showChart by remember { mutableStateOf(false) }
+    var showOverallScore by remember { mutableStateOf(false) }
+    var showVenus by remember { mutableStateOf(false) }
+    var showMoon by remember { mutableStateOf(false) }
+    var showJuno by remember { mutableStateOf(false) }
+    var showAscDesc by remember { mutableStateOf(false) }
+    var showFifthHouse by remember { mutableStateOf(false) }
+
+    // Trigger progressive loading with delays
+    LaunchedEffect(Unit) {
+        showChart = true
+        delay(150)
+        showOverallScore = true
+        delay(150)
+        showVenus = true
+        delay(150)
+        showMoon = true
+        delay(150)
+        showJuno = true
+        delay(150)
+        showAscDesc = true
+        delay(150)
+        showFifthHouse = true
+    }
+
+    // Generate chart dynamically when aspects change
+    val chartSvg = remember(selectedAspects) {
+        com.julesmeister.orbitandchill.service.generateSynastryChartSVG(
+            chart1 = chart1,
+            chart2 = chart2,
+            person1Name = person1.name,
+            person2Name = person2.name,
+            isDarkMode = false,
+            selectedAspects = selectedAspects
+        )
+    }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Bi-wheel chart with progressive loading
+        AnimatedVisibility(
+            visible = showChart,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Synastry Chart",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(16.dp)
+                    )
+
+                    // Aspect filter buttons
+                    com.julesmeister.orbitandchill.ui.components.AspectFilterButtons(
+                        selectedAspects = selectedAspects,
+                        onAspectsChanged = { selectedAspects = it }
+                    )
+
+                    androidx.compose.ui.viewinterop.AndroidView(
+                        factory = { context ->
+                            WebView(context).apply {
+                                settings.javaScriptEnabled = false
+                                settings.setSupportZoom(true)
+                                settings.builtInZoomControls = true
+                                settings.displayZoomControls = false
+                                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                            }
+                        },
+                        update = { webView ->
+                            webView.loadDataWithBaseURL(null, chartSvg, "text/html", "UTF-8", null)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                    )
+                }
+            }
+        }
+
+        // Overall compatibility score with progressive loading
+        AnimatedVisibility(
+            visible = showOverallScore,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Overall Compatibility",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${compatibility.overallScore}%",
+                        style = MaterialTheme.typography.displayLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = getCompatibilityLabel(compatibility.overallScore),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+        }
+
+        // Detailed scores with progressive loading
+        AnimatedVisibility(
+            visible = showVenus,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+        ) {
+            CompatibilityScoreCard(
+                title = "💕 Venus (Romance)",
+                score = compatibility.venusScore,
+                description = compatibility.venusDescription,
+                details = compatibility.venusDetails,
+                color = Color(0xFFE91E63)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showMoon,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+        ) {
+            CompatibilityScoreCard(
+                title = "🌙 Moon (Emotions)",
+                score = compatibility.moonScore,
+                description = compatibility.moonDescription,
+                details = compatibility.moonDetails,
+                color = Color(0xFF9C27B0)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showJuno,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+        ) {
+            CompatibilityScoreCard(
+                title = "💍 Juno (Partnership)",
+                score = compatibility.junoScore,
+                description = compatibility.junoDescription,
+                details = compatibility.junoDetails,
+                color = Color(0xFF3F51B5)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showAscDesc,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+        ) {
+            CompatibilityScoreCard(
+                title = "✨ Ascendant-Descendant",
+                score = compatibility.ascDescScore,
+                description = compatibility.ascDescDescription,
+                details = compatibility.ascDescDetails,
+                color = Color(0xFF00BCD4)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = showFifthHouse,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 })
+        ) {
+            CompatibilityScoreCard(
+                title = "🎉 5th House (Fun)",
+                score = compatibility.fifthHouseScore,
+                description = compatibility.fifthHouseDescription,
+                details = compatibility.fifthHouseDetails,
+                color = Color(0xFFFF9800)
+            )
+        }
+    }
+}

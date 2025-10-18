@@ -200,13 +200,13 @@ fun calculatePlanetaryPositions(
 fun calculateAspects(planets: List<PlanetPosition>): List<ChartAspect> {
     val aspects = mutableListOf<ChartAspect>()
 
-    // Define aspect colors
+    // Define aspect colors - matching filter chip colors
     val aspectColors = mapOf(
-        "conjunction" to "#000000",
-        "sextile" to "#0066cc",
-        "square" to "#cc0000",
-        "trine" to "#00cc00",
-        "opposition" to "#cc0000",
+        "conjunction" to "#FFD700",  // Gold
+        "sextile" to "#9B59B6",      // Purple
+        "square" to "#FF8C00",       // Orange
+        "trine" to "#4ECDC4",        // Teal
+        "opposition" to "#FF6B6B",   // Red
         "quincunx" to "#cc6600"
     )
 

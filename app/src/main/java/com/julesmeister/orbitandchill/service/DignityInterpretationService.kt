@@ -52,7 +52,7 @@ object DignityInterpretationService {
         val dignity = getDignity(planet, sign) ?: return null
         val p = planet.lowercase()
 
-        return DignityInterpretations.getAllDignityInterpretations()[p]?.get(dignity)
+        return DignityInterpretations.getInterpretation(p, dignity)
     }
 
     /**

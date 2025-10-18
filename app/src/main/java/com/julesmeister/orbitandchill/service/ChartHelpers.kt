@@ -81,3 +81,55 @@ fun getStrokeDashArray(aspectType: String): String {
         else -> "2,2" // minor aspects
     }
 }
+
+/**
+ * Get aspect shape symbol for midpoint marker
+ * Returns SVG for different shapes based on aspect type
+ */
+fun getAspectShapeSymbol(x: Double, y: Double, aspectType: String, color: String): String {
+    val size = 12.0  // Increased from 6.0 to make shapes more visible
+    val opacity = 0.8  // Slightly more opaque
+
+    return when (aspectType.lowercase()) {
+        "square" -> {
+            // Square shape
+            val half = size / 2
+            """<rect x="${x - half}" y="${y - half}" width="$size" height="$size" fill="$color" opacity="$opacity"/>"""
+        }
+        "trine" -> {
+            // Triangle shape (pointing up)
+            val points = listOf(
+                Pair(x, y - size * 0.577),  // top
+                Pair(x - size * 0.5, y + size * 0.289),  // bottom left
+                Pair(x + size * 0.5, y + size * 0.289)   // bottom right
+            )
+            val pointsStr = points.joinToString(" ") { "${it.first},${it.second}" }
+            """<polygon points="$pointsStr" fill="$color" opacity="$opacity"/>"""
+        }
+        "sextile" -> {
+            // Hexagon/Star shape (6-pointed)
+            val points = mutableListOf<Pair<Double, Double>>()
+            for (i in 0 until 6) {
+                val angle = (i * 60.0 - 90.0) * PI / 180.0
+                points.add(Pair(x + size * cos(angle) * 0.8, y + size * sin(angle) * 0.8))
+            }
+            val pointsStr = points.joinToString(" ") { "${it.first},${it.second}" }
+            """<polygon points="$pointsStr" fill="$color" opacity="$opacity"/>"""
+        }
+        "conjunction", "opposition" -> {
+            // Circle (default)
+            """<circle cx="$x" cy="$y" r="${size * 0.67}" fill="$color" opacity="$opacity"/>"""
+        }
+        else -> {
+            // Default: small diamond for minor aspects
+            val points = listOf(
+                Pair(x, y - size * 0.5),  // top
+                Pair(x + size * 0.5, y),  // right
+                Pair(x, y + size * 0.5),  // bottom
+                Pair(x - size * 0.5, y)   // left
+            )
+            val pointsStr = points.joinToString(" ") { "${it.first},${it.second}" }
+            """<polygon points="$pointsStr" fill="$color" opacity="$opacity"/>"""
+        }
+    }
+}
