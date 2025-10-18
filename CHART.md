@@ -280,10 +280,11 @@ All recent critical fixes and feature additions (January 2025).
    - Integration into QualitiesTable
 
    **⏳ In Progress**:
-   - **Sun placements: 3/144 complete**
-     - ✅ Aries: 1st house, 10th house
-     - ✅ Aquarius: 1st house, 10th house, 11th house
-     - ⏳ Remaining: 139 Sun combinations
+   - **Sun placements: 24/144 complete (16.7%)**
+     - ✅ Aries: ALL 12 houses complete
+     - ✅ Aquarius: ALL 12 houses complete
+     - ⏳ Remaining: 10 signs × 12 houses = 120 combinations
+       - Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Pisces
    - **Other planets: 0/1,296 complete**
      - ⏳ Moon (144 combinations)
      - ⏳ Mercury (144 combinations)
@@ -295,7 +296,7 @@ All recent critical fixes and feature additions (January 2025).
      - ⏳ Neptune (144 combinations)
      - ⏳ Pluto (144 combinations)
 
-   **Total Coverage**: 3/1,440 combinations (0.2%)
+   **Total Coverage**: 24/1,440 combinations (1.7%)
 
    ### Example Placement
 
