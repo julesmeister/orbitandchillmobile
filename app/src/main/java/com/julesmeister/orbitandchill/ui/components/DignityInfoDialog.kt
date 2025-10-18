@@ -625,7 +625,7 @@ fun DignityInfoDialog(
                         Spacer(modifier = Modifier.height(16.dp))
                     }
                 } else {
-                    // Show basic planet info when no dignity
+                    // Show planet-sign interpretation when no dignity
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -633,6 +633,7 @@ fun DignityInfoDialog(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        // Basic info bubble
                         AnimatedBubble(
                             modifier = Modifier.fillMaxWidth(),
                             color = Color(0xFFF8F9FA),
@@ -641,12 +642,56 @@ fun DignityInfoDialog(
                             dialogVisible = visible
                         ) {
                             Text(
-                                text = "${planet.name.replaceFirstChar { it.uppercase() }} is currently in ${planet.sign.replaceFirstChar { it.uppercase() }} at ${String.format("%.2f", planet.longitude % 30)}° in house ${planet.house}.",
+                                text = "${planet.name.replaceFirstChar { it.uppercase() }} is in ${planet.sign.replaceFirstChar { it.uppercase() }} at ${String.format("%.2f", planet.longitude % 30)}° in house ${planet.house}. This is a neutral placement where ${planet.name.replaceFirstChar { it.uppercase() }}'s natural energy blends with ${planet.sign.replaceFirstChar { it.uppercase() }}'s characteristics.",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = Color(0xFF1a1a1a),
                                 lineHeight = 24.sp
                             )
                         }
+
+                        // Personality traits bubble for neutral placements
+                        if (traits.isNotEmpty()) {
+                            AnimatedBubble(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFFE8F5E9),
+                                delay = 200,
+                                straightEdgeOnLeft = true,
+                                dialogVisible = visible
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text(
+                                        text = "💫 Personality Traits",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF1B5E20)
+                                    )
+                                    FlowRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        traits.forEach { trait ->
+                                            Surface(
+                                                shape = RoundedCornerShape(16.dp),
+                                                color = Color(0xFF6B21A8).copy(alpha = 0.2f),
+                                                tonalElevation = 2.dp
+                                            ) {
+                                                Text(
+                                                    text = trait,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = Color(0xFF1B5E20),
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Bottom spacing
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
             }
