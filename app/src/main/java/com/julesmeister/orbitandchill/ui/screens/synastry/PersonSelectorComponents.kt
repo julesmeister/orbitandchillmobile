@@ -113,24 +113,29 @@ fun PersonSelectorCard(
                         modifier = Modifier
                             .widthIn(min = 250.dp)
                             .background(
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(16.dp)
+                                color = Color(0xFF1C1B1F), // Deep, rich dark background
+                                shape = RoundedCornerShape(20.dp)
                             ),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(20.dp)
                     ) {
                         persons.forEach { person ->
                             val isSelected = selectedPerson?.id == person.id
                             DropdownMenuItem(
                                 text = {
-                                    Column {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 4.dp)
+                                    ) {
                                         Text(
                                             text = person.name,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isSelected) Color(0xFFFFFFFF) else Color(0xFFE6E1E5)
                                         )
                                         Text(
                                             text = person.birthPlace,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                            color = if (isSelected)
+                                                Color(0xFFFFFFFF).copy(alpha = 0.75f)
+                                            else Color(0xFFCAC4D0)
                                         )
                                     }
                                 },
@@ -143,24 +148,28 @@ fun PersonSelectorCard(
                                         imageVector = Icons.Default.Person,
                                         contentDescription = null,
                                         tint = if (isSelected)
-                                            MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
+                                            Color(0xFFD0BCFF) // Soft purple for selected
+                                        else Color(0xFF938F99),
+                                        modifier = Modifier.size(22.dp)
                                     )
                                 },
                                 colors = MenuDefaults.itemColors(
                                     textColor = if (isSelected)
-                                        MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurface
+                                        Color(0xFFFFFFFF)
+                                    else Color(0xFFE6E1E5)
                                 ),
                                 modifier = Modifier
-                                    .padding(horizontal = 4.dp, vertical = 2.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(
                                         if (isSelected)
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                            Color(0xFF6750A4).copy(alpha = 0.85f) // Rich purple for selected
                                         else Color.Transparent
-                                    )
+                                    ),
+                                contentPadding = PaddingValues(
+                                    horizontal = 16.dp,
+                                    vertical = 14.dp
+                                )
                             )
                         }
                     }

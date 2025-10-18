@@ -1,4 +1,4 @@
-package com.julesmeister.orbitandchill.service.placements
+package com.julesmeister.orbitandchill.service.suitability
 
 import com.julesmeister.orbitandchill.data.EnergyType
 import com.julesmeister.orbitandchill.data.PlacementAttributes
