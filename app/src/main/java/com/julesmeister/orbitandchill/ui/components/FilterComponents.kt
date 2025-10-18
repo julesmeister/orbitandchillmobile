@@ -23,18 +23,18 @@ fun PlanetFilterButtons(
     onPlanetsChanged: (Set<String>) -> Unit,
     showGlyphs: Boolean = true
 ) {
-    // Planet colors matching astrological associations
+    // Planet colors - pastel tones matching astrological associations
     val planetData = listOf(
-        "Sun" to androidx.compose.ui.graphics.Color(0xFFFFD700),      // Gold
-        "Moon" to androidx.compose.ui.graphics.Color(0xFFC0C0C0),     // Silver
-        "Mercury" to androidx.compose.ui.graphics.Color(0xFF00CED1),  // Dark Turquoise
-        "Venus" to androidx.compose.ui.graphics.Color(0xFFFF69B4),    // Hot Pink
-        "Mars" to androidx.compose.ui.graphics.Color(0xFFDC143C),     // Crimson
-        "Jupiter" to androidx.compose.ui.graphics.Color(0xFF9370DB),  // Medium Purple
-        "Saturn" to androidx.compose.ui.graphics.Color(0xFF708090),   // Slate Gray
-        "Uranus" to androidx.compose.ui.graphics.Color(0xFF00BFFF),   // Deep Sky Blue
-        "Neptune" to androidx.compose.ui.graphics.Color(0xFF4169E1),  // Royal Blue
-        "Pluto" to androidx.compose.ui.graphics.Color(0xFF8B008B)     // Dark Magenta
+        "Sun" to androidx.compose.ui.graphics.Color(0xFFFDD835),      // Bright sunny yellow
+        "Moon" to androidx.compose.ui.graphics.Color(0xFFE0E0E0),     // Soft silver
+        "Mercury" to androidx.compose.ui.graphics.Color(0xFF4FC3F7),  // Light sky blue
+        "Venus" to androidx.compose.ui.graphics.Color(0xFFFF80AB),    // Pastel pink
+        "Mars" to androidx.compose.ui.graphics.Color(0xFFEF5350),     // Soft red
+        "Jupiter" to androidx.compose.ui.graphics.Color(0xFFBA68C8),  // Pastel purple
+        "Saturn" to androidx.compose.ui.graphics.Color(0xFF90A4AE),   // Soft blue-gray
+        "Uranus" to androidx.compose.ui.graphics.Color(0xFF4DD0E1),   // Pastel cyan
+        "Neptune" to androidx.compose.ui.graphics.Color(0xFF7E57C2),  // Soft indigo
+        "Pluto" to androidx.compose.ui.graphics.Color(0xFFAB47BC)     // Pastel magenta
     )
 
     androidx.compose.foundation.layout.FlowRow(
@@ -120,12 +120,13 @@ fun AspectTypeFilterButtons(
     selectedAspects: Set<String>,
     onAspectsChanged: (Set<String>) -> Unit
 ) {
+    // Aspect colors - soft pastel tones for better visual harmony
     val aspectData = listOf(
-        "conjunction" to androidx.compose.ui.graphics.Color(0xFFFFD700),  // Gold
-        "opposition" to androidx.compose.ui.graphics.Color(0xFFFF6B6B),   // Red
-        "trine" to androidx.compose.ui.graphics.Color(0xFF4ECDC4),        // Teal
-        "square" to androidx.compose.ui.graphics.Color(0xFFFF8C00),       // Orange
-        "sextile" to androidx.compose.ui.graphics.Color(0xFF9B59B6)       // Purple
+        "conjunction" to androidx.compose.ui.graphics.Color(0xFFFDD835),  // Bright yellow
+        "opposition" to androidx.compose.ui.graphics.Color(0xFFEF5350),   // Soft red
+        "trine" to androidx.compose.ui.graphics.Color(0xFF66BB6A),        // Soft green
+        "square" to androidx.compose.ui.graphics.Color(0xFFFF8A65),       // Soft orange
+        "sextile" to androidx.compose.ui.graphics.Color(0xFF7E57C2)       // Soft purple
     )
 
     androidx.compose.foundation.layout.FlowRow(
@@ -212,11 +213,12 @@ fun ToneFilterButtons(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // Tone colors - soft pastels matching aspect filter colors
         val toneOptions = listOf(
-            "all" to ("All" to androidx.compose.ui.graphics.Color(0xFF9CA3AF)),        // Lighter gray
-            "harmonious" to ("Harmonious" to androidx.compose.ui.graphics.Color(0xFF4ECDC4)),  // Bright teal (matches trine)
-            "challenging" to ("Challenging" to androidx.compose.ui.graphics.Color(0xFFFF6B6B)), // Bright red (matches opposition)
-            "neutral" to ("Neutral" to androidx.compose.ui.graphics.Color(0xFFFFD700))  // Bright gold (matches conjunction)
+            "all" to ("All" to androidx.compose.ui.graphics.Color(0xFF90A4AE)),        // Soft blue-gray
+            "harmonious" to ("Harmonious" to androidx.compose.ui.graphics.Color(0xFF66BB6A)),  // Soft green (matches trine)
+            "challenging" to ("Challenging" to androidx.compose.ui.graphics.Color(0xFFEF5350)), // Soft red (matches opposition)
+            "neutral" to ("Neutral" to androidx.compose.ui.graphics.Color(0xFFFDD835))  // Bright yellow (matches conjunction)
         )
 
         toneOptions.forEach { (toneValue, toneData) ->

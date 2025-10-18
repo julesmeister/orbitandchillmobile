@@ -22,17 +22,24 @@ object CompatibilityService {
         val junoScore: Int,
         val ascDescScore: Int,
         val fifthHouseScore: Int,
+        val businessScore: Int,
+        val trustScore: Int,
         val overallScore: Int,
         val venusDescription: String,
         val moonDescription: String,
         val junoDescription: String,
         val ascDescDescription: String,
         val fifthHouseDescription: String,
+        val businessDescription: String,
+        val trustDescription: String,
         val venusDetails: String,
         val moonDetails: String,
         val junoDetails: String,
         val ascDescDetails: String,
-        val fifthHouseDetails: String
+        val fifthHouseDetails: String,
+        val businessDetails: String,
+        val trustDetails: String,
+        val redFlags: List<String>
     )
 
     fun calculateCompatibility(chart1: NatalChartData, chart2: NatalChartData): CompatibilityScore {
@@ -41,6 +48,9 @@ object CompatibilityService {
         val junoScore = calculateJunoCompatibility(chart1, chart2)
         val ascDescScore = calculateAscDescCompatibility(chart1, chart2)
         val fifthHouseScore = calculateFifthHouseCompatibility(chart1, chart2)
+        val businessScore = calculateBusinessCompatibility(chart1, chart2)
+        val trustScore = calculateTrustCompatibility(chart1, chart2)
+        val redFlags = calculateRedFlags(chart1, chart2)
 
         val overall = (venusScore.first + moonScore.first + junoScore.first +
                       ascDescScore.first + fifthHouseScore.first) / 5
@@ -51,17 +61,24 @@ object CompatibilityService {
             junoScore = junoScore.first,
             ascDescScore = ascDescScore.first,
             fifthHouseScore = fifthHouseScore.first,
+            businessScore = businessScore.first,
+            trustScore = trustScore.first,
             overallScore = overall,
             venusDescription = venusScore.second.first,
             moonDescription = moonScore.second.first,
             junoDescription = junoScore.second.first,
             ascDescDescription = ascDescScore.second.first,
             fifthHouseDescription = fifthHouseScore.second.first,
+            businessDescription = businessScore.second.first,
+            trustDescription = trustScore.second.first,
             venusDetails = venusScore.second.second,
             moonDetails = moonScore.second.second,
             junoDetails = junoScore.second.second,
             ascDescDetails = ascDescScore.second.second,
-            fifthHouseDetails = fifthHouseScore.second.second
+            fifthHouseDetails = fifthHouseScore.second.second,
+            businessDetails = businessScore.second.second,
+            trustDetails = trustScore.second.second,
+            redFlags = redFlags
         )
     }
 
@@ -410,5 +427,208 @@ object CompatibilityService {
             "Water" -> "emotional intimacy, deep bonding, and a partner who prioritizes the relationship"
             else -> "balance"
         }
+    }
+
+    private fun calculateBusinessCompatibility(chart1: NatalChartData, chart2: NatalChartData): Pair<Int, Pair<String, String>> {
+        val mercury1 = chart1.planets.find { it.name.equals("mercury", ignoreCase = true) }
+        val mercury2 = chart2.planets.find { it.name.equals("mercury", ignoreCase = true) }
+        val jupiter1 = chart1.planets.find { it.name.equals("jupiter", ignoreCase = true) }
+        val jupiter2 = chart2.planets.find { it.name.equals("jupiter", ignoreCase = true) }
+        val saturn1 = chart1.planets.find { it.name.equals("saturn", ignoreCase = true) }
+        val saturn2 = chart2.planets.find { it.name.equals("saturn", ignoreCase = true) }
+
+        if (mercury1 == null || mercury2 == null || jupiter1 == null || jupiter2 == null || saturn1 == null || saturn2 == null) {
+            return Pair(70, Pair("Business potential looks promising", "Based on available chart data, you show good potential for professional collaboration."))
+        }
+
+        var score = 60
+        val strengths = mutableListOf<String>()
+        val details = mutableListOf<String>()
+
+        // Mercury-Jupiter aspects: Enthusiastic idea exchange, student/teacher dynamic
+        val mercJupAspect1 = getAspectBetween(mercury1.longitude, jupiter2.longitude)
+        val mercJupAspect2 = getAspectBetween(mercury2.longitude, jupiter1.longitude)
+
+        if (mercJupAspect1 == "Trine" || mercJupAspect1 == "Sextile" || mercJupAspect2 == "Trine" || mercJupAspect2 == "Sextile") {
+            score += 15
+            strengths.add("Enthusiastic idea exchange")
+            details.add("Mercury-Jupiter harmony creates excellent brainstorming and strategic planning. One person's practical thinking combines beautifully with the other's vision and optimism. Great for marketing, sales, or any venture requiring both details and big-picture thinking.")
+        }
+
+        // Mercury-Saturn aspects: Structured communication, realistic planning
+        val mercSatAspect1 = getAspectBetween(mercury1.longitude, saturn2.longitude)
+        val mercSatAspect2 = getAspectBetween(mercury2.longitude, saturn1.longitude)
+
+        if (mercSatAspect1 == "Trine" || mercSatAspect1 == "Sextile" || mercSatAspect2 == "Trine" || mercSatAspect2 == "Sextile") {
+            score += 15
+            strengths.add("Structured communication")
+            details.add("Mercury-Saturn harmony provides disciplined thinking and clear professional boundaries. Excellent for contracts, negotiations, and long-term business planning. You respect each other's expertise and communicate professionally even under pressure.")
+        }
+
+        // Jupiter-Saturn aspects: Balance optimism with realism (HIGHLY favorable for business)
+        val jupSatAspect = getAspectBetween(jupiter1.longitude, saturn2.longitude)
+        val jupSatAspect2 = getAspectBetween(jupiter2.longitude, saturn1.longitude)
+
+        if (jupSatAspect == "Trine" || jupSatAspect == "Sextile" || jupSatAspect2 == "Trine" || jupSatAspect2 == "Sextile") {
+            score += 20
+            strengths.add("Perfect balance of vision and practicality")
+            details.add("Jupiter-Saturn harmony is the gold standard for business partnerships. One brings expansive vision and growth opportunities while the other provides structure and risk management. This creates sustainable success - ambitious enough to grow but grounded enough to avoid reckless decisions.")
+        }
+
+        val description = if (strengths.isEmpty()) {
+            "Moderate business potential - requires clear communication"
+        } else {
+            "Excellent business compatibility: ${strengths.joinToString(", ")}"
+        }
+
+        val detailText = if (details.isEmpty()) {
+            "While you don't have the classic 'business partnership' aspects, you can still work together successfully with clear roles, contracts, and regular communication. Make sure to establish professional boundaries and put agreements in writing."
+        } else {
+            details.joinToString("\n\n")
+        }
+
+        return Pair(score, Pair(description, detailText))
+    }
+
+    private fun calculateTrustCompatibility(chart1: NatalChartData, chart2: NatalChartData): Pair<Int, Pair<String, String>> {
+        val saturn1 = chart1.planets.find { it.name.equals("saturn", ignoreCase = true) }
+        val saturn2 = chart2.planets.find { it.name.equals("saturn", ignoreCase = true) }
+        val venus1 = chart1.planets.find { it.name.equals("venus", ignoreCase = true) }
+        val venus2 = chart2.planets.find { it.name.equals("venus", ignoreCase = true) }
+        val sun1 = chart1.planets.find { it.name.equals("sun", ignoreCase = true) }
+        val sun2 = chart2.planets.find { it.name.equals("sun", ignoreCase = true) }
+        val moon1 = chart1.planets.find { it.name.equals("moon", ignoreCase = true) }
+        val moon2 = chart2.planets.find { it.name.equals("moon", ignoreCase = true) }
+
+        if (saturn1 == null || saturn2 == null) {
+            return Pair(70, Pair("Trust potential looks good", "Based on available chart data, you show potential for building trust and loyalty over time."))
+        }
+
+        var score = 65
+        val strengths = mutableListOf<String>()
+        val details = mutableListOf<String>()
+
+        // Saturn-Venus aspects: Timeless loyalty, central operative principle
+        if (venus1 != null && venus2 != null) {
+            val satVenAspect1 = getAspectBetween(saturn1.longitude, venus2.longitude)
+            val satVenAspect2 = getAspectBetween(saturn2.longitude, venus1.longitude)
+
+            if (satVenAspect1 == "Trine" || satVenAspect1 == "Sextile" || satVenAspect2 == "Trine" || satVenAspect2 == "Sextile") {
+                score += 20
+                strengths.add("Deep loyalty and commitment")
+                details.add("Saturn-Venus harmony creates timeless loyalty and devotion. You grow more reliable and trustworthy to each other over time. This aspect brings seriousness to love - you're in this for the long haul. There's a deep sense of responsibility toward each other's well-being and happiness.")
+            }
+        }
+
+        // Saturn-Sun aspects: Mutual respect and reliability
+        if (sun1 != null && sun2 != null) {
+            val satSunAspect1 = getAspectBetween(saturn1.longitude, sun2.longitude)
+            val satSunAspect2 = getAspectBetween(saturn2.longitude, sun1.longitude)
+
+            if (satSunAspect1 == "Trine" || satSunAspect1 == "Sextile" || satSunAspect2 == "Trine" || satSunAspect2 == "Sextile") {
+                score += 15
+                strengths.add("Mutual respect and reliability")
+                details.add("Saturn-Sun harmony builds trust through consistent actions. You prove your reliability through time, showing up when needed and following through on commitments. This creates deep respect - you admire each other's integrity and can count on each other completely.")
+            }
+        }
+
+        // Saturn-Moon aspects: Emotional security and stability
+        if (moon1 != null && moon2 != null) {
+            val satMoonAspect1 = getAspectBetween(saturn1.longitude, moon2.longitude)
+            val satMoonAspect2 = getAspectBetween(saturn2.longitude, moon1.longitude)
+
+            if (satMoonAspect1 == "Trine" || satMoonAspect1 == "Sextile" || satMoonAspect2 == "Trine" || satMoonAspect2 == "Sextile") {
+                score += 15
+                strengths.add("Emotional security and stability")
+                details.add("Saturn-Moon harmony provides deep emotional security. You create a safe space for vulnerability, knowing your partner won't betray your trust or use emotional information against you. This builds the kind of trust where you can be completely yourself without fear of judgment or abandonment.")
+            }
+        }
+
+        val description = if (strengths.isEmpty()) {
+            "Trust builds gradually through consistent actions"
+        } else {
+            "Strong trust potential: ${strengths.joinToString(", ")}"
+        }
+
+        val detailText = if (details.isEmpty()) {
+            "While you don't have strong Saturn contacts, trust can still develop through time and consistent behavior. Focus on keeping promises, being reliable, and showing up for each other repeatedly. Trust is built through actions, not just aspects."
+        } else {
+            details.joinToString("\n\n")
+        }
+
+        return Pair(score, Pair(description, detailText))
+    }
+
+    private fun calculateRedFlags(chart1: NatalChartData, chart2: NatalChartData): List<String> {
+        val redFlags = mutableListOf<String>()
+
+        val neptune1 = chart1.planets.find { it.name.equals("neptune", ignoreCase = true) }
+        val neptune2 = chart2.planets.find { it.name.equals("neptune", ignoreCase = true) }
+        val pluto1 = chart1.planets.find { it.name.equals("pluto", ignoreCase = true) }
+        val pluto2 = chart2.planets.find { it.name.equals("pluto", ignoreCase = true) }
+        val venus1 = chart1.planets.find { it.name.equals("venus", ignoreCase = true) }
+        val venus2 = chart2.planets.find { it.name.equals("venus", ignoreCase = true) }
+        val mars1 = chart1.planets.find { it.name.equals("mars", ignoreCase = true) }
+        val mars2 = chart2.planets.find { it.name.equals("mars", ignoreCase = true) }
+
+        // Neptune-Venus/Mars harsh aspects: Deception potential, fantasy vs reality
+        if (neptune1 != null && venus2 != null) {
+            val aspect = getAspectBetween(neptune1.longitude, venus2.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Neptune-Venus tension: Watch for idealization or deception. One may see the other through rose-colored glasses rather than reality. Be honest about who you really are.")
+            }
+        }
+        if (neptune2 != null && venus1 != null) {
+            val aspect = getAspectBetween(neptune2.longitude, venus1.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Neptune-Venus tension: Risk of fantasy vs reality in love. Make sure you're seeing each other clearly, not just the idealized version you want to see.")
+            }
+        }
+        if (neptune1 != null && mars2 != null) {
+            val aspect = getAspectBetween(neptune1.longitude, mars2.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Neptune-Mars tension: Potential for passive-aggressive behavior or unclear motivations. Communicate desires and boundaries directly.")
+            }
+        }
+        if (neptune2 != null && mars1 != null) {
+            val aspect = getAspectBetween(neptune2.longitude, mars1.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Neptune-Mars tension: Energy and desires may get confused or misdirected. Be clear about what you want and expect from each other.")
+            }
+        }
+
+        // Pluto-Venus harsh aspects: Fear of betrayal, control issues
+        if (pluto1 != null && venus2 != null) {
+            val aspect = getAspectBetween(pluto1.longitude, venus2.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Pluto-Venus tension: Intense but potentially controlling dynamic. Watch for jealousy, possessiveness, or power struggles in love. Respect boundaries.")
+            }
+        }
+        if (pluto2 != null && venus1 != null) {
+            val aspect = getAspectBetween(pluto2.longitude, venus1.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Pluto-Venus tension: Deep attraction mixed with control issues. One may feel consumed or manipulated. Maintain healthy independence and personal power.")
+            }
+        }
+
+        // Pluto-Mars harsh aspects: Power struggles, domination
+        if (pluto1 != null && mars2 != null) {
+            val aspect = getAspectBetween(pluto1.longitude, mars2.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Pluto-Mars tension: Potential for intense power struggles or sexual manipulation. Channel this intensity constructively or it becomes destructive.")
+            }
+        }
+        if (pluto2 != null && mars1 != null) {
+            val aspect = getAspectBetween(pluto2.longitude, mars1.longitude)
+            if (aspect == "Square" || aspect == "Opposition") {
+                redFlags.add("⚠️ Pluto-Mars tension: Battles for dominance and control. This can be transformative or toxic - conscious awareness is key.")
+            }
+        }
+
+        if (redFlags.isEmpty()) {
+            redFlags.add("✅ No major red flag aspects detected. This doesn't guarantee a perfect relationship, but there are no glaring warning signs in the chart comparison.")
+        }
+
+        return redFlags
     }
 }

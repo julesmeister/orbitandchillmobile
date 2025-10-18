@@ -23,6 +23,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.service.HouseInterpretationService
 import com.julesmeister.orbitandchill.service.HouseActivationService
+import com.julesmeister.orbitandchill.ui.components.qualities.getOrdinalHouse
 
 @Composable
 fun HouseCuspInfoDialog(

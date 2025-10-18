@@ -41,48 +41,52 @@ fun FormTimePicker(
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
-        // Input field (clickable)
-        Box(
+        // Input field (clickable) with pastel filled background (no border)
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(
-                    width = 1.dp,
-                    color = when {
-                        isError -> MaterialTheme.colorScheme.error
-                        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                    },
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .clickable { showDialog = true }
-                .padding(
-                    start = 16.dp,
-                    end = 48.dp,
-                    top = 14.dp,
-                    bottom = 14.dp
-                )
+                .clickable { showDialog = true },
+            shape = RoundedCornerShape(12.dp),
+            color = when {
+                isError -> androidx.compose.ui.graphics.Color(0xFFFFEBEE) // Light red
+                else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f) // Slightly transparent white
+            },
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
         ) {
-            Text(
-                text = value?.format(formatter) ?: placeholder,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (value != null) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                }
-            )
-
-            // Icon
             Box(
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .offset(x = 32.dp)
+                    .fillMaxWidth()
+                    .padding(
+                        start = 16.dp,
+                        end = 48.dp,
+                        top = 14.dp,
+                        bottom = 14.dp
+                    )
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                Text(
+                    text = value?.format(formatter) ?: placeholder,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (value != null) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    }
                 )
+
+                // Icon
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .offset(x = 32.dp)
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                }
             }
         }
 

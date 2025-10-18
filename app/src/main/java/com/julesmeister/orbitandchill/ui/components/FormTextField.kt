@@ -32,7 +32,8 @@ fun FormTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     isError: Boolean = false,
     errorText: String? = null,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -46,67 +47,70 @@ fun FormTextField(
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
-        // Input field
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(
-                    width = if (isFocused) 2.dp else 1.dp,
-                    color = when {
-                        isError -> MaterialTheme.colorScheme.error
-                        isFocused -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                    },
-                    shape = RoundedCornerShape(12.dp)
-                )
+        // Input field with pastel filled background (no border)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = when {
+                isError -> androidx.compose.ui.graphics.Color(0xFFFFEBEE) // Light red
+                isFocused -> androidx.compose.ui.graphics.Color(0xFFE3F2FD) // Light blue
+                else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f) // Slightly transparent white
+            },
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp
         ) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = 16.dp,
-                        end = if (icon != null) 48.dp else 16.dp,
-                        top = 14.dp,
-                        bottom = 14.dp
-                    ),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-                visualTransformation = visualTransformation,
-                singleLine = singleLine,
-                interactionSource = interactionSource,
-                decorationBox = { innerTextField ->
-                    Box {
-                        if (value.isEmpty()) {
-                            Text(
-                                text = placeholder,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                            )
-                        }
-                        innerTextField()
-                    }
-                }
-            )
-
-            // Icon
-            if (icon != null) {
-                Box(
+            Box(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
                     modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 16.dp)
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    )
+                        .fillMaxWidth()
+                        .padding(
+                            start = 16.dp,
+                            end = if (icon != null) 48.dp else 16.dp,
+                            top = 14.dp,
+                            bottom = 14.dp
+                        ),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    keyboardOptions = keyboardOptions,
+                    keyboardActions = keyboardActions,
+                    visualTransformation = visualTransformation,
+                    singleLine = singleLine,
+                    maxLines = maxLines,
+                    interactionSource = interactionSource,
+                    decorationBox = { innerTextField ->
+                        Box {
+                            if (value.isEmpty()) {
+                                Text(
+                                    text = placeholder,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                )
+                            }
+                            innerTextField()
+                        }
+                    }
+                )
+
+                // Icon
+                if (icon != null) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 16.dp)
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                        )
+                    }
                 }
             }
         }

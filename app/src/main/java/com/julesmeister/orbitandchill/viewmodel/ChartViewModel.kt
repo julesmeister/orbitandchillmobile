@@ -84,7 +84,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 cachedMidheaven = chartData.midheaven,
                 chartCalculatedAt = System.currentTimeMillis()
             )
-            personDao.update(updatedPerson)
+            personDao.updatePerson(updatedPerson)
             // Update local state with cached person
             _selectedPerson.value = updatedPerson
             println("Chart data cached successfully for ${person.name}")
@@ -199,6 +199,31 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 _chartUiState.value = ChartUiState.Success(chartData, chartSvg)
             } catch (e: Exception) {
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
+            }
+        }
+    }
+
+    /**
+     * Update transit time preferences for the current person
+     * Persists the selected transit date/time and time span to the database
+     */
+    fun updateTransitPreferences(
+        transitDateTime: java.time.LocalDateTime,
+        timeSpan: String
+    ) {
+        val person = _selectedPerson.value ?: return
+
+        viewModelScope.launch {
+            try {
+                val updatedPerson = person.copy(
+                    selectedTransitDateTime = transitDateTime,
+                    selectedTransitTimeSpan = timeSpan
+                )
+                personDao.updatePerson(updatedPerson)
+                _selectedPerson.value = updatedPerson
+                println("Transit preferences saved: $transitDateTime, $timeSpan")
+            } catch (e: Exception) {
+                println("Failed to save transit preferences: ${e.message}")
             }
         }
     }

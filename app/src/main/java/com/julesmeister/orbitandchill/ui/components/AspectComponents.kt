@@ -1,7 +1,5 @@
 package com.julesmeister.orbitandchill.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -9,156 +7,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.ChartAspect
-import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
+import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
 
-@Composable
-fun AspectsTable(chartData: NatalChartData) {
-    var selectedAspect by remember { mutableStateOf<ChartAspect?>(null) }
-
-    // Planet filter state - all major planets selected by default
-    var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")) }
-
-    // Aspect type filter state - all major aspects selected by default
-    var selectedAspectTypes by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
-
-    // Tone filter state - "all" by default
-    var selectedTone by remember { mutableStateOf("all") }
-
-    // Filter out celestial points - only show major planet aspects
-    val celestialPoints = setOf(
-        "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
-    )
-
-    // First, get aspects without tone filter to calculate counts
-    val aspectsForCounting = chartData.aspects.filter { aspect ->
-        val planet1Lower = aspect.planet1.lowercase()
-        val planet2Lower = aspect.planet2.lowercase()
-        val planet1Capitalized = aspect.planet1.replaceFirstChar { it.uppercase() }
-        val planet2Capitalized = aspect.planet2.replaceFirstChar { it.uppercase() }
-
-        val notCelestialPoint = !celestialPoints.contains(planet1Lower) && !celestialPoints.contains(planet2Lower)
-        val matchesPlanetFilter = (planet1Capitalized in selectedPlanets || planet2Capitalized in selectedPlanets)
-        val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
-
-        notCelestialPoint && matchesPlanetFilter && matchesAspectType
-    }
-
-    // Calculate tone counts
-    val toneCounts = remember(aspectsForCounting) {
-        val counts = mutableMapOf(
-            "all" to aspectsForCounting.size,
-            "harmonious" to 0,
-            "challenging" to 0,
-            "neutral" to 0
-        )
-        aspectsForCounting.forEach { aspect ->
-            val tone = getAspectTone(aspect.aspect)
-            counts[tone] = (counts[tone] ?: 0) + 1
-        }
-        counts
-    }
-
-    // Now apply tone filter for display
-    val filteredAspects = aspectsForCounting.filter { aspect ->
-        selectedTone == "all" || getAspectTone(aspect.aspect) == selectedTone
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-    ) {
-        Text(
-            text = "Planetary Aspects",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
-
-        // Planet filter
-        Text(
-            text = "Filter by Planet",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        PlanetFilterButtons(
-            selectedPlanets = selectedPlanets,
-            onPlanetsChanged = { selectedPlanets = it },
-            showGlyphs = false
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Aspect type filter
-        Text(
-            text = "Filter by Aspect Type",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        AspectTypeFilterButtons(
-            selectedAspects = selectedAspectTypes,
-            onAspectsChanged = { selectedAspectTypes = it }
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tone filter
-        Text(
-            text = "Filter by Tone",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        ToneFilterButtons(
-            selectedTone = selectedTone,
-            onToneChanged = { selectedTone = it },
-            toneCounts = toneCounts
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Display filtered aspects in adaptive split-button style
-        if (filteredAspects.isEmpty()) {
-            Text(
-                text = "No planetary aspects found",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
-        } else {
-            filteredAspects.forEach { aspect ->
-                AspectRow(
-                    aspect = aspect,
-                    onClick = { selectedAspect = aspect }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-        }
-    }
-
-    // Show dialog when an aspect is selected
-    selectedAspect?.let { aspect ->
-        AspectInfoDialog(
-            aspect = aspect,
-            onDismiss = { selectedAspect = null }
-        )
-    }
-}
+/**
+ * Individual aspect row component with split-button design
+ * Displays planet pair, aspect type, orb, and score
+ */
 
 @Composable
 fun AspectRow(
     aspect: ChartAspect,
+    score: Int = 0,
     onClick: () -> Unit = {}
 ) {
     // Get color for aspect type
@@ -186,10 +52,10 @@ fun AspectRow(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-        // Left section: Planet pair (70% width)
+        // Left section: Planet pair (60% width to make room for score)
         Surface(
             modifier = Modifier
-                .weight(0.7f)
+                .weight(0.6f)
                 .fillMaxHeight(),
             shape = RoundedCornerShape(
                 topStart = 16.dp,
@@ -314,37 +180,64 @@ fun AspectRow(
             }
         }
 
-        // Right section: Orb and status
+        // Third section: Orb
         Surface(
             modifier = Modifier
-                .weight(0.3f)
+                .weight(0.2f)
                 .fillMaxHeight(),
             shape = RoundedCornerShape(
-                topStart = 4.dp,      // Slightly sharp on connecting side
-                bottomStart = 4.dp,   // Slightly sharp on connecting side
-                topEnd = 16.dp,
-                bottomEnd = 16.dp
+                topStart = 4.dp,
+                bottomStart = 4.dp,
+                topEnd = 4.dp,
+                bottomEnd = 4.dp
             ),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 1.dp
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "${String.format("%.1f", aspect.orb)}°",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+            }
+        }
+
+        // Fourth section: Score
+        Surface(
+            modifier = Modifier
+                .weight(0.2f)
+                .fillMaxHeight(),
+            shape = RoundedCornerShape(
+                topStart = 4.dp,
+                bottomStart = 4.dp,
+                topEnd = 16.dp,
+                bottomEnd = 16.dp
+            ),
+            color = when {
+                score > 0 -> androidx.compose.ui.graphics.Color(0xFF15803D).copy(alpha = 0.15f)
+                score < 0 -> androidx.compose.ui.graphics.Color(0xFF991B1B).copy(alpha = 0.15f)
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            tonalElevation = 1.dp
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = if (aspect.applying) "Applying" else "Separating",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = if (score >= 0) "+$score" else "$score",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = when {
+                        score > 0 -> androidx.compose.ui.graphics.Color(0xFF15803D)
+                        score < 0 -> androidx.compose.ui.graphics.Color(0xFF991B1B)
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
                 )
             }
         }

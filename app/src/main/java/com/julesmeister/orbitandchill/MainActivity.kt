@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
+import com.julesmeister.orbitandchill.ui.screens.LoginDialog
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
 import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
 import com.julesmeister.orbitandchill.ui.screens.SynastryScreen
@@ -49,42 +50,49 @@ class MainActivity : ComponentActivity() {
 @PreviewScreenSizes
 @Composable
 fun OrbitAndChillApp() {
+    var isAuthenticated by rememberSaveable { mutableStateOf(false) }
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    NavigationSuiteScaffold(
-        layoutType = NavigationSuiteType.NavigationBar,
-        navigationSuiteItems = {
-            AppDestinations.entries.forEach {
-                item(
-                    icon = {
-                        Icon(
-                            it.icon,
-                            contentDescription = it.label
+    // Wrap entire app in login dialog overlay
+    LoginDialog(
+        onAuthenticated = { isAuthenticated = true },
+        content = {
+            NavigationSuiteScaffold(
+                layoutType = NavigationSuiteType.NavigationBar,
+                navigationSuiteItems = {
+                    AppDestinations.entries.forEach {
+                        item(
+                            icon = {
+                                Icon(
+                                    it.icon,
+                                    contentDescription = it.label
+                                )
+                            },
+                            label = { Text(it.label) },
+                            selected = it == currentDestination,
+                            onClick = { currentDestination = it }
                         )
-                    },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
-                )
+                    }
+                }
+            ) {
+                when (currentDestination) {
+                    AppDestinations.CHART -> ChartScreen(
+                        onNavigateToPersons = { currentDestination = AppDestinations.PERSONS },
+                        preselectedPersonId = selectedPersonId
+                    )
+                    AppDestinations.PERSONS -> PersonsScreen(
+                        onPersonClick = { person ->
+                            selectedPersonId = person.id
+                            currentDestination = AppDestinations.CHART
+                        }
+                    )
+                    AppDestinations.MOON -> MoonScreen()
+                    AppDestinations.SYNASTRY -> SynastryScreen()
+                }
             }
         }
-    ) {
-        when (currentDestination) {
-            AppDestinations.CHART -> ChartScreen(
-                onNavigateToPersons = { currentDestination = AppDestinations.PERSONS },
-                preselectedPersonId = selectedPersonId
-            )
-            AppDestinations.PERSONS -> PersonsScreen(
-                onPersonClick = { person ->
-                    selectedPersonId = person.id
-                    currentDestination = AppDestinations.CHART
-                }
-            )
-            AppDestinations.MOON -> MoonScreen()
-            AppDestinations.SYNASTRY -> SynastryScreen()
-        }
-    }
+    )
 }
 
 enum class AppDestinations(

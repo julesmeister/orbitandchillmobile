@@ -23,5 +23,9 @@ data class Person(
     val cachedAspects: String? = null,      // JSON string of List<ChartAspect>
     val cachedAscendant: Double? = null,    // Ascendant degree
     val cachedMidheaven: Double? = null,    // Midheaven degree
-    val chartCalculatedAt: Long? = null     // Timestamp when chart was last calculated
+    val chartCalculatedAt: Long? = null,    // Timestamp when chart was last calculated
+
+    // Transit time preferences - persisted per person
+    val selectedTransitDateTime: LocalDateTime? = null,  // Last selected transit date/time
+    val selectedTransitTimeSpan: String? = null          // Last selected time span (e.g., "ONE_DAY", "ONE_WEEK", "ONE_MONTH")
 )

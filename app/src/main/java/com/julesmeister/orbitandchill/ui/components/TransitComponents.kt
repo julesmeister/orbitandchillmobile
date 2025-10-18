@@ -28,7 +28,9 @@ fun TransitsContent(
     person: com.julesmeister.orbitandchill.data.Person,
     chartData: NatalChartData,
     selectedDateTime: java.time.LocalDateTime,
-    onDateTimeChange: (java.time.LocalDateTime) -> Unit
+    onDateTimeChange: (java.time.LocalDateTime) -> Unit,
+    selectedTimeSpan: com.julesmeister.orbitandchill.ui.components.transit.TimeSpan = com.julesmeister.orbitandchill.ui.components.transit.TimeSpan.ONE_MONTH,
+    onTimeSpanChange: (com.julesmeister.orbitandchill.ui.components.transit.TimeSpan) -> Unit = {}
 ) {
     var selectedGroupedTransit by remember { mutableStateOf<com.julesmeister.orbitandchill.data.GroupedTransitAspects?>(null) }
     var selectedTransitAspect by remember { mutableStateOf<com.julesmeister.orbitandchill.data.TransitAspect?>(null) }
@@ -93,7 +95,9 @@ fun TransitsContent(
         // Time slider for transit navigation
         TransitTimeSlider(
             selectedDateTime = selectedDateTime,
-            onDateTimeChange = onDateTimeChange
+            onDateTimeChange = onDateTimeChange,
+            selectedTimeSpan = selectedTimeSpan,
+            onTimeSpanChange = onTimeSpanChange
         )
 
         Spacer(modifier = Modifier.height(16.dp))

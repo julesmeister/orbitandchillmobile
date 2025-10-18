@@ -73,6 +73,9 @@ dependencies {
     // Gson for JSON serialization (chart data caching)
     implementation("com.google.code.gson:gson:2.11.0")
 
+    // TOTP (Google Authenticator) for authentication
+    implementation("dev.turingcomplete:kotlin-onetimepassword:2.4.1")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

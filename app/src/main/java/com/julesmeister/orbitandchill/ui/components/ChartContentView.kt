@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.service.DignityInterpretationService
 import kotlinx.coroutines.delay
 
 @Composable
@@ -30,7 +31,8 @@ fun ChartContentView(
     person: Person,
     chartSvg: String,
     paddingValues: PaddingValues,
-    chartData: NatalChartData? = null
+    chartData: NatalChartData? = null,
+    viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
     val selectedPlanet = chartData?.planets?.find { it.name == selectedPlanetName }
@@ -39,8 +41,23 @@ fun ChartContentView(
     // Transit grouped aspects selection state
     var selectedGroupedTransit by remember { mutableStateOf<com.julesmeister.orbitandchill.data.GroupedTransitAspects?>(null) }
 
-    // Transit time slider state - default to current time
-    var selectedTransitDateTime by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    // Transit time slider state - load from persisted values or default to current time
+    var selectedTransitDateTime by remember(person.id) {
+        mutableStateOf(person.selectedTransitDateTime ?: java.time.LocalDateTime.now())
+    }
+
+    // Transit time span state - load from persisted value or default to ONE_MONTH
+    var selectedTimeSpan by remember(person.id) {
+        mutableStateOf(
+            try {
+                com.julesmeister.orbitandchill.ui.components.transit.TimeSpan.valueOf(
+                    person.selectedTransitTimeSpan ?: "ONE_MONTH"
+                )
+            } catch (e: Exception) {
+                com.julesmeister.orbitandchill.ui.components.transit.TimeSpan.ONE_MONTH
+            }
+        )
+    }
 
     // Aspect filter state - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
@@ -362,17 +379,31 @@ fun ChartContentView(
                         person = person,
                         chartData = chartData,
                         selectedDateTime = selectedTransitDateTime,
-                        onDateTimeChange = { selectedTransitDateTime = it }
+                        onDateTimeChange = { newDateTime ->
+                            selectedTransitDateTime = newDateTime
+                            viewModel.updateTransitPreferences(newDateTime, selectedTimeSpan.name)
+                        },
+                        selectedTimeSpan = selectedTimeSpan,
+                        onTimeSpanChange = { newSpan ->
+                            selectedTimeSpan = newSpan
+                            viewModel.updateTransitPreferences(selectedTransitDateTime, newSpan.name)
+                        }
                     )
                 }
             }
         }
     }
 
-    // Natal planet info dialog
+    // Natal planet info dialog - using bubble-based DignityInfoDialog
     if (selectedPlanet != null) {
-        PlanetInfoDialog(
+        val dignity = DignityInterpretationService.getDignity(
+            selectedPlanet.name.lowercase(),
+            selectedPlanet.sign.lowercase()
+        )
+        DignityInfoDialog(
             planet = selectedPlanet,
+            dignity = dignity,
+            houses = chartData.houses,  // Pass houses for rulership info
             onDismiss = { selectedPlanetName = null }
         )
     }

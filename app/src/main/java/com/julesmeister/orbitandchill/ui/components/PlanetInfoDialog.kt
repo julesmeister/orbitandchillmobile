@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.SignInterpretationService
+import com.julesmeister.orbitandchill.service.CelestialPointSignInterpretationService
 import com.julesmeister.orbitandchill.ui.utils.PlanetInfoData
 import com.julesmeister.orbitandchill.ui.utils.getPlanetGradientColors
 import com.julesmeister.orbitandchill.ui.utils.getPlanetInfo
@@ -203,7 +204,12 @@ fun PlanetInfoDialog(
                     )
 
                     // Planet in Sign Interpretation
-                    val signInterpretation = SignInterpretationService.getInterpretation(planet.name, signName)
+                    val isCelestialPoint = CelestialPointSignInterpretationService.isCelestialPoint(planet.name)
+                    val signInterpretation = if (isCelestialPoint) {
+                        CelestialPointSignInterpretationService.getInterpretation(planet.name, signName)
+                    } else {
+                        SignInterpretationService.getInterpretation(planet.name, signName)
+                    }
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -430,7 +436,12 @@ fun TransitPlanetInfoDialog(
                             fontWeight = FontWeight.Bold,
                             color = planetColors[1]
                         )
-                        val signInterpretation = SignInterpretationService.getInterpretation(transit.planetName, transit.sign)
+                        val isCelestialPoint = CelestialPointSignInterpretationService.isCelestialPoint(transit.planetName)
+                        val signInterpretation = if (isCelestialPoint) {
+                            CelestialPointSignInterpretationService.getInterpretation(transit.planetName, transit.sign)
+                        } else {
+                            SignInterpretationService.getInterpretation(transit.planetName, transit.sign)
+                        }
                         Text(
                             text = signInterpretation,
                             style = MaterialTheme.typography.bodyMedium,

@@ -159,6 +159,7 @@ fun getPersonalityTraits(planet1: String, planet2: String, aspectType: String): 
 @Composable
 fun AspectInfoDialog(
     aspect: ChartAspect,
+    score: Int = 0,
     onDismiss: () -> Unit
 ) {
     val fullInterpretation = AspectInterpretationService.getAspectInterpretation(aspect)
@@ -309,6 +310,90 @@ fun AspectInfoDialog(
                         }
                     }
 
+                    // Score explanation bubble (if score is not zero)
+                    if (score != 0) {
+                        val isHarmonious = score > 0
+                        val scoreExplanation = buildString {
+                            append("This aspect scores ")
+                            if (isHarmonious) {
+                                append("+$score points, indicating a harmonious influence. ")
+                            } else {
+                                append("$score points, indicating a challenging influence. ")
+                            }
+
+                            // Explain scoring factors
+                            append("The score is based on: ")
+
+                            // 1. Aspect type
+                            val aspectTypeExplanation = when (aspect.aspect.lowercase()) {
+                                "conjunction" -> "Conjunction is a powerful merging aspect"
+                                "trine" -> "Trine is a strong harmonious aspect"
+                                "sextile" -> "Sextile is a moderate harmonious aspect"
+                                "square" -> "Square is a strong challenging aspect"
+                                "opposition" -> "Opposition is a very strong polarizing aspect"
+                                "quincunx" -> "Quincunx is a mild challenging aspect"
+                                else -> "This aspect type has ${if (isHarmonious) "harmonious" else "challenging"} energy"
+                            }
+                            append("(1) $aspectTypeExplanation. ")
+
+                            // 2. Orb tightness
+                            val orbTightness = if (aspect.orb < 1.0) {
+                                "The orb is very tight (${String.format("%.1f", aspect.orb)}°), making it especially significant"
+                            } else if (aspect.orb < 3.0) {
+                                "The orb is quite tight (${String.format("%.1f", aspect.orb)}°), giving it strong influence"
+                            } else if (aspect.orb < 6.0) {
+                                "The orb is moderate (${String.format("%.1f", aspect.orb)}°), with noticeable influence"
+                            } else {
+                                "The orb is wide (${String.format("%.1f", aspect.orb)}°), giving it gentler influence"
+                            }
+                            append("(2) $orbTightness. ")
+
+                            // 3. Planets involved
+                            val isPersonalPlanet1 = aspect.planet1.lowercase() in listOf("sun", "moon", "mercury", "venus", "mars")
+                            val isPersonalPlanet2 = aspect.planet2.lowercase() in listOf("sun", "moon", "mercury", "venus", "mars")
+                            val planetSignificance = when {
+                                isPersonalPlanet1 && isPersonalPlanet2 -> "${aspect.planet1.replaceFirstChar { it.uppercase() }} and ${aspect.planet2.replaceFirstChar { it.uppercase() }} are both personal planets, making this highly relevant to your daily life and personality"
+                                isPersonalPlanet1 || isPersonalPlanet2 -> "One of these planets is a personal planet, giving this aspect personal significance"
+                                else -> "These outer planets create generational themes that manifest uniquely in your life"
+                            }
+                            append("(3) $planetSignificance.")
+                        }
+
+                        AnimatedBubble(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = if (isHarmonious) Color(0xFFD4F4DD) else Color(0xFFFFE4D6),
+                            delay = if (interpretation.isNotEmpty()) 200 else 100,
+                            straightEdgeOnLeft = if (interpretation.isNotEmpty()) true else false,
+                            dialogVisible = visible
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (isHarmonious) "+$score" else "$score",
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isHarmonious) Color(0xFF0A5D2E) else Color(0xFF92400E)
+                                    )
+                                    Text(
+                                        text = if (isHarmonious) "✨ Aspect Significance Score" else "⚡ Aspect Significance Score",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isHarmonious) Color(0xFF0A5D2E) else Color(0xFF92400E)
+                                    )
+                                }
+                                Text(
+                                    text = scoreExplanation,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (isHarmonious) Color(0xFF0F4C2A) else Color(0xFF7C2D12),
+                                    lineHeight = 22.sp
+                                )
+                            }
+                        }
+                    }
+
                     // Example bubble (separate bubble, alternating corner)
                     if (example.isNotEmpty()) {
                         AnimatedBubble(
@@ -359,14 +444,14 @@ fun AspectInfoDialog(
                                     traits.forEach { trait ->
                                         Surface(
                                             shape = RoundedCornerShape(16.dp),
-                                            color = aspectColors.first.copy(alpha = 0.3f),
+                                            color = Color(0xFFB8E6C0), // Pastel mint green
                                             tonalElevation = 2.dp
                                         ) {
                                             Text(
                                                 text = trait,
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Medium,
-                                                color = aspectColors.second,
+                                                color = Color(0xFF1B5E20), // Deep forest green (matches bubble heading)
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                                             )
                                         }

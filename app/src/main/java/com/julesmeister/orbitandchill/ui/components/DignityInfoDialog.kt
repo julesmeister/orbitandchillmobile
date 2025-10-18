@@ -269,11 +269,11 @@ private fun DignifiedPlacementContent(
     OverviewBubble(interpretation.overview, visible)
 
     if (isStrongDignity) {
-        // Strong dignities: Strengths → How to Use → Examples → Traits → Rulership
+        // Strong dignities: Strengths → How to Use → Examples → House Placement → Traits → Rulership
         StrengthsBubble(interpretation.strengths, visible)
         interpretation.howToUse?.let { HowToUseBubble(it, visible) }
     } else {
-        // Weak dignities: Challenges → How to Work Around → Potential Strengths → Examples → Traits → Rulership
+        // Weak dignities: Challenges → How to Work Around → Potential Strengths → Examples → House Placement → Traits → Rulership
         ChallengesBubble(interpretation.challenges ?: emptyList(), visible)
         interpretation.howToWorkAround?.let { HowToWorkAroundBubble(it, visible) }
         PotentialStrengthsBubble(interpretation.strengths, visible)
@@ -285,10 +285,18 @@ private fun DignifiedPlacementContent(
         visible
     )
 
-    PersonalityTraitsBubble(
-        traits,
+    HousePlacementBubble(
+        planet.name,
+        planet.house,
         delay = if (isStrongDignity) 500 else 600,
         straightEdgeOnLeft = true,
+        visible
+    )
+
+    PersonalityTraitsBubble(
+        traits,
+        delay = if (isStrongDignity) 600 else 700,
+        straightEdgeOnLeft = false,
         visible,
         isDignified = true
     )
@@ -297,8 +305,8 @@ private fun DignifiedPlacementContent(
         planet.name,
         rulesHouses,
         houses,
-        delay = if (isStrongDignity) 600 else 700,
-        straightEdgeOnLeft = false,
+        delay = if (isStrongDignity) 700 else 800,
+        straightEdgeOnLeft = true,
         visible
     )
 
@@ -338,9 +346,17 @@ private fun NeutralPlacementContent(
         visible
     )
 
+    HousePlacementBubble(
+        planet.name,
+        planet.house,
+        delay = 200,
+        straightEdgeOnLeft = false,
+        visible
+    )
+
     PersonalityTraitsBubble(
         traits,
-        delay = 200,
+        delay = 300,
         straightEdgeOnLeft = true,
         visible,
         isDignified = false
@@ -350,7 +366,7 @@ private fun NeutralPlacementContent(
         planet.name,
         rulesHouses,
         houses,
-        delay = 300,
+        delay = 400,
         straightEdgeOnLeft = false,
         visible
     )

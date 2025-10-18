@@ -13,8 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.getAspectColors
-import com.julesmeister.orbitandchill.ui.components.getPlanetGlyph
-import com.julesmeister.orbitandchill.ui.components.getPlanetColor
+import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
+import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
 import com.julesmeister.orbitandchill.ui.components.AspectShapeIcon
 
 /**
