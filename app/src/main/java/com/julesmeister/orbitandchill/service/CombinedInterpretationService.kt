@@ -3,10 +3,13 @@ package com.julesmeister.orbitandchill.service
 import com.julesmeister.orbitandchill.data.PlacementAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInAriesAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInAquariusAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInCancerAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInCapricornAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInGeminiAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInLeoAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInLibraAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInPiscesAttributes
+import com.julesmeister.orbitandchill.service.placements.SunInTaurusAttributes
 import com.julesmeister.orbitandchill.service.placements.SunInVirgoAttributes
 
 /**
@@ -52,12 +55,15 @@ object CombinedInterpretationService {
         return when (sign) {
             "aries" -> SunInAriesAttributes.getAttributes(house)
             "aquarius" -> SunInAquariusAttributes.getAttributes(house)
+            "cancer" -> SunInCancerAttributes.getAttributes(house)
             "capricorn" -> SunInCapricornAttributes.getAttributes(house)
             "gemini" -> SunInGeminiAttributes.getAttributes(house)
+            "leo" -> SunInLeoAttributes.getAttributes(house)
             "libra" -> SunInLibraAttributes.getAttributes(house)
             "pisces" -> SunInPiscesAttributes.getAttributes(house)
+            "taurus" -> SunInTaurusAttributes.getAttributes(house)
             "virgo" -> SunInVirgoAttributes.getAttributes(house)
-            // TODO: Add remaining signs (Taurus, Cancer, Leo, Scorpio, Sagittarius)
+            // TODO: Add remaining signs (Scorpio, Sagittarius)
             else -> null
         }
     }
