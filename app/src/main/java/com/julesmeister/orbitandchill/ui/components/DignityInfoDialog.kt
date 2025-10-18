@@ -468,6 +468,9 @@ fun DignityInfoDialog(
                         planet.sign.lowercase()
                     )
 
+                    // Check if interpretation is available
+                    val hasInterpretation = !signInterpretation.startsWith("Interpretation not available")
+
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -478,7 +481,7 @@ fun DignityInfoDialog(
                         // Main interpretation bubble
                         AnimatedBubble(
                             modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFFF8F9FA),
+                            color = if (hasInterpretation) Color(0xFFF8F9FA) else Color(0xFFFEF3C7),
                             delay = 100,
                             straightEdgeOnLeft = false,
                             dialogVisible = visible
@@ -488,12 +491,16 @@ fun DignityInfoDialog(
                                     text = "${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF6B21A8)
+                                    color = if (hasInterpretation) Color(0xFF6B21A8) else Color(0xFF78350F)
                                 )
                                 Text(
-                                    text = signInterpretation,
+                                    text = if (hasInterpretation) {
+                                        signInterpretation
+                                    } else {
+                                        "${planet.name.replaceFirstChar { it.uppercase() }} is in ${planet.sign.replaceFirstChar { it.uppercase() }} at ${String.format("%.2f", planet.longitude % 30)}° in house ${planet.house}. This placement combines ${planet.name.replaceFirstChar { it.uppercase() }}'s energy with ${planet.sign.replaceFirstChar { it.uppercase() }}'s characteristics.\n\nDetailed interpretation coming soon! For now, check the personality traits below to understand this placement."
+                                    },
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = Color(0xFF1a1a1a),
+                                    color = if (hasInterpretation) Color(0xFF1a1a1a) else Color(0xFF78350F),
                                     lineHeight = 24.sp
                                 )
                             }

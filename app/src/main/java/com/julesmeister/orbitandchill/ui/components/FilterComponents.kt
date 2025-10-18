@@ -209,10 +209,10 @@ fun ToneFilterButtons(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val toneOptions = listOf(
-            "all" to ("All" to androidx.compose.ui.graphics.Color(0xFF6B7280)),
-            "harmonious" to ("Harmonious" to androidx.compose.ui.graphics.Color(0xFF10B981)),
-            "challenging" to ("Challenging" to androidx.compose.ui.graphics.Color(0xFFEF4444)),
-            "neutral" to ("Neutral" to androidx.compose.ui.graphics.Color(0xFF8B5CF6))
+            "all" to ("All" to androidx.compose.ui.graphics.Color(0xFF9CA3AF)),        // Lighter gray
+            "harmonious" to ("Harmonious" to androidx.compose.ui.graphics.Color(0xFF4ECDC4)),  // Bright teal (matches trine)
+            "challenging" to ("Challenging" to androidx.compose.ui.graphics.Color(0xFFFF6B6B)), // Bright red (matches opposition)
+            "neutral" to ("Neutral" to androidx.compose.ui.graphics.Color(0xFFFFD700))  // Bright gold (matches conjunction)
         )
 
         toneOptions.forEach { (toneValue, toneData) ->
@@ -224,7 +224,7 @@ fun ToneFilterButtons(
                 onClick = { onToneChanged(toneValue) },
                 label = {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                     ) {
                         Text(
@@ -232,14 +232,28 @@ fun ToneFilterButtons(
                             style = MaterialTheme.typography.labelMedium
                         )
                         if (count > 0) {
-                            Text(
-                                text = "($count)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (selectedTone == toneValue)
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .background(
+                                        color = if (selectedTone == toneValue)
+                                            color.copy(alpha = 0.6f)
+                                        else
+                                            MaterialTheme.colorScheme.surfaceVariant,
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = androidx.compose.ui.Alignment.Center
+                            ) {
+                                Text(
+                                    text = count.toString(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                    color = if (selectedTone == toneValue)
+                                        MaterialTheme.colorScheme.onSurface
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 },
