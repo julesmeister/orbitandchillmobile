@@ -339,7 +339,7 @@ fun MeetingInfoDialog(
                     // Action buttons bubble
                     AnimatedBubble(
                         modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        color = Color(0xFFFFF9C4),
                         delay = 400,
                         straightEdgeOnLeft = true,
                         dialogVisible = visible

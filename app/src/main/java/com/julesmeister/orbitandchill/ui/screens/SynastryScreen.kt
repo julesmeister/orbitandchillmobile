@@ -58,6 +58,8 @@ fun SynastryScreen() {
     var person2 by remember { mutableStateOf<Person?>(null) }
     var expanded1 by remember { mutableStateOf(false) }
     var expanded2 by remember { mutableStateOf(false) }
+    var card1Expanded by remember { mutableStateOf(false) }
+    var card2Expanded by remember { mutableStateOf(false) }
 
     // Restore saved selections when persons list loads
     LaunchedEffect(persons, savedPerson1Id, savedPerson2Id) {
@@ -131,12 +133,15 @@ fun SynastryScreen() {
                 // Header card with explanation
                 HeaderCard()
 
+                // Check if both are selected and in compact mode (neither card expanded)
+                val bothSelectedAndCompact = person1 != null && person2 != null && !card1Expanded && !card2Expanded
+
                 // Adaptive layout for person selectors
-                if (isTablet) {
-                    // Tablet layout - side by side
+                if (isTablet || bothSelectedAndCompact) {
+                    // Tablet layout OR both selected (compact side-by-side)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.Top
                     ) {
                         // Person 1 selector
@@ -156,14 +161,18 @@ fun SynastryScreen() {
                                 Color(0xFFE3F2FD),
                                 Color(0xFFBBDEFB)
                             ),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            onCardExpandedChange = { card1Expanded = it }
                         )
 
-                        // Heart icon in center
+                        // Heart icon in center (smaller when both compact)
                         Icon(
                             imageVector = Icons.Default.Favorite,
                             contentDescription = null,
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier
+                                .size(if (bothSelectedAndCompact && !isTablet) 24.dp else 40.dp)
+                                .align(if (bothSelectedAndCompact && !isTablet) Alignment.CenterVertically else Alignment.Top)
+                                .padding(top = if (bothSelectedAndCompact && !isTablet) 0.dp else 8.dp),
                             tint = Color(0xFFE53935) // Red color
                         )
 
@@ -184,11 +193,12 @@ fun SynastryScreen() {
                                 Color(0xFFFCE4EC),
                                 Color(0xFFF8BBD0)
                             ),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            onCardExpandedChange = { card2Expanded = it }
                         )
                     }
                 } else {
-                    // Phone layout - stacked vertically
+                    // Phone layout - stacked vertically (when not both selected OR one is expanded)
                     // Person 1 selector
                     PersonSelectorCard(
                         title = "Person 1",
@@ -205,7 +215,8 @@ fun SynastryScreen() {
                         gradientColors = listOf(
                             Color(0xFFE3F2FD),
                             Color(0xFFBBDEFB)
-                        )
+                        ),
+                        onCardExpandedChange = { card1Expanded = it }
                     )
 
                     // Heart divider
@@ -237,7 +248,8 @@ fun SynastryScreen() {
                         gradientColors = listOf(
                             Color(0xFFFCE4EC),
                             Color(0xFFF8BBD0)
-                        )
+                        ),
+                        onCardExpandedChange = { card2Expanded = it }
                     )
                 }
 

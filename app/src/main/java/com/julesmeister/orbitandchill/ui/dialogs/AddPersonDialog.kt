@@ -344,7 +344,7 @@ fun AddPersonDialog(
                     // Action buttons bubble
                     AnimatedBubble(
                         modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = Color(0xFFFFF3E0),
                         delay = 400,
                         straightEdgeOnLeft = true,
                         dialogVisible = visible

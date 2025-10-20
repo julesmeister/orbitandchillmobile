@@ -7,7 +7,7 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.CompatibilityService
 import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
-import com.julesmeister.orbitandchill.service.generateSynastryChartSVG
+import com.julesmeister.orbitandchill.service.biwheel.generateSynastryChartSVG
 import io.github.cosinekitty.astronomy.Time
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

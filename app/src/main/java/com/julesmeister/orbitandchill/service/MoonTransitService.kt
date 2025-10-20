@@ -163,15 +163,16 @@ object MoonTransitService {
         val isWaxing = elongation < 180.0
 
         // Determine phase name based on elongation
+        // Using narrower ranges for New Moon and Full Moon for better accuracy
         val phaseName = when {
-            elongation < 22.5 || elongation >= 337.5 -> "New Moon"
+            elongation < 11.25 || elongation >= 348.75 -> "New Moon"  // ±11.25° around 0°/360°
             elongation < 67.5 -> "Waxing Crescent"
             elongation < 112.5 -> "First Quarter"
             elongation < 157.5 -> "Waxing Gibbous"
-            elongation < 202.5 -> "Full Moon"
+            elongation < 191.25 -> "Full Moon"  // ±11.25° around 180°
             elongation < 247.5 -> "Waning Gibbous"
             elongation < 292.5 -> "Last Quarter"
-            else -> "Waning Crescent"
+            else -> "Waning Crescent"  // 292.5° to 348.75°
         }
 
         return MoonPhase(

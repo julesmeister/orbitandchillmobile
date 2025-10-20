@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun TransitPositionCard(transit: com.julesmeister.orbitandchill.data.Transit) {
-    val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
 
     Surface(
         modifier = Modifier

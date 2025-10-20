@@ -83,7 +83,7 @@ fun TransitTimeSlider(
     selectedTimeSpan: TimeSpan = TimeSpan.ONE_MONTH,
     onTimeSpanChange: (TimeSpan) -> Unit = {}
 ) {
-    val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
@@ -124,7 +124,7 @@ fun TransitTimeSlider(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        color = androidx.compose.ui.graphics.Color(0xFFE3F2FD),  // Light blue - consistent on all devices
         tonalElevation = 2.dp
     ) {
         Column(
@@ -145,7 +145,7 @@ fun TransitTimeSlider(
                         text = "Transit Time Navigator",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = androidx.compose.ui.graphics.Color(0xFF1565C0)  // Dark blue for light background
                     )
 
                     Row(
@@ -174,7 +174,7 @@ fun TransitTimeSlider(
                             text = "Transit Navigator",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            color = androidx.compose.ui.graphics.Color(0xFF1565C0)  // Dark blue for light background
                         )
 
                         NowButton(onDateTimeChange)
@@ -197,7 +197,9 @@ fun TransitTimeSlider(
             val displayRelativeTime = formatRelativeTime(displayDateTime)
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -213,7 +215,7 @@ fun TransitTimeSlider(
                         text = displayRelativeTime,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Normal,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                        color = androidx.compose.ui.graphics.Color(0xFF1565C0).copy(alpha = 0.7f)
                     )
                 }
             }
@@ -241,7 +243,7 @@ fun TransitTimeSlider(
                                         // Middle marker (selected time) - highlighted
                                         MaterialTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.3f)
+                                        androidx.compose.ui.graphics.Color(0xFF1565C0).copy(alpha = 0.3f)
                                     }
                                 )
                         )
@@ -273,7 +275,7 @@ fun TransitTimeSlider(
                     colors = SliderDefaults.colors(
                         thumbColor = MaterialTheme.colorScheme.primary,
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.2f)
+                        inactiveTrackColor = androidx.compose.ui.graphics.Color(0xFF1565C0).copy(alpha = 0.2f)
                     )
                 )
             }
@@ -286,7 +288,7 @@ fun TransitTimeSlider(
                 Text(
                     text = minDate.format(java.time.format.DateTimeFormatter.ofPattern(if (isTablet) "MMM dd, h:mm a" else "MMM dd")),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                    color = androidx.compose.ui.graphics.Color(0xFF1565C0).copy(alpha = 0.7f)
                 )
                 Text(
                     text = "Selected",
@@ -297,7 +299,7 @@ fun TransitTimeSlider(
                 Text(
                     text = maxDate.format(java.time.format.DateTimeFormatter.ofPattern(if (isTablet) "MMM dd, h:mm a" else "MMM dd")),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                    color = androidx.compose.ui.graphics.Color(0xFF1565C0).copy(alpha = 0.7f)
                 )
             }
         }

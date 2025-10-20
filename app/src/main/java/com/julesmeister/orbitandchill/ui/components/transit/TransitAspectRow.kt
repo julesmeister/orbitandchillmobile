@@ -16,6 +16,10 @@ import com.julesmeister.orbitandchill.ui.components.getAspectColors
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
 import com.julesmeister.orbitandchill.ui.components.AspectShapeIcon
+import com.julesmeister.orbitandchill.ui.components.AspectGlyphDisplay
+import com.julesmeister.orbitandchill.ui.components.CenteredAspectShapeIcon
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
 
 /**
  * Transit aspect row for list view
@@ -26,6 +30,9 @@ fun TransitAspectRow(
     transitAspect: com.julesmeister.orbitandchill.data.TransitAspect,
     onClick: () -> Unit = {}
 ) {
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
     // Get colors for aspect type
     val aspectColors = getAspectColors(transitAspect.aspectType)
 
@@ -58,96 +65,53 @@ fun TransitAspectRow(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = if (isTablet) 16.dp else 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = if (isTablet) {
+                        Arrangement.spacedBy(8.dp)
+                    } else {
+                        Arrangement.SpaceEvenly  // Center glyphs on phone
+                    }
                 ) {
-                    // Transiting planet glyph with dashed ring
-                    val transitPlanetGlyph = getPlanetGlyph(transitAspect.transitingPlanet)
-                    val transitPlanetColor = getPlanetColor(transitAspect.transitingPlanet)
-                    if (transitPlanetGlyph.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .drawBehind {
-                                    drawCircle(
-                                        color = transitPlanetColor,
-                                        radius = size.minDimension / 2,
-                                        style = Stroke(
-                                            width = 2.dp.toPx(),
-                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
-                                        )
-                                    )
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = transitPlanetGlyph,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = transitPlanetColor,
-                                fontSize = 14.sp
-                            )
-                        }
-                    }
-
-                    // Transiting planet name
-                    Text(
-                        text = transitAspect.transitingPlanet.replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                    // Transiting planet - use reusable component
+                    AspectGlyphDisplay(
+                        planetName = transitAspect.transitingPlanet,
+                        size = if (isTablet) 28.dp else 24.dp,
+                        showLabel = false
                     )
 
-                    // Aspect shape icon instead of arrow
-                    val aspectShapeColor = when (transitAspect.aspectType.lowercase()) {
-                        "conjunction" -> androidx.compose.ui.graphics.Color(0xFFFFD700)  // Gold
-                        "opposition" -> androidx.compose.ui.graphics.Color(0xFFFF6B6B)   // Red
-                        "trine" -> androidx.compose.ui.graphics.Color(0xFF4ECDC4)        // Teal
-                        "square" -> androidx.compose.ui.graphics.Color(0xFFFF8C00)       // Orange
-                        "sextile" -> androidx.compose.ui.graphics.Color(0xFF9B59B6)      // Purple
-                        else -> androidx.compose.ui.graphics.Color(0xFF666666)
+                    // Transiting planet name - ONLY on tablet
+                    if (isTablet) {
+                        Text(
+                            text = transitAspect.transitingPlanet.replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
-                    AspectShapeIcon(
+
+                    // Aspect shape icon - centered
+                    CenteredAspectShapeIcon(
                         aspectType = transitAspect.aspectType,
-                        color = aspectShapeColor,
-                        size = 18.dp
+                        size = if (isTablet) 18.dp else 16.dp
                     )
 
-                    // Natal planet name
-                    Text(
-                        text = transitAspect.natalPlanet.replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    // Natal planet glyph with dashed ring
-                    val natalPlanetGlyph = getPlanetGlyph(transitAspect.natalPlanet)
-                    val natalPlanetColor = getPlanetColor(transitAspect.natalPlanet)
-                    if (natalPlanetGlyph.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .drawBehind {
-                                    drawCircle(
-                                        color = natalPlanetColor,
-                                        radius = size.minDimension / 2,
-                                        style = Stroke(
-                                            width = 2.dp.toPx(),
-                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
-                                        )
-                                    )
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = natalPlanetGlyph,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = natalPlanetColor,
-                                fontSize = 14.sp
-                            )
-                        }
+                    // Natal planet name - ONLY on tablet
+                    if (isTablet) {
+                        Text(
+                            text = transitAspect.natalPlanet.replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
+
+                    // Natal planet - use reusable component
+                    AspectGlyphDisplay(
+                        planetName = transitAspect.natalPlanet,
+                        size = if (isTablet) 28.dp else 24.dp,
+                        showLabel = false
+                    )
                 }
             }
 

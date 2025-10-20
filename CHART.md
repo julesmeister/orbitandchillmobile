@@ -178,261 +178,117 @@ All recent critical fixes and feature additions (January 2025).
   - 6 Neptune aspects (all aspects complete)
 - **Coverage**: ~86% of React app interpretation library
 
-## 🎯 Next Priorities
+## 📖 Interpretation System Architecture
 
-1. **🚀 NEW: Combined Interpretation System** (IN PROGRESS - Revolutionary Feature!)
+This app uses a multi-layered interpretation system that combines traditional astrological data with modern, beginner-friendly language.
 
-   **Overview**: The combined interpretation system synthesizes Planet + Sign + House into actionable life guidance across 9 categories, with frequency-based scoring to highlight recommendations supported by multiple placements.
+### 🎯 How Interpretations Work
 
-   ### Architecture
+**Layer 1: Traditional Interpretations** (Text-Based)
+- **Planet in Sign** - How each planet expresses through zodiac signs (132 interpretations)
+- **Planet in House** - Life areas where planetary energies manifest (120 interpretations)
+- **House Cusp Signs** - How zodiac signs color each life area (144 interpretations)
+- **Rising Signs** - First impressions and life approach (12 interpretations)
+- **Aspects** - Relationships between planets (270+ interpretations + 246 scenarios)
+- **Dignities** - Essential dignities (Domicile, Exaltation, Detriment, Fall) for traditional planets (28 interpretations)
+- **Retrogrades** - Internalized planetary energies (8 interpretations)
+- **Transits** - Current planetary influences (12 major outer planet transits)
 
-   **Data Model** (`PlacementAttributes.kt`):
-   - Comprehensive attributes for each Planet-Sign-House combination
-   - 50+ fields covering 9 life areas (Career, Love, Money, Learning, Health, Hobbies, Life Purpose, Home, Social)
-   - Includes strengths, challenges, motivations, talents, core traits
-   - EnergyType enum (ACTIVE, PASSIVE, BALANCED, DYNAMIC, INTENSE, GENTLE)
-   - LifeArea enum for categorization
+**Layer 2: Life Guidance System** (Attribute-Based)
+- **Combined Interpretations** - Synthesizes Planet + Sign + House into actionable attributes
+- **9 Life Categories** - Career, Love, Money, Learning, Health, Hobbies, Life Purpose, Home, Social
+- **Frequency Scoring** - Items supported by multiple placements rank higher (⭐⭐⭐ system)
+- **50+ Attributes** - Strengths, challenges, motivations, talents, core traits per placement
 
-   **Service Layer** (`CombinedInterpretationService.kt`):
-   - Main orchestrator that delegates to modular placement files
-   - Clean lookup by planet, sign, and house
-   - Scalable architecture for 1,440 total combinations
+### 📊 Interpretation Style Guide
 
-   **Modular Placement Files** (`service/placements/`):
-   - Each file handles one Planet-Sign combination across all 12 houses
-   - Example: `SunInAriesAttributes.kt`, `SunInAquariusAttributes.kt`
-   - Files kept under 300 lines for maintainability
-   - Pattern: `object SunInAriesAttributes { fun getAttributes(house: Int): PlacementAttributes? }`
+**Writing Tone & Language**:
+- ✅ **Conversational** - Write like texting a friend, not a textbook
+- ✅ **Short sentences** - 10-15 words max per sentence
+- ✅ **Everyday language** - "luck" not "fortune", "turned up" not "amplified"
+- ✅ **Second person YOU** - Make it personal and direct
+- ✅ **Relatable metaphors** - Compare to everyday experiences
+- ✅ **No jargon** - Explain concepts simply or skip them
+- ✅ **Action-oriented** - Tell them WHAT to do, not just WHAT it means
 
-   **UI Implementation** (`LifeGuidanceView.kt`):
-   - ✅ Category-based tab navigation (Business, Love, Money, Hobbies, Health)
-   - ✅ Frequency-based scoring system with star ratings
-   - ✅ Aggregates attributes from ALL placements in chart
-   - ✅ Sorts items by frequency (highest first)
-   - ✅ Visual display: "Technology ⭐⭐⭐ (3)" shows 3 placements support this
-   - ✅ Split-button style tabs matching app design
-   - ✅ Integrated into QualitiesTable with Traditional/Life Guidance toggle
+**Example Transformation**:
 
-   ### Life Area Categories
+❌ **Before (Too Formal)**:
+> "This is one of the most beneficial transits you can experience. Jupiter expands everything it touches, and your Sun represents your core identity, vitality, and life purpose."
 
-   **💼 Career & Business**:
-   - Career fields suited to placement
-   - Business ideas you'd excel at
-   - Work style and ideal environment
-   - Leadership style
-   - **Scoring**: Items supported by multiple placements rank higher
+✅ **After (Beginner-Friendly)**:
+> "Lucky you! This is like having the universe say 'YES' to everything you do. Think of it as your personal lucky streak - the kind of timing when doors open easily and life just... flows."
 
-   **❤️ Love & Relationships**:
-   - Your love style
-   - Romantic needs
-   - Ideal partner traits
-   - Relationship challenges
-   - Dealbreakers
+### 🗂️ Interpretation Services
 
-   **💰 Money & Finances** (Coming Soon):
-   - Money approach and philosophy
-   - Income stream suggestions
-   - Spending tendencies
-   - Wealth building tips
+**Core Services** (`service/`):
+- `AspectInterpretationService.kt` - Planet aspect meanings
+- `SignInterpretationService.kt` - Planet-in-sign meanings
+- `HouseInterpretationService.kt` - Planet-in-house + house cusp signs
+- `RisingSignInterpretationService.kt` - Ascendant interpretations
+- `DignityInterpretationService.kt` - Essential dignities (modular by planet)
+- `RetrogradeInterpretationService.kt` - Retrograde meanings
+- `TransitInterpretationService.kt` - Current planetary influences
+- `CombinedInterpretationService.kt` - Life guidance orchestrator
 
-   **📚 Learning & Growth** (Future):
-   - Learning style
-   - Education approach
-   - Skill development areas
-   - Mental strengths
+**Modular Data Files** (`service/`):
+- **Aspect Scenarios**: `MoonAspectScenarios.kt`, `MercuryAspectScenarios.kt`, etc. (7 files)
+- **Dignity Data**: `service/dignity/` (10 planet files)
+- **Transit Data**: `service/transit/` (JupiterTransits, SaturnTransits, OuterPlanetTransits)
+- **Placement Attributes**: `service/placements/` (144 Sun files, 1,296+ more planned)
 
-   **🏋️ Health & Wellness** (Future):
-   - Health focus areas
-   - Wellness activities suited to you
-   - Stress management strategies
-   - Body areas to watch
+### 🎯 Next Priorities
 
-   **🎨 Hobbies & Interests** (Future):
-   - Hobby suggestions
-   - Creative outlets
-   - Leisure activities
+1. **Improve Interpretation Accessibility** (NEW!)
+   - ⏳ Rewrite all transit interpretations in beginner-friendly language
+   - ⏳ Simplify aspect interpretations for new users
+   - ⏳ Add "Explain Like I'm 5" mode toggle
+   - ⏳ Create glossary for astrological terms
+   - ⏳ Add audio pronunciation for planet/sign names
 
-   **🌟 Life Path & Purpose** (Future):
-   - Life themes
-   - Soul purpose
-   - Karma lessons
-   - Spiritual gifts
+2. **Complete Life Guidance System** (IN PROGRESS)
+   - ✅ Sun placements: 144/144 complete (100%)
+   - ⏳ Moon placements: 0/144 (next priority)
+   - ⏳ Mercury placements: 0/144
+   - ⏳ Venus placements: 0/144
+   - ⏳ Mars placements: 0/144
+   - ⏳ Jupiter placements: 0/144
+   - ⏳ Saturn placements: 0/144
+   - ⏳ Uranus placements: 0/144
+   - ⏳ Neptune placements: 0/144
+   - ⏳ Pluto placements: 0/144
+   - **Total**: 144/1,440 combinations (10%)
 
-   **🏠 Home & Family** (Future):
-   - Home style preferences
-   - Family role
-   - Domestic needs
-
-   **👥 Social & Communication** (Future):
-   - Social style
-   - Communication strengths
-   - Networking approach
-   - Friendship style
-
-   ### Implementation Status
-
-   **✅ Complete**:
-   - PlacementAttributes data model (50+ fields)
-   - CombinedInterpretationService orchestrator
-   - Modular placement file architecture
-   - LifeGuidanceView UI with frequency scoring
-   - Business & Love category views with scoring
-   - Integration into QualitiesTable
-   - **🎉 Sun placements: 144/144 complete (100%)!**
-     - ✅ Aries (12 houses) - SunInAriesAttributes.kt
-     - ✅ Taurus (12 houses) - SunInTaurusAttributes.kt
-     - ✅ Gemini (12 houses) - SunInGeminiAttributes.kt
-     - ✅ Cancer (12 houses) - SunInCancerAttributes.kt
-     - ✅ Leo (12 houses) - SunInLeoAttributes.kt
-     - ✅ Virgo (12 houses) - SunInVirgoAttributes.kt
-     - ✅ Libra (12 houses) - SunInLibraAttributes.kt
-     - ✅ Scorpio (12 houses) - SunInScorpioAttributes.kt
-     - ✅ Sagittarius (12 houses) - SunInSagittariusAttributes.kt
-     - ✅ Capricorn (12 houses) - SunInCapricornAttributes.kt
-     - ✅ Aquarius (12 houses) - SunInAquariusAttributes.kt
-     - ✅ Pisces (12 houses) - SunInPiscesAttributes.kt
-
-   **⏳ Next Phase**:
-   - **Other planets: 0/1,296 complete**
-     - ⏳ Moon (144 combinations)
-     - ⏳ Mercury (144 combinations)
-     - ⏳ Venus (144 combinations)
-     - ⏳ Mars (144 combinations)
-     - ⏳ Jupiter (144 combinations)
-     - ⏳ Saturn (144 combinations)
-     - ⏳ Uranus (144 combinations)
-     - ⏳ Neptune (144 combinations)
-     - ⏳ Pluto (144 combinations)
-
-   **Total Coverage**: 144/1,440 combinations (10% - Phase 1 Complete!)
-
-   ### Example Placement
-
-   **Sun in Aquarius in 11th House** (from `SunInAquariusAttributes.kt`):
-
-   ```kotlin
-   PlacementAttributes(
-       planetName = "Sun",
-       signName = "Aquarius",
-       houseNumber = 11,
-
-       // Core
-       strengths = listOf("Community building", "Visionary friendships", "Social networking"),
-       coreTraits = listOf("Community-focused", "Networker", "Visionary friend"),
-
-       // Career & Business
-       careerFields = listOf("Community management", "Social media strategy",
-                             "Network building", "Nonprofit leadership"),
-       businessIdeas = listOf("Community platform or app", "Social network for causes",
-                              "Collaborative workspace", "Crowdfunding platform"),
-       workStyle = "Thrives in collaborative, community-oriented environments",
-
-       // Love & Relationships
-       loveStyle = "Needs friendship foundation, intellectual connection",
-       romanticNeeds = listOf("Friendship first", "Intellectual bond", "Shared social circles"),
-       idealPartnerTraits = listOf("Best friend quality", "Socially conscious", "Intellectual"),
-       dealbreakers = listOf("Social isolation", "Possessiveness over friendships"),
-
-       // ... 40+ more fields
-   )
-   ```
-
-   ### Frequency Scoring System
-
-   **How It Works**:
-   1. System iterates through ALL planets in chart
-   2. Gets PlacementAttributes for each planet's sign + house
-   3. Counts frequency of each attribute across all placements
-   4. Sorts by frequency (highest first)
-   5. Displays with star ratings: ⭐⭐⭐ (3) means 3 placements support this
-
-   **Example Output** (Business Category):
-   ```
-   Suitable Career Fields
-   • Technology ⭐⭐⭐ (3)
-   • Social activism ⭐⭐ (2)
-   • Innovation consulting ⭐⭐ (2)
-   • Community management ⭐ (1)
-
-   Business Ideas You'd Excel At
-   • Tech startup (AI, blockchain, Web3) ⭐⭐⭐ (3)
-   • Community platform building ⭐⭐ (2)
-   • Social impact company ⭐ (1)
-   ```
-
-   **Why This Matters**: Items supported by multiple placements represent stronger chart themes and more suitable life paths. A career field appearing 3 times is significantly more aligned with the native's chart than one appearing once.
-
-   ### Integration Points
-
-   - **HouseInterpretationService.kt**: Existing house interpretations inform placement attributes
-   - **SignInterpretationService.kt**: Sign meanings synthesized into attributes
-   - **AspectInterpretationService.kt**: Aspects not yet integrated (future enhancement)
-   - **DignityInterpretationService.kt**: Dignities modify attribute strength (future)
-
-   ### Next Steps
-
-   1. ✅ ~~Complete all Sun placements (144 combinations)~~ **DONE!**
-   2. Begin Moon placement attributes (144 combinations)
-   3. Continue with remaining planets (Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto)
-   4. Implement Money, Hobbies, and Health category views in UI
-   5. Add aspect integration (modify scoring based on aspects to placement planet)
-   6. Add dignity integration (boost scores for dignified planets)
-   7. Eventually cover all 10 planets across all signs/houses (1,440 total)
-
-2. **Complete Interpretation Services** (High Priority)
-   - ✅ ~~Complete House Cusp Signs (houses 3-12)~~ DONE!
-   - ✅ ~~Port Rising Sign interpretations~~ DONE!
-   - ✅ ~~Add scenarios to all planet aspects (192 scenarios)~~ **DONE!**
-   - ✅ ~~Port Dignity interpretations (28 interpretations)~~ **DONE!**
-   - ✅ ~~Port Retrograde interpretations (8 interpretations)~~ **DONE!**
-   - ✅ ~~Port Transit interpretations (12 major transits)~~ **DONE!**
+3. **Expand Traditional Interpretations**
    - ⏳ Port Moon Phase interpretations
    - ⏳ Port Event interpretations
    - ⏳ Expand transit interpretations to cover more planet pairs
+   - ⏳ Add minor aspect interpretations (semi-sextile, semi-square, sesquiquadrate)
 
-2. **Chart Scoring & Weighting System** (✅ COMPLETE - Inspired by Cafe Astrology)
-   - ✅ Create ChartScoringService.kt
-     - Implement aspect scoring algorithm (type + orb + planets involved)
-     - Weight personal planets (Sun, Moon, Mercury, Venus, Mars) higher than outer planets
-     - Calculate total positive vs negative aspect scores
-     - Generate net chart balance score
-   - ✅ Add aspect strength calculation
-     - Conjunction weight formula
-     - Trine/Sextile positive weights (harmonious)
-     - Square/Opposition negative weights (challenging)
-     - Orb-based strength multiplier (tighter = stronger)
-   - ✅ Planet importance hierarchy
-     - Luminaries (Sun, Moon): Highest weight (10)
-     - Ascendant/Chart Ruler: Very high weight (9)
-     - Personal planets: High weight (7-8)
-     - Social planets (Jupiter, Saturn): Moderate weight (6)
-     - Outer planets: Lower weight for personal reading (4)
-     - Angles & Points: Contextual weight (2-9)
-   - ✅ UI Integration
-     - Add "Chart Strengths" section to Chart screen
-     - Display top 5 most important aspects with scores
-     - Show harmonious vs challenging ratio
-     - Visual indicators for aspect strength (color-coded by value)
-     - Overall chart balance indicator (positive/negative/net)
-     - Gradient balance bar visualization
-   - ✅ Aspect priority list
-     - Sort all aspects by absolute value (importance)
-     - Highlight exact aspects (<0.5° orb) with "EXACT" badges
-     - Group by aspect type (harmonious/challenging)
-     - Show percentage breakdown in balance bar
+4. **Testing & Validation**
+   - ⏳ Edge cases and polar latitudes
+   - ⏳ Comparison with professional software
+   - ⏳ Transit accuracy verification
+   - ⏳ User testing with astrology beginners
 
-   **Note**: Cafe Astrology's exact scoring formula is proprietary. Our implementation uses sound astrological principles to produce similar relative rankings and chart balance analysis.
+5. **Additional Features**
+   - ⏳ Export charts as images
+   - ⏳ Progressive/Solar Return charts
+   - ⏳ Synastry charts (see SYNASTRY.md)
 
-3. **Testing & Validation**
-   - Edge cases and polar latitudes
-   - Comparison with professional software
-   - Transit accuracy verification
-   - ✅ Chart scoring algorithm validated (relative importance rankings accurate)
+## 🎯 Chart Wheel Anatomy
 
-4. **Features**
-   - Export charts as images
-   - Progressive/Solar Return charts
-   - Synastry charts
+For a complete visual breakdown of the chart wheel structure with precise measurements and technical terminology, see **[Chart Anatomy Documentation](docs/CHART_ANATOMY.md)**.
+
+This reference document covers:
+- **Natal Chart Anatomy** - 6 concentric layers with exact radii (r=0 to r=570)
+- **Bi-Wheel Transit Chart** - Dual wheels with independent house systems
+- **Synastry Chart** - Two-person compatibility chart structure
+- **SVG Coordinate System** - ViewBox, rotation formulas, positioning
+- **Visual Boundaries Tables** - Complete radius reference for all components
+- **Technical Terminology** - Astronomical and SVG terms used throughout the codebase
+
+---
 
 ## 📖 Additional Resources
 

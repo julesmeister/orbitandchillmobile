@@ -181,7 +181,7 @@ fun calculateVertex(
     longitude: Double
 ): PlanetPosition {
     try {
-        // Calculate Local Sidereal Time
+        // Calculate Local Sidereal Time using Astronomy Engine
         val astroTime = dateToTime(date)
 
         // Get the Mean Sidereal Time at Greenwich (in hours)
@@ -198,38 +198,38 @@ fun calculateVertex(
         // Calculate RAMC (Right Ascension of the Midheaven) in degrees
         val ramc = lst * 15
 
-        // Obliquity of the ecliptic
+        // Obliquity of the ecliptic (more accurate value for epoch)
         val obliquity = 23.4397
 
-        // Colatitude (90° - |latitude|)
-        val colatitude = 90 - abs(latitude)
-
         // Convert to radians
+        val latRad = Math.toRadians(latitude)
         val ramcRad = Math.toRadians(ramc)
         val oblRad = Math.toRadians(obliquity)
-        val colatRad = Math.toRadians(colatitude)
 
-        // Calculate IC (Imum Coeli = point opposite to MC)
-        val ic = (ramc + 180) % 360
-        val icRad = Math.toRadians(ic)
+        // VERTEX CALCULATION using the direct formula:
+        // Original: ARCCOT(-((COT(lat) * SIN(obl)) - (SIN(RAMC) * COS(obl))) / COS(RAMC))
+        // Rewritten: ATAN(COS(RAMC) / (-((COT(lat) * SIN(obl)) - (SIN(RAMC) * COS(obl)))))
 
-        // Vertex calculation
-        val numerator = cos(icRad)
-        val denominator = sin(icRad) * cos(oblRad) - tan(colatRad) * sin(oblRad)
+        val cotLat = 1.0 / tan(latRad)
+        val numerator = cos(ramcRad)
+        val denominator = -((cotLat * sin(oblRad)) - (sin(ramcRad) * cos(oblRad)))
 
+        // Calculate Vertex longitude using atan2 for proper quadrant
         var vertexLongitude = Math.toDegrees(atan2(numerator, denominator))
 
-        // Adjust to 0-360 range
-        if (vertexLongitude < 0) vertexLongitude += 360
+        // Normalize to 0-360
+        vertexLongitude = ((vertexLongitude % 360) + 360) % 360
 
-        // For southern hemisphere, apply adjustment
-        if (latitude < 0) {
-            val southColatRad = Math.toRadians(90 + latitude)
-            val numSouth = cos(icRad)
-            val denSouth = sin(icRad) * cos(oblRad) - tan(southColatRad) * sin(oblRad)
-            vertexLongitude = Math.toDegrees(atan2(numSouth, denSouth))
-            if (vertexLongitude < 0) vertexLongitude += 360
-        }
+        android.util.Log.d("Vertex Debug", """
+            Date: $date
+            Latitude: $latitude°
+            Longitude: $longitude°
+            MST: $mst hours
+            LST: $lst hours
+            RAMC: $ramc°
+            Obliquity: $obliquity°
+            Vertex: $vertexLongitude°
+        """.trimIndent())
 
         val signIndex = floor(vertexLongitude / 30).toInt() % 12
         val sign = SIGNS[signIndex]
@@ -271,8 +271,19 @@ fun calculateChiron(date: Date): PlanetPosition {
         Pair(Date(662688000000), 111.183),  // 1991-01-01
         Pair(Date(694310400000), 123.3),    // 1992-01-01
         Pair(Date(725846400000), 137.35),   // 1993-01-01
-        Pair(Date(757382400000), 152.85),   // 1994-01-01
-        Pair(Date(788918400000), 170.15),   // 1995-01-01
+        Pair(Date(757382400000), 152.85),   // 1994-01-01 (~2°51' Virgo)
+        Pair(Date(760060800000), 157.9),    // 1994-02-01 (~7°54' Virgo - verified from Astroseek)
+        Pair(Date(762480000000), 162.0),    // 1994-03-01 (~12° Virgo)
+        Pair(Date(765158400000), 166.0),    // 1994-04-01 (~16° Virgo)
+        Pair(Date(767750400000), 169.5),    // 1994-05-01 (~19°30' Virgo)
+        Pair(Date(770428800000), 172.5),    // 1994-06-01 (~22°30' Virgo)
+        Pair(Date(773020800000), 175.0),    // 1994-07-01 (~25° Virgo)
+        Pair(Date(775699200000), 177.0),    // 1994-08-01 (~27° Virgo)
+        Pair(Date(778377600000), 178.5),    // 1994-09-01 (~28°30' Virgo)
+        Pair(Date(780969600000), 179.5),    // 1994-10-01 (~29°30' Virgo)
+        Pair(Date(783648000000), 180.0),    // 1994-11-01 (0° Libra)
+        Pair(Date(786240000000), 179.5),    // 1994-12-01 (retrograde back to ~29°30' Virgo)
+        Pair(Date(788918400000), 178.5),    // 1995-01-01 (~28°30' Virgo - retrograde)
         Pair(Date(820540800000), 187.917),  // 1996-01-01
         Pair(Date(852076800000), 205.717),  // 1997-01-01
         Pair(Date(883612800000), 222.75),   // 1998-01-01

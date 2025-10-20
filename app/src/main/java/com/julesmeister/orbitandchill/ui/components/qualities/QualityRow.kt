@@ -21,6 +21,8 @@ import com.julesmeister.orbitandchill.service.HouseRulershipService
 import com.julesmeister.orbitandchill.ui.components.getZodiacGlyph
 import com.julesmeister.orbitandchill.ui.components.getZodiacPastelColor
 import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
 
 @Composable
 fun QualityRow(
@@ -28,6 +30,9 @@ fun QualityRow(
     houses: List<HousePosition> = emptyList(),  // New parameter for house data
     onClick: (PlanetPosition, DignityType?) -> Unit = { _, _ -> }
 ) {
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
     // Get dignity for this planet
     val dignity = DignityInterpretationService.getDignity(
         planet.name.lowercase(),
@@ -38,7 +43,7 @@ fun QualityRow(
     val isRetrograde = planet.retrograde && planet.name.lowercase() != "sun" && planet.name.lowercase() != "moon"
 
     // Determine quality text and colors (no longer passing rulerships)
-    val isDarkMode = isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
     val (qualityText, qualityColors) = getQualityInfo(dignity, isRetrograde, isDarkMode)
 
     // Get zodiac glyph and color
@@ -88,9 +93,13 @@ fun QualityRow(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Planet name
+                    // Planet name - use shortened version for mobile
                     Text(
-                        text = planet.name.replaceFirstChar { it.uppercase() },
+                        text = if (isTablet) {
+                            planet.name.replaceFirstChar { it.uppercase() }
+                        } else {
+                            getShortPlanetName(planet.name)
+                        },
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -142,42 +151,74 @@ fun QualityRow(
                 color = zodiacColor,
                 tonalElevation = 1.dp
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Sign name
-                    Text(
-                        text = planet.sign.replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = zodiacTextColor,
-                        modifier = Modifier.padding(end = 6.dp)
-                    )
-
+                if (isTablet) {
+                    // Tablet: Horizontal layout
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Zodiac glyph with custom font
+                        // Sign name
                         Text(
-                            text = zodiacGlyph,
-                            fontFamily = zodiacFontFamily,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontSize = 20.sp,
-                            color = zodiacTextColor
-                        )
-
-                        // Degree
-                        Text(
-                            text = degreeText,
+                            text = planet.sign.replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
-                            color = zodiacTextColor
+                            color = zodiacTextColor,
+                            modifier = Modifier.padding(end = 6.dp)
                         )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            // Zodiac glyph with custom font
+                            Text(
+                                text = zodiacGlyph,
+                                fontFamily = zodiacFontFamily,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 20.sp,
+                                color = zodiacTextColor
+                            )
+
+                            // Degree
+                            Text(
+                                text = degreeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = zodiacTextColor
+                            )
+                        }
+                    }
+                } else {
+                    // Phone: Compact layout - just glyph and degree (no sign name)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = zodiacGlyph,
+                                fontFamily = zodiacFontFamily,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 18.sp,
+                                color = zodiacTextColor
+                            )
+
+                            Text(
+                                text = degreeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = zodiacTextColor,
+                                fontSize = 11.sp
+                            )
+                        }
                     }
                 }
             }

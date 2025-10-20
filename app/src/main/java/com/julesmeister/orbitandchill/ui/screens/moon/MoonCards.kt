@@ -28,7 +28,7 @@ fun CompactMoonTransitCard(
 ) {
     val dateFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
     val zodiacGlyph = getZodiacGlyph(transit.sign)
-    val isDarkMode = isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
     val zodiacColor = getZodiacPastelColor(transit.sign, isDarkMode)
     val zodiacTextColor = if (isDarkMode)
         MaterialTheme.colorScheme.onSurface

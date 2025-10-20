@@ -45,6 +45,7 @@ fun ChartScreen(
     val chartUiState by chartViewModel.chartUiState.collectAsState()
 
     var expanded by remember { mutableStateOf(false) }
+    var showHealthForecast by remember { mutableStateOf(false) }
 
     // Handle preselected person from navigation
     LaunchedEffect(preselectedPersonId, persons) {
@@ -102,7 +103,8 @@ fun ChartScreen(
                     person = selectedPerson!!,
                     chartSvg = successState.chartSvg,
                     paddingValues = paddingValues,
-                    chartData = successState.chartData
+                    chartData = successState.chartData,
+                    onHealthForecastClick = { showHealthForecast = true }
                 )
             }
             is ChartUiState.Error -> {
@@ -112,5 +114,13 @@ fun ChartScreen(
                 )
             }
         }
+    }
+
+    // Health Forecast Screen overlay
+    if (showHealthForecast && selectedPerson != null) {
+        HealthForecastScreen(
+            person = selectedPerson,
+            onBack = { showHealthForecast = false }
+        )
     }
 }

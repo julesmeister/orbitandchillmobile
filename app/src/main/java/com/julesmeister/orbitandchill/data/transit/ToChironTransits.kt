@@ -1,0 +1,81 @@
+package com.julesmeister.orbitandchill.data.transit
+
+/**
+ * Transits TO Natal Chiron (The Wounded Healer)
+ * When planets activate your core wound and healing journey
+ * All 10 planets × 5 aspects = 50 interpretations
+ */
+object ToChironTransits {
+
+    val interpretations = mapOf(
+        // Sun to Natal Chiron
+        "sun_conjunction_chiron" to "Identity illuminates core wound. Conscious awareness of pain and healing gifts. Your yearly ego activation meets the wound. Face your inadequacy to discover mastery. Shine light on hurt self. Healing through self-expression. Teach others from your pain. Own your wounded healer identity.",
+        "sun_opposition_chiron" to "Others mirror your wound. Relationships reflect core inadequacy. Partners embody healing or hurting. Balance identity with wound awareness. See your pain externally. Projection of healing gifts. Learn from others' wounds. Heal through relationship mirroring.",
+        "sun_square_chiron" to "Identity crisis activates wound. Ego clashes with core pain quarterly. Inadequacy challenges life direction. Face shame actively. Growth through confronting hurt. Uncomfortable but healing. Your wound demands acknowledgment. Transform pain into purpose through struggle.",
+        "sun_trine_chiron" to "Easy wound integration. Identity harmonizes with healing naturally. Pain becomes wisdom effortlessly. Your yearly blessing activates healing gifts. Express wounded healer confidently. Share your pain gracefully. Mastery from inadequacy flows. Own your healing power easily.",
+        "sun_sextile_chiron" to "Gentle wound awareness. Minor healing opportunities. Identity supports wounded healer moderately. Small steps toward wholeness. Comfortable pain acknowledgment. Healing gifts accessible. Your wound available for growth. Gradual integration.",
+
+        // Moon to Natal Chiron
+        "moon_conjunction_chiron" to "Emotional wound surfaces monthly. Feelings meet core inadequacy. Nurturing triggers hurt. Family or mother wound activated. This lunar touchpoint opens old pain. Feel your deepest hurt safely. Emotional healing available. Comfort your wounded inner child.",
+        "moon_opposition_chiron" to "Others trigger emotional wound. Relationships reflect family pain. Partners embody maternal hurt or healing. Balance needs with wound awareness. See your emotional inadequacy externally. Nurturing projection. Heal through caring for others' wounds. Mother yourself through witnessing others.",
+        "moon_square_chiron" to "Emotional crisis activates wound. Feelings clash with core pain. Security needs vs. inadequacy. Family triggers hurt defensively. Monthly challenge to emotional healing. Growth through feeling the wound. Uncomfortable but necessary. Integrate hurt with needs courageously.",
+        "moon_trine_chiron" to "Easy emotional healing. Feelings harmonize with wound naturally. Nurturing brings comfort to pain. Family wound softens. This monthly blessing activates gentle healing. Feel your hurt with compassion. Emotional wisdom from pain. Heal inner child easily.",
+        "moon_sextile_chiron" to "Gentle emotional wound work. Minor healing opportunities. Feelings support wounded healer moderately. Small nurturing of pain. Comfortable wound acknowledgment. Emotional healing accessible. Inner child available. Gradual emotional integration.",
+
+        // Mercury to Natal Chiron
+        "mercury_conjunction_chiron" to "Think and speak about core wound. Mental awareness of pain and healing. Communication activates inadequacy. Talk about your hurt clearly. This regular transit illuminates healing wisdom. Voice your wound. Teaching from pain begins. Share your healing journey intellectually.",
+        "mercury_opposition_chiron" to "Others speak your wound. Conversations reflect core pain. Partners voice healing wisdom or trigger hurt. Balance thinking with wound awareness. See your inadequacy through dialogue. Communication of pain externally. Learn healing from others' words. Understand your wound through listening.",
+        "mercury_square_chiron" to "Mental conflict about wound. Thinking clashes with core pain. Communication challenges about inadequacy. Ideas vs. hurt. Tension in speaking about wound. Growth through articulating pain. Uncomfortable but clarifying. Voice your healing despite resistance.",
+        "mercury_trine_chiron" to "Easy wound communication. Thinking harmonizes with healing naturally. Pain becomes teaching smoothly. This transit activates healing wisdom. Speak about your wound gracefully. Share pain as gift. Mind supports healing. Teach from inadequacy easily.",
+        "mercury_sextile_chiron" to "Gentle wound thinking. Minor opportunities to discuss healing. Ideas support wounded healer moderately. Small steps toward articulating pain. Comfortable communication of wound. Healing wisdom accessible. Your story available. Gradual mental integration.",
+
+        // Venus to Natal Chiron
+        "venus_conjunction_lilith" to "Love activates relationship wound. Desire meets core inadequacy in relating. Beauty triggers shame about worth. Attraction patterns reveal pain. This regular transit opens heart wound. Love your hurt self. Heal through relationships. Find beauty in your inadequacy.",
+        "venus_opposition_chiron" to "Others embody relationship wound. Partners trigger love inadequacy. Attraction reflects core hurt. Balance desire with wound awareness. See your relational pain externally. Love projection. Heal through witnessing others' relationship wounds. Learn worthiness through partnership.",
+        "venus_square_chiron" to "Relationship crisis activates wound. Love clashes with core inadequacy. Desire vs. worthlessness conflict. Beauty shame surfaces. Tension in opening heart. Growth through loving your pain. Uncomfortable but healing. Integrate wound with self-worth courageously.",
+        "venus_trine_chiron" to "Easy relationship healing. Love harmonizes with wound naturally. Beauty embraces inadequacy. Self-worth from pain. This transit activates gentle heart opening. Love yourself through hurt. Relationships heal gracefully. Find worthiness in your wound easily.",
+        "venus_sextile_chiron" to "Gentle relationship wound work. Minor heart healing opportunities. Love supports wounded healer moderately. Small steps toward self-worth. Comfortable wound in relating. Healing through beauty accessible. Your lovability available. Gradual heart integration.",
+
+        // Mars to Natal Chiron
+        "mars_conjunction_chiron" to "Action activates warrior wound. Energy meets core inadequacy in assertion. Anger or desire triggers powerlessness. Fighting style reveals pain. This regular transit exposes strength wound. Assert despite hurt. Heal through brave action. Find power in your vulnerability.",
+        "mars_opposition_chiron" to "Others provoke warrior wound. Conflict triggers assertion inadequacy. Competition reflects core hurt. Balance action with wound awareness. See your powerlessness externally. Aggression projection. Heal through facing others' anger. Learn strength through confrontation.",
+        "mars_square_chiron" to "Action crisis activates wound. Energy clashes with core inadequacy. Assertion vs. powerlessness conflict. Anger or desire shame surfaces. Tension in taking action. Growth through acting despite pain. Uncomfortable but empowering. Integrate wound with will courageously.",
+        "mars_trine_chiron" to "Easy warrior healing. Action harmonizes with wound naturally. Strength embraces inadequacy. Power from pain. This transit activates confident assertion. Act despite hurt gracefully. Fight for your healing. Find courage in your vulnerability easily.",
+        "mars_sextile_chiron" to "Gentle warrior wound work. Minor action healing opportunities. Energy supports wounded healer moderately. Small steps toward assertion. Comfortable wound in action. Healing through courage accessible. Your power available. Gradual warrior integration.",
+
+        // Jupiter to Natal Chiron
+        "jupiter_conjunction_chiron" to "Expansion meets core wound. Growth activates healing journey. Meaning found through pain. Teacher wound blessed. This yearly transit magnifies wounded healer. Grow through your inadequacy. Find faith in suffering. Teach healing wisdom expansively.",
+        "jupiter_opposition_chiron" to "Others bring growth through wound. Expansion reflects core inadequacy. Partners offer healing or trigger pain. Balance beliefs with wound awareness. See your hurt magnified externally. Growth through facing pain. Heal through philosophical understanding. Learn meaning from others' wounds.",
+        "jupiter_square_chiron" to "Growth crisis activates wound. Expansion clashes with core inadequacy. Beliefs vs. pain conflict. Meaning vs. suffering tension. Overwhelm in healing journey. Growth through embracing wound philosophically. Uncomfortable but meaningful. Integrate pain with faith courageously.",
+        "jupiter_trine_chiron" to "Easy healing expansion. Growth harmonizes with wound naturally. Pain becomes wisdom. Teaching wound blessed. This yearly gift magnifies healing gifts. Grow through hurt gracefully. Find meaning in suffering easily. Share wounded healer wisdom abundantly.",
+        "jupiter_sextile_chiron" to "Gentle growth through wound. Minor expansion of healing. Beliefs support wounded healer moderately. Small steps toward meaning. Comfortable philosophical pain work. Healing wisdom accessible. Your teaching available. Gradual expansion.",
+
+        // Saturn to Natal Chiron
+        "saturn_conjunction_chiron" to "Structure meets core wound. Discipline activates lifelong healing work. Authority wound crystallizes. Mastery through pain commitment. This 29-year transit demands mature healing. Face your inadequacy responsibly. Build on wounded foundations. Become master teacher through suffering.",
+        "saturn_opposition_chiron" to "Others impose wound structure. Authority reflects core inadequacy. Partners demand mature healing. Balance duty with wound awareness. See your pain tested externally. Responsibility for hurt. Heal through disciplined work. Mature through facing others' authority wounds.",
+        "saturn_square_chiron" to "Structure crisis activates wound. Discipline clashes with core inadequacy. Authority vs. pain conflict. Mastery vs. inadequacy tension. Limitation through suffering. Growth through systematic healing work. Painful but necessary. Integrate wound with responsibility maturely.",
+        "saturn_trine_chiron" to "Easy healing discipline. Structure harmonizes with wound naturally. Mastery from pain flows. Authority wound resolved. This rare gift builds wounded healer mastery. Face hurt with maturity gracefully. Heal through consistent work. Own your teaching power from suffering easily.",
+        "saturn_sextile_chiron" to "Gentle wound structuring. Minor disciplined healing opportunities. Authority supports wounded healer moderately. Small mature steps. Comfortable responsibility for pain. Systematic healing accessible. Master teacher available. Gradual structural integration.",
+
+        // Uranus to Natal Chiron
+        "uranus_conjunction_chiron" to "Sudden wound awakening. Revolutionary healing breakthrough. Freedom from pain through acceptance. Authentic wounded healer liberated. This 84-year transit revolutionizes suffering. Awaken to your wound dramatically. Heal in unconventional ways. Break free from shame courageously.",
+        "uranus_opposition_chiron" to "Others trigger wound revolution. Freedom reflects core inadequacy suddenly. Partners bring breakthrough or disruption. Balance liberation with wound awareness. See your pain disrupted externally. Sudden healing crisis. Break free through facing others' wounds. Awaken through confrontation.",
+        "uranus_square_chiron" to "Revolutionary crisis activates wound. Freedom clashes with core pain chaotically. Rebellion vs. inadequacy conflict. Sudden shame or breakthrough. Disruption of healing journey. Growth through radical acceptance. Explosive but liberating. Integrate wound with freedom courageously.",
+        "uranus_trine_chiron" to "Easy wound liberation. Revolution harmonizes with healing naturally. Pain breaks free. Authentic wounded healer awakened. This rare transit unleashes healing genius. Free yourself from suffering gracefully. Heal through innovation. Own your unique wound wisdom easily.",
+        "uranus_sextile_chiron" to "Gentle wound awakening. Minor revolutionary healing opportunities. Freedom supports wounded healer moderately. Small breakthrough steps. Comfortable radical acceptance. Healing innovation accessible. Your unique wound available. Gradual liberation.",
+
+        // Neptune to Natal Chiron
+        "neptune_conjunction_chiron" to "Spiritual healing of core wound. Mystical acceptance of pain. Compassion dissolves inadequacy. Divine wounded healer emerges. This 165-year transit spiritualizes suffering. Surrender your wound to grace. Find meaning beyond cure. Heal through forgiveness completely.",
+        "neptune_opposition_chiron" to "Others bring spiritual healing. Mysticism reflects core wound divinely. Partners embody compassion or confusion. Balance faith with wound awareness. See your pain spiritualized externally. Surrendering hurt projection. Heal through universal love. Forgive through witnessing others' wounds.",
+        "neptune_square_chiron" to "Spiritual crisis activates wound. Faith clashes with core pain confusingly. Surrender vs. inadequacy conflict. Healing confusion or breakthrough. Illusions about wound dissolve. Growth through mystical acceptance. Confusing but transcendent. Integrate pain with spirituality compassionately.",
+        "neptune_trine_chiron" to "Easy spiritual healing. Faith harmonizes with wound naturally. Pain becomes sacred. Compassionate wounded healer blessed. This rare transit dissolves suffering into love. Heal through surrender gracefully. Find divine meaning in hurt. Forgive yourself completely and easily.",
+        "neptune_sextile_chiron" to "Gentle spiritual wound work. Minor mystical healing opportunities. Faith supports wounded healer moderately. Small steps toward surrender. Comfortable spiritual acceptance. Divine healing accessible. Sacred wound available. Gradual transcendence.",
+
+        // Pluto to Natal Chiron
+        "pluto_conjunction_chiron" to "Total wound transformation. Death and rebirth of core pain. Profound healing through crisis. Ultimate wounded healer power. This 248-year transit destroys and regenerates suffering. Transform your wound completely. Die to inadequacy. Own absolute healing mastery powerfully.",
+        "pluto_opposition_chiron" to "Others force wound transformation. Power reflects ultimate healing through relationships. Partners demand deep reckoning with pain. Balance control with wound awareness. See your inadequacy transforming externally. Intense healing crisis. Heal through facing others' depths. Rebirth through confrontation.",
+        "pluto_square_chiron" to "Transformation crisis activates wound. Power clashes with core pain devastatingly. Death vs. inadequacy conflict. Ultimate suffering surfaces. Crisis of healing journey. Growth through total surrender to wound. Devastating but empowering. Integrate pain with transformation courageously and completely.",
+        "pluto_trine_chiron" to "Easy wound transformation. Power harmonizes with healing naturally. Pain transforms profoundly. Ultimate wounded healer mastery. This rare transit empowers complete healing. Transform suffering gracefully. Rebirth from inadequacy flows. Own absolute healing wisdom easily and powerfully.",
+        "pluto_sextile_chiron" to "Gentle wound transformation. Minor power healing opportunities. Depth supports wounded healer moderately. Small steps toward rebirth. Comfortable profound acceptance. Transformative healing accessible. Ultimate wound wisdom available. Gradual deep integration."
+    )
+}

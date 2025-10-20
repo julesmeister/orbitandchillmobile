@@ -68,16 +68,6 @@ fun calculatePlacidusHouses(astroTime: Time, latitude: Double, longitude: Double
     var asc = Math.toDegrees(ascRad)
     if (asc < 0) asc += 360
 
-    // Debug logging
-    println("=== HOUSE CALCULATION DEBUG ===")
-    println("Latitude: $latitude, Longitude: $longitude")
-    println("LST: $lst hours, LST Degrees: $lstDegrees")
-    println("RAMC/MC: $mc")
-    println("Obliquity: $obliquity")
-    println("astroTime.tt: ${astroTime.tt}")
-    println("Calculated Ascendant: $asc (${SIGNS[(asc / 30).toInt()]})")
-    println("===============================")
-
     // Calculate intermediate house cusps
     val houses = mutableListOf<HousePosition>()
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.DignityInterpretationService
+import com.julesmeister.orbitandchill.service.biwheel.generateBiWheelChartSVG
 import kotlinx.coroutines.delay
 
 @Composable
@@ -32,7 +33,8 @@ fun ChartContentView(
     chartSvg: String,
     paddingValues: PaddingValues,
     chartData: NatalChartData? = null,
-    viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    onHealthForecastClick: () -> Unit = {}
 ) {
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
     val selectedPlanet = chartData?.planets?.find { it.name == selectedPlanetName }
@@ -40,6 +42,12 @@ fun ChartContentView(
 
     // Transit grouped aspects selection state
     var selectedGroupedTransit by remember { mutableStateOf<com.julesmeister.orbitandchill.data.GroupedTransitAspects?>(null) }
+
+    // Selected transit aspect from clicking aspect line
+    var selectedTransitAspectInfo by remember { mutableStateOf<Triple<String, String, String>?>(null) } // (transitPlanet, natalPlanet, aspectType)
+
+    // Selected natal aspect from clicking aspect line
+    var selectedNatalAspect by remember { mutableStateOf<com.julesmeister.orbitandchill.data.ChartAspect?>(null) }
 
     // Transit time slider state - load from persisted values or default to current time
     var selectedTransitDateTime by remember(person.id) {
@@ -61,6 +69,12 @@ fun ChartContentView(
 
     // Aspect filter state - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // Natal aspects visibility - enabled by default, only used in transit view
+    var showNatalAspects by remember { mutableStateOf(true) }
+
+    // Celestial aspects visibility - disabled by default (Lilith, Chiron, Nodes, etc.)
+    var showCelestialAspects by remember { mutableStateOf(false) }
 
     // Progressive loading state - sections appear one by one
     var showHeader by remember { mutableStateOf(false) }
@@ -91,19 +105,19 @@ fun ChartContentView(
         }
     }
 
-    // Detect dark mode
-    val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
+    // Force light mode
+    val isDarkMode = false
 
-    // Generate charts with dark mode support
-    val displayedChartSvg = remember(selectedTabIndex, chartData, isDarkMode, selectedTransitDateTime, selectedAspects) {
+    // Generate charts with light mode
+    val displayedChartSvg = remember(selectedTabIndex, chartData, isDarkMode, selectedTransitDateTime, selectedAspects, showNatalAspects, showCelestialAspects) {
         if (selectedTabIndex == 2 && chartData != null) {
             // Get transits for selected date/time
             val transitsForSelectedTime = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
-            // Generate bi-wheel chart with dark mode support, selected transit time, and aspect filter
-            com.julesmeister.orbitandchill.service.generateBiWheelChartSVG(chartData, person, transitsForSelectedTime, selectedTransitDateTime, isDarkMode = isDarkMode, selectedAspects = selectedAspects)
+            // Generate bi-wheel chart with dark mode support, selected transit time, aspect filter, and natal aspect visibility
+            com.julesmeister.orbitandchill.service.biwheel.generateBiWheelChartSVG(chartData, person, transitsForSelectedTime, selectedTransitDateTime, isDarkMode = isDarkMode, selectedAspects = selectedAspects, showNatalAspects = showNatalAspects, showCelestialAspects = showCelestialAspects)
         } else if (chartData != null) {
-            // Regenerate natal chart with dark mode support and aspect filter
-            com.julesmeister.orbitandchill.service.generateNatalChartSVG(chartData, isDarkMode = isDarkMode, selectedAspects = selectedAspects)
+            // Regenerate natal chart with dark mode support, aspect filter, and celestial aspect visibility
+            com.julesmeister.orbitandchill.service.generateNatalChartSVG(chartData, isDarkMode = isDarkMode, selectedAspects = selectedAspects, showCelestialAspects = showCelestialAspects)
         } else {
             // Fallback to original chart SVG
             chartSvg
@@ -140,7 +154,12 @@ fun ChartContentView(
             ) {
                 AspectFilterButtons(
                     selectedAspects = selectedAspects,
-                    onAspectsChanged = { selectedAspects = it }
+                    onAspectsChanged = { selectedAspects = it },
+                    showNatalAspects = showNatalAspects,
+                    onNatalAspectsChanged = { showNatalAspects = it },
+                    showCelestialAspects = showCelestialAspects,
+                    onCelestialAspectsChanged = { showCelestialAspects = it },
+                    isTransitView = selectedTabIndex == 2
                 )
             }
         }
@@ -171,7 +190,7 @@ fun ChartContentView(
                     settings.builtInZoomControls = true
                     settings.displayZoomControls = false
 
-                    // Add JavaScript interface to handle planet clicks
+                    // Add JavaScript interface to handle planet and aspect clicks
                     addJavascriptInterface(object {
                         @JavascriptInterface
                         fun onPlanetClick(planetName: String) {
@@ -185,7 +204,8 @@ fun ChartContentView(
                                 val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
                                 val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
                                     currentTransits,
-                                    chartData.planets
+                                    chartData.planets,
+                                    chartData.houses
                                 )
                                 val groupedAspects = com.julesmeister.orbitandchill.service.TransitService.groupTransitAspects(
                                     currentTransits,
@@ -194,6 +214,23 @@ fun ChartContentView(
 
                                 // Find the grouped transit for the clicked planet
                                 selectedGroupedTransit = groupedAspects.find { it.transitingPlanet == planetName }
+                            }
+                        }
+
+                        @JavascriptInterface
+                        fun onTransitAspectClick(transitPlanet: String, natalPlanet: String, aspectType: String, orb: Double) {
+                            // Store the aspect info to show in a dialog
+                            selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
+                        }
+
+                        @JavascriptInterface
+                        fun onNatalAspectClick(planet1: String, planet2: String, aspectType: String, orb: Double) {
+                            // Find the aspect in chartData
+                            chartData?.aspects?.find {
+                                (it.planet1 == planet1 && it.planet2 == planet2 && it.aspect == aspectType) ||
+                                (it.planet1 == planet2 && it.planet2 == planet1 && it.aspect == aspectType)
+                            }?.let { aspect ->
+                                selectedNatalAspect = aspect
                             }
                         }
                     }, "Android")
@@ -387,7 +424,10 @@ fun ChartContentView(
                         onTimeSpanChange = { newSpan ->
                             selectedTimeSpan = newSpan
                             viewModel.updateTransitPreferences(selectedTransitDateTime, newSpan.name)
-                        }
+                        },
+                        externalSelectedAspects = selectedAspects,
+                        showCelestialAspects = showCelestialAspects,
+                        onHealthForecastClick = onHealthForecastClick
                     )
                 }
             }
@@ -415,13 +455,46 @@ fun ChartContentView(
             onDismiss = { selectedGroupedTransit = null }
         )
     }
+
+    // Transit aspect info dialog (from clicking aspect line)
+    selectedTransitAspectInfo?.let { (transitPlanet, natalPlanet, aspectType) ->
+        // Create a TransitAspect object for the dialog
+        val transitAspect = com.julesmeister.orbitandchill.data.TransitAspect(
+            transitingPlanet = transitPlanet,
+            natalPlanet = natalPlanet,
+            aspectType = aspectType,
+            orb = 0.0,  // We don't have this from the click, but it's OK
+            applying = true,  // Default assumption
+            transitDegree = 0.0,  // Not available from chart click
+            natalDegree = 0.0,  // Not available from chart click
+            exactDate = null  // Not available from chart click
+        )
+
+        TransitAspectDialog(
+            transitAspect = transitAspect,
+            onDismiss = { selectedTransitAspectInfo = null }
+        )
+    }
+
+    // Natal aspect info dialog (from clicking natal aspect line)
+    selectedNatalAspect?.let { aspect ->
+        AspectInfoDialog(
+            aspect = aspect,
+            onDismiss = { selectedNatalAspect = null }
+        )
+    }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AspectFilterButtons(
     selectedAspects: Set<String>,
-    onAspectsChanged: (Set<String>) -> Unit
+    onAspectsChanged: (Set<String>) -> Unit,
+    showNatalAspects: Boolean = true,
+    onNatalAspectsChanged: (Boolean) -> Unit = {},
+    showCelestialAspects: Boolean = false,
+    onCelestialAspectsChanged: (Boolean) -> Unit = {},
+    isTransitView: Boolean = false
 ) {
     val aspectData = listOf(
         "conjunction" to androidx.compose.ui.graphics.Color(0xFFFFD700),  // Gold
@@ -462,6 +535,99 @@ fun AspectFilterButtons(
                 labelColor = MaterialTheme.colorScheme.onErrorContainer
             ),
             border = null
+        )
+
+        // Natal aspects filter - only show in transit view
+        if (isTransitView) {
+            FilterChip(
+                selected = showNatalAspects,
+                onClick = {
+                    onNatalAspectsChanged(!showNatalAspects)
+                },
+                label = {
+                    Text(
+                        text = "Natal",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                leadingIcon = {
+                    Box(
+                        modifier = Modifier
+                            .size(14.dp)
+                            .background(
+                                color = androidx.compose.ui.graphics.Color(0xFF6B7280),
+                                shape = CircleShape
+                            )
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = androidx.compose.ui.graphics.Color(0xFF6B7280).copy(alpha = 0.3f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = if (showNatalAspects) {
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = true
+                    )
+                } else {
+                    null
+                }
+            )
+        }
+
+        // Celestial aspects filter (Lilith, Chiron, Nodes, etc.)
+        FilterChip(
+            selected = showCelestialAspects,
+            onClick = {
+                onCelestialAspectsChanged(!showCelestialAspects)
+            },
+            label = {
+                Text(
+                    text = "Celestial",
+                    style = MaterialTheme.typography.labelMedium
+                )
+            },
+            leadingIcon = {
+                // Star icon using Canvas
+                androidx.compose.foundation.Canvas(modifier = Modifier.size(14.dp)) {
+                    val canvasSize = size.minDimension
+                    val center = androidx.compose.ui.geometry.Offset(canvasSize / 2, canvasSize / 2)
+                    val outerRadius = canvasSize * 0.5f
+                    val innerRadius = canvasSize * 0.2f
+                    val points = 5
+
+                    val path = androidx.compose.ui.graphics.Path()
+                    for (i in 0 until points * 2) {
+                        val angle = (i * Math.PI / points - Math.PI / 2).toFloat()
+                        val radius = if (i % 2 == 0) outerRadius else innerRadius
+                        val x = center.x + radius * kotlin.math.cos(angle)
+                        val y = center.y + radius * kotlin.math.sin(angle)
+                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    path.close()
+
+                    drawPath(
+                        path = path,
+                        color = androidx.compose.ui.graphics.Color(0xFF8B5CF6)
+                    )
+                }
+            },
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = androidx.compose.ui.graphics.Color(0xFF8B5CF6).copy(alpha = 0.3f),
+                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            border = if (showCelestialAspects) {
+                FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = true
+                )
+            } else {
+                null
+            }
         )
 
         aspectData.forEach { (aspectName, aspectColor) ->

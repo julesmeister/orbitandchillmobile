@@ -6,11 +6,12 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-@Database(entities = [Person::class, Relationship::class], version = 5, exportSchema = false)
+@Database(entities = [Person::class, Relationship::class, HealthForecast::class], version = 6, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun personDao(): PersonDao
     abstract fun relationshipDao(): RelationshipDao
+    abstract fun healthForecastDao(): HealthForecastDao
 
     companion object {
         @Volatile

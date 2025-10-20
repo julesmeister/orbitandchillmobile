@@ -15,6 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
+import com.julesmeister.orbitandchill.ui.components.AspectGlyphDisplay
+import com.julesmeister.orbitandchill.ui.components.CenteredAspectShapeIcon
 
 /**
  * Row displaying a single synastry aspect with planet glyphs and aspect info
@@ -27,6 +31,9 @@ fun SynastryAspectRow(
     score: Int = 0,
     onClick: () -> Unit = {}
 ) {
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
     // Get color for aspect type
     val aspectColors = com.julesmeister.orbitandchill.ui.components.getAspectColors(aspect.aspect)
 
@@ -69,104 +76,69 @@ fun SynastryAspectRow(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = if (isTablet) 12.dp else 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = if (isTablet) {
+                        Arrangement.spacedBy(6.dp)
+                    } else {
+                        Arrangement.SpaceEvenly  // Center glyphs on phone
+                    }
                 ) {
-                    // Person 1 planet with glyph
-                    val planet1Glyph = getPlanetGlyph(aspect.person1Planet)
-                    val planet1Color = getPlanetColor(aspect.person1Planet)
-                    if (planet1Glyph.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .drawBehind {
-                                    drawCircle(
-                                        color = planet1Color,
-                                        radius = size.minDimension / 2,
-                                        style = Stroke(
-                                            width = 2.dp.toPx(),
-                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
-                                        )
-                                    )
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = planet1Glyph,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = planet1Color,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
-
-                    // Planet 1 name with person label
-                    Column(horizontalAlignment = Alignment.Start) {
-                        Text(
-                            text = aspect.person1Planet,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = person1Name.take(10),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 9.sp
-                        )
-                    }
-
-                    // Aspect shape icon
-                    com.julesmeister.orbitandchill.ui.components.AspectShapeIcon(
-                        aspectType = aspect.aspect,
-                        color = aspectShapeColor,
-                        size = 16.dp
+                    // Person 1 planet - use reusable component
+                    AspectGlyphDisplay(
+                        planetName = aspect.person1Planet,
+                        size = if (isTablet) 24.dp else 20.dp,
+                        showLabel = false
                     )
 
-                    // Planet 2 name with person label
-                    Column(horizontalAlignment = Alignment.Start) {
-                        Text(
-                            text = aspect.person2Planet,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = person2Name.take(10),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 9.sp
-                        )
-                    }
-
-                    // Person 2 planet glyph
-                    val planet2Glyph = getPlanetGlyph(aspect.person2Planet)
-                    val planet2Color = getPlanetColor(aspect.person2Planet)
-                    if (planet2Glyph.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .drawBehind {
-                                    drawCircle(
-                                        color = planet2Color,
-                                        radius = size.minDimension / 2,
-                                        style = Stroke(
-                                            width = 2.dp.toPx(),
-                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
-                                        )
-                                    )
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
+                    // Planet 1 name with person label - ONLY on tablet
+                    if (isTablet) {
+                        Column(horizontalAlignment = Alignment.Start) {
                             Text(
-                                text = planet2Glyph,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = planet2Color,
-                                fontSize = 12.sp
+                                text = aspect.person1Planet,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = person1Name.take(10),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 9.sp
                             )
                         }
                     }
+
+                    // Aspect shape icon - centered
+                    CenteredAspectShapeIcon(
+                        aspectType = aspect.aspect,
+                        size = if (isTablet) 16.dp else 14.dp
+                    )
+
+                    // Planet 2 name with person label - ONLY on tablet
+                    if (isTablet) {
+                        Column(horizontalAlignment = Alignment.Start) {
+                            Text(
+                                text = aspect.person2Planet,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = person2Name.take(10),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 9.sp
+                            )
+                        }
+                    }
+
+                    // Person 2 planet - use reusable component
+                    AspectGlyphDisplay(
+                        planetName = aspect.person2Planet,
+                        size = if (isTablet) 24.dp else 20.dp,
+                        showLabel = false
+                    )
                 }
             }
 

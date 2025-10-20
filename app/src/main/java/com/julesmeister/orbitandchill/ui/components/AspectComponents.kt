@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
 
 /**
  * Individual aspect row component with split-button design
@@ -27,6 +29,9 @@ fun AspectRow(
     score: Int = 0,
     onClick: () -> Unit = {}
 ) {
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
     // Get color for aspect type
     val aspectColors = getAspectColors(aspect.aspect)
 
@@ -69,88 +74,53 @@ fun AspectRow(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = if (isTablet) 16.dp else 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = if (isTablet) {
+                    Arrangement.spacedBy(8.dp)
+                } else {
+                    Arrangement.SpaceEvenly  // Center glyphs on phone
+                }
             ) {
-                // Planet 1 glyph with dashed ring
-                val planet1Glyph = getPlanetGlyph(aspect.planet1)
-                val planet1Color = getPlanetColor(aspect.planet1)
-                if (planet1Glyph.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .drawBehind {
-                                drawCircle(
-                                    color = planet1Color,
-                                    radius = size.minDimension / 2,
-                                    style = Stroke(
-                                        width = 2.dp.toPx(),
-                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
-                                    )
-                                )
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = planet1Glyph,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = planet1Color,
-                            fontSize = 14.sp
-                        )
-                    }
-                }
-
-                // Planet 1 name
-                Text(
-                    text = aspect.planet1.replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                // Planet 1 - use reusable component
+                AspectGlyphDisplay(
+                    planetName = aspect.planet1,
+                    size = if (isTablet) 28.dp else 24.dp,
+                    showLabel = false  // Labels shown separately on tablet
                 )
 
-                // Aspect shape icon instead of arrow
-                AspectShapeIcon(
+                // Planet 1 name - ONLY on tablet
+                if (isTablet) {
+                    Text(
+                        text = aspect.planet1.replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                // Aspect shape icon - centered
+                CenteredAspectShapeIcon(
                     aspectType = aspect.aspect,
-                    color = aspectShapeColor,
-                    size = 18.dp
+                    size = if (isTablet) 18.dp else 16.dp
                 )
 
-                // Planet 2 name
-                Text(
-                    text = aspect.planet2.replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                // Planet 2 glyph with dashed ring
-                val planet2Glyph = getPlanetGlyph(aspect.planet2)
-                val planet2Color = getPlanetColor(aspect.planet2)
-                if (planet2Glyph.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .drawBehind {
-                                drawCircle(
-                                    color = planet2Color,
-                                    radius = size.minDimension / 2,
-                                    style = Stroke(
-                                        width = 2.dp.toPx(),
-                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
-                                    )
-                                )
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = planet2Glyph,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = planet2Color,
-                            fontSize = 14.sp
-                        )
-                    }
+                // Planet 2 name - ONLY on tablet
+                if (isTablet) {
+                    Text(
+                        text = aspect.planet2.replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
+
+                // Planet 2 - use reusable component
+                AspectGlyphDisplay(
+                    planetName = aspect.planet2,
+                    size = if (isTablet) 28.dp else 24.dp,
+                    showLabel = false  // Labels shown separately on tablet
+                )
             }
         }
 
@@ -248,7 +218,7 @@ fun AspectRow(
 // Get colors for different aspect types with improved contrast in both modes
 @Composable
 fun getAspectColors(aspectType: String): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
-    val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
 
     return when (aspectType.lowercase()) {
         "conjunction" -> if (isDarkMode) Pair(

@@ -22,7 +22,7 @@ fun HouseQualityRow(
 ) {
     // Get zodiac glyph and color
     val zodiacGlyph = getZodiacGlyph(house.sign)
-    val isDarkMode = isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
     val zodiacColor = getZodiacPastelColor(house.sign, isDarkMode)
     val zodiacTextColor = if (isDarkMode)
         MaterialTheme.colorScheme.onSurface

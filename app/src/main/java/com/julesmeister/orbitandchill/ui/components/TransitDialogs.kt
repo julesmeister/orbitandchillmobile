@@ -114,7 +114,7 @@ fun GroupedTransitCard(
     groupedTransit: com.julesmeister.orbitandchill.data.GroupedTransitAspects,
     onClick: () -> Unit
 ) {
-    val isDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
 
     val toneColor = when (groupedTransit.overallTone) {
         com.julesmeister.orbitandchill.data.AspectTone.HIGHLY_BENEFICIAL ->
@@ -238,6 +238,32 @@ fun GroupedTransitCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Format planet details with sign and house
+ */
+private fun formatPlanetDetails(
+    planetName: String,
+    sign: String?,
+    house: Int?,
+    isNatal: Boolean = false
+): String {
+    val prefix = if (isNatal) "Natal" else "Transit"
+    return buildString {
+        append(prefix)
+        append(" ")
+        append(planetName.replaceFirstChar { it.uppercase() })
+        if (sign != null) {
+            append(" in ")
+            append(sign.replaceFirstChar { it.uppercase() })
+        }
+        if (house != null) {
+            append(" (House ")
+            append(house)
+            append(")")
         }
     }
 }
@@ -379,7 +405,7 @@ fun GroupedTransitDialog(
                         )
                     }
 
-                    // Aspect bubbles
+                    // Aspect bubbles - compact design
                     groupedTransit.aspects.forEachIndexed { index, aspect ->
                         val aspectColors = getAspectColors(aspect.aspectType)
                         AnimatedBubble(
@@ -390,33 +416,125 @@ fun GroupedTransitDialog(
                             dialogVisible = visible
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                // Compact header row
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    // Aspect type badge
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = aspectColors.second.copy(alpha = 0.15f)
+                                    ) {
+                                        Text(
+                                            text = aspect.aspectType.uppercase(),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = aspectColors.second,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    }
+
+                                    // Orb badge
                                     Text(
-                                        text = "${aspect.aspectType.replaceFirstChar { it.uppercase() }} natal ${aspect.natalPlanet.replaceFirstChar { it.uppercase() }}",
-                                        style = MaterialTheme.typography.titleMedium,
+                                        text = "${String.format("%.1f", aspect.orb)}° orb",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = aspectColors.second.copy(alpha = 0.7f)
+                                    )
+                                }
+
+                                // Compact planet details in a single row
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    // Transiting planet compact
+                                    Text(
+                                        text = "T ",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = aspectColors.second.copy(alpha = 0.5f)
+                                    )
+                                    Text(
+                                        text = "${aspect.transitingPlanet.replaceFirstChar { it.uppercase() }}",
+                                        style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold,
                                         color = aspectColors.second
                                     )
+                                    aspect.transitingSign?.let {
+                                        Text(
+                                            text = "in ${it.replaceFirstChar { c -> c.uppercase() }}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = aspectColors.second.copy(alpha = 0.8f)
+                                        )
+                                    }
+                                    aspect.transitingHouse?.let {
+                                        Text(
+                                            text = "H$it",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Medium,
+                                            color = aspectColors.second.copy(alpha = 0.6f)
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    // Natal planet compact
                                     Text(
-                                        text = "${String.format("%.1f", aspect.orb)}°",
+                                        text = "N ",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = aspectColors.second.copy(alpha = 0.5f)
+                                    )
+                                    Text(
+                                        text = "${aspect.natalPlanet.replaceFirstChar { it.uppercase() }}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Medium,
+                                        fontWeight = FontWeight.Bold,
                                         color = aspectColors.second
                                     )
+                                    aspect.natalSign?.let {
+                                        Text(
+                                            text = "in ${it.replaceFirstChar { c -> c.uppercase() }}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = aspectColors.second.copy(alpha = 0.8f)
+                                        )
+                                    }
+                                    aspect.natalHouse?.let {
+                                        Text(
+                                            text = "H$it",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Medium,
+                                            color = aspectColors.second.copy(alpha = 0.6f)
+                                        )
+                                    }
                                 }
-                                Text(
-                                    text = com.julesmeister.orbitandchill.data.getTransitAspectInterpretation(
-                                        aspect.transitingPlanet,
-                                        aspect.natalPlanet,
-                                        aspect.aspectType
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = aspectColors.second,
-                                    lineHeight = 22.sp
-                                )
+
+                                // Interpretation in white curved container
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color.White,
+                                    shadowElevation = 1.dp
+                                ) {
+                                    Text(
+                                        text = com.julesmeister.orbitandchill.data.getTransitAspectInterpretation(
+                                            aspect.transitingPlanet,
+                                            aspect.natalPlanet,
+                                            aspect.aspectType
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color(0xFF1a1a1a),
+                                        lineHeight = 20.sp,
+                                        modifier = Modifier.padding(12.dp)
+                                    )
+                                }
                             }
                         }
                     }

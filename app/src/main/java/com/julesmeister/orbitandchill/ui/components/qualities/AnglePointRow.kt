@@ -15,14 +15,19 @@ import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.ui.components.getZodiacGlyph
 import com.julesmeister.orbitandchill.ui.components.getZodiacPastelColor
 import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
 
 @Composable
 fun AnglePointRow(
     point: PlanetPosition,
     onClick: (PlanetPosition) -> Unit = { }
 ) {
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
     val zodiacGlyph = getZodiacGlyph(point.sign)
-    val isDarkMode = isSystemInDarkTheme()
+    val isDarkMode = false  // Force light mode
     val zodiacColor = getZodiacPastelColor(point.sign, isDarkMode)
     val zodiacTextColor = if (isDarkMode)
         MaterialTheme.colorScheme.onSurface
@@ -78,7 +83,11 @@ fun AnglePointRow(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = point.name.uppercase(),
+                        text = if (isTablet) {
+                            point.name.uppercase()
+                        } else {
+                            getShortPlanetName(point.name)
+                        },
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = angleTextColor
@@ -99,39 +108,71 @@ fun AnglePointRow(
                 color = zodiacColor,
                 tonalElevation = 1.dp
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = point.sign.replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = zodiacTextColor,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-
+                if (isTablet) {
+                    // Tablet: Horizontal layout - sign, glyph, degree all in a row
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = zodiacGlyph,
-                            fontFamily = zodiacFontFamily,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontSize = 20.sp,
-                            color = zodiacTextColor
-                        )
-
-                        Text(
-                            text = degreeText,
+                            text = point.sign.replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
-                            color = zodiacTextColor
+                            color = zodiacTextColor,
+                            modifier = Modifier.padding(end = 8.dp)
                         )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = zodiacGlyph,
+                                fontFamily = zodiacFontFamily,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 20.sp,
+                                color = zodiacTextColor
+                            )
+
+                            Text(
+                                text = degreeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = zodiacTextColor
+                            )
+                        }
+                    }
+                } else {
+                    // Phone: Compact layout - just glyph and degree (no sign name)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = zodiacGlyph,
+                                fontFamily = zodiacFontFamily,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 20.sp,
+                                color = zodiacTextColor
+                            )
+
+                            Text(
+                                text = degreeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = zodiacTextColor,
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
             }

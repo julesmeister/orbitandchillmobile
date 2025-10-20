@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.TransitAspect
 import com.julesmeister.orbitandchill.service.HouseThemesService
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -41,33 +42,68 @@ fun TransitHouseCombinationsView(
         result
     }
 
-    // Filter to show only active themes (or top 5 if nothing is active)
+    // Filter to show only active themes (themes with aspects > 0)
     val displayThemes = remember(themeActivations) {
         val activeThemes = themeActivations.filter { it.totalAspects > 0 }
-        val result = if (activeThemes.isEmpty()) {
-            themeActivations.take(5)
-        } else {
-            activeThemes
-        }
-        android.util.Log.d("TransitThemes", "Displaying ${result.size} themes (${activeThemes.size} active)")
-        result
+        android.util.Log.d("TransitThemes", "Displaying ${activeThemes.size} active themes")
+        activeThemes
     }
 
-    // Header
-    Text(
-        text = "Life Themes Activation",
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = modifier.fillMaxWidth()
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(
-        text = "Shows which areas of life are being activated by current transits",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-        modifier = modifier.fillMaxWidth()
-    )
+    // Game-style monthly header
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.primaryContainer
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "🗓️ YOUR COSMIC REPORT",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    letterSpacing = 1.sp
+                )
+            }
+
+            Text(
+                text = "Life themes being activated by current transits",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                fontSize = 12.sp
+            )
+
+            // Active theme count
+            val activeThemeCount = displayThemes.count { it.totalAspects > 0 }
+            if (activeThemeCount > 0) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "🎮",
+                        fontSize = 14.sp
+                    )
+                    Text(
+                        text = "$activeThemeCount areas active",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        }
+    }
     Spacer(modifier = Modifier.height(16.dp))
 
     // Selected theme for dialog

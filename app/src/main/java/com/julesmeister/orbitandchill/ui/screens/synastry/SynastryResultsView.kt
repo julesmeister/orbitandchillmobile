@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.CompatibilityService
+import com.julesmeister.orbitandchill.service.biwheel.generateSynastryChartSVG
 import com.julesmeister.orbitandchill.ui.dialogs.MeetingInfoDialog
 import com.julesmeister.orbitandchill.viewmodel.RelationshipViewModel
 import kotlinx.coroutines.delay
@@ -95,7 +96,7 @@ fun SynastryResultsView(
 
     // Generate chart dynamically when aspects change
     val chartSvg = remember(selectedAspects) {
-        com.julesmeister.orbitandchill.service.generateSynastryChartSVG(
+        generateSynastryChartSVG(
             chart1 = chart1,
             chart2 = chart2,
             person1Name = person1.name,

@@ -445,44 +445,88 @@ object CompatibilityService {
         val strengths = mutableListOf<String>()
         val details = mutableListOf<String>()
 
-        // Mercury-Jupiter aspects: Enthusiastic idea exchange, student/teacher dynamic
+        // Mercury-Jupiter aspects: Enthusiastic idea exchange, philosophy meets intellect
         val mercJupAspect1 = getAspectBetween(mercury1.longitude, jupiter2.longitude)
         val mercJupAspect2 = getAspectBetween(mercury2.longitude, jupiter1.longitude)
 
-        if (mercJupAspect1 == "Trine" || mercJupAspect1 == "Sextile" || mercJupAspect2 == "Trine" || mercJupAspect2 == "Sextile") {
-            score += 15
-            strengths.add("Enthusiastic idea exchange")
-            details.add("Mercury-Jupiter harmony creates excellent brainstorming and strategic planning. One person's practical thinking combines beautifully with the other's vision and optimism. Great for marketing, sales, or any venture requiring both details and big-picture thinking.")
+        when {
+            mercJupAspect1 == "Trine" || mercJupAspect2 == "Trine" -> {
+                score += 18
+                strengths.add("Excellent intellectual synergy")
+                details.add("Mercury-Jupiter trine creates outstanding business collaboration. The Jupiter person is genuinely enthusiastic about Mercury's ideas and brings expansive vision to practical thinking. Communication flows naturally—you think things through together and make realistic plans that are both ambitious and achievable. This aspect favors business partnerships, especially in fields requiring strategic planning, marketing, education, or consulting. Your combined intellectual and philosophical strengths boost productivity significantly.")
+            }
+            mercJupAspect1 == "Sextile" || mercJupAspect2 == "Sextile" -> {
+                score += 15
+                strengths.add("Supportive idea exchange")
+                details.add("Mercury-Jupiter sextile brings positive, flowing communication for business ventures. Conversations are lively and optimistic—you inspire each other's thinking. The Jupiter partner helps Mercury see bigger possibilities, while Mercury grounds Jupiter's vision with practical details. This combination works well for business partnerships where one handles operations while the other focuses on growth and expansion.")
+            }
+            mercJupAspect1 == "Square" || mercJupAspect2 == "Square" -> {
+                score -= 5
+                details.add("⚠️ Mercury-Jupiter square can create business challenges. There may be problems following through on too-grand plans or promising more than can be delivered. Frequent interruptions and arguments about strategy can frustrate both partners. To succeed professionally, establish clear communication protocols and realistic project timelines. Don't let enthusiasm override practical limitations.")
+            }
+            mercJupAspect1 == "Opposition" || mercJupAspect2 == "Opposition" -> {
+                score -= 3
+                details.add("Mercury-Jupiter opposition creates dynamic tension in business decisions. One sees details, the other sees possibilities—this can either balance or clash. Success requires respecting both perspectives: the vision AND the logistics. Use this tension constructively by assigning complementary roles rather than competing approaches.")
+            }
         }
 
-        // Mercury-Saturn aspects: Structured communication, realistic planning
+        // Mercury-Saturn aspects: Structured communication, mental discipline
         val mercSatAspect1 = getAspectBetween(mercury1.longitude, saturn2.longitude)
         val mercSatAspect2 = getAspectBetween(mercury2.longitude, saturn1.longitude)
 
-        if (mercSatAspect1 == "Trine" || mercSatAspect1 == "Sextile" || mercSatAspect2 == "Trine" || mercSatAspect2 == "Sextile") {
-            score += 15
-            strengths.add("Structured communication")
-            details.add("Mercury-Saturn harmony provides disciplined thinking and clear professional boundaries. Excellent for contracts, negotiations, and long-term business planning. You respect each other's expertise and communicate professionally even under pressure.")
+        when {
+            mercSatAspect1 == "Conjunction" || mercSatAspect2 == "Conjunction" -> {
+                score += 18
+                strengths.add("Productive collaboration")
+                details.add("Mercury conjunct Saturn indicates strong potential for productive professional collaboration. You work together effectively on practical matters and problem-solving. There's deep respect for each other's intelligence and ability to think strategically. This aspect is excellent for business partnerships requiring careful analysis, contracts, legal work, or long-term planning. Communication is serious, focused, and results-oriented.")
+            }
+            mercSatAspect1 == "Trine" || mercSatAspect1 == "Sextile" || mercSatAspect2 == "Trine" || mercSatAspect2 == "Sextile" -> {
+                score += 16
+                strengths.add("Disciplined professional communication")
+                details.add("Mercury-Saturn harmony adds clarity, structure, and professionalism to business communication. You can work together with excellent focus and mutual respect. This aspect is highly favorable for business relationships—you help each other think realistically, maintain clear professional boundaries, and follow through on commitments. Excellent for partnerships involving finance, engineering, project management, or any field requiring precision and accountability.")
+            }
+            mercSatAspect1 == "Square" || mercSatAspect2 == "Square" -> {
+                score -= 8
+                details.add("⚠️ Mercury-Saturn square can create communication barriers in professional settings. The Saturn person may come across as critical or dismissive of Mercury's ideas, while Mercury feels constrained or underestimated. Over time, subtle mental competitiveness can develop. To work together successfully, establish clear roles, avoid criticism in favor of constructive feedback, and recognize each partner's expertise in their domain.")
+            }
         }
 
-        // Jupiter-Saturn aspects: Balance optimism with realism (HIGHLY favorable for business)
+        // Jupiter-Saturn aspects: The gold standard for business (optimism balanced with realism)
         val jupSatAspect = getAspectBetween(jupiter1.longitude, saturn2.longitude)
         val jupSatAspect2 = getAspectBetween(jupiter2.longitude, saturn1.longitude)
 
-        if (jupSatAspect == "Trine" || jupSatAspect == "Sextile" || jupSatAspect2 == "Trine" || jupSatAspect2 == "Sextile") {
-            score += 20
-            strengths.add("Perfect balance of vision and practicality")
-            details.add("Jupiter-Saturn harmony is the gold standard for business partnerships. One brings expansive vision and growth opportunities while the other provides structure and risk management. This creates sustainable success - ambitious enough to grow but grounded enough to avoid reckless decisions.")
+        when {
+            jupSatAspect == "Trine" || jupSatAspect == "Sextile" || jupSatAspect2 == "Trine" || jupSatAspect2 == "Sextile" -> {
+                score += 22
+                strengths.add("Perfect vision-stability balance")
+                details.add("Jupiter-Saturn harmony is THE gold standard for successful business partnerships. This aspect combines optimism and generosity with realism and structure—a perfect fusion of qualities that boosts productivity exponentially. You stabilize and moderate each other beautifully: Jupiter brings growth opportunities and expansive vision, while Saturn provides discipline, risk management, and long-term planning. Together you make realistic yet ambitious plans. Business goals and ventures are naturally compatible. This is highly favorable for professional collaboration, helping both partners reach a balanced perspective that's hopeful yet grounded.")
+            }
+            jupSatAspect == "Conjunction" || jupSatAspect2 == "Conjunction" -> {
+                score += 18
+                strengths.add("Unified business philosophy")
+                details.add("Jupiter-Saturn conjunction creates a unified approach to business growth and structure. You share similar philosophies about expansion versus consolidation, risk versus security. This alignment makes strategic decisions easier and helps you build sustainable ventures together. Excellent for partnerships where long-term success matters more than quick wins.")
+            }
+        }
+
+        // Check 10th house overlays for professional visibility and career support
+        val mc1 = chart1.midheaven
+        val mc2 = chart2.midheaven
+        val mcAspect = getAspectBetween(mc1, mc2)
+
+        if (mcAspect == "Trine" || mcAspect == "Sextile") {
+            score += 8
+            strengths.add("Aligned career goals")
+            details.add("Your Midheavens harmonize, indicating similar professional objectives and aspirations. You support each other's ambitions and work well together in professional settings. This relationship can enhance both partners' public image and career success—you help each other rise to greater heights through mutual support and collaboration.")
         }
 
         val description = if (strengths.isEmpty()) {
             "Moderate business potential - requires clear communication"
         } else {
-            "Excellent business compatibility: ${strengths.joinToString(", ")}"
+            "Strong business compatibility: ${strengths.joinToString(", ")}"
         }
 
         val detailText = if (details.isEmpty()) {
-            "While you don't have the classic 'business partnership' aspects, you can still work together successfully with clear roles, contracts, and regular communication. Make sure to establish professional boundaries and put agreements in writing."
+            "While you don't have the classic 'business partnership' aspects, you can still work together successfully with clear roles, contracts, and regular communication. Make sure to establish professional boundaries and put agreements in writing. Consider defining distinct areas of responsibility where each partner has decision-making authority."
         } else {
             details.joinToString("\n\n")
         }
@@ -508,50 +552,91 @@ object CompatibilityService {
         val strengths = mutableListOf<String>()
         val details = mutableListOf<String>()
 
-        // Saturn-Venus aspects: Timeless loyalty, central operative principle
+        // Saturn-Venus aspects: Timeless loyalty as central operative principle
         if (venus1 != null && venus2 != null) {
             val satVenAspect1 = getAspectBetween(saturn1.longitude, venus2.longitude)
             val satVenAspect2 = getAspectBetween(saturn2.longitude, venus1.longitude)
 
-            if (satVenAspect1 == "Trine" || satVenAspect1 == "Sextile" || satVenAspect2 == "Trine" || satVenAspect2 == "Sextile") {
-                score += 20
-                strengths.add("Deep loyalty and commitment")
-                details.add("Saturn-Venus harmony creates timeless loyalty and devotion. You grow more reliable and trustworthy to each other over time. This aspect brings seriousness to love - you're in this for the long haul. There's a deep sense of responsibility toward each other's well-being and happiness.")
+            when {
+                satVenAspect1 == "Trine" || satVenAspect1 == "Sextile" || satVenAspect2 == "Trine" || satVenAspect2 == "Sextile" -> {
+                    score += 22
+                    strengths.add("Timeless loyalty and devotion")
+                    details.add("Saturn-Venus harmony creates the foundation for lasting commitment where LOYALTY becomes the central operative principle. There's an immediate, quiet agreement: 'We are serious about this, and we are here for the long term.' This bond feels like a commitment for the long haul, with both partners growing more supportive, reliable, understanding, and worthy of trust over time. You become increasingly dependable to each other, building material reliability and emotional steadfastness. This aspect brings genuine seriousness to love—not heaviness, but depth and permanence. Both partners feel a profound sense of responsibility toward each other's well-being and happiness.")
+                }
+                satVenAspect1 == "Conjunction" || satVenAspect2 == "Conjunction" -> {
+                    score += 18
+                    strengths.add("Serious commitment and loyalty")
+                    details.add("Saturn conjunct Venus brings gravity and permanence to affection. The relationship feels significant from the start—this isn't casual or temporary. Trust develops through Saturn's patient, consistent devotion to Venus. There's willingness to make sacrifices when necessary and genuine interest in being responsible to each other. Over time, this aspect creates unshakeable loyalty and the kind of trust that comes from years of proven reliability.")
+                }
+                satVenAspect1 == "Square" || satVenAspect1 == "Opposition" || satVenAspect2 == "Square" || satVenAspect2 == "Opposition" -> {
+                    score -= 5
+                    details.add("⚠️ Saturn-Venus tension can create trust challenges. The Saturn person may seem critical, withholding, or overly serious about the relationship, while Venus feels restricted or unappreciated. Building trust requires the Saturn person to express appreciation and affection, not just duty, and the Venus person to understand that Saturn's caution comes from caring deeply, not lack of feeling. Trust develops slowly but can become very strong if both partners work through initial resistance.")
+                }
             }
         }
 
-        // Saturn-Sun aspects: Mutual respect and reliability
+        // Saturn-Sun aspects: Dedicated reliability and mutual respect
         if (sun1 != null && sun2 != null) {
             val satSunAspect1 = getAspectBetween(saturn1.longitude, sun2.longitude)
             val satSunAspect2 = getAspectBetween(saturn2.longitude, sun1.longitude)
 
-            if (satSunAspect1 == "Trine" || satSunAspect1 == "Sextile" || satSunAspect2 == "Trine" || satSunAspect2 == "Sextile") {
-                score += 15
-                strengths.add("Mutual respect and reliability")
-                details.add("Saturn-Sun harmony builds trust through consistent actions. You prove your reliability through time, showing up when needed and following through on commitments. This creates deep respect - you admire each other's integrity and can count on each other completely.")
+            when {
+                satSunAspect1 == "Trine" || satSunAspect1 == "Sextile" || satSunAspect2 == "Trine" || satSunAspect2 == "Sextile" -> {
+                    score += 18
+                    strengths.add("Rock-solid reliability")
+                    details.add("Saturn-Sun harmony creates exceptional trust through consistent, reliable actions. Saturn is very dedicated and loyal to Sun, sincerely interested in being responsible and willing to make sacrifices when necessary. You prove your trustworthiness through time—not with grand gestures but through showing up repeatedly, following through on commitments, and maintaining integrity even when it's difficult. This builds profound mutual respect. You admire each other's character, honor each other's word, and can count on each other completely. This is the aspect of partners who become each other's rock.")
+                }
+                satSunAspect1 == "Conjunction" || satSunAspect2 == "Conjunction" -> {
+                    score += 15
+                    strengths.add("Serious mutual commitment")
+                    details.add("Saturn conjunct Sun creates a relationship based on respect, responsibility, and shared goals. Trust builds through demonstrated competence and reliability. You take each other seriously and hold each other to high standards—which paradoxically creates safety because you know neither will let the other down easily. This aspect favors long-term commitment built on mutual respect rather than just emotion.")
+                }
+                satSunAspect1 == "Square" || satSunAspect1 == "Opposition" || satSunAspect2 == "Square" || satSunAspect2 == "Opposition" -> {
+                    score -= 8
+                    details.add("⚠️ Saturn-Sun tension can undermine trust if not handled maturely. Saturn may feel threatened by Sun's confidence or inadvertently undermine Sun's self-expression, while Sun feels criticized or limited by Saturn's caution. Building trust requires Saturn to support rather than diminish Sun's light, and Sun to appreciate Saturn's wisdom rather than seeing it as limitation. When both partners grow into these roles, this aspect can create powerful mutual respect.")
+                }
             }
         }
 
-        // Saturn-Moon aspects: Emotional security and stability
+        // Saturn-Moon aspects: Emotional security and reliable nurturing
         if (moon1 != null && moon2 != null) {
             val satMoonAspect1 = getAspectBetween(saturn1.longitude, moon2.longitude)
             val satMoonAspect2 = getAspectBetween(saturn2.longitude, moon1.longitude)
 
-            if (satMoonAspect1 == "Trine" || satMoonAspect1 == "Sextile" || satMoonAspect2 == "Trine" || satMoonAspect2 == "Sextile") {
-                score += 15
-                strengths.add("Emotional security and stability")
-                details.add("Saturn-Moon harmony provides deep emotional security. You create a safe space for vulnerability, knowing your partner won't betray your trust or use emotional information against you. This builds the kind of trust where you can be completely yourself without fear of judgment or abandonment.")
+            when {
+                satMoonAspect1 == "Sextile" || satMoonAspect1 == "Trine" || satMoonAspect2 == "Sextile" || satMoonAspect2 == "Trine" -> {
+                    score += 20
+                    strengths.add("Deep emotional security")
+                    details.add("Saturn-Moon harmony brings profound emotional security and stability to the relationship. Both partners feel a deep sense of trust and can rely on each other through thick and thin. You create a safe space for vulnerability, knowing your partner won't betray your trust, use emotional information against you, or abandon you when things get difficult. This builds the rare kind of trust where you can be completely yourself—messy emotions, fears, insecurities—without fear of judgment or rejection. Over time, you become each other's emotional anchor, the person you turn to when life gets hard because you KNOW they'll be there.")
+                }
+                satMoonAspect1 == "Conjunction" || satMoonAspect2 == "Conjunction" -> {
+                    score += 12
+                    strengths.add("Emotional reliability")
+                    details.add("Saturn conjunct Moon creates emotional steadiness and commitment to nurturing each other. The relationship may start with some emotional reserve, but over time develops into deep, dependable care. Trust builds as both partners prove they won't abandon each other emotionally, even during difficult periods. This aspect favors lasting emotional bonds built on proven reliability rather than just chemistry.")
+                }
+                satMoonAspect1 == "Square" || satMoonAspect1 == "Opposition" || satMoonAspect2 == "Square" || satMoonAspect2 == "Opposition" -> {
+                    score -= 10
+                    details.add("⚠️ Saturn-Moon tension can create emotional trust issues. Moon may feel emotionally unsafe, criticized, or that their feelings don't matter to Saturn. Saturn may feel overwhelmed by Moon's emotional needs or become emotionally distant as a defense. Building trust requires Saturn to validate Moon's feelings even when they seem irrational, and Moon to understand that Saturn's emotional reserve doesn't mean lack of caring. Trust develops slowly and requires conscious emotional work from both partners.")
+                }
             }
+        }
+
+        // Saturn-Saturn aspects: Shared sense of responsibility and maturity
+        val satSatAspect = getAspectBetween(saturn1.longitude, saturn2.longitude)
+        if (satSatAspect == "Trine" || satSatAspect == "Sextile" || satSatAspect == "Conjunction") {
+            score += 8
+            strengths.add("Shared maturity and values")
+            details.add("Your Saturns harmonize, indicating similar approaches to responsibility, commitment, and long-term planning. You share fundamental values about loyalty and trustworthiness. What each partner considers 'keeping your word' aligns, making it easier to trust each other because you're playing by the same rules.")
         }
 
         val description = if (strengths.isEmpty()) {
             "Trust builds gradually through consistent actions"
         } else {
-            "Strong trust potential: ${strengths.joinToString(", ")}"
+            "Excellent trust foundation: ${strengths.joinToString(", ")}"
         }
 
         val detailText = if (details.isEmpty()) {
-            "While you don't have strong Saturn contacts, trust can still develop through time and consistent behavior. Focus on keeping promises, being reliable, and showing up for each other repeatedly. Trust is built through actions, not just aspects."
+            "While you don't have strong Saturn contacts for instant trust, loyalty can still develop beautifully through time and consistent behavior. Saturn teaches that the strongest trust isn't given quickly—it's EARNED through repeated reliability. Focus on keeping promises (even small ones), being there for each other consistently, showing up during difficult times, and demonstrating integrity through actions rather than just words. The trust you build this way, though slower, often becomes unshakeable because it's based on proven track record rather than assumption."
         } else {
             details.joinToString("\n\n")
         }

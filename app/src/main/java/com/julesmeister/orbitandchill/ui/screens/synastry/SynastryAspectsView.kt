@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.service.biwheel.generateSynastryChartSVG
 
 /**
  * Synastry Aspects View - displays synastry chart and cross-chart aspects with filters
@@ -26,7 +27,7 @@ fun SynastryAspectsView(
 
     // Generate chart dynamically when aspects change
     val chartSvg = remember(chart1, chart2, selectedAspects) {
-        com.julesmeister.orbitandchill.service.generateSynastryChartSVG(
+        generateSynastryChartSVG(
             chart1 = chart1,
             chart2 = chart2,
             person1Name = person1.name,
@@ -242,11 +243,27 @@ private fun SynastryChartCard(
             androidx.compose.ui.viewinterop.AndroidView(
                 factory = { context ->
                     WebView(context).apply {
-                        settings.javaScriptEnabled = false
+                        settings.javaScriptEnabled = true
                         settings.setSupportZoom(true)
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
+
+                        // Add JavaScript interface for synastry planet clicks
+                        addJavascriptInterface(object {
+                            @android.webkit.JavascriptInterface
+                            fun onSynastryOuterPlanetClick(planetName: String) {
+                                // Show planet info for Person 2's planet
+                                // TODO: Implement dialog showing planet details
+                                android.util.Log.d("SynastryChart", "Clicked Person 2's planet: $planetName")
+                            }
+
+                            @android.webkit.JavascriptInterface
+                            fun onPlanetClick(planetName: String) {
+                                // Show planet info for Person 1's planet
+                                android.util.Log.d("SynastryChart", "Clicked Person 1's planet: $planetName")
+                            }
+                        }, "Android")
                     }
                 },
                 update = { webView ->

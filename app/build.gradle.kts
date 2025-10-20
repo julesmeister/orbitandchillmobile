@@ -58,7 +58,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.6")
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
 
-    // Astronomy Engine for celestial calculations
+    // Astronomy Engine for celestial calculations (major planets)
     implementation("com.github.cosinekitty:astronomy:v2.1.19")
 
     // Google Places Compose for location autocomplete

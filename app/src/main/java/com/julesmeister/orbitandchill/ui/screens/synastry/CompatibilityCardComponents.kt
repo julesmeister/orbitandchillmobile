@@ -28,11 +28,12 @@ fun LoadingCompatibilityCard() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Larger, more prominent circular progress indicator
-            CircularProgressIndicator(
+            // Larger, more prominent wavy circular progress indicator
+            com.julesmeister.orbitandchill.ui.components.WavyCircularProgressIndicator(
                 modifier = Modifier.size(56.dp),
                 strokeWidth = 4.dp,
-                color = MaterialTheme.colorScheme.primary
+                progressColor = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
             )
 
             Column(

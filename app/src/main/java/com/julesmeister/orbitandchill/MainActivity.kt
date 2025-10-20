@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Favorite
@@ -29,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
+import com.julesmeister.orbitandchill.ui.screens.ElectionalScreen
 import com.julesmeister.orbitandchill.ui.screens.LoginDialog
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
 import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
@@ -40,7 +42,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            OrbitAndChillTheme {
+            OrbitAndChillTheme(
+                darkTheme = false  // Force light mode throughout the app
+            ) {
                 OrbitAndChillApp()
             }
         }
@@ -89,6 +93,7 @@ fun OrbitAndChillApp() {
                     )
                     AppDestinations.MOON -> MoonScreen()
                     AppDestinations.SYNASTRY -> SynastryScreen()
+                    AppDestinations.TIME -> ElectionalScreen()
                 }
             }
         }
@@ -103,6 +108,7 @@ enum class AppDestinations(
     PERSONS("Persons", Icons.Default.Person),
     MOON("Moon", Icons.Default.DarkMode),
     SYNASTRY("Synastry", Icons.Default.Favorite),
+    TIME("Time", Icons.Default.AccessTime),
 }
 
 @Composable

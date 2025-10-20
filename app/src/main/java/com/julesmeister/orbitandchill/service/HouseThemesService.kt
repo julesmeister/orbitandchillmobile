@@ -30,9 +30,9 @@ object HouseThemesService {
             icon = "✨"
         ),
         FINANCES(
-            displayName = "Personal Finances",
+            displayName = "Money",
             houses = listOf(2),
-            description = "Income, personal resources, values, material possessions, financial security",
+            description = "Income, business ventures, personal resources, values, material possessions, financial security, earnings",
             icon = "💰"
         ),
         COMMUNICATION(

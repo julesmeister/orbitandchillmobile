@@ -11,6 +11,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -106,9 +110,9 @@ fun LoginDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        Spacer(modifier = Modifier.height(32.dp))
+                        Spacer(modifier = Modifier.height(24.dp))
 
-                        // 6 individual digit boxes
+                        // 6 individual digit boxes with paste button
                         SixDigitCodeInput(
                             code = uiState.code,
                             isError = uiState.isError,
@@ -138,7 +142,12 @@ fun LoginDialog(
                         Spacer(modifier = Modifier.height(24.dp))
 
                         if (uiState.isLoading) {
-                            CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                            com.julesmeister.orbitandchill.ui.components.WavyCircularProgressIndicator(
+                                modifier = Modifier.size(32.dp),
+                                strokeWidth = 3.dp,
+                                progressColor = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -157,7 +166,7 @@ fun LoginDialog(
 }
 
 /**
- * Custom 6-digit input component with individual boxes
+ * Custom 6-digit input component with individual boxes and paste button
  */
 @Composable
 private fun SixDigitCodeInput(
@@ -167,8 +176,20 @@ private fun SixDigitCodeInput(
 ) {
     val focusRequester = remember { FocusRequester() }
     val interactionSource = remember { MutableInteractionSource() }
+    val clipboardManager = LocalClipboardManager.current
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // Responsive sizing - smaller boxes on phones
+    val boxWidth = if (isTablet) 48.dp else 40.dp
+    val boxHeight = if (isTablet) 56.dp else 52.dp
+    val boxSpacing = if (isTablet) 8.dp else 6.dp
+    val fontSize = if (isTablet) 24.sp else 20.sp
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         // Actual text field (visible but styled to look minimal)
         BasicTextField(
             value = code,
@@ -197,9 +218,30 @@ private fun SixDigitCodeInput(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Paste button
+        FilledTonalButton(
+            onClick = {
+                val clipboardText = clipboardManager.getText()?.text ?: ""
+                // Extract only digits from clipboard
+                val digitsOnly = clipboardText.filter { it.isDigit() }.take(6)
+                if (digitsOnly.isNotEmpty()) {
+                    onCodeChange(digitsOnly)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(0.7f)
+        ) {
+            Icon(
+                imageVector = Icons.Default.ContentPaste,
+                contentDescription = "Paste code",
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Paste Code")
+        }
+
         // Visual representation with 6 boxes
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(boxSpacing),
             modifier = Modifier
                 .clickable(
                     interactionSource = interactionSource,
@@ -215,8 +257,8 @@ private fun SixDigitCodeInput(
 
                 Surface(
                     modifier = Modifier
-                        .width(48.dp)
-                        .height(56.dp)
+                        .width(boxWidth)
+                        .height(boxHeight)
                         .border(
                             width = 2.dp,
                             color = when {
@@ -241,7 +283,7 @@ private fun SixDigitCodeInput(
                         Text(
                             text = digit,
                             style = TextStyle(
-                                fontSize = 24.sp,
+                                fontSize = fontSize,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             ),

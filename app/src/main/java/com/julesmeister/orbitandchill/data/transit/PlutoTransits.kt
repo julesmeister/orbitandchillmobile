@@ -1,0 +1,32 @@
+package com.julesmeister.orbitandchill.data.transit
+
+/**
+ * Pluto Transit Interpretations to Outer Planets
+ * Pluto represents transformation, power, death/rebirth, and deep psychological change
+ * Covers transits to Jupiter, Saturn, Uranus (5 aspects × 3 planets = 15 interpretations)
+ */
+object PlutoTransits {
+
+    val interpretations = mapOf(
+        // Pluto to Jupiter
+        "pluto_conjunction_jupiter" to "Profound transformation of beliefs and life philosophy. Religious or philosophical death and rebirth. Power through wisdom or teaching. Obsessive quest for meaning. Travel or education transforms you deeply. Legal or ethical matters intensify. Financial growth through transformation. Beware of dogmatic or controlling beliefs. This is powerful expansion through depth. Philosophical empowerment.",
+        "pluto_opposition_jupiter" to "Power struggles about beliefs through others. Partners challenge or transform your philosophy. Intense growth through relationships. Others bring obsessive expansion or philosophical crisis. Balance power with wisdom. Legal or ethical conflicts possible. Financial transformation through partnerships. See beliefs and growth objectively. Deep relationship expansion.",
+        "pluto_square_jupiter" to "Philosophical crisis and belief system collapse. Excessive expansion meets destructive limits. Power struggles about meaning or ethics. Legal troubles or ethical dilemmas intensify. Obsessive growth causes problems. Dogmatic beliefs challenged painfully. Financial overextension and crisis. This difficult period destroys false beliefs. Rebuild philosophy on authentic power and depth.",
+        "pluto_trine_jupiter" to "Powerful, transformative growth flows naturally. Beliefs deepen profoundly yet comfortably. Excellent for teaching, healing, spiritual transformation. Financial empowerment through wisdom. Travel transforms beautifully. Legal or ethical matters resolve powerfully. Growth through facing shadow. Express wisdom with depth and power. Profound yet harmonious philosophical transformation.",
+        "pluto_sextile_jupiter" to "Moderate opportunities for transformative growth. Good time for deep spiritual study or healing work. Minor philosophical transformation. Comfortable empowerment through beliefs. Small steps toward profound wisdom. Gentle financial transformation. Accessible depth in learning or travel. Gradual powerful expansion.",
+
+        // Pluto to Saturn
+        "pluto_conjunction_saturn" to "Total transformation of structures and responsibilities. Career death and rebirth. Authority power struggles or empowerment. Old limitations must die for new maturity to emerge. Intense discipline and control. Build from ruins. Face fears profoundly. Karmic reckoning with authority. This rare, powerful transit destroys false security and builds authentic power. Structural transformation.",
+        "pluto_opposition_saturn" to "Power struggles with authority through others. Career or responsibilities transformed by partnerships. Others bring intense structural change. Control vs. duty conflicts. Balance personal power with external authority. Partners challenge or destroy old structures. Face authority objectively. Deep responsibility through relationships. Transformative career partnerships.",
+        "pluto_square_saturn" to "Structural crisis and authority collapse. Career or responsibilities go through painful death/rebirth. Power struggles with authority figures. Old limitations become unbearable. Fear intensifies—face it. Structures built on false power crumble. This difficult, often years-long transit destroys outdated security. Rebuild life on authentic foundations. Profound maturity through crisis.",
+        "pluto_trine_saturn" to "Powerful transformation of structures flows naturally. Career empowerment and deep discipline succeed beautifully. Excellent for building lasting power, healing authority issues, profound responsibility. Authority serves transformation. Mature handling of deep change. Karmic gifts through duty. Build enduring achievements through depth work. Structural power manifests harmoniously.",
+        "pluto_sextile_saturn" to "Moderate opportunities for structural transformation. Good time for career moves involving power or healing. Minor authority empowerment. Comfortable deep discipline. Small steps toward transforming responsibilities. Gentle karmic resolution. Accessible profound maturity. Gradual powerful structural evolution.",
+
+        // Pluto to Uranus
+        "pluto_conjunction_uranus" to "Revolutionary transformation and radical change. Liberation through destruction. Sudden, profound upheaval. Break free from deep conditioning. Technology, rebellion, and power merge. Collective revolutionary change affects you. Authentic self emerges through crisis. This extremely rare generational transit (120+ years) brings massive personal and collective transformation. Revolutionary rebirth.",
+        "pluto_opposition_uranus" to "Revolutionary power struggles through others. Partners bring sudden transformation or liberation. Freedom vs. control conflicts intensify. Others force radical change. Balance authentic rebellion with transformative power. Sudden relationship upheaval reveals deep truth. See liberation and destruction clearly. Transformative awakening through partnerships.",
+        "pluto_square_uranus" to "Chaotic transformation and revolutionary crisis. Sudden upheavals force profound change. Freedom impulses clash with deep conditioning. Radical rebellion against control. Breakdown of structures causes chaos. This generational tension (common in birth charts, rare by transit) brings uncomfortable but necessary liberation through destruction. Embrace radical transformation courageously.",
+        "pluto_trine_uranus" to "Transformative liberation flows naturally. Revolution and depth harmonize beautifully. Excellent for profound creative work, healing breakthroughs, authentic empowerment. Sudden insights transform powerfully. Freedom through facing shadow. Express unique power confidently. Radical change feels right. Revolutionary transformation succeeds magnificently.",
+        "pluto_sextile_uranus" to "Moderate opportunities for liberating transformation. Good time for breakthrough healing work or authentic empowerment. Minor revolutionary insights. Comfortable radical change. Small steps toward profound liberation. Gentle destruction of limitations. Accessible transformative awakening. Gradual powerful freedom."
+    )
+}

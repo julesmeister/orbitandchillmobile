@@ -46,7 +46,17 @@ fun MoonScreen(viewModel: MoonTransitViewModel = viewModel()) {
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        com.julesmeister.orbitandchill.ui.components.WavyCircularProgressIndicator()
+                        Text(
+                            text = "Loading moon transits...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
             is MoonTransitUiState.Error -> {

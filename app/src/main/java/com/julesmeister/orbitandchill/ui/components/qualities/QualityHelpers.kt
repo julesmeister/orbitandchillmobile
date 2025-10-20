@@ -57,6 +57,17 @@ fun formatDegree(longitude: Double): String {
     return "${degreeInSign}°${minuteInSign}'"
 }
 
+// Get shortened planet name for mobile view
+fun getShortPlanetName(planetName: String): String {
+    return when (planetName.lowercase()) {
+        "ascendant" -> "ASC"
+        "northnode" -> "N Node"
+        "southnode" -> "S Node"
+        "partoffortune" -> "Part of ☿"
+        else -> planetName.replaceFirstChar { it.uppercase() }
+    }
+}
+
 // Get planet glyph (from PLANET_SYMBOLS in ChartConstants)
 fun getPlanetGlyph(planetName: String): String {
     return when (planetName.lowercase()) {

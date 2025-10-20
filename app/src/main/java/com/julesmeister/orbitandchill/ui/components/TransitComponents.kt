@@ -23,7 +23,8 @@ import com.julesmeister.orbitandchill.ui.components.transit.TransitAspectRow
 enum class TransitViewMode(val label: String) {
     GROUPED("Grouped"),
     LIST("List"),
-    THEMES("Themes")
+    THEMES("Themes"),
+    HEALTH("Health")
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -34,7 +35,10 @@ fun TransitsContent(
     selectedDateTime: java.time.LocalDateTime,
     onDateTimeChange: (java.time.LocalDateTime) -> Unit,
     selectedTimeSpan: com.julesmeister.orbitandchill.ui.components.transit.TimeSpan = com.julesmeister.orbitandchill.ui.components.transit.TimeSpan.ONE_MONTH,
-    onTimeSpanChange: (com.julesmeister.orbitandchill.ui.components.transit.TimeSpan) -> Unit = {}
+    onTimeSpanChange: (com.julesmeister.orbitandchill.ui.components.transit.TimeSpan) -> Unit = {},
+    externalSelectedAspects: Set<String>? = null,
+    showCelestialAspects: Boolean = false,
+    onHealthForecastClick: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("transit_prefs", android.content.Context.MODE_PRIVATE) }
@@ -47,8 +51,15 @@ fun TransitsContent(
     val allPlanets = listOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
     var selectedPlanets by remember { mutableStateOf(allPlanets.toSet()) }
 
-    // Aspect filter state - all aspects enabled by default
-    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+    // Aspect filter state - use external filters if provided, otherwise default
+    var selectedAspects by remember(externalSelectedAspects) {
+        mutableStateOf(externalSelectedAspects ?: setOf("conjunction", "opposition", "trine", "square", "sextile"))
+    }
+
+    // Update local state when external filters change
+    LaunchedEffect(externalSelectedAspects) {
+        externalSelectedAspects?.let { selectedAspects = it }
+    }
 
     // Tone filter state - "all" by default
     var selectedTone by remember { mutableStateOf("all") }
@@ -56,14 +67,32 @@ fun TransitsContent(
     // Calculate transits for selected date/time
     val currentTransits = remember(selectedDateTime) { com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedDateTime) }
 
+    // Filter natal planets based on celestial aspects setting
+    val mainPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
+    val filteredNatalPlanets = remember(chartData, showCelestialAspects) {
+        if (showCelestialAspects) {
+            chartData.planets  // Show all planets including celestial points
+        } else {
+            chartData.planets.filter { mainPlanets.contains(it.name.lowercase()) }  // Only main planets
+        }
+    }
+
     // Convert transit data to PlanetPosition with houses (for theme analysis)
     val transitPlanetsWithHouses = remember(currentTransits, chartData) {
         currentTransits.map { transit ->
-            val house = com.julesmeister.orbitandchill.service.determineHouse(transit.degree, chartData.houses)
-            android.util.Log.d("TransitHouses", "Transit ${transit.planetName} at ${transit.degree}° (${transit.sign}) is in house $house")
+            // Convert sign + degree to ecliptic longitude (0-360)
+            val signIndex = com.julesmeister.orbitandchill.constants.SIGNS.indexOf(transit.sign.lowercase())
+            val eclipticLongitude = if (signIndex >= 0) {
+                signIndex * 30.0 + transit.degree
+            } else {
+                transit.degree  // Fallback
+            }
+
+            val house = com.julesmeister.orbitandchill.service.determineHouse(eclipticLongitude, chartData.houses)
+            android.util.Log.d("TransitHouses", "Transit ${transit.planetName} at ${transit.degree}° ${transit.sign} (ecliptic: ${eclipticLongitude}°) is in house $house")
             com.julesmeister.orbitandchill.data.PlanetPosition(
                 name = transit.planetName,
-                longitude = transit.degree,
+                longitude = eclipticLongitude,  // Use full ecliptic longitude
                 sign = transit.sign,
                 house = house,
                 retrograde = transit.retrograde
@@ -71,11 +100,12 @@ fun TransitsContent(
         }
     }
 
-    // Calculate transit aspects to natal planets
-    val transitAspects = remember(currentTransits, chartData) {
+    // Calculate transit aspects to natal planets - use filtered planets
+    val transitAspects = remember(currentTransits, filteredNatalPlanets, chartData.houses) {
         com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
             currentTransits,
-            chartData.planets
+            filteredNatalPlanets,
+            chartData.houses
         )
     }
 
@@ -132,7 +162,7 @@ fun TransitsContent(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
+            color = androidx.compose.ui.graphics.Color(0xFFE3F2FD),  // Light blue - consistent on all devices
             tonalElevation = 2.dp
         ) {
             Column(
@@ -157,7 +187,7 @@ fun TransitsContent(
                         text = "Current Planetary Positions",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = androidx.compose.ui.graphics.Color(0xFF1565C0)  // Dark blue for light background
                     )
                     Icon(
                         imageVector = if (showPositions)
@@ -165,7 +195,7 @@ fun TransitsContent(
                         else
                             androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
                         contentDescription = if (showPositions) "Collapse" else "Expand",
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.6f),
+                        tint = androidx.compose.ui.graphics.Color(0xFF1565C0).copy(alpha = 0.6f),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -183,11 +213,9 @@ fun TransitsContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // View mode toggle and title
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        // View mode toggle and title - stacked vertically for better mobile UX
+        Column(
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
                 text = "Transit Aspects",
@@ -196,9 +224,12 @@ fun TransitsContent(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            Spacer(modifier = Modifier.height(8.dp))
+
             // Split button style view toggle
             Row(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .height(40.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
@@ -209,6 +240,7 @@ fun TransitsContent(
                     Surface(
                         onClick = { viewMode = mode },
                         modifier = Modifier
+                            .weight(1f)  // Equal width distribution
                             .height(40.dp)
                             .padding(0.dp),
                         shape = when {
@@ -230,7 +262,7 @@ fun TransitsContent(
                     ) {
                         Box(
                             modifier = Modifier
-                                .padding(horizontal = 16.dp)
+                                .padding(horizontal = 8.dp)  // Reduced padding for mobile
                                 .fillMaxHeight(),
                             contentAlignment = Alignment.Center
                         ) {
@@ -249,8 +281,8 @@ fun TransitsContent(
             }
         }
 
-        // Only show filters for GROUPED and LIST views, not THEMES
-        if (viewMode != TransitViewMode.THEMES) {
+        // Only show filters for GROUPED and LIST views, not THEMES or HEALTH
+        if (viewMode != TransitViewMode.THEMES && viewMode != TransitViewMode.HEALTH) {
             Spacer(modifier = Modifier.height(12.dp))
 
             // Planet filter chips
@@ -321,12 +353,21 @@ fun TransitsContent(
         }
 
         // Display transit aspects based on view mode
-        // For THEMES mode, fill remaining height to avoid nested scrolling
+        // For THEMES and HEALTH modes, fill remaining height to avoid nested scrolling
         if (viewMode == TransitViewMode.THEMES) {
             com.julesmeister.orbitandchill.ui.components.transit.TransitHouseCombinationsView(
                 transitAspects = transitAspects,
-                natalPlanets = chartData.planets,
+                natalPlanets = filteredNatalPlanets,  // Use filtered planets
                 transitPlanets = transitPlanetsWithHouses,
+                modifier = Modifier.weight(1f)  // Take remaining height
+            )
+        } else if (viewMode == TransitViewMode.HEALTH) {
+            com.julesmeister.orbitandchill.ui.components.transit.health.HealthInsightsView(
+                transitAspects = transitAspects,
+                natalPlanets = filteredNatalPlanets,  // Use filtered planets
+                transitPlanets = transitPlanetsWithHouses,
+                natalHouses = chartData.houses,  // Pass natal houses for 6th house detection
+                onForecastClick = onHealthForecastClick,
                 modifier = Modifier.weight(1f)  // Take remaining height
             )
         } else {
@@ -380,7 +421,7 @@ fun TransitsContent(
                         }
                     }
                 }
-                else -> { /* THEMES handled above */ }
+                else -> { /* THEMES and HEALTH handled above */ }
             }
         }
     }

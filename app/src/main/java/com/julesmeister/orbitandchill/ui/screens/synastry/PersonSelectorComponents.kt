@@ -28,232 +28,355 @@ fun PersonSelectorCard(
     onExpandChange: (Boolean) -> Unit,
     onPersonSelected: (Person) -> Unit,
     gradientColors: List<Color>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCardExpandedChange: (Boolean) -> Unit = {}
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        )
+    var isExpanded by remember { mutableStateOf(false) }
+
+    val isCompact = selectedPerson != null && !isExpanded
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(if (isCompact) 12.dp else 16.dp))
+            .then(
+                if (isCompact) {
+                    // Solid surface color for compact view
+                    Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                } else {
+                    // Gradient for expanded view
+                    Modifier.background(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            colors = gradientColors
+                        )
+                    )
+                }
+            )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(if (isCompact) 12.dp else 20.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isCompact) 0.dp else 12.dp)
         ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            if (isCompact) {
+                // Compact collapsed view
+                CompactPersonView(
+                    title = title,
+                    person = selectedPerson,
+                    onExpandClick = {
+                        isExpanded = true
+                        onCardExpandedChange(true)
+                    }
+                )
+            } else {
+                // Full expanded view
+                ExpandedPersonSelector(
+                    title = title,
+                    subtitle = subtitle,
+                    icon = icon,
+                    selectedPerson = selectedPerson,
+                    persons = persons,
+                    expanded = expanded,
+                    onExpandChange = onExpandChange,
+                    onPersonSelected = onPersonSelected,
+                    isExpanded = isExpanded,
+                    onCollapseClick = {
+                        if (selectedPerson != null) {
+                            isExpanded = false
+                            onCardExpandedChange(false)
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactPersonView(
+    title: String,
+    person: Person,
+    onExpandClick: () -> Unit
+) {
+    Surface(
+        onClick = onExpandClick,
+        modifier = Modifier.fillMaxWidth(),
+        color = Color.Transparent
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp, horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+                Text(
+                    text = person.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = "Expand to change person",
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExpandedPersonSelector(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selectedPerson: Person?,
+    persons: List<Person>,
+    expanded: Boolean,
+    onExpandChange: (Boolean) -> Unit,
+    onPersonSelected: (Person) -> Unit,
+    isExpanded: Boolean,
+    onCollapseClick: () -> Unit
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Column {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1a1a1a)
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
+                    )
+                }
+            }
+
+            // Collapse button (only show if person is selected)
+            if (selectedPerson != null) {
+                IconButton(onClick = onCollapseClick) {
                     Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
+                        imageVector = Icons.Default.KeyboardArrowUp,
+                        contentDescription = "Collapse",
                         tint = MaterialTheme.colorScheme.primary
                     )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1a1a1a)
-                        )
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
-                        )
-                    }
                 }
+            }
+        }
 
-                // Person dropdown with adaptive UI
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    FilledTonalButton(
-                        onClick = { onExpandChange(true) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = selectedPerson?.name ?: "Select a person",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+        // Person dropdown with adaptive UI
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            FilledTonalButton(
+                onClick = { onExpandChange(true) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = selectedPerson?.name ?: "Select a person",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
 
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { onExpandChange(false) },
-                        modifier = Modifier
-                            .widthIn(min = 250.dp)
-                            .background(
-                                color = Color(0xFF1C1B1F), // Deep, rich dark background
-                                shape = RoundedCornerShape(20.dp)
-                            ),
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { onExpandChange(false) },
+                modifier = Modifier
+                    .widthIn(min = 250.dp)
+                    .background(
+                        color = Color(0xFF1C1B1F), // Deep, rich dark background
                         shape = RoundedCornerShape(20.dp)
-                    ) {
-                        persons.forEach { person ->
-                            val isSelected = selectedPerson?.id == person.id
-                            DropdownMenuItem(
-                                text = {
-                                    Column(
-                                        modifier = Modifier.padding(vertical = 4.dp)
-                                    ) {
-                                        Text(
-                                            text = person.name,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (isSelected) Color(0xFFFFFFFF) else Color(0xFFE6E1E5)
-                                        )
-                                        Text(
-                                            text = person.birthPlace,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (isSelected)
-                                                Color(0xFFFFFFFF).copy(alpha = 0.75f)
-                                            else Color(0xFFCAC4D0)
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    onPersonSelected(person)
-                                    onExpandChange(false)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Person,
-                                        contentDescription = null,
-                                        tint = if (isSelected)
-                                            Color(0xFFD0BCFF) // Soft purple for selected
-                                        else Color(0xFF938F99),
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                },
-                                colors = MenuDefaults.itemColors(
-                                    textColor = if (isSelected)
-                                        Color(0xFFFFFFFF)
-                                    else Color(0xFFE6E1E5)
-                                ),
-                                modifier = Modifier
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(
-                                        if (isSelected)
-                                            Color(0xFF6750A4).copy(alpha = 0.85f) // Rich purple for selected
-                                        else Color.Transparent
-                                    ),
-                                contentPadding = PaddingValues(
-                                    horizontal = 16.dp,
-                                    vertical = 14.dp
+                    ),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                persons.forEach { person ->
+                    val isSelected = selectedPerson?.id == person.id
+                    DropdownMenuItem(
+                        text = {
+                            Column(
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = person.name,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) Color(0xFFFFFFFF) else Color(0xFFE6E1E5)
                                 )
+                                Text(
+                                    text = person.birthPlace,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isSelected)
+                                        Color(0xFFFFFFFF).copy(alpha = 0.75f)
+                                    else Color(0xFFCAC4D0)
+                                )
+                            }
+                        },
+                        onClick = {
+                            onPersonSelected(person)
+                            onExpandChange(false)
+                            onCollapseClick()
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = null,
+                                tint = if (isSelected)
+                                    Color(0xFFD0BCFF) // Soft purple for selected
+                                else Color(0xFF938F99),
+                                modifier = Modifier.size(22.dp)
                             )
-                        }
+                        },
+                        colors = MenuDefaults.itemColors(
+                            textColor = if (isSelected)
+                                Color(0xFFFFFFFF)
+                            else Color(0xFFE6E1E5)
+                        ),
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (isSelected)
+                                    Color(0xFF6750A4).copy(alpha = 0.85f) // Rich purple for selected
+                                else Color.Transparent
+                            ),
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 14.dp
+                        )
+                    )
+                }
+            }
+        }
+
+        // Show selected person details as animated bubbles
+        if (selectedPerson != null) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Birth Date Bubble
+                AnimatedBubble(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Color(0xFF1976D2), // Vibrant blue
+                    delay = 0,
+                    straightEdgeOnLeft = false
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Birth Date",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White.copy(alpha = 0.85f),
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = selectedPerson.birthDateTime.toLocalDate().toString(),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
                     }
                 }
 
-                // Show selected person details as animated bubbles
-                if (selectedPerson != null) {
+                // Birth Time Bubble
+                AnimatedBubble(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Color(0xFF7B1FA2), // Vibrant purple
+                    delay = 50,
+                    straightEdgeOnLeft = true
+                ) {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        // Birth Date Bubble
-                        AnimatedBubble(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFF1976D2), // Vibrant blue
-                            delay = 0,
-                            straightEdgeOnLeft = false
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = "Birth Date",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.85f),
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    text = selectedPerson.birthDateTime.toLocalDate().toString(),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
-                        }
+                        Text(
+                            text = "Birth Time",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White.copy(alpha = 0.85f),
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = selectedPerson.birthDateTime.toLocalTime().toString(),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
 
-                        // Birth Time Bubble
-                        AnimatedBubble(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFF7B1FA2), // Vibrant purple
-                            delay = 50,
-                            straightEdgeOnLeft = true
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = "Birth Time",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.85f),
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    text = selectedPerson.birthDateTime.toLocalTime().toString(),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
-                        }
-
-                        // Location Bubble
-                        AnimatedBubble(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFFD32F2F), // Vibrant red
-                            delay = 100,
-                            straightEdgeOnLeft = false
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = "Location",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.85f),
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    text = selectedPerson.birthPlace,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
-                        }
+                // Location Bubble
+                AnimatedBubble(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Color(0xFFD32F2F), // Vibrant red
+                    delay = 100,
+                    straightEdgeOnLeft = false
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Location",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White.copy(alpha = 0.85f),
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = selectedPerson.birthPlace,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
                     }
                 }
             }

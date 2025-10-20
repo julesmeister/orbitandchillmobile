@@ -17,7 +17,8 @@ fun generateNatalChartSVG(
     width: Int = 1200,
     height: Int = 1200,
     isDarkMode: Boolean = false,
-    selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile")
+    selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile"),
+    showCelestialAspects: Boolean = false
 ): String {
     val ascendant = chartData.ascendant
 
@@ -64,6 +65,7 @@ fun generateNatalChartSVG(
 
     // Degree markers (positioned relative to Ascendant)
     svg.append(generateDegreeMarkers(ascendant, isDarkMode))
+    svg.append(generateInnerDegreeMarkers(ascendant, isDarkMode))
 
     // Zodiac wedges with custom SVG symbols
     svg.append(generateZodiacWedges(ascendant, isDarkMode))
@@ -77,43 +79,90 @@ fun generateNatalChartSVG(
     // Planet markers with dashed circles
     svg.append(generatePlanetMarkers(ascendant, chartData, isDarkMode))
 
+    // Planet ticks on inner circle
+    svg.append(generatePlanetTicks(ascendant, chartData, isDarkMode))
+
     // Aspect lines
-    svg.append(generateAspectLines(ascendant, chartData, selectedAspects))
+    svg.append(generateAspectLines(ascendant, chartData, selectedAspects, showCelestialAspects))
 
     svg.append("</svg>")
     return svg.toString()
 }
 
 /**
- * Generate degree markers (decorative tick marks) - positioned relative to Ascendant
+ * Generate degree markers (decorative tick marks) - ALL 360 degrees with varying intervals
+ * These extend INWARD from outer zodiac ring (r=525)
  */
 private fun generateDegreeMarkers(ascendant: Double, isDarkMode: Boolean = false): String {
     val svg = StringBuilder()
-    svg.append("""<g class="degree-markers">""")
+    svg.append("""<g class="degree-markers-outer">""")
 
     val outerR = 525.0
 
-    for (i in 0 until 36) {
-        // Ecliptic longitude for this degree marker (every 10°)
-        val eclipticLongitude = (i * 10.0) % 360
+    // All 360 degrees with different tick sizes
+    for (i in 0 until 360) {
+        val eclipticLongitude = i.toDouble()
         val signIndex = (eclipticLongitude / 30).toInt() % 12
 
         val baseColor = ZODIAC_COLORS[signIndex]
         val darkerColor = if (isDarkMode) {
-            baseColor  // Use base color in dark mode for better visibility
+            darkenColor(baseColor, 0.4)  // Darken even in dark mode for visibility
         } else {
-            darkenColor(baseColor, 0.3)
+            darkenColor(baseColor, 0.5)  // Darken more in light mode
         }
 
-        // Position degree markers using the same coordinate system as zodiac wedges
-        val innerR = if (i % 3 == 0) 510.0 else 518.0
-        val outer = getChartCoordinates(eclipticLongitude, ascendant, outerR)
-        val inner = getChartCoordinates(eclipticLongitude, ascendant, innerR)
+        // Determine line size based on degree interval (thicker and more opaque)
+        val (lineLength, strokeWidth, opacity) = when {
+            i % 30 == 0 -> Triple(20.0, "3.5", "1.0")      // Every 30° (sign boundaries) - largest
+            i % 10 == 0 -> Triple(12.0, "2.5", "0.9")      // Every 10° - medium
+            i % 5 == 0 -> Triple(7.0, "2", "0.75")         // Every 5° - small
+            else -> Triple(4.0, "1.5", "0.5")              // Every 1° - tiny
+        }
 
-        val strokeWidth = if (i % 3 == 0) "2" else "1"
-        val opacity = if (i % 3 == 0) "0.8" else "0.6"
+        val outer = getChartCoordinates(eclipticLongitude, ascendant, outerR)
+        val inner = getChartCoordinates(eclipticLongitude, ascendant, outerR - lineLength)
 
         svg.append("""<line x1="${outer.first}" y1="${outer.second}" x2="${inner.first}" y2="${inner.second}" stroke="$darkerColor" stroke-width="$strokeWidth" opacity="$opacity"/>""")
+    }
+
+    svg.append("</g>")
+    return svg.toString()
+}
+
+/**
+ * Generate inner degree markers (decorative tick marks) - ALL 360 degrees with varying intervals
+ * These extend OUTWARD from inner zodiac ring (r=420) to create symmetrical ruler effect
+ */
+internal fun generateInnerDegreeMarkers(ascendant: Double, isDarkMode: Boolean = false): String {
+    val svg = StringBuilder()
+    svg.append("""<g class="degree-markers-inner">""")
+
+    val innerR = 420.0
+
+    // All 360 degrees with different tick sizes
+    for (i in 0 until 360) {
+        val eclipticLongitude = i.toDouble()
+        val signIndex = (eclipticLongitude / 30).toInt() % 12
+
+        val baseColor = ZODIAC_COLORS[signIndex]
+        val darkerColor = if (isDarkMode) {
+            darkenColor(baseColor, 0.4)  // Darken even in dark mode for visibility
+        } else {
+            darkenColor(baseColor, 0.5)  // Darken more in light mode
+        }
+
+        // Determine line size based on degree interval (thicker and more opaque)
+        val (lineLength, strokeWidth, opacity) = when {
+            i % 30 == 0 -> Triple(20.0, "3.5", "1.0")      // Every 30° (sign boundaries) - largest
+            i % 10 == 0 -> Triple(12.0, "2.5", "0.9")      // Every 10° - medium
+            i % 5 == 0 -> Triple(7.0, "2", "0.75")         // Every 5° - small
+            else -> Triple(4.0, "1.5", "0.5")              // Every 1° - tiny
+        }
+
+        val inner = getChartCoordinates(eclipticLongitude, ascendant, innerR)
+        val outer = getChartCoordinates(eclipticLongitude, ascendant, innerR + lineLength)
+
+        svg.append("""<line x1="${inner.first}" y1="${inner.second}" x2="${outer.first}" y2="${outer.second}" stroke="$darkerColor" stroke-width="$strokeWidth" opacity="$opacity"/>""")
     }
 
     svg.append("</g>")
@@ -180,9 +229,9 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData, is
     val svg = StringBuilder()
     svg.append("""<g class="house-cusp-lines">""")
 
-    val innerRadius = 150.0
-    val outerRadius = 200.0
-    val lineInnerR = 200.0
+    val innerRadius = 210.0  // Expanded from 150 to 210
+    val outerRadius = 255.0  // Expanded from 195 to 255 (45px wide house ring)
+    val lineInnerR = 255.0   // House cusp lines start from new outer edge
     val lineOuterR = 420.0
 
     // Dark mode colors
@@ -321,7 +370,7 @@ fun generatePlanetInfoStack(ascendant: Double, chartData: NatalChartData, isDark
 }
 
 /**
- * Generate planet markers with dashed circles
+ * Generate planet markers with dashed circles and pointer lines
  */
 fun generatePlanetMarkers(ascendant: Double, chartData: NatalChartData, isDarkMode: Boolean = false): String {
     val svg = StringBuilder()
@@ -329,19 +378,27 @@ fun generatePlanetMarkers(ascendant: Double, chartData: NatalChartData, isDarkMo
 
     val planetRadius = 380.0
     val circleRadius = 20.0
+    val pointerStartRadius = 420.0  // Start FROM the inner edge of zodiac ring
+    val pointerEndRadius = 405.0    // End with gap before planet circle (15px distance from outer edge)
 
     // Dark mode colors
     val retrogradeColor = if (isDarkMode) "#ff6b6b" else "#FF0000"
+    val pointerColor = if (isDarkMode) "#6b7280" else "#475569"
 
     // Use ORIGINAL planet positions for visual placement (not adjusted)
     chartData.planets.forEach { planet ->
         val pos = getChartCoordinates(planet.longitude, ascendant, planetRadius)
+        val pointerStart = getChartCoordinates(planet.longitude, ascendant, pointerStartRadius)
+        val pointerEnd = getChartCoordinates(planet.longitude, ascendant, pointerEndRadius)
 
         val color = PLANET_COLORS[planet.name] ?: "#333333"
         val symbol = PLANET_SYMBOLS[planet.name] ?: planet.name.first().toString().uppercase()
 
         // Clickable planet group
         svg.append("""<g class="planet-clickable" onclick="Android.onPlanetClick('${planet.name}')" style="cursor: pointer;">""")
+
+        // Pointer line FROM zodiac ring (r=420) pointing OUTWARD toward planet (r=405)
+        svg.append("""<line x1="${pointerStart.first}" y1="${pointerStart.second}" x2="${pointerEnd.first}" y2="${pointerEnd.second}" stroke="$pointerColor" stroke-width="1.5" opacity="0.8"/>""")
 
         // Dashed circle around planet
         svg.append("""<circle cx="${pos.first}" cy="${pos.second}" r="$circleRadius" fill="none" stroke="$color" stroke-width="2" stroke-dasharray="4,2" opacity="0.8"/>""")
@@ -371,12 +428,44 @@ fun generatePlanetMarkers(ascendant: Double, chartData: NatalChartData, isDarkMo
 }
 
 /**
- * Generate aspect lines INSIDE the inner circle at r=150 (hiding celestial point aspects)
+ * Generate planet tick marks on the inner circle edge (r=150)
+ * These ticks represent planet positions for aspect line connections
+ */
+internal fun generatePlanetTicks(ascendant: Double, chartData: NatalChartData, isDarkMode: Boolean = false): String {
+    val svg = StringBuilder()
+    svg.append("""<g class="planet-ticks">""")
+
+    val innerCircleRadius = 210.0  // Updated from 150 to 210
+    val tickInnerRadius = 200.0  // Tick extends inward from r=210 to r=200
+    val tickLength = 10.0
+
+    chartData.planets.forEach { planet ->
+        val longitude = planet.longitude
+        val color = PLANET_COLORS[planet.name] ?: "#333333"
+
+        // Calculate tick position on inner circle edge
+        val tickOuter = getChartCoordinates(longitude, ascendant, innerCircleRadius)
+        val tickInner = getChartCoordinates(longitude, ascendant, tickInnerRadius)
+
+        // Draw tick line extending inward from the circle
+        svg.append("""<line x1="${tickOuter.first}" y1="${tickOuter.second}" x2="${tickInner.first}" y2="${tickInner.second}" stroke="$color" stroke-width="2.5" opacity="0.9"/>""")
+
+        // Add small circle at tick endpoint for better visibility
+        svg.append("""<circle cx="${tickInner.first}" cy="${tickInner.second}" r="2.5" fill="$color" opacity="0.9"/>""")
+    }
+
+    svg.append("</g>")
+    return svg.toString()
+}
+
+/**
+ * Generate aspect lines INSIDE the inner circle connecting planet ticks
  */
 fun generateAspectLines(
     ascendant: Double,
     chartData: NatalChartData,
-    selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile")
+    selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile"),
+    showCelestialAspects: Boolean = false
 ): String {
     val svg = StringBuilder()
     svg.append("""<g class="aspect-lines">""")
@@ -384,16 +473,25 @@ fun generateAspectLines(
     // Main planets only (exclude celestial points)
     val mainPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
 
-    // Filter aspects to only include main planet-to-planet aspects (hide celestial point aspects)
-    // AND filter by selected aspect types
+    // Filter aspects based on celestial aspects visibility
+    // If showCelestialAspects is false, only show main planet-to-planet aspects
+    // If showCelestialAspects is true, show all aspects that match the selected aspect types
     val filteredAspects = chartData.aspects.filter { aspect ->
-        mainPlanets.contains(aspect.planet1) &&
-        mainPlanets.contains(aspect.planet2) &&
-        selectedAspects.contains(aspect.aspect.lowercase())
+        val aspectTypeMatches = selectedAspects.contains(aspect.aspect.lowercase())
+
+        if (showCelestialAspects) {
+            // Show all aspects (including celestial) that match aspect type filter
+            aspectTypeMatches
+        } else {
+            // Only show main planet-to-planet aspects
+            mainPlanets.contains(aspect.planet1) &&
+            mainPlanets.contains(aspect.planet2) &&
+            aspectTypeMatches
+        }
     }
 
-    // Aspect lines are drawn at r=150 (INSIDE the inner circle)
-    val aspectRadius = 150.0
+    // Aspect lines connect to planet tick endpoints at r=200 (INSIDE the inner circle)
+    val aspectRadius = 200.0  // Updated from 140 to 200 to connect to tick endpoints
 
     filteredAspects.forEach { aspect ->
         val planet1 = chartData.planets.find { it.name == aspect.planet1 }
@@ -411,7 +509,13 @@ fun generateAspectLines(
             val dashArray = getStrokeDashArray(aspect.aspect)
             val strokeDashAttr = if (dashArray == "none") "" else """stroke-dasharray="$dashArray""""
 
-            svg.append("""<line x1="${pos1.first}" y1="${pos1.second}" x2="${pos2.first}" y2="${pos2.second}" stroke="${aspect.color}" stroke-width="$strokeWidth" $strokeDashAttr opacity="$opacity"/>""")
+            // Make aspect line clickable
+            val planet1Name = aspect.planet1
+            val planet2Name = aspect.planet2
+            val aspectTypeName = aspect.aspect
+            val orbValue = String.format("%.1f", aspect.orb)
+
+            svg.append("""<line x1="${pos1.first}" y1="${pos1.second}" x2="${pos2.first}" y2="${pos2.second}" stroke="${aspect.color}" stroke-width="$strokeWidth" $strokeDashAttr opacity="$opacity" class="natal-aspect-line" onclick="Android.onNatalAspectClick('$planet1Name', '$planet2Name', '$aspectTypeName', $orbValue)" style="cursor: pointer;"/>""")
 
             // Shape at midpoint of aspect line (different shapes for different aspects)
             val midX = (pos1.first + pos2.first) / 2

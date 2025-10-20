@@ -123,7 +123,8 @@ object TransitService {
      */
     fun calculateTransitAspects(
         transits: List<Transit>,
-        natalPlanets: List<PlanetPosition>
+        natalPlanets: List<PlanetPosition>,
+        houses: List<com.julesmeister.orbitandchill.data.HousePosition>? = null
     ): List<TransitAspect> {
         val transitAspects = mutableListOf<TransitAspect>()
 
@@ -139,6 +140,11 @@ object TransitService {
         for (transit in transits) {
             // Convert transit position to absolute longitude (0-360)
             val transitLongitude = getAbsoluteLongitude(transit.sign, transit.degree)
+
+            // Calculate transiting planet's house if house cusps are provided
+            val transitingHouse = houses?.let {
+                determineHouse(transitLongitude, it)
+            }
 
             for (natalPlanet in natalPlanets) {
                 // Skip aspects to calculated points (but include nodes, Lilith, and Chiron for house themes)
@@ -173,7 +179,11 @@ object TransitService {
                                 applying = applying,
                                 transitDegree = transitLongitude,
                                 natalDegree = natalLongitude,
-                                exactDate = null // Could calculate this
+                                exactDate = null, // Could calculate this
+                                transitingHouse = transitingHouse,
+                                natalHouse = natalPlanet.house,
+                                transitingSign = transit.sign,
+                                natalSign = natalPlanet.sign
                             )
                         )
                     }
