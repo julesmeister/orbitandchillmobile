@@ -176,13 +176,17 @@ fun SynastryScreen() {
                             tint = Color(0xFFE53935) // Red color
                         )
 
-                        // Person 2 selector
+                        // Person 2 selector with optimized filtering
+                        val filteredPersons2 = remember {
+                            derivedStateOf { persons.filter { it.id != person1?.id } }
+                        }.value
+
                         PersonSelectorCard(
                             title = "Person 2",
                             subtitle = "Select second person",
                             icon = Icons.Default.Person,
                             selectedPerson = person2,
-                            persons = persons.filter { it.id != person1?.id },
+                            persons = filteredPersons2,
                             expanded = expanded2,
                             onExpandChange = { expanded2 = it },
                             onPersonSelected = {
@@ -232,13 +236,17 @@ fun SynastryScreen() {
                         )
                     }
 
-                    // Person 2 selector
+                    // Person 2 selector with optimized filtering
+                    val filteredPersons2Stacked = remember {
+                        derivedStateOf { persons.filter { it.id != person1?.id } }
+                    }.value
+
                     PersonSelectorCard(
                         title = "Person 2",
                         subtitle = "Select second person",
                         icon = Icons.Default.Person,
                         selectedPerson = person2,
-                        persons = persons.filter { it.id != person1?.id },
+                        persons = filteredPersons2Stacked,
                         expanded = expanded2,
                         onExpandChange = { expanded2 = it },
                         onPersonSelected = {

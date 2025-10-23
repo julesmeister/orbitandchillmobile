@@ -331,17 +331,27 @@ private fun NeutralPlacementContent(
     houses: List<HousePosition>,
     visible: Boolean
 ) {
+    // Check if this is Ascendant - use Rising Sign interpretations
+    val isAscendant = planet.name.uppercase() == "ASCENDANT" || planet.name.uppercase() == "AC"
     val isCelestialPoint = CelestialPointSignInterpretationService.isCelestialPoint(planet.name)
-    val signInterpretation = if (isCelestialPoint) {
-        CelestialPointSignInterpretationService.getInterpretation(
-            planet.name.lowercase(),
-            planet.sign.lowercase()
-        )
-    } else {
-        SignInterpretationService.getInterpretation(
-            planet.name.lowercase(),
-            planet.sign.lowercase()
-        )
+
+    val signInterpretation = when {
+        isAscendant -> {
+            // Use Rising Sign interpretation for Ascendant
+            com.julesmeister.orbitandchill.service.RisingSignInterpretationService.getRisingSignInterpretation(planet.sign.lowercase())
+        }
+        isCelestialPoint -> {
+            CelestialPointSignInterpretationService.getInterpretation(
+                planet.name.lowercase(),
+                planet.sign.lowercase()
+            )
+        }
+        else -> {
+            SignInterpretationService.getInterpretation(
+                planet.name.lowercase(),
+                planet.sign.lowercase()
+            )
+        }
     }
     val hasInterpretation = !signInterpretation.startsWith("Interpretation not available") &&
                            !signInterpretation.contains("coming soon")

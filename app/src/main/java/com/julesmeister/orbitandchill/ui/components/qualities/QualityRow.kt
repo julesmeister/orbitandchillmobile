@@ -28,10 +28,9 @@ import androidx.window.core.layout.WindowWidthSizeClass
 fun QualityRow(
     planet: PlanetPosition,
     houses: List<HousePosition> = emptyList(),  // New parameter for house data
+    isTablet: Boolean = false,  // Passed from parent to avoid recalculation
     onClick: (PlanetPosition, DignityType?) -> Unit = { _, _ -> }
 ) {
-    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
-    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
     // Get dignity for this planet
     val dignity = DignityInterpretationService.getDignity(
@@ -109,21 +108,27 @@ fun QualityRow(
                     // Planet glyph in dashed circle
                     val planetGlyph = getPlanetGlyph(planet.name)
                     val planetColor = getPlanetColor(planet.name)
+
+                    // Cache the drawBehind modifier to avoid recalculation on every scroll frame
+                    val dashedCircleModifier = androidx.compose.runtime.remember(planetColor) {
+                        Modifier
+                            .size(32.dp)
+                            .padding(2.dp)
+                            .drawBehind {
+                                drawCircle(
+                                    color = planetColor,
+                                    radius = size.minDimension / 2,
+                                    style = Stroke(
+                                        width = 2.dp.toPx(),
+                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
+                                    )
+                                )
+                            }
+                    }
+
                     if (planetGlyph.isNotEmpty()) {
                         Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .padding(2.dp)
-                                .drawBehind {
-                                    drawCircle(
-                                        color = planetColor,
-                                        radius = size.minDimension / 2,
-                                        style = Stroke(
-                                            width = 2.dp.toPx(),
-                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 2.dp.toPx()), 0f)
-                                        )
-                                    )
-                                },
+                            modifier = dashedCircleModifier,
                             contentAlignment = Alignment.Center
                         ) {
                             Text(

@@ -182,8 +182,8 @@ fun generateZodiacWedges(ascendant: Double, isDarkMode: Boolean = false): String
     val strokeColor = if (isDarkMode) "#ffffff" else "#19181a"
     val opacity = if (isDarkMode) "0.4" else "0.6"
 
-    println("=== ZODIAC WEDGE DEBUG ===")
-    println("Ascendant: $ascendant")
+    // Debug logging removed for performance - was causing massive scroll lag
+    // Zodiac wedge calculations were printing on main thread during SVG generation
 
     for (index in 0 until 12) {
         val signStartLongitude = index * 30.0
@@ -191,7 +191,6 @@ fun generateZodiacWedges(ascendant: Double, isDarkMode: Boolean = false): String
 
         val relativeAngle = (signStartLongitude - ascendant + 360) % 360
         val svgAngle = (relativeAngle + 180) % 360
-        println("Sign $index (${index * 30}°-${signStartLongitude + 30}°): SVG angle = $svgAngle°")
 
         val startInner = getChartCoordinates(signStartLongitude, ascendant, innerRadius)
         val startOuter = getChartCoordinates(signStartLongitude, ascendant, outerRadius)
@@ -494,8 +493,9 @@ fun generateAspectLines(
     val aspectRadius = 200.0  // Updated from 140 to 200 to connect to tick endpoints
 
     filteredAspects.forEach { aspect ->
-        val planet1 = chartData.planets.find { it.name == aspect.planet1 }
-        val planet2 = chartData.planets.find { it.name == aspect.planet2 }
+        // Case-insensitive planet lookup to handle any case mismatches
+        val planet1 = chartData.planets.find { it.name.equals(aspect.planet1, ignoreCase = true) }
+        val planet2 = chartData.planets.find { it.name.equals(aspect.planet2, ignoreCase = true) }
 
         if (planet1 != null && planet2 != null) {
             val pos1 = getChartCoordinates(planet1.longitude, ascendant, aspectRadius)

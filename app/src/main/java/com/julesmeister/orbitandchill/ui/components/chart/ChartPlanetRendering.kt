@@ -1,0 +1,209 @@
+package com.julesmeister.orbitandchill.ui.components.chart
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.service.PLANET_COLORS
+import com.julesmeister.orbitandchill.service.PLANET_SYMBOLS
+
+/**
+ * Planet rendering functions for chart canvas
+ */
+
+/**
+ * Draw planet info stacks (degrees, zodiac symbols, minutes, retrograde indicators)
+ */
+@OptIn(ExperimentalTextApi::class)
+internal fun DrawScope.drawPlanetInfoStacks(
+    ascendant: Double,
+    chartData: NatalChartData,
+    textMeasurer: TextMeasurer
+) {
+    val degreesColor = Color(0xFF374151)
+    val minutesColor = Color(0xFF64748B)
+    val retrogradeColor = Color(0xFFDC2626)
+
+    chartData.planets.forEach { planet ->
+        val longitude = planet.longitude
+
+        // Calculate degree and minute within sign
+        val degreeInSign = (longitude % 30).toInt()
+        val minuteInSign = (((longitude % 30) - degreeInSign) * 60).toInt()
+
+        // Get zodiac sign index
+        val signIndex = (longitude / 30).toInt() % 12
+
+        // Position info at different radii
+        val degreesPos = getCanvasCoordinates(longitude, ascendant, 340.0)
+        val signPos = getCanvasCoordinates(longitude, ascendant, 310.0)
+        val minutesPos = getCanvasCoordinates(longitude, ascendant, 280.0)
+        val retrogradePos = getCanvasCoordinates(longitude, ascendant, 260.0)
+
+        // Degrees text
+        val degreesText = textMeasurer.measure(
+            text = AnnotatedString("${degreeInSign}°"),
+            style = TextStyle(fontSize = 7.sp, color = degreesColor, fontWeight = FontWeight.SemiBold)
+        )
+        drawText(
+            textLayoutResult = degreesText,
+            topLeft = Offset(
+                degreesPos.first.toFloat() - degreesText.size.width / 2,
+                degreesPos.second.toFloat() - degreesText.size.height / 2
+            )
+        )
+
+        // Zodiac sign symbol using custom font
+        val signSymbol = getZodiacFontChar(signIndex)
+        val signText = textMeasurer.measure(
+            text = AnnotatedString(signSymbol),
+            style = TextStyle(
+                fontSize = 9.sp,
+                color = degreesColor,
+                fontFamily = com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
+            )
+        )
+        drawText(
+            textLayoutResult = signText,
+            topLeft = Offset(
+                signPos.first.toFloat() - signText.size.width / 2,
+                signPos.second.toFloat() - signText.size.height / 2
+            )
+        )
+
+        // Minutes text
+        val minutesText = textMeasurer.measure(
+            text = AnnotatedString("${minuteInSign}'"),
+            style = TextStyle(fontSize = 6.sp, color = minutesColor)
+        )
+        drawText(
+            textLayoutResult = minutesText,
+            topLeft = Offset(
+                minutesPos.first.toFloat() - minutesText.size.width / 2,
+                minutesPos.second.toFloat() - minutesText.size.height / 2
+            )
+        )
+
+        // Retrograde indicator
+        if (planet.retrograde) {
+            val retrogradeText = textMeasurer.measure(
+                text = AnnotatedString("℞"),
+                style = TextStyle(fontSize = 7.sp, color = retrogradeColor, fontWeight = FontWeight.Bold)
+            )
+            drawText(
+                textLayoutResult = retrogradeText,
+                topLeft = Offset(
+                    retrogradePos.first.toFloat() - retrogradeText.size.width / 2,
+                    retrogradePos.second.toFloat() - retrogradeText.size.height / 2
+                )
+            )
+        }
+    }
+}
+
+/**
+ * Draw planet markers with dashed circles and symbols
+ */
+@OptIn(ExperimentalTextApi::class)
+internal fun DrawScope.drawPlanetMarkers(
+    ascendant: Double,
+    chartData: NatalChartData,
+    textMeasurer: TextMeasurer,
+    clickableRegions: MutableList<ClickableRegion>
+) {
+    val planetRadius = 380.0
+    val circleRadius = 20f
+    val pointerStartRadius = 420.0
+    val pointerEndRadius = 405.0
+
+    val retrogradeColor = Color(0xFFFF0000)
+    val pointerColor = Color(0xFF475569)
+
+    chartData.planets.forEach { planet ->
+        val pos = getCanvasCoordinates(planet.longitude, ascendant, planetRadius)
+        val pointerStart = getCanvasCoordinates(planet.longitude, ascendant, pointerStartRadius)
+        val pointerEnd = getCanvasCoordinates(planet.longitude, ascendant, pointerEndRadius)
+
+        val color = parseHexColor(PLANET_COLORS[planet.name] ?: "#333333")
+        val symbol = PLANET_SYMBOLS[planet.name] ?: planet.name.first().toString().uppercase()
+
+        // Pointer line
+        drawLine(
+            color = pointerColor.copy(alpha = 0.8f),
+            start = Offset(pointerStart.first.toFloat(), pointerStart.second.toFloat()),
+            end = Offset(pointerEnd.first.toFloat(), pointerEnd.second.toFloat()),
+            strokeWidth = 1.5f
+        )
+
+        // Dashed circle around planet
+        drawCircle(
+            color = color.copy(alpha = 0.8f),
+            radius = circleRadius,
+            center = Offset(pos.first.toFloat(), pos.second.toFloat()),
+            style = Stroke(
+                width = 2f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 2f), 0f)
+            )
+        )
+
+        // Planet symbol
+        val fontSize = if (planet.name == "vertex") 8.sp else 11.sp
+        val planetText = textMeasurer.measure(
+            text = AnnotatedString(symbol),
+            style = TextStyle(fontSize = fontSize, color = color)
+        )
+        drawText(
+            textLayoutResult = planetText,
+            topLeft = Offset(
+                pos.first.toFloat() - planetText.size.width / 2,
+                pos.second.toFloat() - planetText.size.height / 2
+            )
+        )
+
+        // Add clickable region
+        clickableRegions.add(
+            ClickableRegion.Planet(
+                planetName = planet.name,
+                center = pos,
+                radius = 25.0
+            )
+        )
+    }
+}
+
+/**
+ * Draw planet ticks on inner circle edge
+ */
+internal fun DrawScope.drawPlanetTicks(ascendant: Double, chartData: NatalChartData) {
+    val innerCircleRadius = 210.0
+    val tickInnerRadius = 200.0
+
+    chartData.planets.forEach { planet ->
+        val longitude = planet.longitude
+        val color = parseHexColor(PLANET_COLORS[planet.name] ?: "#333333")
+
+        // Calculate tick position
+        val tickOuter = getCanvasCoordinates(longitude, ascendant, innerCircleRadius)
+        val tickInner = getCanvasCoordinates(longitude, ascendant, tickInnerRadius)
+
+        // Draw tick line
+        drawLine(
+            color = color.copy(alpha = 0.9f),
+            start = Offset(tickOuter.first.toFloat(), tickOuter.second.toFloat()),
+            end = Offset(tickInner.first.toFloat(), tickInner.second.toFloat()),
+            strokeWidth = 2.5f
+        )
+
+        // Add small circle at tick endpoint
+        drawCircle(
+            color = color.copy(alpha = 0.9f),
+            radius = 2.5f,
+            center = Offset(tickInner.first.toFloat(), tickInner.second.toFloat())
+        )
+    }
+}

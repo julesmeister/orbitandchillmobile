@@ -152,6 +152,17 @@ object TransitService {
                     continue
                 }
 
+                // IMPORTANT: Skip outer-planet-to-outer-planet transits (not personally meaningful)
+                // Only show transits TO personal planets (Sun-Mars) and angles/points
+                val outerPlanets = setOf("jupiter", "saturn", "uranus", "neptune", "pluto")
+                val transitPlanetLower = transit.planetName.lowercase()
+                val natalPlanetLower = natalPlanet.name.lowercase()
+
+                // If BOTH are outer planets, skip this aspect (generational, not personal)
+                if (transitPlanetLower in outerPlanets && natalPlanetLower in outerPlanets) {
+                    continue
+                }
+
                 val natalLongitude = natalPlanet.longitude
 
                 // Check each aspect type

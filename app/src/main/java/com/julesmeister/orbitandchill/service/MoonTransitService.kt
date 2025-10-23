@@ -5,6 +5,7 @@ import com.julesmeister.orbitandchill.data.*
 import io.github.cosinekitty.astronomy.*
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.*
 import kotlin.math.abs
 import kotlin.math.floor
@@ -16,15 +17,19 @@ object MoonTransitService {
 
     /**
      * Convert LocalDateTime to Astronomy Engine Time
+     * IMPORTANT: Astronomy Engine requires UTC time, so we must convert from system timezone to UTC
      */
     private fun localDateTimeToTime(dateTime: LocalDateTime): Time {
+        // Convert local time to UTC using system default timezone
+        val utc = dateTime.atZone(ZoneId.systemDefault()).withZoneSameInstant(ZoneOffset.UTC)
+
         return Time(
-            dateTime.year,
-            dateTime.monthValue,
-            dateTime.dayOfMonth,
-            dateTime.hour,
-            dateTime.minute,
-            dateTime.second.toDouble()
+            utc.year,
+            utc.monthValue,
+            utc.dayOfMonth,
+            utc.hour,
+            utc.minute,
+            utc.second.toDouble()
         )
     }
 

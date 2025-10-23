@@ -47,6 +47,10 @@ fun AnglePointInfoDialog(
         )
     }
 
+    // Get house interpretation for the angular point
+    val houseInterpretation = com.julesmeister.orbitandchill.service.CelestialPointHouseInterpretationService
+        .getCelestialPointInHouseInterpretation(point.name.lowercase(), point.house)
+
     // Animation state for dialog
     var visible by remember { mutableStateOf(false) }
 
@@ -161,7 +165,7 @@ fun AnglePointInfoDialog(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Main interpretation bubble
+                    // Main interpretation bubble (Sign interpretation)
                     if (interpretation != null) {
                         AnimatedBubble(
                             modifier = Modifier.fillMaxWidth(),
@@ -170,12 +174,44 @@ fun AnglePointInfoDialog(
                             straightEdgeOnLeft = false,
                             dialogVisible = visible
                         ) {
-                            Text(
-                                text = interpretation.interpretation,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFF1a1a1a),
-                                lineHeight = 24.sp
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "Sign Interpretation",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = angleColor.copy(alpha = 0.7f)
+                                )
+                                Text(
+                                    text = interpretation.interpretation,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Color(0xFF1a1a1a),
+                                    lineHeight = 24.sp
+                                )
+                            }
+                        }
+
+                        // House interpretation bubble
+                        AnimatedBubble(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFFFFF9E6),
+                            delay = 150,
+                            straightEdgeOnLeft = true,
+                            dialogVisible = visible
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "House ${point.house} Interpretation",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = angleColor.copy(alpha = 0.7f)
+                                )
+                                Text(
+                                    text = houseInterpretation,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = Color(0xFF1a1a1a),
+                                    lineHeight = 24.sp
+                                )
+                            }
                         }
 
                         // Keywords bubble if available
@@ -183,8 +219,8 @@ fun AnglePointInfoDialog(
                             AnimatedBubble(
                                 modifier = Modifier.fillMaxWidth(),
                                 color = Color(0xFFE8F5E9),
-                                delay = 200,
-                                straightEdgeOnLeft = true,
+                                delay = 250,
+                                straightEdgeOnLeft = false,
                                 dialogVisible = visible
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

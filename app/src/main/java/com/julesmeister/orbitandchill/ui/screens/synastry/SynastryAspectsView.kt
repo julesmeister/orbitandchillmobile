@@ -25,22 +25,26 @@ fun SynastryAspectsView(
     // Aspect filter state for chart - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
 
-    // Generate chart dynamically when aspects change
-    val chartSvg = remember(chart1, chart2, selectedAspects) {
-        generateSynastryChartSVG(
-            chart1 = chart1,
-            chart2 = chart2,
-            person1Name = person1.name,
-            person2Name = person2.name,
-            isDarkMode = false,
-            selectedAspects = selectedAspects
-        )
-    }
+    // Generate chart dynamically when aspects change - use derivedStateOf for expensive SVG generation
+    val chartSvg = remember {
+        derivedStateOf {
+            generateSynastryChartSVG(
+                chart1 = chart1,
+                chart2 = chart2,
+                person1Name = person1.name,
+                person2Name = person2.name,
+                isDarkMode = false,
+                selectedAspects = selectedAspects
+            )
+        }
+    }.value
 
-    // Calculate synastry aspects
-    val synastryAspects = remember(chart1, chart2) {
-        calculateSynastryAspects(chart1, chart2)
-    }
+    // Calculate synastry aspects - use derivedStateOf for expensive calculation
+    val synastryAspects = remember {
+        derivedStateOf {
+            calculateSynastryAspects(chart1, chart2)
+        }
+    }.value
 
     // Planet filter state - all major planets selected by default
     var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")) }
@@ -51,53 +55,65 @@ fun SynastryAspectsView(
     // Tone filter state - "all" by default
     var selectedTone by remember { mutableStateOf("all") }
 
-    // First, get aspects without tone filter to calculate counts
-    val aspectsForCounting = synastryAspects.filter { aspect ->
-        val matchesPlanetFilter = selectedPlanets.any {
-            it.equals(aspect.person1Planet, ignoreCase = true) || it.equals(aspect.person2Planet, ignoreCase = true)
+    // First, get aspects without tone filter to calculate counts - use derivedStateOf for expensive filtering
+    val aspectsForCounting = remember {
+        derivedStateOf {
+            synastryAspects.filter { aspect ->
+                val matchesPlanetFilter = selectedPlanets.any {
+                    it.equals(aspect.person1Planet, ignoreCase = true) || it.equals(aspect.person2Planet, ignoreCase = true)
+                }
+                val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
+
+                matchesPlanetFilter && matchesAspectType
+            }
         }
-        val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
+    }.value
 
-        matchesPlanetFilter && matchesAspectType
-    }
-
-    // Calculate tone counts
-    val toneCounts = remember(aspectsForCounting) {
-        val counts = mutableMapOf(
-            "all" to aspectsForCounting.size,
-            "harmonious" to 0,
-            "challenging" to 0,
-            "neutral" to 0
-        )
-        aspectsForCounting.forEach { aspect ->
-            val tone = com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect)
-            counts[tone] = (counts[tone] ?: 0) + 1
-        }
-        counts
-    }
-
-    // Now apply tone filter for display
-    val filteredAspects = aspectsForCounting.filter { aspect ->
-        selectedTone == "all" || com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect) == selectedTone
-    }
-
-    // Score and sort all filtered aspects by importance
-    val scoredAspects = remember(filteredAspects) {
-        filteredAspects.map { aspect ->
-            // Convert SynastryAspect to ChartAspect for scoring
-            val chartAspect = com.julesmeister.orbitandchill.data.ChartAspect(
-                planet1 = aspect.person1Planet,
-                planet2 = aspect.person2Planet,
-                aspect = aspect.aspect,
-                angle = aspect.angle,
-                orb = aspect.orb,
-                color = aspect.color,
-                applying = aspect.applying
+    // Calculate tone counts - use derivedStateOf
+    val toneCounts = remember {
+        derivedStateOf {
+            val counts = mutableMapOf(
+                "all" to aspectsForCounting.size,
+                "harmonious" to 0,
+                "challenging" to 0,
+                "neutral" to 0
             )
-            val scored = com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(chartAspect)
-            aspect to scored.score
-        }.sortedByDescending { kotlin.math.abs(it.second) }
-    }
+            aspectsForCounting.forEach { aspect ->
+                val tone = com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect)
+                counts[tone] = (counts[tone] ?: 0) + 1
+            }
+            counts
+        }
+    }.value
+
+    // Now apply tone filter for display - use derivedStateOf
+    val filteredAspects = remember {
+        derivedStateOf {
+            aspectsForCounting.filter { aspect ->
+                selectedTone == "all" || com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect) == selectedTone
+            }
+        }
+    }.value
+
+    // Score and sort all filtered aspects by importance - use derivedStateOf for expensive scoring
+    val scoredAspects = remember {
+        derivedStateOf {
+            filteredAspects.map { aspect ->
+                // Convert SynastryAspect to ChartAspect for scoring
+                val chartAspect = com.julesmeister.orbitandchill.data.ChartAspect(
+                    planet1 = aspect.person1Planet,
+                    planet2 = aspect.person2Planet,
+                    aspect = aspect.aspect,
+                    angle = aspect.angle,
+                    orb = aspect.orb,
+                    color = aspect.color,
+                    applying = aspect.applying
+                )
+                val scored = com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(chartAspect)
+                aspect to scored.score
+            }.sortedByDescending { kotlin.math.abs(it.second) }
+        }
+    }.value
 
     // Dialog state for selected aspect
     var selectedAspect by remember { mutableStateOf<SynastryAspect?>(null) }
@@ -235,37 +251,43 @@ private fun SynastryChartCard(
             )
 
             // Aspect filter buttons
-            com.julesmeister.orbitandchill.ui.components.AspectFilterButtons(
+            com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
                 selectedAspects = selectedAspects,
                 onAspectsChanged = onAspectsChanged
             )
 
+            // Get context first (outside remember block since it's a @Composable)
+            val context = androidx.compose.ui.platform.LocalContext.current
+
+            // Remember WebView instance to avoid recreation on recomposition
+            val webViewInstance = androidx.compose.runtime.remember {
+                WebView(context).apply {
+                    settings.javaScriptEnabled = true
+                    settings.setSupportZoom(true)
+                    settings.builtInZoomControls = true
+                    settings.displayZoomControls = false
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
+
+                    // Add JavaScript interface for synastry planet clicks
+                    addJavascriptInterface(object {
+                        @android.webkit.JavascriptInterface
+                        fun onSynastryOuterPlanetClick(planetName: String) {
+                            // Show planet info for Person 2's planet
+                            // TODO: Implement dialog showing planet details
+                            android.util.Log.d("SynastryChart", "Clicked Person 2's planet: $planetName")
+                        }
+
+                        @android.webkit.JavascriptInterface
+                        fun onPlanetClick(planetName: String) {
+                            // Show planet info for Person 1's planet
+                            android.util.Log.d("SynastryChart", "Clicked Person 1's planet: $planetName")
+                        }
+                    }, "Android")
+                }
+            }
+
             androidx.compose.ui.viewinterop.AndroidView(
-                factory = { context ->
-                    WebView(context).apply {
-                        settings.javaScriptEnabled = true
-                        settings.setSupportZoom(true)
-                        settings.builtInZoomControls = true
-                        settings.displayZoomControls = false
-                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
-
-                        // Add JavaScript interface for synastry planet clicks
-                        addJavascriptInterface(object {
-                            @android.webkit.JavascriptInterface
-                            fun onSynastryOuterPlanetClick(planetName: String) {
-                                // Show planet info for Person 2's planet
-                                // TODO: Implement dialog showing planet details
-                                android.util.Log.d("SynastryChart", "Clicked Person 2's planet: $planetName")
-                            }
-
-                            @android.webkit.JavascriptInterface
-                            fun onPlanetClick(planetName: String) {
-                                // Show planet info for Person 1's planet
-                                android.util.Log.d("SynastryChart", "Clicked Person 1's planet: $planetName")
-                            }
-                        }, "Android")
-                    }
-                },
+                factory = { webViewInstance },
                 update = { webView ->
                     webView.loadDataWithBaseURL(null, chartSvg, "text/html", "UTF-8", null)
                 },

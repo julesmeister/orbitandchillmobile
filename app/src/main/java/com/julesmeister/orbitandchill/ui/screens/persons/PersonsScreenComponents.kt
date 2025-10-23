@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.Person
+import java.time.format.DateTimeFormatter
 
 /**
  * Empty state shown when no persons are added yet
@@ -157,7 +158,8 @@ fun PersonItemContent(
     onClick: () -> Unit
 ) {
     // Generate pastel color based on first letter of name
-    val cardColor = androidx.compose.runtime.remember(person.name) {
+    // Use person.id as key to prevent recalculation when list changes
+    val cardColor = androidx.compose.runtime.remember(person.id) {
         val firstLetter = person.name.firstOrNull()?.uppercaseChar() ?: 'A'
         val letterIndex = firstLetter.minus('A').coerceIn(0, 25)
         val hue = (letterIndex * 14f) % 360f
@@ -194,6 +196,19 @@ fun PersonItemContent(
                     color = Color(0xFF1A1A1A) // Dark text for better contrast
                 )
                 Spacer(modifier = Modifier.height(4.dp))
+
+                // Birth date and time
+                val dateTimeFormatter = DateTimeFormatter.ofPattern("MMM dd, yyyy • h:mm a")
+                Text(
+                    text = person.birthDateTime.format(dateTimeFormatter),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF1A1A1A).copy(alpha = 0.8f)
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                // Birth place
                 Text(
                     text = person.birthPlace,
                     style = MaterialTheme.typography.bodySmall,

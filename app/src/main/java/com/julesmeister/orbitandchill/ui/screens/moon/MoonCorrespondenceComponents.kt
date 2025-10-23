@@ -59,6 +59,24 @@ fun MoonCorrespondencesContent() {
         }
 
         // Moon Sign Correspondences - Secondary color theme
+        // Pre-calculate correspondences to avoid repeated function calls during recomposition
+        val zodiacCorrespondences = remember {
+            listOf(
+                Triple("♈︎", "Aries", getMoonSignCorrespondences("aries")),
+                Triple("♉︎", "Taurus", getMoonSignCorrespondences("taurus")),
+                Triple("♊︎", "Gemini", getMoonSignCorrespondences("gemini")),
+                Triple("♋︎", "Cancer", getMoonSignCorrespondences("cancer")),
+                Triple("♌︎", "Leo", getMoonSignCorrespondences("leo")),
+                Triple("♍︎", "Virgo", getMoonSignCorrespondences("virgo")),
+                Triple("♎︎", "Libra", getMoonSignCorrespondences("libra")),
+                Triple("♏︎", "Scorpio", getMoonSignCorrespondences("scorpio")),
+                Triple("♐︎", "Sagittarius", getMoonSignCorrespondences("sagittarius")),
+                Triple("♑︎", "Capricorn", getMoonSignCorrespondences("capricorn")),
+                Triple("♒︎", "Aquarius", getMoonSignCorrespondences("aquarius")),
+                Triple("♓︎", "Pisces", getMoonSignCorrespondences("pisces"))
+            )
+        }
+
         CollapsibleSection(
             title = "✦ Moon Sign Correspondences",
             isExpanded = expandedSigns,
@@ -66,18 +84,9 @@ fun MoonCorrespondencesContent() {
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
         ) {
-            ZodiacSignSection("♈︎", "Aries", getMoonSignCorrespondences("aries"))
-            ZodiacSignSection("♉︎", "Taurus", getMoonSignCorrespondences("taurus"))
-            ZodiacSignSection("♊︎", "Gemini", getMoonSignCorrespondences("gemini"))
-            ZodiacSignSection("♋︎", "Cancer", getMoonSignCorrespondences("cancer"))
-            ZodiacSignSection("♌︎", "Leo", getMoonSignCorrespondences("leo"))
-            ZodiacSignSection("♍︎", "Virgo", getMoonSignCorrespondences("virgo"))
-            ZodiacSignSection("♎︎", "Libra", getMoonSignCorrespondences("libra"))
-            ZodiacSignSection("♏︎", "Scorpio", getMoonSignCorrespondences("scorpio"))
-            ZodiacSignSection("♐︎", "Sagittarius", getMoonSignCorrespondences("sagittarius"))
-            ZodiacSignSection("♑︎", "Capricorn", getMoonSignCorrespondences("capricorn"))
-            ZodiacSignSection("♒︎", "Aquarius", getMoonSignCorrespondences("aquarius"))
-            ZodiacSignSection("♓︎", "Pisces", getMoonSignCorrespondences("pisces"))
+            zodiacCorrespondences.forEach { (symbol, name, correspondences) ->
+                ZodiacSignSection(symbol, name, correspondences)
+            }
         }
 
         // Monday Correspondences - Tertiary color theme

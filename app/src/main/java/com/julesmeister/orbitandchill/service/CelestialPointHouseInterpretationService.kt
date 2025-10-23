@@ -3,21 +3,25 @@ package com.julesmeister.orbitandchill.service
 /**
  * Celestial Point House Interpretation Service
  *
- * Provides detailed interpretations for celestial points in houses:
+ * Provides detailed interpretations for celestial points and angular points in houses:
  * - Chiron: Wounded healer placement
  * - Lilith (Black Moon Lilith): Shadow self expression
  * - North Node: Karmic destiny and soul growth
  * - South Node: Past life talents and comfort zones
  * - Part of Fortune: Joy and natural success
  * - Vertex: Fated encounters and destined events
+ * - Ascendant: How you present yourself in different life areas
+ * - IC (Imum Coeli): Where your roots express in different life areas
+ * - MC (Midheaven): Where your career and public image manifest
+ * - DC (Descendant): Where partnership themes manifest
  *
- * Total: 72 interpretations (6 celestial points × 12 houses)
+ * Total: 120 interpretations (10 points × 12 houses)
  */
 object CelestialPointHouseInterpretationService {
 
     /**
      * Get interpretation for a celestial point in a specific house
-     * @param point Celestial point name (lowercase: chiron, lilith, northnode, southnode, partoffortune, vertex)
+     * @param point Celestial point name (lowercase: chiron, lilith, northnode, southnode, partoffortune, vertex, ascendant, ic, mc, dc)
      * @param house House number (1-12)
      * @return Interpretation text for the celestial point in that house
      */
@@ -33,6 +37,10 @@ object CelestialPointHouseInterpretationService {
             "southnode", "sn" -> southNodeInHouse
             "partoffortune", "pof" -> partOfFortuneInHouse
             "vertex" -> vertexInHouse
+            "ascendant", "ac", "asc" -> ascendantInHouse
+            "ic", "imumcoeli" -> icInHouse
+            "mc", "midheaven" -> mcInHouse
+            "dc", "descendant" -> dcInHouse
             else -> return "Interpretation not available for $point"
         }
 
@@ -133,5 +141,70 @@ object CelestialPointHouseInterpretationService {
         10 to "Fated encounters and destined events occur through career, public life, and your professional reputation. You're likely to meet significant people through your career, public appearances, or situations involving authority and responsibility. Destiny activates when you're stepping into leadership and building your public reputation. These encounters often involve bosses, authority figures, or people who can advance your career. Relationships that trigger your vertex teach you about responsibility, achievement, and your life mission. The people you're meant to meet often appear when you're pursuing your professional calling and help you fulfill your public destiny.",
         11 to "Fated encounters and destined events occur through friendships, groups, and social causes. You're likely to meet significant people through group activities, humanitarian work, or social gatherings. Destiny activates when you're connecting with communities and working toward collective goals. These encounters often happen in group settings or through friends who introduce you to people who change your life. Relationships that trigger your vertex teach you about friendship, ideals, and collective consciousness. The people you're meant to meet often appear through social networks and share your vision for a better future.",
         12 to "Fated encounters and destined events occur through spiritual pursuits, solitude, and hidden matters. You're likely to meet significant people in hospitals, spiritual retreats, institutions, or through charitable work. Destiny activates when you're engaged in spiritual practice or serving those in need. These encounters often have a mystical quality and may involve healers, spiritual teachers, or people who need your compassion. Relationships that trigger your vertex teach you about spirituality, compassion, and surrender. The people you're meant to meet often appear during times of retreat or when you're engaged in behind-the-scenes service, and these connections often have a karmic or spiritual quality."
+    )
+
+    // Ascendant in Houses - How you present yourself in different life areas
+    // Note: Ascendant is typically at the 1st house cusp in most house systems
+    private val ascendantInHouse = mapOf(
+        1 to "Your Ascendant naturally aligns with the 1st house cusp, creating harmony between your outer personality and your self-expression. Your identity, physical appearance, and how you approach life are all aligned. You present yourself authentically and what others see is truly who you are. Your life path involves developing strong self-awareness and learning to express your unique personality with confidence.",
+        2 to "Your Ascendant falls in the 2nd house area, suggesting your personality and approach to life are closely tied to material security and self-worth. You may present yourself as someone who values stability, possessions, and practical matters. Others perceive you as grounded, resourceful, and concerned with building lasting value. Your identity is closely connected to what you own and what you consider valuable.",
+        3 to "Your Ascendant falls in the 3rd house area, suggesting your personality is expressed through communication, learning, and connecting with your immediate environment. You present yourself as curious, articulate, and mentally agile. Others see you as someone who's always learning, sharing ideas, and staying connected. Your identity is closely tied to how you think and communicate.",
+        4 to "Your Ascendant falls in the 4th house area, suggesting your outer personality is deeply influenced by your roots, family, and emotional foundation. You may present yourself as nurturing, protective, and family-oriented. Others perceive you as someone who values home, privacy, and emotional security. Your identity is closely connected to your origins and where you feel you belong.",
+        5 to "Your Ascendant falls in the 5th house area, suggesting your personality is expressed through creativity, self-expression, and matters of the heart. You present yourself as creative, playful, and romantic. Others see you as someone who loves to express themselves, take creative risks, and bring joy to life. Your identity is closely tied to your creative output and how you express your heart.",
+        6 to "Your Ascendant falls in the 6th house area, suggesting your personality is expressed through service, work, and daily routines. You present yourself as helpful, practical, and health-conscious. Others perceive you as organized, efficient, and dedicated to improvement. Your identity is closely connected to your work, your usefulness, and your daily habits.",
+        7 to "Your Ascendant falls in the 7th house area, suggesting your personality is expressed through relationships and partnerships. You present yourself through the mirror of others and may define yourself by your relationships. Others see you as diplomatic, cooperative, and relationship-oriented. Your identity emerges through partnership and how you relate to others.",
+        8 to "Your Ascendant falls in the 8th house area, suggesting your personality is expressed through intensity, transformation, and depth. You present yourself as mysterious, powerful, and psychologically aware. Others perceive you as intense, magnetic, and transformative. Your identity is closely connected to your ability to handle crisis, transformation, and the deeper aspects of life.",
+        9 to "Your Ascendant falls in the 9th house area, suggesting your personality is expressed through seeking wisdom, travel, and philosophical inquiry. You present yourself as optimistic, adventurous, and philosophical. Others see you as someone who's always seeking truth, expanding horizons, and exploring new territories. Your identity is closely tied to your beliefs and quest for meaning.",
+        10 to "Your Ascendant falls in the 10th house area, suggesting your personality is expressed through career, public life, and achievement. You present yourself as ambitious, responsible, and professional. Others perceive you as a natural leader with clear goals and strong work ethic. Your identity is closely connected to your career, reputation, and public contributions.",
+        11 to "Your Ascendant falls in the 11th house area, suggesting your personality is expressed through groups, friendships, and collective ideals. You present yourself as friendly, progressive, and community-oriented. Others see you as someone who values friendship, humanitarian causes, and social connection. Your identity is closely tied to your friendships and your role in groups.",
+        12 to "Your Ascendant falls in the 12th house area, suggesting your personality has a hidden, spiritual quality. You may present yourself as compassionate, mysterious, and spiritually aware. Others perceive you as sensitive, elusive, and connected to something beyond the material. Your identity is closely tied to your spiritual life and your connection to the collective unconscious."
+    )
+
+    // IC (Imum Coeli) in Houses - Where your roots express in different life areas
+    private val icInHouse = mapOf(
+        1 to "Your IC falls in the 1st house area, bringing your roots and emotional foundation directly into your personality. Your family background and emotional needs are visible in how you present yourself. You can't separate who you are from where you came from. Your identity is deeply rooted in your origins and you carry your heritage visibly.",
+        2 to "Your IC falls in the 2nd house area, connecting your emotional foundation to material security and self-worth. Your family background influences your relationship with money and values. You may have inherited practical skills or attitudes about resources from your family. Your emotional security is closely tied to financial stability.",
+        3 to "Your IC falls in the 3rd house area, connecting your roots to communication and learning. Your family background influences how you think and communicate. You may have learned important communication patterns from your family. Your emotional foundation is closely connected to siblings, neighbors, and your local environment.",
+        4 to "Your IC naturally aligns with the 4th house cusp, creating strong emphasis on home, family, and emotional security. Your roots are deeply important and your emotional foundation is central to your life path. You have strong ties to your origins and family matters are especially significant in your development.",
+        5 to "Your IC falls in the 5th house area, connecting your emotional foundation to creativity and self-expression. Your family background influences your creative life and romantic patterns. You may have inherited creative talents or learned to express emotions through art. Your emotional security is tied to creative self-expression and matters of the heart.",
+        6 to "Your IC falls in the 6th house area, connecting your roots to work, health, and daily service. Your family background influences your work ethic and health patterns. You may have learned the value of service and routine from your family. Your emotional foundation is closely connected to being useful and maintaining healthy habits.",
+        7 to "Your IC falls in the 7th house area, connecting your emotional foundation to relationships and partnerships. Your family background strongly influences your relationship patterns. You may seek partners who provide the emotional security you need or repeat family dynamics in relationships. Your roots emerge through how you partner with others.",
+        8 to "Your IC falls in the 8th house area, connecting your emotional foundation to transformation and shared resources. Your family background may involve themes of crisis, loss, or psychological depth. You may have inherited resources or psychological patterns from your family. Your emotional security is tied to transformation and deep connections.",
+        9 to "Your IC falls in the 9th house area, connecting your roots to beliefs, higher learning, and expansion. Your family background influences your philosophical outlook and may involve multicultural elements. You may have roots in multiple places or a family history of seeking knowledge. Your emotional foundation is connected to beliefs and meaning.",
+        10 to "Your IC falls in the 10th house area, creating tension between private roots and public life. Your family background is somehow connected to your career or public reputation. You may carry family legacy into your professional life. Your emotional foundation and career path are intimately connected.",
+        11 to "Your IC falls in the 11th house area, connecting your roots to friendships and collective ideals. Your family background influences your social connections and humanitarian values. You may have grown up in a community-focused environment. Your emotional foundation is tied to friendship and group belonging.",
+        12 to "Your IC falls in the 12th house area, suggesting hidden or spiritual roots. Your family background may involve secrets, institutions, or spiritual matters. You may have a karmic or mysterious connection to your origins. Your emotional foundation is connected to your spiritual life and the collective unconscious."
+    )
+
+    // MC (Midheaven) in Houses - Where your career and public image manifest
+    private val mcInHouse = mapOf(
+        1 to "Your MC falls in the 1st house area, bringing your career and public image directly into your personality. Your professional life and personal identity are inseparable. What you do professionally IS who you are. You're known for your strong presence and individual achievement.",
+        2 to "Your MC falls in the 2nd house area, connecting your career to material resources and values. Your reputation is built through financial work or demonstrating practical worth. You may be known for your ability to create wealth or work with valuable resources. Your career success is tied to building material security.",
+        3 to "Your MC falls in the 3rd house area, connecting your public image to communication and learning. Your career likely involves writing, teaching, or information exchange. You're known for your ideas, communication skills, or intellectual work. Your reputation is built through sharing knowledge.",
+        4 to "Your MC falls in the 4th house area, creating a unique connection between career and private life. Your professional path may involve home, family, or real estate matters. You may work from home or in domestic fields. Your public image is somehow connected to private or family matters.",
+        5 to "Your MC falls in the 5th house area, connecting your career to creativity and self-expression. Your professional path involves creative work, entertainment, or working with children. You're known for your creative contributions and self-expression. Your reputation is built through what you create.",
+        6 to "Your MC falls in the 6th house area, connecting your career to service, health, and daily work. Your professional path involves helping others, healthcare, or service work. You're known for your work ethic, attention to detail, and dedication to improvement. Your reputation is built through consistent service.",
+        7 to "Your MC falls in the 7th house area, connecting your career to partnerships and relationships. Your professional success comes through collaboration, counseling, or work with partners. You're known for your relationship skills and ability to work with others. Your reputation is built through partnership.",
+        8 to "Your MC falls in the 8th house area, connecting your career to transformation, psychology, and shared resources. Your professional path may involve finance, psychology, or facilitating transformation. You're known for your depth and ability to handle crisis. Your reputation is built through transformative work.",
+        9 to "Your MC falls in the 9th house area, connecting your career to higher learning, travel, and spreading wisdom. Your professional path involves education, publishing, law, or international affairs. You're known for your wisdom and broad perspective. Your reputation is built through teaching and expansion.",
+        10 to "Your MC naturally aligns with the 10th house cusp, creating powerful emphasis on career and public achievement. Your professional path is central to your life purpose. You're naturally ambitious and designed for public recognition. Your reputation and career achievement are primary life themes.",
+        11 to "Your MC falls in the 11th house area, connecting your career to groups, networks, and humanitarian causes. Your professional path involves working with organizations or for collective good. You're known for your progressive ideals and community work. Your reputation is built through group efforts.",
+        12 to "Your MC falls in the 12th house area, suggesting a behind-the-scenes or spiritual career path. Your professional work may involve institutions, healing, or spiritual service. You may be known for compassionate work or achieve recognition through private service. Your career has a transcendent quality."
+    )
+
+    // DC (Descendant) in Houses - Where partnership themes manifest
+    private val dcInHouse = mapOf(
+        1 to "Your DC falls in the 1st house area, bringing partnership themes directly into your personality and self-expression. You discover yourself through relationships. Partners have strong influence on your identity. You can't separate who you are from how you relate to others.",
+        2 to "Your DC falls in the 2nd house area, connecting relationships to material security and shared values. Partnership themes emerge through money, possessions, and what you value. You may attract partners who influence your finances or self-worth. Relationships affect your material security.",
+        3 to "Your DC falls in the 3rd house area, connecting relationships to communication and learning. Partnership themes emerge through conversation, ideas, and mental connection. You may meet partners in your local environment or through learning. Communication is central to your relationships.",
+        4 to "Your DC falls in the 4th house area, connecting relationships to home, family, and emotional security. Partnership themes emerge through domestic life and emotional bonds. You may seek partners who provide emotional security or become family. Home and partnership are deeply connected.",
+        5 to "Your DC falls in the 5th house area, connecting relationships to creativity, romance, and self-expression. Partnership themes are strongly romantic and creative. You seek partners for love, joy, and creative collaboration. Relationships bring out your creative and playful side.",
+        6 to "Your DC falls in the 6th house area, connecting relationships to daily life, work, and service. Partnership themes emerge through shared routines and practical support. You may meet partners at work or through service. Relationships function best when there's practical cooperation.",
+        7 to "Your DC naturally aligns with the 7th house cusp, creating powerful emphasis on partnership and relationships. One-on-one connections are central to your life path. You're designed to learn about yourself through committed partnerships. Marriage and business partnerships are major life themes.",
+        8 to "Your DC falls in the 8th house area, connecting relationships to transformation, intimacy, and shared resources. Partnership themes involve deep psychological bonding and shared finances. You seek intense, transformative relationships. Partnerships involve power-sharing and transformation.",
+        9 to "Your DC falls in the 9th house area, connecting relationships to beliefs, travel, and higher meaning. Partnership themes involve shared philosophy and expanding horizons together. You may meet partners through travel or education. Relationships broaden your worldview.",
+        10 to "Your DC falls in the 10th house area, connecting relationships to career and public life. Partnership themes emerge through professional collaboration or public partnerships. Your relationships may affect your career or reputation. Partners influence your public standing.",
+        11 to "Your DC falls in the 11th house area, connecting relationships to friendship and group ideals. Partnership themes involve shared ideals and working toward collective goals. You may meet partners through groups or want partners who are also friends. Relationships serve larger social purposes.",
+        12 to "Your DC falls in the 12th house area, connecting relationships to spirituality and hidden matters. Partnership themes involve spiritual connection or hidden aspects. You may be drawn to sensitive, spiritual partners. Relationships have a karmic or transcendent quality."
     )
 }

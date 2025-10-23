@@ -1,6 +1,8 @@
 package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,11 +23,12 @@ import com.julesmeister.orbitandchill.ui.components.qualities.*
  */
 @Composable
 fun QualitiesTable(chartData: NatalChartData) {
+    val recomposeStart = System.currentTimeMillis()
+    android.util.Log.d("PERF_COMPOSE", "🔄 QualitiesTable START - ${chartData.planets.size} planets")
+
     var selectedQuality by remember { mutableStateOf<Pair<PlanetPosition, DignityType?>?>(null) }
     var selectedHouse by remember { mutableStateOf<HousePosition?>(null) }
     var selectedAnglePoint by remember { mutableStateOf<PlanetPosition?>(null) }
-    var isLoading by remember { mutableStateOf(true) }
-
     // Tab state: 0 = Traditional View, 1 = Life Guidance View
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Traditional", "Life Guidance")
@@ -98,12 +101,9 @@ fun QualitiesTable(chartData: NatalChartData) {
     val allPlanets = planetsWithAscendant
     val allHouses = chartData.houses
 
-    // Simulate loading delay to allow UI to render smoothly
-    LaunchedEffect(chartData) {
-        isLoading = true
-        kotlinx.coroutines.delay(100) // Small delay to show loading indicator
-        isLoading = false
-    }
+    // Data is already loaded by ChartViewModel, no artificial delay needed
+    // Show loading only during actual data computation
+    val isLoading = false
 
     if (isLoading) {
         // Loading state with centered circular progress indicator
@@ -177,6 +177,7 @@ fun QualitiesTable(chartData: NatalChartData) {
             }
 
             // Content based on selected tab
+            android.util.Log.d("PERF_COMPOSE", "⏱️ QualitiesTable recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
             when (selectedTab) {
                 0 -> TraditionalQualitiesView(
                     allPlanets = allPlanets,
@@ -219,7 +220,7 @@ fun QualitiesTable(chartData: NatalChartData) {
 }
 
 /**
- * Traditional Qualities View - The original table view
+ * Traditional Qualities View - Uses parent LazyColumn for scrolling
  */
 @Composable
 private fun TraditionalQualitiesView(
@@ -230,20 +231,27 @@ private fun TraditionalQualitiesView(
     onHouseClick: (HousePosition) -> Unit,
     onAnglePointClick: (PlanetPosition) -> Unit
 ) {
+    // Calculate isTablet ONCE for all rows
+    val windowAdaptiveInfo = androidx.compose.material3.adaptive.currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == androidx.window.core.layout.WindowWidthSizeClass.EXPANDED
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        // Planetary Qualities Header
         Text(
             text = "Planetary Qualities",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 4.dp)
         )
 
-            if (allPlanets.isEmpty()) {
+        // Planetary Qualities List
+        if (allPlanets.isEmpty()) {
             Text(
                 text = "No planetary data found",
                 style = MaterialTheme.typography.bodyMedium,
@@ -255,40 +263,40 @@ private fun TraditionalQualitiesView(
                 QualityRow(
                     planet = planet,
                     houses = allHouses,
+                    isTablet = isTablet,  // Pass down calculated value
                     onClick = onPlanetClick
                 )
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
 
-        // Angular Points section
+        // Angular Points Section
         if (angularPoints.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Angular Points",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 12.dp)
+                modifier = Modifier.padding(bottom = 4.dp)
             )
+
             angularPoints.forEach { point ->
                 AnglePointRow(
                     point = point,
                     onClick = onAnglePointClick
                 )
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
 
-        // House Cusps section
+        // House Cusps Section
         if (allPlanets.isNotEmpty() && allHouses.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "House Cusps",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 12.dp)
+                modifier = Modifier.padding(bottom = 4.dp)
             )
         }
 
@@ -298,7 +306,6 @@ private fun TraditionalQualitiesView(
                     house = house,
                     onClick = onHouseClick
                 )
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }

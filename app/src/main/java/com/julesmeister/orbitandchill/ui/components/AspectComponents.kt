@@ -27,10 +27,9 @@ import androidx.window.core.layout.WindowWidthSizeClass
 fun AspectRow(
     aspect: ChartAspect,
     score: Int = 0,
+    isTablet: Boolean = false,  // Pass from parent to avoid 23 expensive API calls
     onClick: () -> Unit = {}
 ) {
-    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
-    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
     // Get color for aspect type
     val aspectColors = getAspectColors(aspect.aspect)

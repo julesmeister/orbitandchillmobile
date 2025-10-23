@@ -220,16 +220,8 @@ fun calculateVertex(
         // Normalize to 0-360
         vertexLongitude = ((vertexLongitude % 360) + 360) % 360
 
-        android.util.Log.d("Vertex Debug", """
-            Date: $date
-            Latitude: $latitude°
-            Longitude: $longitude°
-            MST: $mst hours
-            LST: $lst hours
-            RAMC: $ramc°
-            Obliquity: $obliquity°
-            Vertex: $vertexLongitude°
-        """.trimIndent())
+        // Debug logging removed for performance - was causing massive scroll lag
+        // Vertex calculation logs were printing on main thread multiple times per scroll
 
         val signIndex = floor(vertexLongitude / 30).toInt() % 12
         val sign = SIGNS[signIndex]

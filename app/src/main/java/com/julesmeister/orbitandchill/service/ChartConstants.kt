@@ -23,7 +23,7 @@ val PLANET_SYMBOLS = mapOf(
     "sun" to "☉", "moon" to "☽", "mercury" to "☿",
     "venus" to "♀", "mars" to "♂", "jupiter" to "♃",
     "saturn" to "♄", "uranus" to "♅", "neptune" to "♆",
-    "pluto" to "♇", "lilith" to "⚸", "chiron" to "⚷",
+    "pluto" to "♇", "lilith" to "⚸", // "chiron" to "⚷",  // Removed - see docs/CHIRON.md
     "northNode" to "☊", "southNode" to "☋", "partOfFortune" to "⊕",
     "vertex" to "Vx"
 )
@@ -33,7 +33,7 @@ val PLANET_COLORS = mapOf(
     "sun" to "#FF8C00", "moon" to "#C0C0C0", "mercury" to "#FFA500",
     "venus" to "#FF69B4", "mars" to "#FF4500", "jupiter" to "#9932CC",
     "saturn" to "#8B4513", "uranus" to "#4169E1", "neptune" to "#4682B4",  // Changed from cyan to steel blue
-    "pluto" to "#8B0000", "lilith" to "#800080", "chiron" to "#228B22",
+    "pluto" to "#8B0000", "lilith" to "#800080", // "chiron" to "#228B22",  // Removed - see docs/CHIRON.md
     "northNode" to "#4682B4", "southNode" to "#708090", "partOfFortune" to "#DAA520",
     "vertex" to "#DC143C"
 )

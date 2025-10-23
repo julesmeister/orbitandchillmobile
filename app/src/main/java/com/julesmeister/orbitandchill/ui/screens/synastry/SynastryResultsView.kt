@@ -94,17 +94,19 @@ fun SynastryResultsView(
         showRedFlags = true
     }
 
-    // Generate chart dynamically when aspects change
-    val chartSvg = remember(selectedAspects) {
-        generateSynastryChartSVG(
-            chart1 = chart1,
-            chart2 = chart2,
-            person1Name = person1.name,
-            person2Name = person2.name,
-            isDarkMode = false,
-            selectedAspects = selectedAspects
-        )
-    }
+    // Generate chart dynamically when aspects change - use derivedStateOf for expensive SVG generation
+    val chartSvg = remember {
+        derivedStateOf {
+            generateSynastryChartSVG(
+                chart1 = chart1,
+                chart2 = chart2,
+                person1Name = person1.name,
+                person2Name = person2.name,
+                isDarkMode = false,
+                selectedAspects = selectedAspects
+            )
+        }
+    }.value
 
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp)

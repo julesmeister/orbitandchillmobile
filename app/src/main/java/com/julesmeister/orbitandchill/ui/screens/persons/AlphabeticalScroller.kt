@@ -39,15 +39,26 @@ fun AlphabeticalFastScroller(
     onLetterSelected: (Char) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Get available letters from persons list
-    val availableLetters = remember(persons) {
-        persons
-            .map { it.name.first().uppercaseChar() }
-            .distinct()
-            .sorted()
-    }
+    // Get available letters from persons list - use derivedStateOf to prevent recalculation
+    val availableLetters = remember {
+        derivedStateOf {
+            persons
+                .map { it.name.first().uppercaseChar() }
+                .distinct()
+                .sorted()
+        }
+    }.value
 
-    val allLetters = ('A'..'Z').toList()
+    val allLetters = remember { ('A'..'Z').toList() }
+
+    // Pre-calculate all letter colors ONCE instead of in loop
+    val letterColors = remember {
+        allLetters.associateWith { letter ->
+            val letterIndex = letter.minus('A')
+            val hue = (letterIndex * 14f) % 360f
+            Color.hsv(hue, 0.5f, 0.9f)
+        }
+    }
 
     // Track drag state for showing magnifier and active letter
     var isDragging by remember { mutableStateOf(false) }
@@ -66,12 +77,8 @@ fun AlphabeticalFastScroller(
                 .align(Alignment.CenterEnd)
                 .offset(x = (-92).dp) // Position to the left of scroller (80dp bubble + 12dp gap)
         ) {
-            // Generate color based on letter - more vibrant pastel
-            val bubbleColor = remember(selectedLetter) {
-                val letterIndex = (selectedLetter?.minus('A') ?: 0)
-                val hue = (letterIndex * 14f) % 360f // Spread colors across spectrum
-                Color.hsv(hue, 0.5f, 0.9f) // More vibrant pastel: medium saturation, high brightness
-            }
+            // Use pre-calculated color from map
+            val bubbleColor = selectedLetter?.let { letterColors[it] } ?: Color.Gray
 
             val bubbleShape = RoundedCornerShape(
                 topStart = 36.dp,
@@ -181,12 +188,11 @@ fun AlphabeticalFastScroller(
                 val isAvailable = letter in availableLetters
                 val isSelected = letter == selectedLetter && isDragging
 
-                // Generate same vibrant pastel color as magnifier bubble
-                val letterColor = remember(letter) {
-                    val letterIndex = letter.minus('A')
-                    val hue = (letterIndex * 14f) % 360f // Same formula as magnifier
-                    Color.hsv(hue, 0.5f, 0.9f) // More vibrant pastel: medium saturation, high brightness
-                }
+                // Use pre-calculated color from map
+                val letterColor = letterColors[letter]!!
+
+                // Remember interaction source per letter to avoid recreation
+                val interactionSource = remember(letter) { MutableInteractionSource() }
 
                 Box(
                     modifier = Modifier
@@ -195,7 +201,7 @@ fun AlphabeticalFastScroller(
                         .clickable(
                             enabled = isAvailable,
                             onClick = { onLetterSelected(letter) },
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = interactionSource,
                             indication = androidx.compose.material3.ripple()
                         )
                         .background(

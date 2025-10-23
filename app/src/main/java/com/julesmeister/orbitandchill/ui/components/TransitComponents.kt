@@ -1,11 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,19 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
-import com.julesmeister.orbitandchill.ui.components.transit.TransitTimeSlider
-import com.julesmeister.orbitandchill.ui.components.transit.TransitPositionCard
-import com.julesmeister.orbitandchill.ui.components.transit.TransitAspectRow
-
-/**
- * View mode for transit aspects display
- */
-enum class TransitViewMode(val label: String) {
-    GROUPED("Grouped"),
-    LIST("List"),
-    THEMES("Themes"),
-    HEALTH("Health")
-}
+import com.julesmeister.orbitandchill.ui.components.transit.*
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -40,6 +24,9 @@ fun TransitsContent(
     showCelestialAspects: Boolean = false,
     onHealthForecastClick: () -> Unit = {}
 ) {
+    val recomposeStart = System.currentTimeMillis()
+    android.util.Log.d("PERF_COMPOSE", "🔄 TransitsContent START recomposing")
+
     val context = androidx.compose.ui.platform.LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("transit_prefs", android.content.Context.MODE_PRIVATE) }
 
@@ -65,11 +52,16 @@ fun TransitsContent(
     var selectedTone by remember { mutableStateOf("all") }
 
     // Calculate transits for selected date/time
-    val currentTransits = remember(selectedDateTime) { com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedDateTime) }
+    val transitCalcStart = System.currentTimeMillis()
+    val currentTransits = remember(selectedDateTime) {
+        val transits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedDateTime)
+        android.util.Log.d("PERF_COMPOSE", "⏱️ Transit calculation took ${System.currentTimeMillis() - transitCalcStart}ms")
+        transits
+    }
 
     // Filter natal planets based on celestial aspects setting
     val mainPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
-    val filteredNatalPlanets = remember(chartData, showCelestialAspects) {
+    val filteredNatalPlanets = remember(chartData.planets.size, showCelestialAspects) {
         if (showCelestialAspects) {
             chartData.planets  // Show all planets including celestial points
         } else {
@@ -78,7 +70,7 @@ fun TransitsContent(
     }
 
     // Convert transit data to PlanetPosition with houses (for theme analysis)
-    val transitPlanetsWithHouses = remember(currentTransits, chartData) {
+    val transitPlanetsWithHouses = remember(currentTransits.hashCode(), chartData.houses.size) {
         currentTransits.map { transit ->
             // Convert sign + degree to ecliptic longitude (0-360)
             val signIndex = com.julesmeister.orbitandchill.constants.SIGNS.indexOf(transit.sign.lowercase())
@@ -134,9 +126,21 @@ fun TransitsContent(
         })
     }
 
-    // Flattened list for list view - filter by planet and aspect type
+    // Flattened list for list view - filter by planet and aspect type, sorted by score (descending)
+    // Pre-calculate scores ONCE, then sort - avoid calculating score hundreds of times
     val flattenedAspects = remember(filteredGroupedAspects) {
         filteredGroupedAspects.flatMap { group -> group.aspects }
+            .map { aspect ->
+                // Calculate score once per aspect
+                val score = calculateTransitAspectScore(
+                    aspect.aspectType,
+                    aspect.orb,
+                    aspect.applying
+                )
+                Pair(aspect, kotlin.math.abs(score))
+            }
+            .sortedByDescending { it.second }  // Sort by pre-calculated score
+            .map { it.first }  // Extract just the aspects
     }
 
     Column(
@@ -154,62 +158,11 @@ fun TransitsContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Current Planetary Positions Section - persist collapse state
-        var showPositions by remember {
-            mutableStateOf(sharedPrefs.getBoolean("show_planetary_positions", true))
-        }
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-            color = androidx.compose.ui.graphics.Color(0xFFE3F2FD),  // Light blue - consistent on all devices
-            tonalElevation = 2.dp
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                        ) {
-                            showPositions = !showPositions
-                            sharedPrefs.edit().putBoolean("show_planetary_positions", showPositions).apply()
-                        },
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Current Planetary Positions",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = androidx.compose.ui.graphics.Color(0xFF1565C0)  // Dark blue for light background
-                    )
-                    Icon(
-                        imageVector = if (showPositions)
-                            androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp
-                        else
-                            androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
-                        contentDescription = if (showPositions) "Collapse" else "Expand",
-                        tint = androidx.compose.ui.graphics.Color(0xFF1565C0).copy(alpha = 0.6f),
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                if (showPositions) {
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    currentTransits.forEach { transit ->
-                        TransitPositionCard(transit = transit)
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                }
-            }
-        }
+        // Current Planetary Positions Section
+        TransitPositionsSection(
+            currentTransits = currentTransits,
+            sharedPrefs = sharedPrefs
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -283,70 +236,15 @@ fun TransitsContent(
 
         // Only show filters for GROUPED and LIST views, not THEMES or HEALTH
         if (viewMode != TransitViewMode.THEMES && viewMode != TransitViewMode.HEALTH) {
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Planet filter chips
-            Text(
-                text = "Filter by Planet",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            PlanetFilterButtons(
+            TransitFiltersSection(
                 selectedPlanets = selectedPlanets,
                 onPlanetsChanged = { selectedPlanets = it },
-                showGlyphs = true
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Aspect filter chips
-            Text(
-                text = "Filter by Aspect",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            AspectTypeFilterButtons(
                 selectedAspects = selectedAspects,
-                onAspectsChanged = { selectedAspects = it }
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Tone filter chips
-            Text(
-                text = "Filter by Tone",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            // Calculate tone counts
-            val toneCounts = remember(transitAspects) {
-                val harmonious = transitAspects.count { getAspectTone(it.aspectType) == "harmonious" }
-                val challenging = transitAspects.count { getAspectTone(it.aspectType) == "challenging" }
-                val neutral = transitAspects.count { getAspectTone(it.aspectType) == "neutral" }
-                val all = transitAspects.size
-
-                mapOf(
-                    "all" to all,
-                    "harmonious" to harmonious,
-                    "challenging" to challenging,
-                    "neutral" to neutral
-                )
-            }
-
-            ToneFilterButtons(
+                onAspectsChanged = { selectedAspects = it },
                 selectedTone = selectedTone,
                 onToneChanged = { selectedTone = it },
-                toneCounts = toneCounts
+                transitAspects = transitAspects
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
         } else {
             // Just a small spacer for THEMES mode
             Spacer(modifier = Modifier.height(8.dp))
@@ -371,55 +269,23 @@ fun TransitsContent(
                 modifier = Modifier.weight(1f)  // Take remaining height
             )
         } else {
-            // For GROUPED and LIST modes, continue using Column layout
+            // For GROUPED and LIST modes, use modular view components
             when (viewMode) {
                 TransitViewMode.GROUPED -> {
-                    if (filteredGroupedAspects.isEmpty()) {
-                        Text(
-                            text = if (selectedPlanets.isEmpty()) {
-                                "Select planets to see their transit aspects"
-                            } else if (selectedAspects.isEmpty()) {
-                                "Select aspects to see their transit aspects"
-                            } else {
-                                "No significant transit aspects for selected filters"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 16.dp)
-                        )
-                    } else {
-                        filteredGroupedAspects.forEach { groupedTransit ->
-                            GroupedTransitCard(
-                                groupedTransit = groupedTransit,
-                                onClick = { selectedGroupedTransit = groupedTransit }
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                        }
-                    }
+                    TransitGroupedView(
+                        filteredGroupedAspects = filteredGroupedAspects,
+                        selectedPlanets = selectedPlanets,
+                        selectedAspects = selectedAspects,
+                        onGroupedTransitClick = { selectedGroupedTransit = it }
+                    )
                 }
                 TransitViewMode.LIST -> {
-                    if (flattenedAspects.isEmpty()) {
-                        Text(
-                            text = if (selectedPlanets.isEmpty()) {
-                                "Select planets to see their transit aspects"
-                            } else if (selectedAspects.isEmpty()) {
-                                "Select aspects to see their transit aspects"
-                            } else {
-                                "No significant transit aspects for selected filters"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 16.dp)
-                        )
-                    } else {
-                        flattenedAspects.forEach { transitAspect ->
-                            TransitAspectRow(
-                                transitAspect = transitAspect,
-                                onClick = { selectedTransitAspect = transitAspect }
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                        }
-                    }
+                    TransitListView(
+                        flattenedAspects = flattenedAspects,
+                        selectedPlanets = selectedPlanets,
+                        selectedAspects = selectedAspects,
+                        onTransitAspectClick = { selectedTransitAspect = it }
+                    )
                 }
                 else -> { /* THEMES and HEALTH handled above */ }
             }

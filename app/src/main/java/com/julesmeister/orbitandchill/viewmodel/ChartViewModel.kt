@@ -34,6 +34,10 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     private val _chartUiState = MutableStateFlow<ChartUiState>(ChartUiState.Empty)
     val chartUiState: StateFlow<ChartUiState> = _chartUiState
 
+    // SVG cache that persists across navigation - keyed by cache key string
+    // Cleared when person changes via selectPerson()
+    private val svgCache = mutableMapOf<String, String>()
+
     private val gson = Gson()
     private val personDao = AppDatabase.getDatabase(application).personDao()
 
@@ -66,7 +70,6 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 null
             }
         } catch (e: Exception) {
-            println("Failed to load cached chart data: ${e.message}")
             null
         }
     }
@@ -87,9 +90,8 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             personDao.updatePerson(updatedPerson)
             // Update local state with cached person
             _selectedPerson.value = updatedPerson
-            println("Chart data cached successfully for ${person.name}")
         } catch (e: Exception) {
-            println("Failed to cache chart data: ${e.message}")
+            // Silently fail - caching is not critical
         }
     }
 
@@ -110,13 +112,16 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 }
             } catch (e: Exception) {
                 // If loading fails, just start with empty state
-                println("Failed to load last selected person: ${e.message}")
             }
         }
     }
 
     fun selectPerson(person: Person?) {
         _selectedPerson.value = person
+
+        // Clear SVG cache when person changes
+        svgCache.clear()
+        android.util.Log.d("PERF", "🗑️ SVG cache cleared for person change")
 
         // Save to SharedPreferences
         UserPreferences.saveLastSelectedPersonId(getApplication(), person?.id)
@@ -128,45 +133,49 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun calculateChart(person: Person) {
+    /**
+     * Refresh chart - recalculates planetary positions and clears cache
+     * Useful for forcing a fresh calculation without changing person details
+     */
+    fun refreshChart() {
+        val person = _selectedPerson.value
+        if (person != null) {
+            calculateChart(person, forceRecalculate = true)
+        }
+    }
+
+    private fun calculateChart(person: Person, forceRecalculate: Boolean = false) {
         viewModelScope.launch {
             try {
+                val startTime = System.currentTimeMillis()
                 _chartUiState.value = ChartUiState.Loading
+                android.util.Log.d("PERF", "⏱️ Chart calculation started for ${person.name}")
 
-                // Try to load from cache first
-                val cachedChartData = loadCachedChartData(person)
+                // Try to load from cache first (unless force recalculate)
+                val cacheStartTime = System.currentTimeMillis()
+                val cachedChartData = if (!forceRecalculate) {
+                    loadCachedChartData(person)
+                } else {
+                    null
+                }
+                android.util.Log.d("PERF", "⏱️ Cache load took ${System.currentTimeMillis() - cacheStartTime}ms - ${if (cachedChartData != null) "HIT" else "MISS"}")
 
                 val chartData = if (cachedChartData != null) {
-                    println("✅ Loaded chart data from cache for ${person.name}")
                     cachedChartData
                 } else {
-                    println("⚙️ Calculating new chart data for ${person.name}")
-
-                    // Debug person data
-                    println("=== PERSON DATA DEBUG ===")
-                    println("Person: ${person.name}")
-                    println("Birth DateTime: ${person.birthDateTime}")
-                    println("Birth Place: ${person.birthPlace}")
-                    println("Latitude: ${person.latitude}")
-                    println("Longitude: ${person.longitude}")
-                    println("System Timezone: ${ZoneId.systemDefault()}")
-                    println("========================")
-
+                    val calcStartTime = System.currentTimeMillis()
+                    android.util.Log.d("PERF", "⏱️ Starting planetary calculations...")
                     // Convert LocalDateTime to UTC for astronomy calculations
                     // The astronomy Time constructor expects UTC time, not local time
                     val zoneId = try {
                         ZoneId.of(person.timezone)
                     } catch (e: Exception) {
-                        println("Invalid timezone '${person.timezone}', using UTC")
                         ZoneId.of("UTC")
                     }
 
                     // Convert local birth time to UTC
                     val zonedDateTime = person.birthDateTime.atZone(zoneId)
                     val utcDateTime = zonedDateTime.withZoneSameInstant(ZoneId.of("UTC"))
-
-                    println("Local time: ${person.birthDateTime} (${person.timezone})")
-                    println("UTC time: $utcDateTime")
 
                     // Create astronomy Time with UTC values
                     val astroTime = io.github.cosinekitty.astronomy.Time(
@@ -178,25 +187,29 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                         utcDateTime.second.toDouble()
                     )
 
-                    println("Astronomy Time - TT: ${astroTime.tt}, UT: ${astroTime.ut}")
-
                     // Calculate natal chart using astronomy Time directly
                     val newChartData = calculatePlanetaryPositions(
                         astroTime = astroTime,
                         latitude = person.latitude,
                         longitude = person.longitude
                     )
+                    android.util.Log.d("PERF", "⏱️ Planetary calculations took ${System.currentTimeMillis() - calcStartTime}ms")
 
                     // Save to cache for next time
+                    val cacheWriteStart = System.currentTimeMillis()
                     saveCachedChartData(person, newChartData)
+                    android.util.Log.d("PERF", "⏱️ Cache write took ${System.currentTimeMillis() - cacheWriteStart}ms")
 
                     newChartData
                 }
 
                 // Generate SVG (always regenerate SVG as it's fast)
+                val svgStartTime = System.currentTimeMillis()
                 val chartSvg = generateNatalChartSVG(chartData, width = 800, height = 800)
+                android.util.Log.d("PERF", "⏱️ SVG generation took ${System.currentTimeMillis() - svgStartTime}ms")
 
                 _chartUiState.value = ChartUiState.Success(chartData, chartSvg)
+                android.util.Log.d("PERF", "⏱️ TOTAL chart calculation took ${System.currentTimeMillis() - startTime}ms")
             } catch (e: Exception) {
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
             }
@@ -221,10 +234,26 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 personDao.updatePerson(updatedPerson)
                 _selectedPerson.value = updatedPerson
-                println("Transit preferences saved: $transitDateTime, $timeSpan")
             } catch (e: Exception) {
-                println("Failed to save transit preferences: ${e.message}")
+                // Silently fail - transit preferences are not critical
             }
         }
+    }
+
+    /**
+     * Get cached SVG or null if not cached
+     */
+    fun getCachedSvg(cacheKey: String): String? {
+        val cached = svgCache[cacheKey]
+        android.util.Log.d("PERF", "📦 SVG cache ${if (cached != null) "HIT" else "MISS"} for key: ${cacheKey.take(50)}...")
+        return cached
+    }
+
+    /**
+     * Cache an SVG for future use
+     */
+    fun cacheSvg(cacheKey: String, svg: String) {
+        svgCache[cacheKey] = svg
+        android.util.Log.d("PERF", "💾 SVG cached (${svgCache.size} total) for key: ${cacheKey.take(50)}...")
     }
 }

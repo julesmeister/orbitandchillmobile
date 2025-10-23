@@ -105,13 +105,13 @@ object CompatibilityService {
                 "Your Venuses sextile - easy flow of romantic energy",
                 "The sextile between Venus in ${venus1Sign} and ${venus2Sign} brings complementary romantic styles that enhance each other. While different, your approaches to love and pleasure support rather than clash. You each bring something the other appreciates, creating variety without conflict. This aspect encourages growth in how you both experience and express love, keeping the romance fresh and interesting."
             ))
-            "Opposition" -> Pair(70, Pair(
-                "Your Venuses oppose - magnetic attraction with some tension",
-                "Venus in ${venus1Sign} opposing ${venus2Sign} creates intense magnetic attraction mixed with noticeable differences in love styles. You're fascinated by each other's contrasting approaches to romance and pleasure. While this can create initial sparks, you may occasionally feel like you speak different love languages. The key is appreciating rather than trying to change these differences - they can make your relationship more dynamic and teach you new ways to love."
+            "Opposition" -> Pair(45, Pair(
+                "Your Venuses oppose - magnetic attraction but fundamentally different love styles",
+                "Venus in ${venus1Sign} opposing ${venus2Sign} creates intense magnetic attraction but deeply contrasting approaches to romance and pleasure. You're fascinated by each other but often speak completely different love languages. What makes one feel loved might leave the other cold. Initial chemistry is strong but long-term compatibility requires MAJOR work - constantly translating between different romantic needs, values about money/pleasure, and what constitutes affection. Many find this exhausting over time."
             ))
-            "Square" -> Pair(60, Pair(
-                "Your Venuses square - passionate but challenging romantic dynamic",
-                "With Venus in ${venus1Sign} square ${venus2Sign}, there's undeniable attraction but also friction in how you express love. What one finds romantic, the other might find confusing or miss entirely. You might have different spending styles, social preferences, or ideas about romance. This isn't a dealbreaker - many passionate relationships have this aspect - but it requires conscious effort to appreciate each other's unique way of loving and willingness to sometimes show love in your partner's preferred style, not just your own."
+            "Square" -> Pair(35, Pair(
+                "Your Venuses square - seriously challenging romantic compatibility",
+                "With Venus in ${venus1Sign} square ${venus2Sign}, your approaches to love actively clash. What one finds romantic, the other might find irritating or meaningless. Different spending habits cause conflict, social preferences clash, and you rarely agree on how to show affection. One's love language is the other's annoyance. This creates ongoing frustration where both feel unloved despite trying. While some overcome this with therapy and constant communication, most find it creates chronic relationship dissatisfaction."
             ))
             else -> {
                 val elementScore = calculateElementCompatibility(venus1.sign, venus2.sign)
@@ -156,13 +156,13 @@ object CompatibilityService {
                 "Your Moons sextile - supportive emotional connection",
                 "The sextile between Moon in ${moon1Sign} and ${moon2Sign} brings complementary emotional styles. While you process feelings differently, these differences support rather than conflict. You help each other grow emotionally - one might teach emotional expression while the other models emotional stability. This creates a relationship where both partners feel understood even when approaching emotions from different angles."
             ))
-            "Opposition" -> Pair(65, Pair(
-                "Your Moons oppose - complementary but different emotional needs",
-                "Moon in ${moon1Sign} opposing ${moon2Sign} creates attraction through difference but also emotional misunderstandings. What makes one feel secure might make the other anxious. You're drawn to each other's contrasting emotional approaches but may struggle to truly understand each other's needs. Success requires recognizing that your partner's emotional reality is different, not wrong, and making conscious effort to meet each other halfway."
+            "Opposition" -> Pair(40, Pair(
+                "Your Moons oppose - emotionally incompatible needs and reactions",
+                "Moon in ${moon1Sign} opposing ${moon2Sign} creates fundamental emotional incompatibility. What makes one feel secure triggers anxiety in the other. Your emotional needs are diametrically opposed - when one needs closeness, the other needs space; when one needs to talk, the other needs silence. You constantly misread each other's moods and inadvertently hurt each other trying to help. Living together often feels like emotional whiplash. This is one of the hardest aspects for long-term emotional intimacy."
             ))
-            "Square" -> Pair(55, Pair(
-                "Your Moons square - emotional friction requiring compromise",
-                "With Moon in ${moon1Sign} square ${moon2Sign}, your emotional needs and instinctive reactions can clash. What comforts one might irritate the other. You may inadvertently trigger each other's emotional wounds or react in ways that leave your partner feeling unsupported. This requires conscious emotional work - learning each other's triggers, communicating needs clearly instead of expecting mind-reading, and actively choosing responses that support your partner even when they don't come naturally."
+            "Square" -> Pair(30, Pair(
+                "Your Moons square - severe emotional friction and misunderstanding",
+                "With Moon in ${moon1Sign} square ${moon2Sign}, your emotional needs actively clash and create chronic relationship pain. What comforts one deeply upsets the other. You trigger each other's worst emotional wounds without trying. One's coping mechanism is the other's trauma trigger. Both feel emotionally unsafe, unsupported, and misunderstood. Even with therapy, this aspect requires enormous emotional work and many couples eventually feel emotionally exhausted. You're fighting against instinctive incompatibility."
             ))
             else -> {
                 val elementScore = calculateElementCompatibility(moon1.sign, moon2.sign)
@@ -215,13 +215,13 @@ object CompatibilityService {
                 "Build a strong partnership through mutual growth",
                 "Your partnership styles are different but harmoniously so. You challenge each other to grow in commitment - one might teach better communication while the other models healthy boundaries. These differences spark growth rather than resentment. You help each other become better partners over time, creating a relationship that deepens and matures beautifully rather than stagnating."
             ))
-            "Opposition" -> Pair(70, Pair(
-                "Opposite but potentially balanced partnership needs",
-                "You have contrasting visions of what partnership should be. One might prioritize independence and personal space while the other seeks deep merging and togetherness. One may want traditional roles while the other prefers egalitarian partnership. This creates friction but also potential balance - IF you respect these differences as equally valid rather than trying to 'fix' your partner. Success requires compromise, clear boundaries, and appreciation for what your partner's opposite approach brings to the relationship."
+            "Opposition" -> Pair(42, Pair(
+                "Fundamentally opposite partnership visions causing chronic conflict",
+                "You have deeply incompatible visions of what partnership should be. One needs independence and space; the other needs constant closeness. One wants traditional roles; the other needs equality. One is ready for deep commitment; the other feels suffocated. These aren't small differences - they're core incompatibilities that create constant friction over money, time, boundaries, and relationship structure. Most find the ongoing compromise exhausting and feel they can never truly be themselves in the partnership."
             ))
-            "Square" -> Pair(60, Pair(
-                "Partnership requires conscious work and compromise",
-                "Your commitment styles clash fundamentally. What one sees as devotion, the other might experience as suffocation or neglect. Different timelines for commitment (one ready to marry, the other wanting space), different financial values (saver vs spender), or opposing views on relationship priorities create ongoing friction. This isn't insurmountable - many strong marriages have this aspect - but it demands emotional maturity, excellent communication, couples counseling if needed, and genuine willingness to meet in the middle rather than expecting your partner to fully adopt your approach."
+            "Square" -> Pair(32, Pair(
+                "Severely clashing commitment styles - partnership extremely difficult",
+                "Your commitment styles fundamentally clash at every turn. What one views as love feels like betrayal to the other. Different life timelines, opposing financial values, incompatible views on children/family, clashing needs for freedom vs togetherness create relentless conflict. You're essentially building two different relationships in your heads. Even with counseling, many couples with this aspect eventually divorce because the constant compromise feels like sacrificing who they are. This requires extraordinary emotional work most people can't sustain long-term."
             ))
             else -> {
                 val elementScore = calculateElementCompatibility(venus1.sign, venus2.sign)
@@ -299,13 +299,13 @@ object CompatibilityService {
                 "Your Ascendants sextile - easy communication and harmony",
                 "${asc1Sign} rising and ${asc2Sign} rising create easy, flowing interaction. You communicate well, understand each other's perspective naturally, and bring out positive traits in each other. There's mutual respect for how each person approaches life. This aspect makes being together feel natural and enjoyable - no awkwardness, just smooth connection."
             ))
-            "Square" -> Pair(65, Pair(
-                "Your Ascendants square - dynamic tension in how you present yourselves",
-                "With ${asc1Sign} rising square ${asc2Sign} rising, you approach life quite differently. Your social styles, first impressions, and ways of navigating the world can clash. What feels natural to one might seem strange or wrong to the other. This creates friction but also growth - you challenge each other to see things from a new angle. Success requires accepting that your partner's approach is different, not inferior."
+            "Square" -> Pair(38, Pair(
+                "Your Ascendants square - clashing personalities and social styles",
+                "With ${asc1Sign} rising square ${asc2Sign} rising, you approach life in fundamentally incompatible ways. Your social styles actively clash - what feels authentic to one seems fake or wrong to the other. First impressions, life approach, personal style, and how you navigate the world are at odds. You often embarrass or annoy each other socially. This creates constant friction in how you present as a couple and makes it hard to feel truly comfortable together in public or private."
             ))
-            else -> Pair(70, Pair(
-                "Good basic compatibility in personality expression",
-                "Your ${asc1Sign} rising and their ${asc2Sign} rising create decent compatibility. While not a major aspect, there's enough common ground for mutual understanding. You may need to make some adjustments to fully appreciate each other's style, but the differences aren't insurmountable. Building rapport requires genuine interest in understanding your partner's perspective."
+            else -> Pair(55, Pair(
+                "Neutral compatibility in personality expression",
+                "Your ${asc1Sign} rising and their ${asc2Sign} rising create moderate compatibility. There's no major clash but also no special chemistry in how you present yourselves. You'll need to work to understand each other's perspective and social style. Building rapport requires genuine effort and interest in appreciating your partner's different approach to life."
             ))
         }
     }
@@ -333,17 +333,17 @@ object CompatibilityService {
                 "5th houses sextile - easy flow of creative and romantic energy",
                 "The sextile between 5th houses in ${house1Sign} and ${house2Sign} brings complementary approaches to fun and romance. You introduce each other to new enjoyments - one might love active adventures while the other enjoys creative pursuits, and you both appreciate trying each other's favorite activities. This variety keeps the relationship fresh and exciting without causing conflict over how to spend time together."
             ))
-            "Opposition" -> Pair(70, Pair(
-                "5th houses oppose - different but complementary approaches to fun",
-                "With 5th houses in opposite signs (${house1Sign} and ${house2Sign}), you seek fun and pleasure in contrasting ways. What one finds exciting might seem boring or overwhelming to the other. Dating can require compromise - one wants adventure, the other prefers cozy evenings. The key is appreciating these differences and taking turns, allowing both partners to share their joys rather than insisting on one approach."
+            "Opposition" -> Pair(43, Pair(
+                "5th houses oppose - incompatible ideas about fun and pleasure",
+                "With 5th houses in opposite signs (${house1Sign} and ${house2Sign}), you seek fun and pleasure in fundamentally incompatible ways. What excites one bores or exhausts the other. One's ideal date is the other's nightmare. You rarely enjoy the same activities, making dating feel like constant compromise where neither is truly happy. Over time, couples often stop doing fun things together and pursue separate social lives, creating emotional distance."
             ))
-            "Square" -> Pair(60, Pair(
-                "5th houses square - different ideas about pleasure and creativity",
-                "5th houses in square aspect (${house1Sign} and ${house2Sign}) can create friction around fun, romance, and creativity. Your ideas about what constitutes a good time can clash significantly. One's perfect date might be the other's nightmare. This requires clear communication about needs, willingness to compromise, and finding activities that genuinely excite both people rather than one always sacrificing their preferences."
+            "Square" -> Pair(35, Pair(
+                "5th houses square - severely clashing approaches to pleasure and romance",
+                "5th houses in square aspect (${house1Sign} and ${house2Sign}) create serious friction around fun, romance, and how you enjoy life. Your ideas about pleasure actively clash - one's joy is the other's torture. Dating feels like work rather than fun. Creative expression, romantic gestures, and even parenting styles (5th house rules children) create ongoing conflict. Many couples with this aspect eventually feel they can't truly relax and have fun together."
             ))
-            else -> Pair(75, Pair(
-                "Good potential for fun and creative connection",
-                "Your 5th houses in ${house1Sign} and ${house2Sign} show decent compatibility for fun and romance. While you might not always want identical activities, you can find common ground. Success comes from curiosity about what brings your partner joy and willingness to sometimes choose their preferred activities. The differences can actually keep things interesting if approached with openness."
+            else -> Pair(58, Pair(
+                "Moderate potential for fun together - requires effort",
+                "Your 5th houses in ${house1Sign} and ${house2Sign} show moderate compatibility for fun and romance. You'll need to actively work to find common ground in activities, dating, and creative pursuits. Success requires genuine curiosity about what brings your partner joy and regular willingness to try their preferred activities, not just your own. Without this effort, you may drift into separate recreational lives."
             ))
         }
     }
@@ -352,11 +352,11 @@ object CompatibilityService {
         val diff = abs((lon1 - lon2 + 180) % 360 - 180)
 
         return when {
-            diff <= 8 -> "Conjunction"
-            abs(diff - 60) <= 6 -> "Sextile"
-            abs(diff - 90) <= 7 -> "Square"
-            abs(diff - 120) <= 8 -> "Trine"
-            abs(diff - 180) <= 8 -> "Opposition"
+            diff <= 6 -> "Conjunction"  // Tightened from 8°
+            abs(diff - 60) <= 4 -> "Sextile"  // Tightened from 6°
+            abs(diff - 90) <= 5 -> "Square"  // Tightened from 7°
+            abs(diff - 120) <= 6 -> "Trine"  // Tightened from 8°
+            abs(diff - 180) <= 6 -> "Opposition"  // Tightened from 8°
             else -> null
         }
     }
@@ -366,12 +366,13 @@ object CompatibilityService {
         val element2 = getElement(sign2)
 
         return when {
-            element1 == element2 -> 85 // Same element
-            (element1 == "Fire" && element2 == "Air") || (element1 == "Air" && element2 == "Fire") -> 80
-            (element1 == "Earth" && element2 == "Water") || (element1 == "Water" && element2 == "Earth") -> 80
-            (element1 == "Fire" && element2 == "Earth") || (element1 == "Earth" && element2 == "Fire") -> 60
-            (element1 == "Air" && element2 == "Water") || (element1 == "Water" && element2 == "Air") -> 60
-            else -> 70
+            element1 == element2 -> 70 // Same element - good but not amazing
+            (element1 == "Fire" && element2 == "Air") || (element1 == "Air" && element2 == "Fire") -> 65 // Compatible elements
+            (element1 == "Earth" && element2 == "Water") || (element1 == "Water" && element2 == "Earth") -> 65 // Compatible elements
+            (element1 == "Fire" && element2 == "Water") || (element1 == "Water" && element2 == "Fire") -> 38 // Incompatible - steam/evaporation
+            (element1 == "Earth" && element2 == "Air") || (element1 == "Air" && element2 == "Earth") -> 42 // Incompatible - air vs grounded
+            (element1 == "Fire" && element2 == "Earth") || (element1 == "Earth" && element2 == "Fire") -> 45 // Challenging - reckless vs cautious
+            else -> 50
         }
     }
 

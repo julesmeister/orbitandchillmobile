@@ -1,11 +1,14 @@
 package com.julesmeister.orbitandchill.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
@@ -19,6 +22,9 @@ fun ChartScreen(
     onNavigateToPersons: () -> Unit,
     preselectedPersonId: String? = null
 ) {
+    val screenStart = System.currentTimeMillis()
+    android.util.Log.d("PERF_COMPOSE", "🔄 ChartScreen START composing")
+
     val context = LocalContext.current
 
     // Get PersonsViewModel to access list of persons
@@ -40,9 +46,17 @@ fun ChartScreen(
         }
     )
 
+    val personsCollectStart = System.currentTimeMillis()
     val persons by personsViewModel.persons.collectAsState()
+    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen persons collect took ${System.currentTimeMillis() - personsCollectStart}ms")
+
+    val selectedPersonCollectStart = System.currentTimeMillis()
     val selectedPerson by chartViewModel.selectedPerson.collectAsState()
+    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen selectedPerson collect took ${System.currentTimeMillis() - selectedPersonCollectStart}ms")
+
+    val chartStateCollectStart = System.currentTimeMillis()
     val chartUiState by chartViewModel.chartUiState.collectAsState()
+    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen chartUiState collect took ${System.currentTimeMillis() - chartStateCollectStart}ms")
 
     var expanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
@@ -57,6 +71,8 @@ fun ChartScreen(
         }
     }
 
+    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen composition took ${System.currentTimeMillis() - screenStart}ms - State: ${chartUiState::class.simpleName}")
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -68,23 +84,42 @@ fun ChartScreen(
                     ) {
                         Text("Natal Chart")
 
-                        // Person selector dropdown
-                        PersonSelector(
-                            persons = persons,
-                            selectedPerson = selectedPerson,
-                            expanded = expanded,
-                            onExpandChange = { expanded = it },
-                            onPersonSelected = { person ->
-                                chartViewModel.selectPerson(person)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Refresh button - only show when chart is loaded
+                            if (chartUiState is ChartUiState.Success) {
+                                IconButton(
+                                    onClick = { chartViewModel.refreshChart() }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = "Refresh chart",
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
                             }
-                        )
+
+                            // Person selector dropdown
+                            PersonSelector(
+                                persons = persons,
+                                selectedPerson = selectedPerson,
+                                expanded = expanded,
+                                onExpandChange = { expanded = it },
+                                onPersonSelected = { person ->
+                                    chartViewModel.selectPerson(person)
+                                }
+                            )
+                        }
                     }
                 }
             )
         }
     ) { paddingValues ->
-        when (chartUiState) {
+        when (val state = chartUiState) {
             is ChartUiState.Empty -> {
+                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Empty state")
                 if (persons.isEmpty()) {
                     EmptyChartState(
                         onNavigateToPersons = onNavigateToPersons,
@@ -95,21 +130,23 @@ fun ChartScreen(
                 }
             }
             is ChartUiState.Loading -> {
+                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Loading state")
                 LoadingState(modifier = Modifier.padding(paddingValues))
             }
             is ChartUiState.Success -> {
-                val successState = chartUiState as ChartUiState.Success
+                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Success state")
                 ChartContentView(
                     person = selectedPerson!!,
-                    chartSvg = successState.chartSvg,
+                    chartSvg = state.chartSvg,
                     paddingValues = paddingValues,
-                    chartData = successState.chartData,
+                    chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true }
                 )
             }
             is ChartUiState.Error -> {
+                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Error state: ${state.message}")
                 ErrorState(
-                    message = (chartUiState as ChartUiState.Error).message,
+                    message = state.message,
                     modifier = Modifier.padding(paddingValues)
                 )
             }

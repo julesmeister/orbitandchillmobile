@@ -36,6 +36,13 @@ android {
     }
     kotlinOptions {
         jvmTarget = "11"
+        // Enable Compose compiler metrics for performance debugging
+        freeCompilerArgs += listOf(
+            "-P",
+            "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${project.buildDir}/compose_metrics",
+            "-P",
+            "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=${project.buildDir}/compose_metrics"
+        )
     }
     buildFeatures {
         compose = true

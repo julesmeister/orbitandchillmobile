@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
+import com.julesmeister.orbitandchill.ui.components.chart.AspectShapeIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 

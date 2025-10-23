@@ -21,133 +21,133 @@ object JupiterTransits {
             transitPlanet = "Jupiter",
             natalPlanet = "Sun",
             aspectType = "Conjunction",
-            timing = "Duration: 1-2 weeks exact, influence lasts months. Occurs once every 12 years.",
-            overview = "This is one of the most beneficial transits you can experience. Jupiter expands everything it touches, and your Sun represents your core identity, vitality, and life purpose. This conjunction marks a significant growth period.",
-            whatsHappening = "Your confidence, optimism, and sense of possibility are all amplified. Opportunities seem to appear from nowhere. You feel more generous, enthusiastic, and willing to take risks. This is a time when life says 'yes' more often than 'no.'",
+            timing = "Lasts 1-2 weeks, but you'll feel it for months. Happens once every 12 years!",
+            overview = "Lucky you! This is like having the universe say 'YES' to everything you do. Think of it as your personal lucky streak - the kind of timing when doors open easily and life just... flows.",
+            whatsHappening = "You feel unstoppable right now. More confident. More optimistic. Like you can do anything. Opportunities pop up out of nowhere. People notice you. Good things just seem to happen. It's like the universe turned up the volume on all the good stuff.",
             commonExperiences = listOf(
-                "Major new beginnings aligned with your authentic path",
-                "Recognition, advancement, or promotion in career",
-                "Expansion of worldview through travel or education",
-                "Meeting influential people who support your growth",
-                "Taking on leadership roles or increased responsibility",
-                "Success in endeavors you initiate now"
+                "Big new starts that feel totally right",
+                "Getting recognized at work (raises, promotions, kudos)",
+                "Travel plans coming together perfectly",
+                "Meeting people who really help you level up",
+                "Taking on bigger roles and crushing it",
+                "Things you start now actually succeed"
             ),
             opportunities = listOf(
-                "Start important projects aligned with life purpose",
-                "Take calculated risks that stretch your capacity",
-                "Say yes to opportunities slightly beyond current ability",
-                "Be generous and share your good fortune",
-                "Expand consciousness through learning or travel",
-                "Initiate leadership or teaching roles"
+                "Start that passion project you've been thinking about",
+                "Take smart risks - stretch yourself a little",
+                "Say yes even if you feel slightly underqualified",
+                "Share your good luck with others",
+                "Learn something new or go somewhere you've never been",
+                "Step into leadership roles"
             ),
             challenges = listOf(
-                "Overconfidence or taking on too much",
-                "Excessive optimism without practical planning",
-                "Weight gain from overindulgence",
-                "Promising more than you can deliver",
-                "Arrogance or inflation of ego"
+                "Feeling so confident you bite off more than you can chew",
+                "Thinking nothing can go wrong (it still can)",
+                "Overdoing it with food, spending, or partying",
+                "Promising things you can't actually deliver",
+                "Getting a big head about your success"
             ),
-            howToNavigate = "This is your time to go for what you truly want. Take calculated risks. Say yes to opportunities even if they feel slightly beyond your current capacity - Jupiter will help you grow into them. Start important projects, especially those aligned with your life purpose. Be generous but not foolish. This transit comes once every 12 years - make it count.",
-            longTermImpact = "Decisions and beginnings made now can set the tone for the next 12-year Jupiter cycle. Plant seeds that align with who you truly are and want to become."
+            howToNavigate = "This is YOUR time - go for it. Take chances. Start things. Say yes to stuff that scares you a little. Jupiter's got your back. Just don't go totally wild. Be smart about it. This only happens once every 12 years so make it count.",
+            longTermImpact = "What you start now can shape the next 12 years of your life. Choose things that match who you really are, not just what looks good."
         ),
 
         "square" to TransitInterpretation(
             transitPlanet = "Jupiter",
             natalPlanet = "Sun",
             aspectType = "Square",
-            timing = "Duration: 1-2 weeks exact",
-            overview = "The square brings Jupiter's expansive energy in friction with your core identity. Growth is available, but it requires effort, adjustment, and often comes through obstacles that push you beyond your comfort zone.",
-            whatsHappening = "You feel restless and want more - more freedom, more opportunity, more meaning. But you're meeting resistance, either externally or from your own uncertainty about which direction to expand. There's a gap between where you are and where you want to be.",
+            timing = "Lasts about 1-2 weeks",
+            overview = "You want MORE right now - more freedom, more adventure, more meaning. But it's not coming easy. There's friction. Think of it like growing pains - you're expanding, but it's awkward.",
+            whatsHappening = "You feel restless. Stuck. Like your life is too small for you. You want to break free and do something big. But when you try, you hit walls. Or you're not sure which direction to go. It's frustrating.",
             commonExperiences = listOf(
-                "Overextension - taking on more than you can handle",
-                "Conflicts between growth and current commitments",
-                "Opportunities that look good but require sacrifice",
-                "Tendency toward excess or 'grass is greener' thinking",
-                "Questioning your current path without clear alternatives"
+                "Taking on way too much and getting overwhelmed",
+                "Good opportunities that require giving something up",
+                "Wanting to quit things that aren't actually bad",
+                "Grass-is-greener syndrome - everything else looks better",
+                "Questioning your whole life without clear answers"
             ),
             opportunities = listOf(
-                "Pushing past self-imposed limitations",
-                "Learning through challenges that expand capacity",
-                "Adjusting course toward more authentic expression",
-                "Developing better judgment through experience",
-                "Finding creative solutions to growth obstacles"
+                "Breaking through limits you put on yourself",
+                "Learning what you're actually capable of",
+                "Figuring out what needs to change (vs. what's just restlessness)",
+                "Getting better at knowing what's real vs. what's fantasy",
+                "Finding creative ways around obstacles"
             ),
             challenges = listOf(
-                "Impulsive decisions based on restlessness",
-                "Abandoning what works in pursuit of novelty",
-                "Overcommitting without realistic assessment",
-                "Conflicts between expansion and stability",
-                "Poor judgment from excessive optimism"
+                "Making impulsive choices because you're bored",
+                "Throwing away good stuff chasing shiny new things",
+                "Saying yes to everything, then drowning",
+                "Fighting between staying safe and taking risks",
+                "Being too optimistic about sketchy opportunities"
             ),
-            howToNavigate = "The key is moderation - something Jupiter doesn't naturally do. Yes, expand, but do so realistically. If something looks too good to be true, examine it carefully. Growth is possible but requires releasing something that's become too small for you. Trust the restlessness as a signal to evolve, but don't throw out what's working in pursuit of the new.",
-            longTermImpact = "Sometimes obstacles to easy expansion are protecting you from overextension. True growth might be internal - expanding consciousness, confidence, or philosophical understanding - rather than external acquisition."
+            howToNavigate = "Slow down. Jupiter makes everything feel urgent, but it's not. You DO need to grow, but not recklessly. If something looks too good to be true, check it out carefully. Maybe you need to let go of something that's become too small. Just make sure it's the right thing.",
+            longTermImpact = "Sometimes roadblocks are actually saving you from disasters. Real growth might be on the inside - getting more confident, wiser, broader-minded - not just getting more stuff or doing more things."
         ),
 
         "trine" to TransitInterpretation(
             transitPlanet = "Jupiter",
             natalPlanet = "Sun",
             aspectType = "Trine",
-            timing = "Duration: 1-2 weeks exact",
-            overview = "The trine is Jupiter's most harmonious expression. Growth, opportunity, and good fortune flow naturally without the friction of squares or the intensity of conjunctions. This is a time when things just seem to work out.",
-            whatsHappening = "Life feels easier. Doors open. People are supportive. Your natural optimism is rewarded. This isn't luck - it's the universe reflecting your authentic expression back to you in positive ways. Your confidence is well-founded.",
+            timing = "Lasts 1-2 weeks",
+            overview = "This is Jupiter's sweet spot. Things just... work. Doors open. People say yes. Life feels easy. It's like being on a winning streak without even trying.",
+            whatsHappening = "Everything flows. You ask for something and get it. You try something and it works. People like you. Opportunities show up. You feel good about life. Not in a fake way - things really are going well.",
             commonExperiences = listOf(
-                "Opportunities that align with your authentic path",
-                "Recognition and appreciation from others",
-                "Ease in accomplishing goals",
-                "Meeting supportive, beneficial people",
-                "Increased optimism and faith in life",
-                "Natural flow in creative and personal expression"
+                "Right opportunities at the right time",
+                "People appreciating you and showing it",
+                "Goals happening easier than expected",
+                "Meeting helpful people randomly",
+                "Feeling genuinely optimistic (not forcing it)",
+                "Creativity and work flowing naturally"
             ),
             opportunities = listOf(
-                "Initiate projects that flow with ease",
-                "Make requests and reach out to people",
-                "Plant seeds for future growth",
-                "Express generosity and share good fortune",
-                "Build foundations for harder times ahead",
-                "Act on opportunities even though they come easily"
+                "Start projects that'll be easy to maintain",
+                "Ask for things - people are likely to say yes",
+                "Plant seeds for later (momentum continues)",
+                "Share your good fortune - pay it forward",
+                "Build stuff now while it's easy",
+                "Don't ignore opportunities just because they came easily"
             ),
             challenges = listOf(
-                "Taking the ease for granted",
-                "Not acting on opportunities because they come too easily",
-                "Complacency - why push when everything flows?",
-                "Missing opportunities due to comfort"
+                "Taking it for granted",
+                "Not using the opportunities because they feel too easy",
+                "Getting lazy - why push when everything flows?",
+                "Missing chances because you're too comfortable"
             ),
-            howToNavigate = "Don't waste this gift by being passive. Yes, things flow easily, but you still need to show up and act. Initiate projects, make requests, reach out to people, take opportunities. The ease means less resistance, not zero effort. Plant seeds now that can grow over the coming months. Express generosity - share your good fortune.",
-            longTermImpact = "Jupiter trines come 3-4 times in a 12-year cycle. They're bonuses, not guarantees. Use them wisely to advance your authentic path. The ease you feel now can build foundations for harder times ahead."
+            howToNavigate = "Don't waste this by being lazy. Yes, things are easy right now, but you still have to show up. Start stuff. Ask for things. Reach out to people. Say yes to opportunities. Easy doesn't mean zero effort - it means less resistance. Use it.",
+            longTermImpact = "These easy periods come a few times every 12 years. They're bonuses - use them to build foundations that'll help when things get hard again."
         ),
 
         "opposition" to TransitInterpretation(
             transitPlanet = "Jupiter",
             natalPlanet = "Sun",
             aspectType = "Opposition",
-            timing = "Duration: 1-2 weeks exact",
-            overview = "The opposition brings Jupiter's expansion through other people and external circumstances. What you seek internally manifests externally, often through relationships, partnerships, or situations that show you yourself from a different angle.",
-            whatsHappening = "Growth comes through encounters with others. You might meet people who embody qualities you're developing, or situations that require you to expand beyond your usual self-focus. This transit asks you to balance your needs with others' and grow through relationship.",
+            timing = "Lasts 1-2 weeks",
+            overview = "Growth is coming through OTHER PEOPLE right now. Partners, friends, even random encounters are bringing opportunities. It's like the universe is using them to show you what's possible.",
+            whatsHappening = "You're meeting people who change your perspective. Or situations are forcing you to think about someone else, not just yourself. Growth isn't solo right now - it's through relationship, collaboration, compromise.",
             commonExperiences = listOf(
-                "Significant meetings with people who expand your worldview",
-                "Partnership opportunities (business or personal)",
-                "Seeing yourself reflected in others",
-                "Balancing self-interest with relationship needs",
-                "Learning through different perspectives",
-                "Growth requiring compromise or adjustment"
+                "Meeting people who totally expand your world",
+                "Partnership offers (business or romantic)",
+                "Seeing parts of yourself in other people",
+                "Having to balance what YOU want with what THEY want",
+                "Learning from totally different perspectives",
+                "Growing by making compromises or adjustments"
             ),
             opportunities = listOf(
-                "Beneficial partnerships or collaborations",
-                "Learning from people very different from you",
-                "Expanding through relationship rather than solo effort",
-                "Finding teachers, mentors, or guides",
-                "Travel or education through others",
-                "Balancing giving and receiving"
+                "Partnerships that actually benefit both people",
+                "Learning from people nothing like you",
+                "Growing through teamwork instead of going solo",
+                "Finding mentors or teachers",
+                "Travel or education through connections",
+                "Getting better at give-and-take"
             ),
             challenges = listOf(
-                "Giving too much in hopes of receiving",
-                "Expecting others to provide growth you must create",
-                "Conflicts between independence and relationship",
-                "Overcommitting in partnerships",
-                "Projecting your growth needs onto others"
+                "Giving too much hoping they'll give back",
+                "Expecting them to make you grow (you gotta do it)",
+                "Fighting between independence and partnership",
+                "Promising too much in relationships",
+                "Putting your growth on other people"
             ),
-            howToNavigate = "Say yes to significant meetings and partnership opportunities, but maintain your center. Growth through relationship doesn't mean losing yourself in others. Look for win-win situations where both parties expand. Be generous but boundaried. Others can catalyze growth, but you must do the actual growing.",
-            longTermImpact = "What you encounter in others during this transit often reflects qualities you're developing. If you meet generous, optimistic, wise people, you're awakening those qualities in yourself."
+            howToNavigate = "Say yes to good partnerships and collaborations, but don't lose yourself. Growing WITH someone doesn't mean giving up who you are. Look for win-wins where both people benefit. Be generous but have boundaries. Others can spark growth, but you do the work.",
+            longTermImpact = "The people you meet now often reflect qualities YOU'RE developing. If you meet generous, wise, optimistic people, you're probably waking up those qualities in yourself."
         )
     )
 
@@ -156,36 +156,36 @@ object JupiterTransits {
             transitPlanet = "Jupiter",
             natalPlanet = "Moon",
             aspectType = "Conjunction",
-            timing = "Duration: 1-2 weeks exact",
-            overview = "Jupiter expands your emotional nature, needs for security, and connection to home and family. This is generally a wonderfully nurturing transit that brings emotional abundance and the feeling that life is supporting you.",
-            whatsHappening = "Your emotions become more expansive, generous, and optimistic. You feel more emotionally secure and able to nurture both yourself and others. Home and family matters benefit. Your intuition may be heightened, and you trust your feelings more.",
+            timing = "Lasts 1-2 weeks",
+            overview = "Your feelings get an upgrade. You feel more emotionally secure, generous, and optimistic. Home and family stuff benefits big time. It's like emotional abundance - there's more than enough to go around.",
+            whatsHappening = "You feel GOOD. Emotionally full in the best way. More patient. More generous. More trusting that life will work out. Home feels cozy. Family feels supportive. Your gut instincts are probably spot-on right now.",
             commonExperiences = listOf(
-                "Emotional generosity and abundance",
-                "Improved family relationships",
-                "Feeling emotionally secure and supported",
-                "Ability to nurture others without depleting yourself",
-                "Enhanced intuition and emotional wisdom",
-                "Home improvements or beneficial moves",
+                "Feeling generous and abundant emotionally",
+                "Family relationships getting better",
+                "Feeling secure and supported",
+                "Being able to care for others without burning out",
+                "Intuition on point",
+                "Home improvements going well",
                 "Feeling optimistic about the future",
-                "Comfort and pleasure in domestic life"
+                "Actually enjoying home and family time"
             ),
             opportunities = listOf(
-                "Heal family wounds through expanded perspective",
-                "Create a more abundant home environment",
-                "Connect with your heritage or roots",
-                "Develop emotional wisdom and maturity",
-                "Expand your capacity to care for others",
-                "Start a family or improve family relationships"
+                "Heal old family drama with fresh perspective",
+                "Make your home more comfortable and abundant",
+                "Connect with your roots or heritage",
+                "Get emotionally wiser and more mature",
+                "Level up your ability to care for people",
+                "Start a family or improve family bonds"
             ),
             challenges = listOf(
-                "Emotional excess or overindulgence in comfort",
-                "Using food or security-seeking as emotional compensation",
-                "Over-giving in nurturing roles",
-                "Idealizing family or past",
-                "Emotional spending or domestic extravagance"
+                "Overdoing comfort food or cozy vibes",
+                "Using shopping or eating to feel even better",
+                "Giving too much in caretaking roles",
+                "Putting family on a pedestal (they're still human)",
+                "Spending too much on home stuff"
             ),
-            howToNavigate = "Invest in your emotional foundation. Improve your home. Heal family relationships. Be generous with care and nurturing, to yourself and others. Trust your emotional instincts - they're likely sound now. Create abundance in your personal, private life. Build the emotional security you need for future growth.",
-            longTermImpact = "Emotional foundations built now support you for years. This is an excellent time to start a family, buy a home, or heal emotional wounds that have limited your capacity for security and nurturing."
+            howToNavigate = "Invest in your home and emotional life. Fix up your space. Heal family stuff. Be generous with care - to yourself AND others. Trust your gut right now - it's probably right. Build the emotional foundation you need for bigger things later.",
+            longTermImpact = "The emotional security you build now will support you for years. Great time to start a family, buy a home, or heal emotional wounds that've been holding you back from feeling truly safe."
         )
     )
 }

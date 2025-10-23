@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.getAspectColors
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
-import com.julesmeister.orbitandchill.ui.components.AspectShapeIcon
+import com.julesmeister.orbitandchill.ui.components.chart.AspectShapeIcon
 import com.julesmeister.orbitandchill.ui.components.AspectGlyphDisplay
 import com.julesmeister.orbitandchill.ui.components.CenteredAspectShapeIcon
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -28,10 +28,16 @@ import androidx.window.core.layout.WindowWidthSizeClass
 @Composable
 fun TransitAspectRow(
     transitAspect: com.julesmeister.orbitandchill.data.TransitAspect,
+    isTablet: Boolean = false,  // Passed from parent to avoid recalculation
     onClick: () -> Unit = {}
 ) {
-    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
-    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
+    // Calculate transit aspect score
+    val score = com.julesmeister.orbitandchill.ui.components.calculateTransitAspectScore(
+        transitAspect.aspectType,
+        transitAspect.orb,
+        transitAspect.applying
+    )
 
     // Get colors for aspect type
     val aspectColors = getAspectColors(transitAspect.aspectType)
@@ -48,10 +54,10 @@ fun TransitAspectRow(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            // Left section: Transit planet → Natal planet (70% width)
+            // Left section: Transit planet → Natal planet (60% width to make room for score)
             Surface(
                 modifier = Modifier
-                    .weight(0.7f)
+                    .weight(0.6f)
                     .fillMaxHeight(),
                 shape = RoundedCornerShape(
                     topStart = 16.dp,
@@ -118,7 +124,7 @@ fun TransitAspectRow(
             // Middle section: Aspect type (color coded with pastel colors)
             Surface(
                 modifier = Modifier
-                    .weight(0.4f)
+                    .weight(0.3f)
                     .fillMaxHeight(),
                 shape = RoundedCornerShape(
                     topStart = 4.dp,    // Slightly sharp on connecting sides
@@ -141,16 +147,16 @@ fun TransitAspectRow(
                 }
             }
 
-            // Right section: Orb and status
+            // Third section: Orb and status
             Surface(
                 modifier = Modifier
-                    .weight(0.3f)
+                    .weight(0.25f)
                     .fillMaxHeight(),
                 shape = RoundedCornerShape(
-                    topStart = 4.dp,      // Slightly sharp on connecting side
-                    bottomStart = 4.dp,   // Slightly sharp on connecting side
-                    topEnd = 16.dp,
-                    bottomEnd = 16.dp
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp
                 ),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 1.dp
@@ -172,6 +178,41 @@ fun TransitAspectRow(
                         text = if (transitAspect.applying) "Applying" else "Separating",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Fourth section: Score
+            Surface(
+                modifier = Modifier
+                    .weight(0.15f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 16.dp,
+                    bottomEnd = 16.dp
+                ),
+                color = when {
+                    score > 0 -> androidx.compose.ui.graphics.Color(0xFF15803D).copy(alpha = 0.15f)  // Green
+                    score < 0 -> androidx.compose.ui.graphics.Color(0xFF991B1B).copy(alpha = 0.15f)  // Red
+                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                tonalElevation = 1.dp
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (score > 0) "+$score" else score.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = when {
+                            score > 0 -> androidx.compose.ui.graphics.Color(0xFF15803D)  // Green
+                            score < 0 -> androidx.compose.ui.graphics.Color(0xFF991B1B)  // Red
+                            else -> MaterialTheme.colorScheme.onSurface
+                        }
                     )
                 }
             }

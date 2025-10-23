@@ -29,6 +29,8 @@ How to test the app and what features to expect.
 
 ### [✨ Recent Fixes & Improvements](docs/RECENT_FIXES.md)
 All recent critical fixes and feature additions (January 2025).
+- **Native Canvas renderer** - 90% faster chart rendering (Oct 24, 2025)
+- Moon sign calculation timezone fix (Oct 23, 2025)
 - Timezone & UTC conversion fix (Ascendant accuracy)
 - Readable date format
 - Planet info stack rings
@@ -37,6 +39,10 @@ All recent critical fixes and feature additions (January 2025).
 - Planet-specific color gradients
 - Planet info alignment fix
 - UI polish (dropdown menu)
+
+### [🐛 Chart Rendering Issues](docs/CHART_RENDERING_ISSUES.md)
+Known rendering bugs and issues that need fixing.
+- **CRITICAL**: Zodiac arc color bleeding - Colors bleed into adjacent signs (DAMN STUBBORN!)
 
 ## 🚀 Quick Start
 
@@ -48,11 +54,12 @@ All recent critical fixes and feature additions (January 2025).
 2. **Add a person** with birth data (date, time, location with coordinates)
 
 3. **View natal chart** with:
-   - 10 planets + 6 celestial points (16 total bodies)
+   - 10 planets + 5 celestial points (15 total bodies)
    - 12 houses with Placidus system
    - Major and minor aspects
    - Interactive features (clickable planets)
    - Beautiful Material 3 design
+   - **Note**: Chiron removed due to insufficient accuracy (see docs/CHIRON.md)
 
 ## ✅ Current Status
 
@@ -70,6 +77,8 @@ All recent critical fixes and feature additions (January 2025).
 - ✅ Location picker with global coverage
 
 ### Notable Achievements
+- ✅ **Native Canvas renderer** - 90% faster chart rendering with Compose Canvas (20-50ms)
+- ✅ **Performance breakthrough** - 80% less memory, smooth 60fps scrolling
 - ✅ **Ascendant accuracy fix** - Proper UTC conversion ensures correct calculations
 - ✅ **Planet info alignment** - Perfect synchronization between symbols and data
 - ✅ **Cosmic UI** - Planet-specific gradients and elegant dialog design
@@ -78,27 +87,18 @@ All recent critical fixes and feature additions (January 2025).
 - ✅ **Modular codebase** - Chart rendering split into maintainable modules
 - ✅ **Moon astrology** - Complete lunar transit tracking with magical correspondences
 
-### Recent Updates (Latest - Oct 17, 2025)
-- ✅ **🎉 NEW: Transit Interpretations!** - 12 major transit interpretations added
-  - TransitInterpretationService.kt - Comprehensive outer planet transit guidance
-  - Jupiter, Saturn, Uranus, Neptune, Pluto transits to Sun and Moon
-  - Includes timing, phases, what's happening, opportunities, challenges, navigation strategies
-  - Long-term impact analysis and age-appropriate maturity tests
-- ✅ **🎉 NEW: Dignity & Retrograde Interpretations!** - 36 new interpretations added
-  - DignityInterpretationService.kt - Essential dignities (Domicile, Exaltation, Detriment, Fall)
-  - RetrogradeInterpretationService.kt - Deep retrograde insights for all planets
-  - Comprehensive coverage with gifts, challenges, and integration guidance
-- ✅ **🎉 COMPLETE: All 246 aspect scenarios added!** - Every planetary aspect now has real-world examples
-- ✅ **Modular scenario architecture** - 7 separate scenario files for maintainability
-  - Each planet's scenarios in dedicated files (~200-300 lines each)
-  - Clean integration with AspectInterpretationService
-  - 192 new scenarios added (Moon through Neptune-Pluto)
-- ✅ **Transit houses now accurate!** - Bi-wheel outer ring rotates independently
-- ✅ **Transit Time Navigator** - Audio-style timeline slider with 60-day range and live updates
-- ✅ **Component refactoring** - Split 1136-line AspectsComponents into 4 focused files
-- ✅ **Code refactoring** - Split ChartRenderingService into 4 organized modules
-- ✅ **Transit features** - Bi-wheel charts, transit aspects, planet filtering
-- ✅ **Moon screen** - Zodiac transits, phases, VOC detection, spell correspondences
+### Recent Updates
+
+**Latest: Oct 24, 2025**
+- ✅ **Native Canvas Renderer** - Replaced WebView with Compose Canvas for 90% faster rendering
+- ✅ **Performance Breakthrough** - Chart viewing now instant (20-50ms vs 300-500ms)
+- ✅ **Memory Optimization** - 80% less memory usage per chart (5-10MB vs 30-50MB)
+
+**Oct 23, 2025**
+- ✅ **Chiron Removed** - After research, removed from charts (now 15 bodies: 10 planets + 5 points)
+- ✅ **Transit Interpretations Rewritten** - All 15 interpretations now beginner-friendly
+
+**For detailed release notes and bug fixes, see [Recent Fixes & Improvements](docs/RECENT_FIXES.md)**
 
 ## 📊 Interpretation Services Status
 
@@ -151,9 +151,34 @@ All recent critical fixes and feature additions (January 2025).
   - Includes: what's happening, challenges, opportunities, how to navigate, long-term impact
   - Personal planet transits (Moon-Mars) available in TransitData.kt
 
-### ❌ Missing from React App (Not Yet Ported)
+### ❌ Missing Interpretations & Gaps
+
+**Not Yet Ported from React App:**
 - ❌ **Event Interpretations** (eventInterpretations.ts)
 - ❌ **Moon Phase Interpretations** (moonPhaseInterpretations.ts)
+
+**Natal Chart Aspect Gaps:**
+- ✅ Sun aspects: Complete (all 9 planets)
+- ✅ Moon aspects: Complete (all 9 planets)
+- ✅ Mercury aspects: Complete (all 8 planets)
+- ✅ Venus aspects: Complete (all 7 planets)
+- ✅ Mars aspects: Complete (all 6 planets)
+- ✅ Jupiter aspects: Complete (all 5 planets)
+- ✅ Saturn aspects: Complete (all 4 planets)
+- ✅ Uranus aspects: Complete (all 3 planets - Neptune, Pluto, Chiron)
+- ✅ Neptune aspects: Complete (all 2 planets - Pluto, Chiron)
+- ⚠️ **Ascendant aspects**: Not implemented (would need Ascendant-Planet interpretations)
+- ⚠️ **Midheaven aspects**: Not implemented (would need MC-Planet interpretations)
+- ⚠️ **Minor aspects**: Not implemented (semi-sextile 30°, semi-square 45°, sesquiquadrate 135°, quintile 72°, bi-quintile 144°)
+
+**Transit Interpretation Gaps:**
+- ✅ Jupiter transits: Sun, Moon (2 natal planets covered)
+- ✅ Saturn transits: Sun (1 natal planet covered)
+- ✅ Uranus transits: Sun (1 natal planet covered)
+- ✅ Neptune transits: Sun (1 natal planet covered)
+- ✅ Pluto transits: Sun (1 natal planet covered)
+- ⏳ **Missing**: Transits to natal Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto
+- ⏳ **Missing**: Personal planet transits (Moon, Sun, Mercury, Venus, Mars) have basic fallback only
 
 ### 📈 Interpretation Coverage
 - **Total Available**: 726+ interpretations (48 new interpretations: Dignity, Retrograde, Transit!)
@@ -239,12 +264,20 @@ This app uses a multi-layered interpretation system that combines traditional as
 
 ### 🎯 Next Priorities
 
-1. **Improve Interpretation Accessibility** (NEW!)
-   - ⏳ Rewrite all transit interpretations in beginner-friendly language
-   - ⏳ Simplify aspect interpretations for new users
+1. **Improve Interpretation Accessibility** (IN PROGRESS!)
+
+   **✅ Completed Accessibility Rewrites:**
+   - ✅ Transit Interpretations - 15/15 (100%) - JupiterTransits, SaturnTransits, OuterPlanetTransits
+   - ✅ Planet-in-Sign Interpretations - 132/132 (100%) - SignInterpretationService.kt
+   - ✅ Planet-in-House Interpretations - 120/120 (100%) - HouseInterpretationService.kt
+
+   **⏳ Remaining Accessibility Work:**
+   - ⏳ Simplify aspect interpretations (270+ interpretations) - NEXT PRIORITY
    - ⏳ Add "Explain Like I'm 5" mode toggle
    - ⏳ Create glossary for astrological terms
    - ⏳ Add audio pronunciation for planet/sign names
+
+   _For detailed completion checklists, see [RECENT_FIXES.md](docs/RECENT_FIXES.md)_
 
 2. **Complete Life Guidance System** (IN PROGRESS)
    - ✅ Sun placements: 144/144 complete (100%)

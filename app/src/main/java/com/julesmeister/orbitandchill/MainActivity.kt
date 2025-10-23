@@ -62,6 +62,17 @@ fun OrbitAndChillApp() {
     LoginDialog(
         onAuthenticated = { isAuthenticated = true },
         content = {
+            // Stable callbacks to prevent recreation on every recomposition
+            val onNavigateToPersons = androidx.compose.runtime.remember {
+                { currentDestination = AppDestinations.PERSONS }
+            }
+            val onPersonClick = androidx.compose.runtime.remember {
+                { person: com.julesmeister.orbitandchill.data.Person ->
+                    selectedPersonId = person.id
+                    currentDestination = AppDestinations.CHART
+                }
+            }
+
             NavigationSuiteScaffold(
                 layoutType = NavigationSuiteType.NavigationBar,
                 navigationSuiteItems = {
@@ -75,25 +86,48 @@ fun OrbitAndChillApp() {
                             },
                             label = { Text(it.label) },
                             selected = it == currentDestination,
-                            onClick = { currentDestination = it }
+                            onClick = {
+                                val clickTime = System.currentTimeMillis()
+                                android.util.Log.d("PERF_NAV", "🔘 Navigation clicked: ${it.label} at $clickTime")
+                                currentDestination = it
+                            }
                         )
                     }
                 }
             ) {
-                when (currentDestination) {
-                    AppDestinations.CHART -> ChartScreen(
-                        onNavigateToPersons = { currentDestination = AppDestinations.PERSONS },
-                        preselectedPersonId = selectedPersonId
-                    )
-                    AppDestinations.PERSONS -> PersonsScreen(
-                        onPersonClick = { person ->
-                            selectedPersonId = person.id
-                            currentDestination = AppDestinations.CHART
+                android.util.Log.d("PERF_NAV", "📱 NavigationSuiteScaffold content composing for: ${currentDestination.label}")
+                // CRITICAL FIX: Use keys to prevent unnecessary recomposition
+                // Each screen is now stable and won't recompose when other screens update
+                androidx.compose.runtime.key(currentDestination) {
+                    val screenStartTime = System.currentTimeMillis()
+                    android.util.Log.d("PERF_NAV", "🚀 Screen switching to: ${currentDestination.label}")
+                    when (currentDestination) {
+                        AppDestinations.CHART -> {
+                            android.util.Log.d("PERF_NAV", "📊 Creating ChartScreen")
+                            ChartScreen(
+                                onNavigateToPersons = onNavigateToPersons,
+                                preselectedPersonId = selectedPersonId
+                            )
                         }
-                    )
-                    AppDestinations.MOON -> MoonScreen()
-                    AppDestinations.SYNASTRY -> SynastryScreen()
-                    AppDestinations.TIME -> ElectionalScreen()
+                        AppDestinations.PERSONS -> {
+                            android.util.Log.d("PERF_NAV", "👥 Creating PersonsScreen")
+                            PersonsScreen(
+                                onPersonClick = onPersonClick
+                            )
+                        }
+                        AppDestinations.MOON -> {
+                            android.util.Log.d("PERF_NAV", "🌙 Creating MoonScreen")
+                            MoonScreen()
+                        }
+                        AppDestinations.SYNASTRY -> {
+                            android.util.Log.d("PERF_NAV", "💕 Creating SynastryScreen")
+                            SynastryScreen()
+                        }
+                        AppDestinations.TIME -> {
+                            android.util.Log.d("PERF_NAV", "⏰ Creating ElectionalScreen")
+                            ElectionalScreen()
+                        }
+                    }
                 }
             }
         }

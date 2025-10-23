@@ -1,6 +1,9 @@
 package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.*
@@ -17,6 +20,9 @@ import com.julesmeister.orbitandchill.data.NatalChartData
  */
 @Composable
 fun AspectsTable(chartData: NatalChartData) {
+    val recomposeStart = System.currentTimeMillis()
+    android.util.Log.d("PERF_COMPOSE", "🔄 AspectsTable START - ${chartData.aspects.size} aspects")
+
     var selectedAspect by remember { mutableStateOf<ChartAspect?>(null) }
 
     // Detect tablet mode for adaptive layout
@@ -72,17 +78,23 @@ fun AspectsTable(chartData: NatalChartData) {
     }
 
     // Score all filtered aspects and sort by score
+    val scoringStart = System.currentTimeMillis()
     val scoredAspects = remember(filteredAspects) {
-        filteredAspects.map { aspect ->
+        val scored = filteredAspects.map { aspect ->
             com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(aspect)
         }.sortedByDescending { kotlin.math.abs(it.score) }
+        android.util.Log.d("PERF_COMPOSE", "⏱️ Aspect scoring took ${System.currentTimeMillis() - scoringStart}ms for ${filteredAspects.size} aspects")
+        scored
     }
 
+    val layoutStart = System.currentTimeMillis()
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
         // Chart Strengths Summary
+        val strengthsStart = System.currentTimeMillis()
         ChartStrengthsComponent(chartData = chartData)
+        android.util.Log.d("PERF_COMPOSE", "⏱️ ChartStrengthsComponent took ${System.currentTimeMillis() - strengthsStart}ms")
 
         Column(
             modifier = Modifier
@@ -98,6 +110,7 @@ fun AspectsTable(chartData: NatalChartData) {
             )
 
         // Filters layout - horizontal on tablet, vertical on phone
+        val filtersStart = System.currentTimeMillis()
         if (isTablet) {
             // Tablet: Row layout with three filter columns
             Row(
@@ -196,9 +209,11 @@ fun AspectsTable(chartData: NatalChartData) {
                 toneCounts = toneCounts
             )
         }
+        android.util.Log.d("PERF_COMPOSE", "⏱️ Filter buttons took ${System.currentTimeMillis() - filtersStart}ms")
         Spacer(modifier = Modifier.height(16.dp))
 
         // Display scored aspects ordered by importance
+        val aspectsRenderStart = System.currentTimeMillis()
         if (scoredAspects.isEmpty()) {
             Text(
                 text = "No planetary aspects found",
@@ -208,43 +223,55 @@ fun AspectsTable(chartData: NatalChartData) {
             )
         } else {
             if (isTablet) {
-                // Tablet: Two-column grid layout
-                val chunkedAspects = scoredAspects.chunked(2)
-                chunkedAspects.forEach { rowAspects ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        rowAspects.forEach { scoredAspect ->
-                            Box(modifier = Modifier.weight(1f)) {
-                                AspectRow(
-                                    aspect = scoredAspect.aspect,
-                                    score = scoredAspect.score,
-                                    onClick = { selectedAspect = scoredAspect.aspect }
-                                )
+                // Tablet: Two-column grid layout - uses parent scroll
+                val chunkedAspects = remember(scoredAspects) { scoredAspects.chunked(2) }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    chunkedAspects.forEach { rowAspects ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowAspects.forEach { scoredAspect ->
+                                Box(modifier = Modifier.weight(1f)) {
+                                    AspectRow(
+                                        aspect = scoredAspect.aspect,
+                                        score = scoredAspect.score,
+                                        isTablet = isTablet,  // Pass down calculated value
+                                        onClick = { selectedAspect = scoredAspect.aspect }
+                                    )
+                                }
+                            }
+                            // Add empty box to fill space if odd number
+                            if (rowAspects.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
                             }
                         }
-                        // Add empty box to fill space if odd number
-                        if (rowAspects.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
                 }
             } else {
-                // Phone: Single column layout (original)
-                scoredAspects.forEach { scoredAspect ->
-                    AspectRow(
-                        aspect = scoredAspect.aspect,
-                        score = scoredAspect.score,
-                        onClick = { selectedAspect = scoredAspect.aspect }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
+                // Phone: Single column layout - uses parent scroll
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    scoredAspects.forEach { scoredAspect ->
+                        AspectRow(
+                            aspect = scoredAspect.aspect,
+                            score = scoredAspect.score,
+                            isTablet = isTablet,  // Pass down calculated value
+                            onClick = { selectedAspect = scoredAspect.aspect }
+                        )
+                    }
                 }
             }
         }
+        android.util.Log.d("PERF_COMPOSE", "⏱️ Aspect rows rendering took ${System.currentTimeMillis() - aspectsRenderStart}ms for ${scoredAspects.size} aspects")
         }
     }
+    android.util.Log.d("PERF_COMPOSE", "⏱️ AspectsTable recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
 
     // Show dialog when an aspect is selected
     selectedAspect?.let { aspect ->

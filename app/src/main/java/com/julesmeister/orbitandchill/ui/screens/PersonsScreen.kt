@@ -1,5 +1,8 @@
 package com.julesmeister.orbitandchill.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,18 +14,24 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -33,6 +42,7 @@ import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.dialogs.AddPersonDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.AlphabetHeader
 import com.julesmeister.orbitandchill.ui.screens.persons.AlphabeticalFastScroller
+import com.julesmeister.orbitandchill.ui.screens.persons.DeletePersonDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.EmptyPersonsState
 import com.julesmeister.orbitandchill.ui.screens.persons.SwipeablePersonItem
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
@@ -43,6 +53,9 @@ import kotlinx.coroutines.launch
 fun PersonsScreen(
     onPersonClick: (Person) -> Unit = {}
 ) {
+    val recomposeStart = System.currentTimeMillis()
+    android.util.Log.d("PERF_COMPOSE", "🔄 PersonsScreen START recomposing")
+
     val context = LocalContext.current
     val viewModel: PersonsViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -52,15 +65,114 @@ fun PersonsScreen(
             }
         }
     )
+    val personsCollectStart = System.currentTimeMillis()
     val persons by viewModel.persons.collectAsState()
+    android.util.Log.d("PERF_COMPOSE", "⏱️ Persons collectAsState took ${System.currentTimeMillis() - personsCollectStart}ms - ${persons.size} persons")
     var showAddDialog by remember { mutableStateOf(false) }
     var personToEdit by remember { mutableStateOf<Person?>(null) }
     var personToDelete by remember { mutableStateOf<Person?>(null) }
+    var showMenu by remember { mutableStateOf(false) }
+
+    // Snackbar state for success feedback
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+
+    // File picker launcher for import
+    val importFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.importPersonsFromUri(context, it)
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Persons") }
+                title = { Text("Persons") },
+                actions = {
+                    Box {
+                        IconButton(onClick = { showMenu = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                        }
+                        DropdownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false },
+                            offset = DpOffset(x = 0.dp, y = 4.dp),
+                            modifier = Modifier
+                                .widthIn(min = 200.dp)
+                                .background(
+                                    color = Color(0xFF1C1B1F), // Deep, rich dark background
+                                    shape = RoundedCornerShape(20.dp)
+                                ),
+                            shape = RoundedCornerShape(20.dp)
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = "Export Persons",
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color(0xFFE6E1E5)
+                                    )
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    viewModel.exportPersons(context)
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Upload,
+                                        contentDescription = null,
+                                        tint = Color(0xFF938F99),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                },
+                                colors = MenuDefaults.itemColors(
+                                    textColor = Color(0xFFE6E1E5)
+                                ),
+                                modifier = Modifier
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .clip(RoundedCornerShape(14.dp)),
+                                contentPadding = PaddingValues(
+                                    horizontal = 16.dp,
+                                    vertical = 14.dp
+                                )
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = "Import Persons",
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color(0xFFE6E1E5)
+                                    )
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    importFileLauncher.launch("application/json")
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Download,
+                                        contentDescription = null,
+                                        tint = Color(0xFF938F99),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                },
+                                colors = MenuDefaults.itemColors(
+                                    textColor = Color(0xFFE6E1E5)
+                                ),
+                                modifier = Modifier
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .clip(RoundedCornerShape(14.dp)),
+                                contentPadding = PaddingValues(
+                                    horizontal = 16.dp,
+                                    vertical = 14.dp
+                                )
+                            )
+                        }
+                    }
+                }
             )
         },
         floatingActionButton = {
@@ -78,10 +190,25 @@ fun PersonsScreen(
             )
         } else {
             // Sort persons alphabetically and group by first letter
-            val sortedPersons = remember(persons) { persons.sortedBy { it.name.lowercase() } }
-            val groupedPersons = remember(sortedPersons) {
-                sortedPersons.groupBy { it.name.first().uppercaseChar() }
-            }
+            // Use derivedStateOf for expensive sorting operation
+            val sortStart = System.currentTimeMillis()
+            val sortedPersons = remember {
+                derivedStateOf {
+                    val sorted = persons.sortedBy { it.name.lowercase() }
+                    android.util.Log.d("PERF_COMPOSE", "⏱️ Person sorting took ${System.currentTimeMillis() - sortStart}ms")
+                    sorted
+                }
+            }.value
+
+            val groupStart = System.currentTimeMillis()
+            val groupedPersons = remember {
+                derivedStateOf {
+                    val grouped = sortedPersons.groupBy { it.name.first().uppercaseChar() }
+                    android.util.Log.d("PERF_COMPOSE", "⏱️ Person grouping took ${System.currentTimeMillis() - groupStart}ms")
+                    grouped
+                }
+            }.value
+
             val listState = rememberLazyListState()
             val coroutineScope = rememberCoroutineScope()
 
@@ -143,11 +270,13 @@ fun PersonsScreen(
                     item { Spacer(modifier = Modifier.height(8.dp)) }
                 }
 
-                // A-Z Fast Scroller
-                AlphabeticalFastScroller(
-                    persons = sortedPersons,
-                    listState = listState,
-                    onLetterSelected = { letter ->
+                // A-Z Fast Scroller - add key to prevent recomposition
+                // Use persons.size as key since list identity changes on every update
+                androidx.compose.runtime.key(persons.size) {
+                    AlphabeticalFastScroller(
+                        persons = sortedPersons,
+                        listState = listState,
+                        onLetterSelected = { letter ->
                         // Find the index of the first person with this letter
                         var targetIndex = 1 // Start after initial spacer
                         for ((groupLetter, personsInSection) in groupedPersons) {
@@ -159,16 +288,18 @@ fun PersonsScreen(
                             }
                             targetIndex += 1 + personsInSection.size // header + items
                         }
-                    },
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 4.dp)
-                )
+                        },
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 4.dp)
+                    )
+                }
 
                 // Removed redundant ScrollingBubble - magnifying bubble in scroller is sufficient
             }
         }
     }
+    android.util.Log.d("PERF_COMPOSE", "⏱️ PersonsScreen recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
 
     // Add Person Dialog
     if (showAddDialog) {
@@ -177,6 +308,13 @@ fun PersonsScreen(
             onSave = { person ->
                 viewModel.addPerson(person)
                 showAddDialog = false
+                // Show success message
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "✨ ${person.name} added successfully",
+                        duration = SnackbarDuration.Short
+                    )
+                }
             }
         )
     }
@@ -188,170 +326,34 @@ fun PersonsScreen(
             onSave = { updatedPerson ->
                 viewModel.updatePerson(updatedPerson)
                 personToEdit = null
+                // Show success message
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "✨ ${updatedPerson.name} updated successfully",
+                        duration = SnackbarDuration.Short
+                    )
+                }
             },
             existingPerson = person
         )
     }
 
-    // Delete Confirmation Dialog with bubble style
+    // Delete Confirmation Dialog
     personToDelete?.let { person ->
-        var visible by remember { mutableStateOf(false) }
-
-        LaunchedEffect(Unit) {
-            visible = true
-        }
-
-        Dialog(
-            onDismissRequest = { personToDelete = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.95f)
-                    .wrapContentHeight()
-            ) {
-                // Blurred animated background
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .blur(100.dp)
-                        .background(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.error.copy(alpha = 0.4f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Header bubble
-                    com.julesmeister.orbitandchill.ui.components.AnimatedBubble(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.95f),
-                        delay = 0,
-                        straightEdgeOnLeft = false,
-                        dialogVisible = visible
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onError,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Text(
-                                    text = "Delete Person?",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onError
-                                )
-                            }
-                        }
-                    }
-
-                    // Person info in bubble
-                    com.julesmeister.orbitandchill.ui.components.AnimatedBubble(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFFFEBEE),
-                        delay = 100,
-                        straightEdgeOnLeft = true,
-                        dialogVisible = visible
-                    ) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = person.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1a1a1a)
-                            )
-                            Text(
-                                text = person.birthPlace,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFF1a1a1a).copy(alpha = 0.8f)
-                            )
-                            Text(
-                                text = "${person.birthDateTime.toLocalDate()} at ${person.birthDateTime.toLocalTime()}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-
-                    // Warning message in bubble
-                    com.julesmeister.orbitandchill.ui.components.AnimatedBubble(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFFFF3E0),
-                        delay = 200,
-                        straightEdgeOnLeft = false,
-                        dialogVisible = visible
-                    ) {
-                        Text(
-                            text = "⚠️ This action cannot be undone. All data for this person will be permanently deleted.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFE65100)
-                        )
-                    }
-
-                    // Buttons bubble
-                    com.julesmeister.orbitandchill.ui.components.AnimatedBubble(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        delay = 300,
-                        straightEdgeOnLeft = true,
-                        dialogVisible = visible
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = { personToDelete = null },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Cancel")
-                            }
-                            Button(
-                                onClick = {
-                                    viewModel.removePerson(person)
-                                    personToDelete = null
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.error
-                                ),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Delete")
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
+        DeletePersonDialog(
+            person = person,
+            onDismiss = { personToDelete = null },
+            onConfirmDelete = { deletedPerson ->
+                viewModel.removePerson(deletedPerson)
+                personToDelete = null
+                // Show success message
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "🗑️ ${deletedPerson.name} deleted",
+                        duration = SnackbarDuration.Short
+                    )
                 }
             }
-        }
+        )
     }
 }
