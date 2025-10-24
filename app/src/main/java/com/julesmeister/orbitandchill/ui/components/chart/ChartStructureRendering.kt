@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.chart
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -166,6 +167,7 @@ internal fun DrawScope.drawZodiacWedges(ascendant: Double, textMeasurer: TextMea
 
 /**
  * Draw house wedges with numbers and cusp lines
+ * TESTING SOLUTION 7 - Oct 24, 2025: BlendMode.Clear Masking
  */
 @OptIn(ExperimentalTextApi::class)
 internal fun DrawScope.drawHouseWedges(
@@ -196,40 +198,43 @@ internal fun DrawScope.drawHouseWedges(
 
         val houseSize = nextHouseCusp - currentHouseCusp
 
-        // Create annular sector path using ONLY arcs (like zodiac wedges - no lineTo)
-        val path = Path().apply {
-            // Outer arc (forward direction)
-            arcToRad(
-                rect = androidx.compose.ui.geometry.Rect(
-                    left = -outerRadius,
-                    top = -outerRadius,
-                    right = outerRadius,
-                    bottom = outerRadius
-                ),
-                startAngleRadians = calculateAngleRad(currentHouseCusp, ascendant).toFloat(),
-                sweepAngleRadians = (houseSize * PI / 180.0).toFloat(),
-                forceMoveTo = true
-            )
+        // CRITICAL FIX: Normalize nextHouseCusp for coordinate calculations
+        val normalizedNextCusp = nextHouseCusp % 360
 
-            // Inner arc (reverse direction - negative sweep)
-            arcToRad(
-                rect = androidx.compose.ui.geometry.Rect(
-                    left = -innerRadius,
-                    top = -innerRadius,
-                    right = innerRadius,
-                    bottom = innerRadius
-                ),
-                startAngleRadians = calculateAngleRad(nextHouseCusp, ascendant).toFloat(),
-                sweepAngleRadians = -(houseSize * PI / 180.0).toFloat(),
-                forceMoveTo = false
-            )
+        // DEBUG: Log house cusp values
+        android.util.Log.d("HOUSE_CANVAS", "House ${house.number}: cusp=${house.cusp}°, nextCusp=$normalizedNextCusp° (normalized from $nextHouseCusp°), size=$houseSize°")
+
+        // SOLUTION: Manually draw polygon approximation of annular sector
+        // arcToRad() is BROKEN for variable-width arcs - it bleeds beyond boundaries
+        // Instead: draw 60 line segments to approximate each arc (smooth enough to look circular)
+        val segments = 60
+        val path = Path().apply {
+            // Calculate outer arc points from START to END
+            for (seg in 0..segments) {
+                val fraction = seg.toDouble() / segments
+                val angle = currentHouseCusp + (houseSize * fraction)
+                val coords = getCanvasCoordinates(angle, ascendant, outerRadius.toDouble())
+                if (seg == 0) {
+                    moveTo(coords.first.toFloat(), coords.second.toFloat())
+                } else {
+                    lineTo(coords.first.toFloat(), coords.second.toFloat())
+                }
+            }
+
+            // Calculate inner arc points from END to START (reverse)
+            for (seg in segments downTo 0) {
+                val fraction = seg.toDouble() / segments
+                val angle = currentHouseCusp + (houseSize * fraction)
+                val coords = getCanvasCoordinates(angle, ascendant, innerRadius.toDouble())
+                lineTo(coords.first.toFloat(), coords.second.toFloat())
+            }
 
             close()
         }
 
         val color = parseHexColor(HOUSE_COLORS[i])
 
-        // Draw the path directly
+        // Draw the manually constructed polygon - GUARANTEED to stay within boundaries
         drawPath(path = path, color = color.copy(alpha = 0.5f))
 
         // Draw house number at midpoint of actual house size

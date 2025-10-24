@@ -301,6 +301,15 @@ Same radii as bi-wheel chart, but with person-specific semantics.
 - `ChartConstants.kt` - Colors, symbols, sign names
 - `ChartHelpers.kt` - Coordinate transformation, symbol rendering (ChartHelpers.kt:26)
 
+### **Canvas Rendering** (ui/components/chart/)
+- `ChartStructureRendering.kt` - Canvas-based chart rendering (alternative to SVG)
+  - `drawBackgroundCircles()` - Circular borders at r=420, r=525
+  - `drawDegreeMarkers()` - 360 tick marks with varying sizes
+  - `drawZodiacWedges()` - Zodiac sign colored wedges (r=420-525) using `arcToRad()`
+  - `drawHouseWedges()` - House colored wedges (r=210-255) using **manual polygon approximation** (60 segments)
+  - `drawCardinalLabels()` - ASC/DSC/IC/MC labels at r=570
+- **Key Technical Note**: House wedges use **manual polygon approximation** instead of `arcToRad()` because Compose Canvas `arcToRad()` has unreliable behavior with variable-width arcs (Placidus houses). Zodiac wedges use `arcToRad()` because they are fixed 30° width.
+
 ### **UI Components** (ui/components/)
 - `ChartContentView.kt` - Main chart orchestrator (329 lines)
 - `ChartScreen.kt` - Screen-level container (148 lines)
