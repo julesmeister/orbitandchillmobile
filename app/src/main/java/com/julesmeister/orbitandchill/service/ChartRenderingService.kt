@@ -251,22 +251,35 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData, is
         }
 
         val houseSize = nextHouseCusp - currentHouseCusp
-        val endAngle = if (houseSize < 5) currentHouseCusp + 5 else nextHouseCusp
+        // Use actual house size - no artificial minimum
+        // IMPORTANT: Normalize endAngle to 0-360 range for SVG coordinates
+        val endAngle = nextHouseCusp % 360
+
+        // DEBUG: Log house wedge rendering
+        android.util.Log.d("HOUSE_SVG", "House ${house.number}: start=$currentHouseCusp°, end=$endAngle° (normalized), size=$houseSize°")
 
         val startInner = getChartCoordinates(currentHouseCusp, ascendant, innerRadius)
         val startOuter = getChartCoordinates(currentHouseCusp, ascendant, outerRadius)
         val endOuter = getChartCoordinates(endAngle, ascendant, outerRadius)
         val endInner = getChartCoordinates(endAngle, ascendant, innerRadius)
 
-        val angleDiff = abs(endAngle - currentHouseCusp)
+        // Calculate angular difference properly (use houseSize which is already correct)
+        val angleDiff = houseSize
         val largeArcFlag = if (angleDiff > 180) 1 else 0
+
+        // CRITICAL FIX: When endAngle < startAngle (wraps around 0°), we need to use sweep-flag=1 (clockwise)
+        // Otherwise use sweep-flag=0 (counter-clockwise)
+        // The outer arc should always go in the direction of increasing angle (clockwise in our coordinate system)
+        val sweepFlag = if (endAngle < currentHouseCusp) 1 else 0
+
+        android.util.Log.d("HOUSE_SVG", "  angleDiff=$angleDiff°, largeArcFlag=$largeArcFlag, sweepFlag=$sweepFlag")
 
         val pathData = """
             M ${startInner.first} ${startInner.second}
             L ${startOuter.first} ${startOuter.second}
-            A $outerRadius $outerRadius 0 $largeArcFlag 0 ${endOuter.first} ${endOuter.second}
+            A $outerRadius $outerRadius 0 $largeArcFlag $sweepFlag ${endOuter.first} ${endOuter.second}
             L ${endInner.first} ${endInner.second}
-            A $innerRadius $innerRadius 0 $largeArcFlag 1 ${startInner.first} ${startInner.second}
+            A $innerRadius $innerRadius 0 $largeArcFlag ${1 - sweepFlag} ${startInner.first} ${startInner.second}
             Z
         """.trimIndent()
 
@@ -274,7 +287,8 @@ private fun generateHouseWedges(ascendant: Double, chartData: NatalChartData, is
 
         svg.append("""<path d="$pathData" fill="$color" opacity="0.5" stroke="$houseStrokeColor" stroke-width="2"/>""")
 
-        val midAngle = (currentHouseCusp + endAngle) / 2
+        // Use houseSize for midpoint calculation to ensure correct positioning
+        val midAngle = currentHouseCusp + (houseSize / 2)
         val textRadius = (innerRadius + outerRadius) / 2
         val textPos = getChartCoordinates(midAngle, ascendant, textRadius)
 

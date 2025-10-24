@@ -152,13 +152,15 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 android.util.Log.d("PERF", "⏱️ Chart calculation started for ${person.name}")
 
                 // Try to load from cache first (unless force recalculate)
+                // TEMPORARY: Force recalculation to test new Placidus formula
                 val cacheStartTime = System.currentTimeMillis()
-                val cachedChartData = if (!forceRecalculate) {
-                    loadCachedChartData(person)
-                } else {
-                    null
-                }
-                android.util.Log.d("PERF", "⏱️ Cache load took ${System.currentTimeMillis() - cacheStartTime}ms - ${if (cachedChartData != null) "HIT" else "MISS"}")
+                val cachedChartData = null  // Force recalculation for testing
+                // val cachedChartData = if (!forceRecalculate) {
+                //     loadCachedChartData(person)
+                // } else {
+                //     null
+                // }
+                android.util.Log.d("PERF", "⏱️ Cache load took ${System.currentTimeMillis() - cacheStartTime}ms - ${if (cachedChartData != null) "HIT" else "MISS (FORCED)"}")
 
                 val chartData = if (cachedChartData != null) {
                     cachedChartData
