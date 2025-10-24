@@ -1,13 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "WebSearch",
-      "Bash(git grep -n \"Business\\|Trust\" -- \"**/SynastryCompatibilityService.kt\")",
-      "Read(//c/Users/User/Documents/compose-samples/JetLagged/app/src/main/java/com/example/jetlagged/backgrounds/**)",
-      "WebFetch(domain:m3.material.io)",
-      "Bash(git checkout:*)",
-      "Bash(cp:*)",
-      "Bash(git commit -m \"$(cat <<''EOF''\nFix house wedge color bleeding with manual polygon approximation\n\n- Replace arcToRad() with 60-segment polygon for house wedges\n- Root cause: arcToRad() bleeds beyond sweep angles for variable-width arcs\n- Placidus houses have variable widths (25-35°) causing bleeding\n- Manual coordinate calculation guarantees boundary adherence\n- Update CHART_RENDERING_ISSUES.md with solution documentation\n- Update CHART_ANATOMY.md with Canvas rendering architecture\n\nTested: House colors now stay perfectly within calculated boundaries\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")"
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
