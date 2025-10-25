@@ -129,10 +129,12 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom
+            verticalAlignment = Alignment.Top
         ) {
             // Left: Location and coordinates
-            Column {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
                 Text(
                     text = person.birthPlace,
                     style = MaterialTheme.typography.bodyLarge,
@@ -172,11 +174,7 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
             chartData?.let { chart ->
                 val dominantPlanets = PlanetDominanceService.getTopDominantPlanets(chart, 3)
                 if (dominantPlanets.isNotEmpty()) {
-                    Column(
-                        horizontalAlignment = Alignment.End
-                    ) {
-                        DominantPlanetsColumn(dominantPlanets, isCompact = false)
-                    }
+                    DominantPlanetsColumn(dominantPlanets, isCompact = false)
                 }
             }
         }
