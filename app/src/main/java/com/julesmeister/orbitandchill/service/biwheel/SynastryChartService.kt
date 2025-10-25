@@ -63,13 +63,13 @@ fun generateSynastryChartSVG(
     svg.append(generateSynastryAspectLines(0.0, chart1, chart2, selectedAspects, showCelestialAspects))
 
     // Legend
-    val legendSubtextColor = if (isDarkMode) "#9ca3af" else "#6b7280"
+    val legendSubtextColor = if (isDarkMode) "#d1d5db" else "#374151"  // Darker for better contrast
     svg.append("""
         <g transform="translate(-630, 560)">
             <text x="0" y="0" font-size="13" fill="$textColor" font-weight="bold">Inner Ring: $person1Name</text>
-            <text x="0" y="20" font-size="12" fill="$legendSubtextColor">Natal chart & houses</text>
+            <text x="0" y="20" font-size="12" fill="$legendSubtextColor">Tap outer ring for detailed interpretation</text>
             <text x="0" y="45" font-size="13" fill="$textColor" font-weight="bold">Outer Ring: $person2Name</text>
-            <text x="0" y="65" font-size="12" fill="$legendSubtextColor">Natal chart & houses</text>
+            <text x="0" y="65" font-size="12" fill="$legendSubtextColor">Tap outer ring for detailed interpretation</text>
         </g>
     """.trimIndent())
 
