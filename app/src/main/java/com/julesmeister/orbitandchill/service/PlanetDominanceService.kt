@@ -149,7 +149,7 @@ object PlanetDominanceService {
     }
 
     /**
-     * Calculate angle proximity score (within 6° orb)
+     * Calculate angle proximity score (within 6.5° orb to match AstroSeek)
      * MC: +5, ASC: +5, IC: +3, DSC: +3
      */
     private fun calculateAngleScore(planetLongitude: Double, chartData: NatalChartData): Int {
@@ -158,7 +158,7 @@ object PlanetDominanceService {
         val midheaven = chartData.midheaven
         val ic = (midheaven + 180) % 360
 
-        // Check each angle with 6° orb
+        // Check each angle with 6.5° orb (AstroSeek appears to use slightly larger orb)
         val angles = listOf(
             Pair(ascendant, 5) to "ASC",
             Pair(midheaven, 5) to "MC",
@@ -173,8 +173,8 @@ object PlanetDominanceService {
 
             DebugLog.d("PlanetDominance", "  Angle check: planet at $planetLongitude° vs $angleName at $angle° = ${distance}° apart")
 
-            if (distance <= 6.0) {
-                DebugLog.d("PlanetDominance", "  -> Within 6° of $angleName! +$points points")
+            if (distance <= 6.5) {
+                DebugLog.d("PlanetDominance", "  -> Within 6.5° of $angleName! +$points points")
                 return points  // Return first matching angle
             }
         }
@@ -237,32 +237,65 @@ object PlanetDominanceService {
      * Tense (square, opposition): +1 point
      * ONLY counts aspects between major planets (not angles, nodes, etc.)
      * ONLY counts aspects within standard orbs (max 8°)
+     * NOTE: May only count aspects to traditional planets (Sun-Saturn) for accuracy
      */
     private fun calculateAspectScore(planetName: String, chartData: NatalChartData): Int {
         val normalizedName = planetName.lowercase()
         var totalScore = 0
 
-        // List of major planets only
+        // List of major planets only (all 10)
         val majorPlanetNames = planetDisplayNames.keys
 
+        // Traditional planets + luminaries (for stricter aspect counting)
+        val traditionalPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn")
+
+        // Debug: Log ALL aspects for this planet first
+        val allAspects = chartData.aspects.filter { aspect ->
+            aspect.planet1.lowercase() == normalizedName || aspect.planet2.lowercase() == normalizedName
+        }
+        if (allAspects.isNotEmpty()) {
+            DebugLog.d("PlanetDominance", "  All aspects for $normalizedName:")
+            allAspects.forEach { aspect ->
+                val other = if (aspect.planet1.lowercase() == normalizedName) aspect.planet2 else aspect.planet1
+                DebugLog.d("PlanetDominance", "    ${aspect.aspect} to $other (orb: ${aspect.orb}°)")
+            }
+        }
+
         // Standard orbs for aspects (in degrees)
+        // AstroSeek appears to use tighter orbs than standard
         val maxOrbs = mapOf(
             "conjunction" to 8.0,
             "opposition" to 8.0,
             "trine" to 8.0,
             "square" to 7.0,
-            "sextile" to 6.0
+            "sextile" to 5.0  // Tighter orb for sextiles (Pluto-Mars at 5.19° not counted)
         )
 
-        // Find all aspects involving this planet with other major planets
+        // Find all aspects involving this planet with other planets
+        // AstroSeek counts:
+        // 1. Aspects to traditional planets
+        // 2. Conjunctions between outer planets (but not other aspects between them)
         val planetAspects = chartData.aspects.filter { aspect ->
             val planet1 = aspect.planet1.lowercase()
             val planet2 = aspect.planet2.lowercase()
+            val aspectType = aspect.aspect.lowercase()
 
-            // Only count if both bodies are major planets
-            (planet1 == normalizedName || planet2 == normalizedName) &&
-            planet1 in majorPlanetNames &&
-            planet2 in majorPlanetNames
+            // Must involve this planet
+            if (planet1 != normalizedName && planet2 != normalizedName) return@filter false
+
+            // Both planets must be in major planets list
+            if (planet1 !in majorPlanetNames || planet2 !in majorPlanetNames) return@filter false
+
+            // Get the OTHER planet (not the current one)
+            val otherPlanet = if (planet1 == normalizedName) planet2 else planet1
+
+            // Check if other planet is traditional
+            val otherIsTraditional = otherPlanet in traditionalPlanets
+
+            // Allow if:
+            // 1. Other planet is traditional (any aspect type)
+            // 2. OR it's a conjunction between outer planets
+            otherIsTraditional || (aspectType == "conjunction" && !otherIsTraditional)
         }
 
         // Score each aspect (only if within orb)
@@ -270,6 +303,9 @@ object PlanetDominanceService {
             val aspectType = aspect.aspect.lowercase()
             val orbWidth = abs(aspect.orb)
             val maxOrb = maxOrbs[aspectType] ?: 6.0
+
+            // Log which planets are involved
+            val otherPlanet = if (aspect.planet1.lowercase() == normalizedName) aspect.planet2 else aspect.planet1
 
             // Only count if within standard orb
             if (orbWidth <= maxOrb) {
@@ -279,10 +315,10 @@ object PlanetDominanceService {
                     "square", "opposition" -> 1      // Tense
                     else -> 0                        // Other aspects
                 }
-                DebugLog.d("PlanetDominance", "  -> Aspect: $aspectType with orb $orbWidth° (+$points points)")
+                DebugLog.d("PlanetDominance", "  -> Aspect: $aspectType to $otherPlanet with orb $orbWidth° (+$points points)")
                 totalScore += points
             } else {
-                DebugLog.d("PlanetDominance", "  -> Skipping $aspectType: orb $orbWidth° exceeds max $maxOrb°")
+                DebugLog.d("PlanetDominance", "  -> Skipping $aspectType to $otherPlanet: orb $orbWidth° exceeds max $maxOrb°")
             }
         }
 
