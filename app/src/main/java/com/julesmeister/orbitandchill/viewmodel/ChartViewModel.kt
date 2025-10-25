@@ -43,7 +43,6 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Helper function to deserialize cached chart data from Person entity
-     * Helper function to deserialize cached chart data from Person entity
      */
     private fun loadCachedChartData(person: Person): NatalChartData? {
         return try {
@@ -104,10 +103,8 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             // Silently fail - caching is not critical
         }
     }
-    }
 
     /**
-     * Load the last selected person from SharedPreferences
      * Load the last selected person from SharedPreferences
      */
     private fun loadLastSelectedPerson() {
@@ -142,7 +139,6 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Refresh chart - recalculates planetary positions and clears cache
      * Refresh chart - recalculates planetary positions and clears cache
      * Useful for forcing a fresh calculation without changing person details
      */
@@ -221,7 +217,6 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Update transit time preferences for the current person
      * Update transit time preferences for the current person
      * Persists the selected transit date/time and time span to the database
      */
