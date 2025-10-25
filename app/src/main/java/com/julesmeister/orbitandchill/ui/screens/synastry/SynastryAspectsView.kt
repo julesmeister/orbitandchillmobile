@@ -45,64 +45,56 @@ fun SynastryAspectsView(
     var selectedTone by remember { mutableStateOf("all") }
 
     // First, get aspects without tone filter to calculate counts - use derivedStateOf for expensive filtering
-    val aspectsForCounting = remember {
-        derivedStateOf {
-            synastryAspects.filter { aspect ->
-                val matchesPlanetFilter = selectedPlanets.any {
-                    it.equals(aspect.person1Planet, ignoreCase = true) || it.equals(aspect.person2Planet, ignoreCase = true)
-                }
-                val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
-
-                matchesPlanetFilter && matchesAspectType
+    val aspectsForCounting = remember(synastryAspects, selectedPlanets, selectedAspectTypes) {
+        synastryAspects.filter { aspect ->
+            val matchesPlanetFilter = selectedPlanets.any {
+                it.equals(aspect.person1Planet, ignoreCase = true) || it.equals(aspect.person2Planet, ignoreCase = true)
             }
-        }
-    }.value
+            val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
 
-    // Calculate tone counts - use derivedStateOf
-    val toneCounts = remember {
-        derivedStateOf {
-            val counts = mutableMapOf(
-                "all" to aspectsForCounting.size,
-                "harmonious" to 0,
-                "challenging" to 0,
-                "neutral" to 0
+            matchesPlanetFilter && matchesAspectType
+        }
+    }
+
+    // Calculate tone counts
+    val toneCounts = remember(aspectsForCounting) {
+        val counts = mutableMapOf(
+            "all" to aspectsForCounting.size,
+            "harmonious" to 0,
+            "challenging" to 0,
+            "neutral" to 0
+        )
+        aspectsForCounting.forEach { aspect ->
+            val tone = com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect)
+            counts[tone] = (counts[tone] ?: 0) + 1
+        }
+        counts
+    }
+
+    // Now apply tone filter for display
+    val filteredAspects = remember(aspectsForCounting, selectedTone) {
+        aspectsForCounting.filter { aspect ->
+            selectedTone == "all" || com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect) == selectedTone
+        }
+    }
+
+    // Score and sort all filtered aspects by importance
+    val scoredAspects = remember(filteredAspects) {
+        filteredAspects.map { aspect ->
+            // Convert SynastryAspect to ChartAspect for scoring
+            val chartAspect = com.julesmeister.orbitandchill.data.ChartAspect(
+                planet1 = aspect.person1Planet,
+                planet2 = aspect.person2Planet,
+                aspect = aspect.aspect,
+                angle = aspect.angle,
+                orb = aspect.orb,
+                color = aspect.color,
+                applying = aspect.applying
             )
-            aspectsForCounting.forEach { aspect ->
-                val tone = com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect)
-                counts[tone] = (counts[tone] ?: 0) + 1
-            }
-            counts
-        }
-    }.value
-
-    // Now apply tone filter for display - use derivedStateOf
-    val filteredAspects = remember {
-        derivedStateOf {
-            aspectsForCounting.filter { aspect ->
-                selectedTone == "all" || com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect) == selectedTone
-            }
-        }
-    }.value
-
-    // Score and sort all filtered aspects by importance - use derivedStateOf for expensive scoring
-    val scoredAspects = remember {
-        derivedStateOf {
-            filteredAspects.map { aspect ->
-                // Convert SynastryAspect to ChartAspect for scoring
-                val chartAspect = com.julesmeister.orbitandchill.data.ChartAspect(
-                    planet1 = aspect.person1Planet,
-                    planet2 = aspect.person2Planet,
-                    aspect = aspect.aspect,
-                    angle = aspect.angle,
-                    orb = aspect.orb,
-                    color = aspect.color,
-                    applying = aspect.applying
-                )
-                val scored = com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(chartAspect)
-                aspect to scored.score
-            }.sortedByDescending { kotlin.math.abs(it.second) }
-        }
-    }.value
+            val scored = com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(chartAspect)
+            aspect to scored.score
+        }.sortedByDescending { kotlin.math.abs(it.second) }
+    }
 
     // Dialog state for selected aspect
     var selectedAspect by remember { mutableStateOf<SynastryAspect?>(null) }
