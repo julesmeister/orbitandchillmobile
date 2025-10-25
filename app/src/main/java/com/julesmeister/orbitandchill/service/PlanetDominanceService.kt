@@ -159,18 +159,22 @@ object PlanetDominanceService {
         val ic = (midheaven + 180) % 360
 
         // Check each angle with 6° orb
-        val angles = mapOf(
-            ascendant to 5,    // ASC
-            midheaven to 5,    // MC
-            descendant to 3,   // DSC
-            ic to 3            // IC
+        val angles = listOf(
+            Pair(ascendant, 5) to "ASC",
+            Pair(midheaven, 5) to "MC",
+            Pair(descendant, 3) to "DSC",
+            Pair(ic, 3) to "IC"
         )
 
-        for ((angle, points) in angles) {
+        for ((angleData, angleName) in angles) {
+            val (angle, points) = angleData
             val diff = abs(planetLongitude - angle)
             val distance = minOf(diff, 360 - diff)  // Handle wraparound
 
+            DebugLog.d("PlanetDominance", "  Angle check: planet at $planetLongitude° vs $angleName at $angle° = ${distance}° apart")
+
             if (distance <= 6.0) {
+                DebugLog.d("PlanetDominance", "  -> Within 6° of $angleName! +$points points")
                 return points  // Return first matching angle
             }
         }
@@ -231,15 +235,24 @@ object PlanetDominanceService {
      * Harmonious (trine, sextile): +3 points
      * Conjunction: +2 points
      * Tense (square, opposition): +1 point
+     * ONLY counts aspects between major planets (not angles, nodes, etc.)
      */
     private fun calculateAspectScore(planetName: String, chartData: NatalChartData): Int {
         val normalizedName = planetName.lowercase()
         var totalScore = 0
 
-        // Find all aspects involving this planet
+        // List of major planets only
+        val majorPlanetNames = planetDisplayNames.keys
+
+        // Find all aspects involving this planet with other major planets
         val planetAspects = chartData.aspects.filter { aspect ->
-            aspect.planet1.lowercase() == normalizedName ||
-            aspect.planet2.lowercase() == normalizedName
+            val planet1 = aspect.planet1.lowercase()
+            val planet2 = aspect.planet2.lowercase()
+
+            // Only count if both bodies are major planets
+            (planet1 == normalizedName || planet2 == normalizedName) &&
+            planet1 in majorPlanetNames &&
+            planet2 in majorPlanetNames
         }
 
         // Score each aspect
