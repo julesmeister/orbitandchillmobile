@@ -94,7 +94,7 @@ internal fun DrawScope.drawZodiacWedges(ascendant: Double, textMeasurer: TextMea
 
         // Use manual polygon approximation (same as house wedges) - arcToRad() bleeds
         // Zodiac signs are fixed 30° width, so no variable-width issue, but still bleeds
-        val segments = 60
+        val segments = 30  // Optimized: 30 segments (2x faster, still smooth)
         val path = Path().apply {
             // Calculate outer arc points from START to END
             for (seg in 0..segments) {
@@ -202,7 +202,7 @@ internal fun DrawScope.drawHouseWedges(
         // SOLUTION: Manually draw polygon approximation of annular sector
         // arcToRad() is BROKEN for variable-width arcs - it bleeds beyond boundaries
         // Instead: draw 60 line segments to approximate each arc (smooth enough to look circular)
-        val segments = 60
+        val segments = 30  // Optimized: 30 segments (2x faster, still smooth)
         val path = Path().apply {
             // Calculate outer arc points from START to END
             for (seg in 0..segments) {

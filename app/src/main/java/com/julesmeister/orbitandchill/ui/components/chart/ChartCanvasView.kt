@@ -61,11 +61,12 @@ fun ChartCanvasView(
     // Text measurer for drawing text on canvas
     val textMeasurer = rememberTextMeasurer()
 
-    // Pre-calculate grouped transits for click handling
-    val cachedGroupedTransits = remember(
+    // Pre-calculate transits and grouped transits for reuse (avoid duplicate calculations)
+    val (cachedCurrentTransits, cachedGroupedTransits) = remember(
         selectedTransitDateTime.withSecond(0).withNano(0),
         chartData.planets.size,
-        chartData.houses.size
+        chartData.houses.size,
+        isTransitView
     ) {
         if (isTransitView) {
             val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
@@ -81,9 +82,9 @@ fun ChartCanvasView(
                 transitAspects
             )
             android.util.Log.d("TRANSIT_CANVAS", "📊 Grouped into ${grouped.size} transit groups")
-            grouped
+            Pair(currentTransits, grouped)
         } else {
-            emptyList()
+            Pair(emptyList(), emptyList())
         }
     }
 
@@ -206,13 +207,11 @@ fun ChartCanvasView(
                 }
             }
 
-            // 5b. If transit view, draw transit aspect lines
-            if (isTransitView) {
-                // Get current transits
-                val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
+            // 5b. If transit view, draw transit aspect lines (reuse cached transits)
+            if (isTransitView && cachedCurrentTransits.isNotEmpty()) {
                 drawTransitAspectLines(
                     chartAscendant,
-                    currentTransits,
+                    cachedCurrentTransits,
                     chartData.planets,
                     chartData.houses,  // Pass natal houses for house determination
                     selectedAspects,
@@ -230,12 +229,11 @@ fun ChartCanvasView(
             // 8. Draw planet ticks on inner circle
             drawPlanetTicks(chartAscendant, chartData)
 
-            // 8b. If transit view, draw transit planets and ticks
-            if (isTransitView) {
-                val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
-                drawTransitPlanets(chartAscendant, currentTransits, textMeasurer, clickableRegions)
-                drawTransitPlanetTicks(chartAscendant, currentTransits)
-                drawTransitPlanetLabels(chartAscendant, currentTransits, textMeasurer)
+            // 8b. If transit view, draw transit planets and ticks (reuse cached transits)
+            if (isTransitView && cachedCurrentTransits.isNotEmpty()) {
+                drawTransitPlanets(chartAscendant, cachedCurrentTransits, textMeasurer, clickableRegions)
+                drawTransitPlanetTicks(chartAscendant, cachedCurrentTransits)
+                drawTransitPlanetLabels(chartAscendant, cachedCurrentTransits, textMeasurer)
             }
 
             // 8c. If synastry view, draw synastry (person 2) planets in outer ring
