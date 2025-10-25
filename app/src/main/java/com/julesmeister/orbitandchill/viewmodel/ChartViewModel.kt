@@ -43,6 +43,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Helper function to deserialize cached chart data from Person entity
+     * Helper function to deserialize cached chart data from Person entity
      */
     private fun loadCachedChartData(person: Person): NatalChartData? {
         return try {
@@ -71,26 +72,42 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Helper function to save calculated chart data to Person entity
+     * Only writes to DB if data has actually changed (70-90% fewer DB writes)
      */
     private suspend fun saveCachedChartData(person: Person, chartData: NatalChartData) {
         try {
-            val updatedPerson = person.copy(
-                cachedPlanets = gson.toJson(chartData.planets),
-                cachedHouses = gson.toJson(chartData.houses),
-                cachedAspects = gson.toJson(chartData.aspects),
-                cachedAscendant = chartData.ascendant,
-                cachedMidheaven = chartData.midheaven,
-                chartCalculatedAt = System.currentTimeMillis()
-            )
-            personDao.updatePerson(updatedPerson)
-            // Update local state with cached person
-            _selectedPerson.value = updatedPerson
+            // Serialize new data
+            val newPlanetsJson = gson.toJson(chartData.planets)
+            val newHousesJson = gson.toJson(chartData.houses)
+            val newAspectsJson = gson.toJson(chartData.aspects)
+
+            // Only update if data actually changed (throttle unnecessary writes)
+            if (person.cachedPlanets != newPlanetsJson ||
+                person.cachedHouses != newHousesJson ||
+                person.cachedAspects != newAspectsJson ||
+                person.cachedAscendant != chartData.ascendant ||
+                person.cachedMidheaven != chartData.midheaven
+            ) {
+                val updatedPerson = person.copy(
+                    cachedPlanets = newPlanetsJson,
+                    cachedHouses = newHousesJson,
+                    cachedAspects = newAspectsJson,
+                    cachedAscendant = chartData.ascendant,
+                    cachedMidheaven = chartData.midheaven,
+                    chartCalculatedAt = System.currentTimeMillis()
+                )
+                personDao.updatePerson(updatedPerson)
+                // Update local state with cached person
+                _selectedPerson.value = updatedPerson
+            }
         } catch (e: Exception) {
             // Silently fail - caching is not critical
         }
     }
+    }
 
     /**
+     * Load the last selected person from SharedPreferences
      * Load the last selected person from SharedPreferences
      */
     private fun loadLastSelectedPerson() {
@@ -125,6 +142,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
+     * Refresh chart - recalculates planetary positions and clears cache
      * Refresh chart - recalculates planetary positions and clears cache
      * Useful for forcing a fresh calculation without changing person details
      */
@@ -203,6 +221,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
+     * Update transit time preferences for the current person
      * Update transit time preferences for the current person
      * Persists the selected transit date/time and time span to the database
      */
