@@ -243,7 +243,7 @@ fun SynastryPlanetDialog(
                                     Text(
                                         text = "Tap for detailed interpretation",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color(0xFF999999)
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                                     )
                                 }
                             }
