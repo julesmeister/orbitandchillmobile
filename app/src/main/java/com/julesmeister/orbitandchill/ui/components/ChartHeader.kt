@@ -29,8 +29,14 @@ import com.julesmeister.orbitandchill.ui.components.chartheader.PhoneChartHeader
 @Composable
 fun ChartHeader(person: Person, chartData: NatalChartData?) {
     // Detect tablet vs phone layout
+    // Use both WindowSizeClass AND screen width to properly detect tablets in portrait mode
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
-    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val screenWidthDp = configuration.screenWidthDp
+
+    // Tablet if EXPANDED class OR screen width >= 600dp (standard tablet breakpoint)
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED ||
+            screenWidthDp >= 600
 
     Box(
         modifier = Modifier
