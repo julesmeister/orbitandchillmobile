@@ -1,4 +1,5 @@
 package com.julesmeister.orbitandchill.ui.components.chart
+import com.julesmeister.orbitandchill.util.DebugLog
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
@@ -197,7 +198,7 @@ internal fun DrawScope.drawHouseWedges(
         val normalizedNextCusp = nextHouseCusp % 360
 
         // DEBUG: Log house cusp values
-        android.util.Log.d("HOUSE_CANVAS", "House ${house.number}: cusp=${house.cusp}°, nextCusp=$normalizedNextCusp° (normalized from $nextHouseCusp°), size=$houseSize°")
+        com.julesmeister.orbitandchill.util.DebugLog.d("HOUSE_CANVAS", "House ${house.number}: cusp=${house.cusp}°, nextCusp=$normalizedNextCusp° (normalized from $nextHouseCusp°), size=$houseSize°")
 
         // SOLUTION: Manually draw polygon approximation of annular sector
         // arcToRad() is BROKEN for variable-width arcs - it bleeds beyond boundaries

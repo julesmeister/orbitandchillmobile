@@ -1,4 +1,5 @@
 package com.julesmeister.orbitandchill.ui.components.chart
+import com.julesmeister.orbitandchill.util.DebugLog
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -49,7 +50,7 @@ fun ChartCanvasView(
     if (chartData == null) return
 
     val perfStart = System.currentTimeMillis()
-    android.util.Log.d("PERF_CANVAS", "🎨 ChartCanvasView START rendering")
+    com.julesmeister.orbitandchill.util.DebugLog.d("PERF_CANVAS", "🎨 ChartCanvasView START rendering")
 
     val ascendant = chartData.ascendant
 
@@ -70,18 +71,18 @@ fun ChartCanvasView(
     ) {
         if (isTransitView) {
             val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
-            android.util.Log.d("TRANSIT_CANVAS", "📊 Calculated ${currentTransits.size} current transits")
+            com.julesmeister.orbitandchill.util.DebugLog.d("TRANSIT_CANVAS", "📊 Calculated ${currentTransits.size} current transits")
             val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
                 currentTransits,
                 chartData.planets,
                 chartData.houses
             )
-            android.util.Log.d("TRANSIT_CANVAS", "📊 Calculated ${transitAspects.size} transit aspects")
+            com.julesmeister.orbitandchill.util.DebugLog.d("TRANSIT_CANVAS", "📊 Calculated ${transitAspects.size} transit aspects")
             val grouped = com.julesmeister.orbitandchill.service.TransitService.groupTransitAspects(
                 currentTransits,
                 transitAspects
             )
-            android.util.Log.d("TRANSIT_CANVAS", "📊 Grouped into ${grouped.size} transit groups")
+            com.julesmeister.orbitandchill.util.DebugLog.d("TRANSIT_CANVAS", "📊 Grouped into ${grouped.size} transit groups")
             Pair(currentTransits, grouped)
         } else {
             Pair(emptyList(), emptyList())
@@ -253,7 +254,7 @@ fun ChartCanvasView(
             }
         }
 
-        android.util.Log.d("PERF_CANVAS", "⏱️ ChartCanvasView rendering took ${System.currentTimeMillis() - perfStart}ms")
+        com.julesmeister.orbitandchill.util.DebugLog.d("PERF_CANVAS", "⏱️ ChartCanvasView rendering took ${System.currentTimeMillis() - perfStart}ms")
     }
 }
 

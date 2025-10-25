@@ -1,4 +1,5 @@
 package com.julesmeister.orbitandchill.viewmodel
+import com.julesmeister.orbitandchill.util.DebugLog
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -154,7 +155,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val startTime = System.currentTimeMillis()
                 _chartUiState.value = ChartUiState.Loading
-                android.util.Log.d("PERF", "⏱️ Chart calculation started for ${person.name}")
+                com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Chart calculation started for ${person.name}")
 
                 // Try to load from cache first (unless force recalculate)
                 val cacheStartTime = System.currentTimeMillis()
@@ -163,13 +164,13 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     null
                 }
-                android.util.Log.d("PERF", "⏱️ Cache load took ${System.currentTimeMillis() - cacheStartTime}ms - ${if (cachedChartData != null) "HIT" else "MISS"}")
+                com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Cache load took ${System.currentTimeMillis() - cacheStartTime}ms - ${if (cachedChartData != null) "HIT" else "MISS"}")
 
                 val chartData = if (cachedChartData != null) {
                     cachedChartData
                 } else {
                     val calcStartTime = System.currentTimeMillis()
-                    android.util.Log.d("PERF", "⏱️ Starting planetary calculations...")
+                    com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Starting planetary calculations...")
                     // Convert LocalDateTime to UTC for astronomy calculations
                     // The astronomy Time constructor expects UTC time, not local time
                     val zoneId = try {
@@ -198,18 +199,18 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                         latitude = person.latitude,
                         longitude = person.longitude
                     )
-                    android.util.Log.d("PERF", "⏱️ Planetary calculations took ${System.currentTimeMillis() - calcStartTime}ms")
+                    com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Planetary calculations took ${System.currentTimeMillis() - calcStartTime}ms")
 
                     // Save to cache for next time
                     val cacheWriteStart = System.currentTimeMillis()
                     saveCachedChartData(person, newChartData)
-                    android.util.Log.d("PERF", "⏱️ Cache write took ${System.currentTimeMillis() - cacheWriteStart}ms")
+                    com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Cache write took ${System.currentTimeMillis() - cacheWriteStart}ms")
 
                     newChartData
                 }
 
                 _chartUiState.value = ChartUiState.Success(chartData)
-                android.util.Log.d("PERF", "⏱️ TOTAL chart calculation took ${System.currentTimeMillis() - startTime}ms")
+                com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ TOTAL chart calculation took ${System.currentTimeMillis() - startTime}ms")
             } catch (e: Exception) {
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
             }
