@@ -7,12 +7,38 @@ import kotlin.math.abs
 /**
  * Planet Dominance Service
  *
- * Calculates which planets are most dominant in a natal chart using AstroSeek's method:
- * 1. Sign strength - Planet in domicile (+6 points) or exaltation (+4 points)
- * 2. House strength - Angular houses 1,4,7,10 (+1 point)
- * 3. Angle proximity - Conjunct ASC/MC/DSC/IC (+3 points if <5°)
- * 4. Rulership - Planet rules ASC (+4 points) or other houses (+1 point each)
- * 5. Aspects - Quality and number of aspects (+0-6 points)
+ * Calculates which planets are most dominant in a natal chart using AstroSeek's ACTUAL method:
+ *
+ * 1. Sign Strength:
+ *    - Ruler/Former ruler: +6 points
+ *    - Exaltation: +5 points
+ *    - Friendly: +4 points
+ *    - Neutral: +3 points
+ *    - Hostile: +2 points
+ *    - Fall: +1 point
+ *    - Detriment: +0 points
+ *
+ * 2. House Placement:
+ *    - House 1 or 10: +1 point
+ *    - Planet in house it symbolically rules: +1 point
+ *
+ * 3. Conjunction with Angles (within 6° orb):
+ *    - MC: +5 points
+ *    - ASC: +5 points
+ *    - IC: +3 points
+ *    - DSC: +3 points
+ *
+ * 4. Rulerships:
+ *    - Ruler of ASC: +3 points
+ *    - Ruler of Sun sign: +1 point
+ *    - Ruler of Moon sign: +1 point
+ *    - Ruler of MC sign: +1 point
+ *    - Ruler of each other planet's sign: +1 point each
+ *
+ * 5. Aspects:
+ *    - Harmonious (trine 120°, sextile 60°): +3 points
+ *    - Conjunction (0°): +2 points
+ *    - Tense (square 90°, opposition 180°): +1 point
  *
  * Based on: https://horoscopes.astro-seek.com/calculate-planet-dominants-astrology
  */
@@ -33,23 +59,6 @@ object PlanetDominanceService {
     )
 
     /**
-     * Base planet importance weights
-     * These reflect the planet's intrinsic significance
-     */
-    private val basePlanetWeights = mapOf(
-        "sun" to 10,
-        "moon" to 10,
-        "mercury" to 8,
-        "venus" to 8,
-        "mars" to 7,
-        "jupiter" to 6,
-        "saturn" to 6,
-        "uranus" to 4,
-        "neptune" to 4,
-        "pluto" to 4
-    )
-
-    /**
      * Display names for planets (capitalized)
      */
     private val planetDisplayNames = mapOf(
@@ -66,51 +75,7 @@ object PlanetDominanceService {
     )
 
     /**
-     * Calculate sign strength score (AstroSeek method)
-     * Domicile: +6 points, Exaltation: +4 points
-     */
-    private fun calculateSignScore(planet: String, sign: String): Int {
-        val dignity = DignityInterpretationService.getDignity(planet, sign)
-        return when (dignity) {
-            DignityType.DOMICILE -> 6
-            DignityType.EXALTATION -> 4
-            else -> 0
-        }
-    }
-
-    /**
-     * Calculate house strength score (AstroSeek method)
-     * Angular houses (1, 4, 7, 10): +1 point
-     */
-    private fun calculateHouseScore(houseNumber: Int): Int {
-        return if (houseNumber in listOf(1, 4, 7, 10)) 1 else 0
-    }
-
-    /**
-     * Calculate angle proximity score (AstroSeek method)
-     * Conjunct ASC/MC/DSC/IC within 5°: +3 points
-     */
-    private fun calculateAngleScore(planetLongitude: Double, chartData: NatalChartData): Int {
-        val ascendant = chartData.ascendant
-        val descendant = (ascendant + 180) % 360
-        val midheaven = chartData.midheaven
-        val ic = (midheaven + 180) % 360
-
-        val angles = listOf(ascendant, midheaven, descendant, ic)
-
-        // Find closest angle distance
-        val closestAngleDistance = angles.minOfOrNull { angle ->
-            val diff = abs(planetLongitude - angle)
-            // Handle wraparound at 0°/360°
-            minOf(diff, 360 - diff)
-        } ?: 360.0
-
-        // AstroSeek: +3 points if within 5° of any angle
-        return if (closestAngleDistance <= 5.0) 3 else 0
-    }
-
-    /**
-     * Sign rulers map for rulership calculation
+     * Sign rulers map (traditional and modern)
      */
     private val signRulers = mapOf(
         "aries" to listOf("mars"),
@@ -120,83 +85,189 @@ object PlanetDominanceService {
         "leo" to listOf("sun"),
         "virgo" to listOf("mercury"),
         "libra" to listOf("venus"),
-        "scorpio" to listOf("mars", "pluto"),  // Traditional & modern
+        "scorpio" to listOf("mars", "pluto"),
         "sagittarius" to listOf("jupiter"),
         "capricorn" to listOf("saturn"),
-        "aquarius" to listOf("saturn", "uranus"),  // Traditional & modern
-        "pisces" to listOf("jupiter", "neptune")  // Traditional & modern
+        "aquarius" to listOf("saturn", "uranus"),
+        "pisces" to listOf("jupiter", "neptune")
     )
 
     /**
-     * Calculate rulership score (AstroSeek method)
-     * Planet rules ASC: +4 points
-     * Planet rules other house cusps: +1 point each (max +4 total)
+     * Symbolic house rulers (for house placement bonus)
      */
-    private fun calculateRulerScore(planetName: String, chartData: NatalChartData): Int {
+    private val symbolicHouseRulers = mapOf(
+        1 to "mars",
+        2 to "venus",
+        3 to "mercury",
+        4 to "moon",
+        5 to "sun",
+        6 to "mercury",
+        7 to "venus",
+        8 to "pluto",
+        9 to "jupiter",
+        10 to "saturn",
+        11 to "uranus",
+        12 to "neptune"
+    )
+
+    /**
+     * Calculate sign strength score
+     * Ruler: +6, Exaltation: +5, Friendly: +4, Neutral: +3, Hostile: +2, Fall: +1, Detriment: +0
+     */
+    private fun calculateSignScore(planet: String, sign: String): Int {
+        val dignity = DignityInterpretationService.getDignity(planet, sign)
+
+        return when (dignity) {
+            DignityType.DOMICILE -> 6  // Ruler
+            DignityType.EXALTATION -> 5
+            DignityType.FALL -> 1
+            DignityType.DETRIMENT -> 0
+            null -> 3  // Neutral (no special dignity)
+        }
+        // Note: Friendly (+4) and Hostile (+2) would require additional relationship data
+    }
+
+    /**
+     * Calculate house placement score
+     * House 1 or 10: +1 point
+     * Planet in house it symbolically rules: +1 point
+     */
+    private fun calculateHouseScore(planetName: String, houseNumber: Int): Int {
         var score = 0
 
-        // Get ascendant sign (1st house cusp)
-        val ascendantSign = chartData.houses.firstOrNull { it.number == 1 }?.sign?.lowercase()
+        // +1 for house 1 or 10
+        if (houseNumber == 1 || houseNumber == 10) {
+            score += 1
+        }
 
-        // Check if planet rules the ascendant
-        if (ascendantSign != null && signRulers[ascendantSign]?.contains(planetName) == true) {
-            score += 4
-        } else {
-            // Check other house cusps (up to +4 total from other houses)
-            val housesRuled = chartData.houses.count { house ->
-                house.number != 1 && signRulers[house.sign.lowercase()]?.contains(planetName) == true
-            }
-            score += minOf(housesRuled, 4)  // Cap at +4
+        // +1 if planet symbolically rules this house
+        if (symbolicHouseRulers[houseNumber] == planetName) {
+            score += 1
         }
 
         return score
     }
 
     /**
-     * Calculate aspect score (AstroSeek method)
-     * Based on quality and number of aspects: 0-6 points
-     * More aspects with major planets = higher score
+     * Calculate angle proximity score (within 6° orb)
+     * MC: +5, ASC: +5, IC: +3, DSC: +3
+     */
+    private fun calculateAngleScore(planetLongitude: Double, chartData: NatalChartData): Int {
+        val ascendant = chartData.ascendant
+        val descendant = (ascendant + 180) % 360
+        val midheaven = chartData.midheaven
+        val ic = (midheaven + 180) % 360
+
+        // Check each angle with 6° orb
+        val angles = mapOf(
+            ascendant to 5,    // ASC
+            midheaven to 5,    // MC
+            descendant to 3,   // DSC
+            ic to 3            // IC
+        )
+
+        for ((angle, points) in angles) {
+            val diff = abs(planetLongitude - angle)
+            val distance = minOf(diff, 360 - diff)  // Handle wraparound
+
+            if (distance <= 6.0) {
+                return points  // Return first matching angle
+            }
+        }
+
+        return 0
+    }
+
+    /**
+     * Calculate rulership score
+     * Ruler of ASC: +3, Ruler of Sun/Moon/MC: +1 each, Ruler of other planets: +1 each
+     */
+    private fun calculateRulerScore(planetName: String, chartData: NatalChartData): Int {
+        var score = 0
+
+        // Ruler of ASC: +3 points
+        val ascendantSign = chartData.houses.firstOrNull { it.number == 1 }?.sign?.lowercase()
+        if (ascendantSign != null && signRulers[ascendantSign]?.contains(planetName) == true) {
+            score += 3
+        }
+
+        // Ruler of Sun sign: +1 point
+        val sunSign = chartData.planets.find { it.name.lowercase() == "sun" }?.sign?.lowercase()
+        if (sunSign != null && signRulers[sunSign]?.contains(planetName) == true) {
+            score += 1
+        }
+
+        // Ruler of Moon sign: +1 point
+        val moonSign = chartData.planets.find { it.name.lowercase() == "moon" }?.sign?.lowercase()
+        if (moonSign != null && signRulers[moonSign]?.contains(planetName) == true) {
+            score += 1
+        }
+
+        // Ruler of MC sign: +1 point
+        val mcSign = chartData.houses.firstOrNull { it.number == 10 }?.sign?.lowercase()
+        if (mcSign != null && signRulers[mcSign]?.contains(planetName) == true) {
+            score += 1
+        }
+
+        // Ruler of other planets' signs: +1 point each
+        val otherPlanets = chartData.planets.filter {
+            it.name.lowercase() != planetName &&
+            it.name.lowercase() != "sun" &&
+            it.name.lowercase() != "moon"
+        }
+
+        for (otherPlanet in otherPlanets) {
+            val otherSign = otherPlanet.sign.lowercase()
+            if (signRulers[otherSign]?.contains(planetName) == true) {
+                score += 1
+            }
+        }
+
+        return score
+    }
+
+    /**
+     * Calculate aspect score
+     * Harmonious (trine, sextile): +3 points
+     * Conjunction: +2 points
+     * Tense (square, opposition): +1 point
      */
     private fun calculateAspectScore(planetName: String, chartData: NatalChartData): Int {
         val normalizedName = planetName.lowercase()
+        var totalScore = 0
 
-        // Find all major aspects (conjunction, opposition, trine, square, sextile)
-        val majorAspectTypes = listOf("conjunction", "opposition", "trine", "square", "sextile")
-        val majorAspects = chartData.aspects.filter { aspect ->
-            (aspect.planet1.lowercase() == normalizedName || aspect.planet2.lowercase() == normalizedName) &&
-            aspect.aspect.lowercase() in majorAspectTypes
+        // Find all aspects involving this planet
+        val planetAspects = chartData.aspects.filter { aspect ->
+            aspect.planet1.lowercase() == normalizedName ||
+            aspect.planet2.lowercase() == normalizedName
         }
 
-        // Count aspects by type and quality
-        val aspectCount = majorAspects.size
-
-        // AstroSeek scoring: 0-6 points based on number of major aspects
-        return when {
-            aspectCount >= 8 -> 6   // Many aspects
-            aspectCount >= 6 -> 5   // Several aspects
-            aspectCount >= 4 -> 4   // Moderate aspects
-            aspectCount >= 3 -> 3   // Few aspects
-            aspectCount >= 2 -> 2   // Couple aspects
-            aspectCount == 1 -> 1   // One aspect
-            else -> 0               // No major aspects
+        // Score each aspect
+        for (aspect in planetAspects) {
+            val aspectType = aspect.aspect.lowercase()
+            val points = when (aspectType) {
+                "trine", "sextile" -> 3         // Harmonious
+                "conjunction" -> 2               // Conjunction
+                "square", "opposition" -> 1      // Tense
+                else -> 0                        // Other aspects
+            }
+            totalScore += points
         }
+
+        return totalScore
     }
 
     /**
      * Get the house number a planet is in based on its longitude
      */
     private fun getPlanetHouseNumber(planetLongitude: Double, chartData: NatalChartData): Int {
-        // Houses are ordered by cusp longitude
-        // Planet is in the house whose cusp it has just passed
         val sortedHouses = chartData.houses.sortedBy { house ->
-            // Normalize house cusp longitude to 0-360
             val cuspLong = house.cusp % 360
             if (cuspLong < 0) cuspLong + 360 else cuspLong
         }
 
         val normalizedPlanetLong = planetLongitude % 360
 
-        // Find which house the planet is in
         for (i in sortedHouses.indices) {
             val currentHouse = sortedHouses[i]
             val nextHouse = sortedHouses[(i + 1) % 12]
@@ -204,7 +275,6 @@ object PlanetDominanceService {
             val currentCusp = currentHouse.cusp % 360
             val nextCusp = nextHouse.cusp % 360
 
-            // Handle wraparound at 0°
             val isInHouse = if (nextCusp > currentCusp) {
                 normalizedPlanetLong >= currentCusp && normalizedPlanetLong < nextCusp
             } else {
@@ -216,7 +286,6 @@ object PlanetDominanceService {
             }
         }
 
-        // Fallback to house 1 if calculation fails
         return 1
     }
 
@@ -227,20 +296,18 @@ object PlanetDominanceService {
     fun calculatePlanetDominance(chartData: NatalChartData): List<DominantPlanet> {
         val dominantPlanets = mutableListOf<DominantPlanet>()
 
-        // Only consider major planets (not angles, nodes, or special points)
+        // Only consider major planets
         val majorPlanets = chartData.planets.filter { planet ->
-            planet.name.lowercase() in basePlanetWeights.keys
+            planet.name.lowercase() in planetDisplayNames.keys
         }
 
         majorPlanets.forEach { planet ->
             val planetName = planet.name.lowercase()
-
-            // Get house number for this planet
             val houseNumber = getPlanetHouseNumber(planet.longitude, chartData)
 
             // Calculate all five component scores (AstroSeek method)
             val signScore = calculateSignScore(planetName, planet.sign.lowercase())
-            val houseScore = calculateHouseScore(houseNumber)
+            val houseScore = calculateHouseScore(planetName, houseNumber)
             val angleScore = calculateAngleScore(planet.longitude, chartData)
             val rulerScore = calculateRulerScore(planetName, chartData)
             val aspectScore = calculateAspectScore(planetName, chartData)
