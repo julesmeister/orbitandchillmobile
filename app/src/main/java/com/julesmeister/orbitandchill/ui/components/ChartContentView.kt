@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +21,6 @@ import com.julesmeister.orbitandchill.service.DignityInterpretationService
 import com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons
 import com.julesmeister.orbitandchill.ui.components.chart.ChartTabSelector
 import com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView
-import com.julesmeister.orbitandchill.ui.components.chart.ChartWebView
 import kotlinx.coroutines.delay
 
 /**
@@ -32,7 +30,6 @@ import kotlinx.coroutines.delay
 @Composable
 fun ChartContentView(
     person: Person,
-    chartSvg: String,
     paddingValues: PaddingValues,
     chartData: NatalChartData? = null,
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
@@ -100,52 +97,6 @@ fun ChartContentView(
         showTabContent = true
     }
 
-    // Force light mode
-    val isDarkMode = false
-
-    // Generate cache key based on all factors that affect SVG generation
-    // NOTE: Don't include selectedTabIndex directly - Qualities and Aspects use the SAME natal chart!
-    // Only differentiate when on Transits tab (which needs a bi-wheel chart)
-    val cacheKey = remember(person.id, selectedTabIndex == 2, selectedAspects, showNatalAspects, showCelestialAspects, selectedTransitDateTime) {
-        buildString {
-            append("person:${person.id}")  // Include person ID in cache key
-            append("|type:${if (selectedTabIndex == 2) "transit" else "natal"}")  // Only distinguish natal vs transit
-            append("|aspects:${selectedAspects.sorted().joinToString(",")}")
-            append("|natal:$showNatalAspects")
-            append("|celestial:$showCelestialAspects")
-            if (selectedTabIndex == 2) {
-                // For transit view, include date/time in key (rounded to minute for caching)
-                append("|time:${selectedTransitDateTime.withSecond(0).withNano(0)}")
-            }
-        }
-    }
-
-    // Generate charts with ViewModel caching - persists across navigation
-    val displayedChartSvg = remember(cacheKey) {
-        // Try to get from ViewModel cache first
-        val cachedSvg = viewModel.getCachedSvg(cacheKey)
-        if (cachedSvg != null) {
-            cachedSvg
-        } else {
-            // Generate new SVG and cache it
-            val genStart = System.currentTimeMillis()
-            val svg = if (selectedTabIndex == 2 && chartData != null) {
-                // Get transits for selected date/time
-                val transitsForSelectedTime = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
-                // Generate bi-wheel chart with dark mode support, selected transit time, aspect filter, and natal aspect visibility
-                com.julesmeister.orbitandchill.service.biwheel.generateBiWheelChartSVG(chartData, person, transitsForSelectedTime, selectedTransitDateTime, isDarkMode = isDarkMode, selectedAspects = selectedAspects, showNatalAspects = showNatalAspects, showCelestialAspects = showCelestialAspects)
-            } else if (chartData != null) {
-                // Regenerate natal chart with dark mode support, aspect filter, and celestial aspect visibility
-                com.julesmeister.orbitandchill.service.generateNatalChartSVG(chartData, isDarkMode = isDarkMode, selectedAspects = selectedAspects, showCelestialAspects = showCelestialAspects)
-            } else {
-                // Fallback to original chart SVG
-                chartSvg
-            }
-            android.util.Log.d("PERF_COMPOSE", "⏱️ SVG generation took ${System.currentTimeMillis() - genStart}ms")
-            viewModel.cacheSvg(cacheKey, svg)
-            svg
-        }
-    }
     android.util.Log.d("PERF_COMPOSE", "⏱️ ChartContentView recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
 
     Column(
@@ -235,98 +186,26 @@ fun ChartContentView(
             )
         }
 
-        // Chart visualization - showing both WebView and Canvas side-by-side for comparison
-        val showBothRenderers = true // Set to true to compare both, false to use only one
-
-        if (showBothRenderers) {
-            // Side-by-side comparison
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Original WebView (SVG)",
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-                ChartWebView(
-                    displayedChartSvg = displayedChartSvg,
-                    chartData = chartData,
-                    selectedTransitDateTime = selectedTransitDateTime,
-                    onPlanetClick = { planetName -> selectedPlanetName = planetName },
-                    onTransitPlanetClick = { groupedTransit -> selectedGroupedTransit = groupedTransit },
-                    onTransitAspectClick = { transitPlanet, natalPlanet, aspectType ->
-                        selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
-                    },
-                    onNatalAspectClick = { aspect -> selectedNatalAspect = aspect }
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = "New Canvas Renderer (Compose)",
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    ChartCanvasView(
-                        chartData = chartData,
-                        selectedTransitDateTime = selectedTransitDateTime,
-                        onPlanetClick = { planetName -> selectedPlanetName = planetName },
-                        onTransitPlanetClick = { groupedTransit -> selectedGroupedTransit = groupedTransit },
-                        onTransitAspectClick = { transitPlanet, natalPlanet, aspectType ->
-                            selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
-                        },
-                        onNatalAspectClick = { aspect -> selectedNatalAspect = aspect },
-                        selectedAspects = selectedAspects,
-                        showNatalAspects = showNatalAspects,
-                        showCelestialAspects = showCelestialAspects,
-                        isTransitView = selectedTabIndex == 2
-                    )
-                }
-            }
-        } else {
-            // Single renderer - use Canvas by default
-            val useCanvasRenderer = true // Set to true for Canvas, false for WebView
-
-            if (useCanvasRenderer) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    ChartCanvasView(
-                        chartData = chartData,
-                        selectedTransitDateTime = selectedTransitDateTime,
-                        onPlanetClick = { planetName -> selectedPlanetName = planetName },
-                        onTransitPlanetClick = { groupedTransit -> selectedGroupedTransit = groupedTransit },
-                        onTransitAspectClick = { transitPlanet, natalPlanet, aspectType ->
-                            selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
-                        },
-                        onNatalAspectClick = { aspect -> selectedNatalAspect = aspect },
-                        selectedAspects = selectedAspects,
-                        showNatalAspects = showNatalAspects,
-                        showCelestialAspects = showCelestialAspects,
-                        isTransitView = selectedTabIndex == 2
-                    )
-                }
-            } else {
-                ChartWebView(
-                    displayedChartSvg = displayedChartSvg,
-                    chartData = chartData,
-                    selectedTransitDateTime = selectedTransitDateTime,
-                    onPlanetClick = { planetName -> selectedPlanetName = planetName },
-                    onTransitPlanetClick = { groupedTransit -> selectedGroupedTransit = groupedTransit },
-                    onTransitAspectClick = { transitPlanet, natalPlanet, aspectType ->
-                        selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
-                    },
-                    onNatalAspectClick = { aspect -> selectedNatalAspect = aspect }
-                )
-            }
+        // Chart visualization - using Canvas renderer only
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            ChartCanvasView(
+                chartData = chartData,
+                selectedTransitDateTime = selectedTransitDateTime,
+                onPlanetClick = { planetName -> selectedPlanetName = planetName },
+                onTransitPlanetClick = { groupedTransit -> selectedGroupedTransit = groupedTransit },
+                onTransitAspectClick = { transitPlanet, natalPlanet, aspectType ->
+                    selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
+                },
+                onNatalAspectClick = { aspect -> selectedNatalAspect = aspect },
+                selectedAspects = selectedAspects,
+                showNatalAspects = showNatalAspects,
+                showCelestialAspects = showCelestialAspects,
+                isTransitView = selectedTabIndex == 2,
+                person = person
+            )
         }
 
         // Tabs and content

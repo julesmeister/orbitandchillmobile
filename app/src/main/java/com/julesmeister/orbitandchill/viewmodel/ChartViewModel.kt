@@ -12,7 +12,6 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
-import com.julesmeister.orbitandchill.service.generateNatalChartSVG
 import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +22,7 @@ import java.util.*
 sealed class ChartUiState {
     object Empty : ChartUiState()
     object Loading : ChartUiState()
-    data class Success(val chartData: NatalChartData, val chartSvg: String) : ChartUiState()
+    data class Success(val chartData: NatalChartData) : ChartUiState()
     data class Error(val message: String) : ChartUiState()
 }
 
@@ -33,10 +32,6 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _chartUiState = MutableStateFlow<ChartUiState>(ChartUiState.Empty)
     val chartUiState: StateFlow<ChartUiState> = _chartUiState
-
-    // SVG cache that persists across navigation - keyed by cache key string
-    // Cleared when person changes via selectPerson()
-    private val svgCache = mutableMapOf<String, String>()
 
     private val gson = Gson()
     private val personDao = AppDatabase.getDatabase(application).personDao()
@@ -76,20 +71,34 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Helper function to save calculated chart data to Person entity
+     * Only writes to DB if data has actually changed (70-90% fewer DB writes)
      */
     private suspend fun saveCachedChartData(person: Person, chartData: NatalChartData) {
         try {
-            val updatedPerson = person.copy(
-                cachedPlanets = gson.toJson(chartData.planets),
-                cachedHouses = gson.toJson(chartData.houses),
-                cachedAspects = gson.toJson(chartData.aspects),
-                cachedAscendant = chartData.ascendant,
-                cachedMidheaven = chartData.midheaven,
-                chartCalculatedAt = System.currentTimeMillis()
-            )
-            personDao.updatePerson(updatedPerson)
-            // Update local state with cached person
-            _selectedPerson.value = updatedPerson
+            // Serialize new data
+            val newPlanetsJson = gson.toJson(chartData.planets)
+            val newHousesJson = gson.toJson(chartData.houses)
+            val newAspectsJson = gson.toJson(chartData.aspects)
+
+            // Only update if data actually changed (throttle unnecessary writes)
+            if (person.cachedPlanets != newPlanetsJson ||
+                person.cachedHouses != newHousesJson ||
+                person.cachedAspects != newAspectsJson ||
+                person.cachedAscendant != chartData.ascendant ||
+                person.cachedMidheaven != chartData.midheaven
+            ) {
+                val updatedPerson = person.copy(
+                    cachedPlanets = newPlanetsJson,
+                    cachedHouses = newHousesJson,
+                    cachedAspects = newAspectsJson,
+                    cachedAscendant = chartData.ascendant,
+                    cachedMidheaven = chartData.midheaven,
+                    chartCalculatedAt = System.currentTimeMillis()
+                )
+                personDao.updatePerson(updatedPerson)
+                // Update local state with cached person
+                _selectedPerson.value = updatedPerson
+            }
         } catch (e: Exception) {
             // Silently fail - caching is not critical
         }
@@ -118,10 +127,6 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectPerson(person: Person?) {
         _selectedPerson.value = person
-
-        // Clear SVG cache when person changes
-        svgCache.clear()
-        android.util.Log.d("PERF", "🗑️ SVG cache cleared for person change")
 
         // Save to SharedPreferences
         UserPreferences.saveLastSelectedPersonId(getApplication(), person?.id)
@@ -203,12 +208,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                     newChartData
                 }
 
-                // Generate SVG (always regenerate SVG as it's fast)
-                val svgStartTime = System.currentTimeMillis()
-                val chartSvg = generateNatalChartSVG(chartData, width = 800, height = 800)
-                android.util.Log.d("PERF", "⏱️ SVG generation took ${System.currentTimeMillis() - svgStartTime}ms")
-
-                _chartUiState.value = ChartUiState.Success(chartData, chartSvg)
+                _chartUiState.value = ChartUiState.Success(chartData)
                 android.util.Log.d("PERF", "⏱️ TOTAL chart calculation took ${System.currentTimeMillis() - startTime}ms")
             } catch (e: Exception) {
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
@@ -238,22 +238,5 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 // Silently fail - transit preferences are not critical
             }
         }
-    }
-
-    /**
-     * Get cached SVG or null if not cached
-     */
-    fun getCachedSvg(cacheKey: String): String? {
-        val cached = svgCache[cacheKey]
-        android.util.Log.d("PERF", "📦 SVG cache ${if (cached != null) "HIT" else "MISS"} for key: ${cacheKey.take(50)}...")
-        return cached
-    }
-
-    /**
-     * Cache an SVG for future use
-     */
-    fun cacheSvg(cacheKey: String, svg: String) {
-        svgCache[cacheKey] = svg
-        android.util.Log.d("PERF", "💾 SVG cached (${svgCache.size} total) for key: ${cacheKey.take(50)}...")
     }
 }

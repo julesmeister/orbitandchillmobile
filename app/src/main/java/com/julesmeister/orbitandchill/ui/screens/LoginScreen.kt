@@ -112,43 +112,50 @@ fun LoginDialog(
 
                         Spacer(modifier = Modifier.height(24.dp))
 
-                        // 6 individual digit boxes with paste button
-                        SixDigitCodeInput(
-                            code = uiState.code,
-                            isError = uiState.isError,
-                            onCodeChange = { newCode ->
-                                viewModel.updateCode(newCode)
-                                // Auto-verify when 6 digits entered
-                                if (newCode.length == 6) {
-                                    viewModel.verifyCode(context) { success ->
-                                        if (success) {
-                                            showDialog = false
-                                            onAuthenticated()
+                        // Show loading indicator OR input boxes, never both
+                        if (uiState.isLoading) {
+                            // Loading state - show only progress indicator
+                            Box(
+                                modifier = Modifier.height(160.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                com.julesmeister.orbitandchill.ui.components.WavyCircularProgressIndicator(
+                                    modifier = Modifier.size(48.dp),
+                                    strokeWidth = 4.dp,
+                                    progressColor = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                                )
+                            }
+                        } else {
+                            // Normal state - show input boxes
+                            SixDigitCodeInput(
+                                code = uiState.code,
+                                isError = uiState.isError,
+                                onCodeChange = { newCode ->
+                                    viewModel.updateCode(newCode)
+                                    // Auto-verify when 6 digits entered
+                                    if (newCode.length == 6) {
+                                        viewModel.verifyCode(context) { success ->
+                                            if (success) {
+                                                showDialog = false
+                                                onAuthenticated()
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        )
-
-                        if (uiState.isError) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "Invalid code. Please try again.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
                             )
+
+                            if (uiState.isError) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    text = "Invalid code. Please try again.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(24.dp))
-
-                        if (uiState.isLoading) {
-                            com.julesmeister.orbitandchill.ui.components.WavyCircularProgressIndicator(
-                                modifier = Modifier.size(32.dp),
-                                strokeWidth = 3.dp,
-                                progressColor = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                            )
-                        }
 
                         Spacer(modifier = Modifier.height(16.dp))
 

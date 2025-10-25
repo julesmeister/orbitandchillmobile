@@ -28,6 +28,8 @@ import com.julesmeister.orbitandchill.service.CelestialPointSignInterpretationSe
 import com.julesmeister.orbitandchill.service.HouseRulershipService
 import com.julesmeister.orbitandchill.service.DignityType
 import com.julesmeister.orbitandchill.service.DignityInterpretation
+import com.julesmeister.orbitandchill.service.ZodiacRulerService
+import com.julesmeister.orbitandchill.service.DegreeInterpretationService
 import com.julesmeister.orbitandchill.ui.components.dignity.*
 
 /**
@@ -141,12 +143,64 @@ fun DignityInfoDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
+                            // Calculate degree and minute
+                            val degreeInSign = (planet.longitude % 30).toInt()
+                            val minuteInSign = (((planet.longitude % 30) - degreeInSign) * 60).toInt()
+
+                            // Get zodiac ruler info
+                            val rulerInfo = ZodiacRulerService.getRulerInfo(planet.sign)
+
+                            // Get decan info
+                            val decanNumber = when (degreeInSign) {
+                                in 0..9 -> "1st"
+                                in 10..19 -> "2nd"
+                                else -> "3rd"
+                            }
+
                             Text(
                                 text = "${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
+
+                            // Degree position with decan
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${degreeInSign}° ${minuteInSign}'",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White.copy(alpha = 0.85f),
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Surface(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                    color = Color.White.copy(alpha = 0.2f)
+                                ) {
+                                    Text(
+                                        text = "$decanNumber Decan",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+
+                            // Zodiac ruler info (short)
+                            if (rulerInfo != null) {
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "${rulerInfo.symbol} • Ruled by ${rulerInfo.modernRuler ?: rulerInfo.traditionalRuler} • ${rulerInfo.element} • ${rulerInfo.modality}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.copy(alpha = 0.75f),
+                                    fontSize = 11.sp
+                                )
+                            }
+
                             Spacer(modifier = Modifier.height(4.dp))
                             if (dignity != null) {
                                 Text(
@@ -190,12 +244,16 @@ fun DignityInfoDialog(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Show appropriate bubbles based on dignity
-                    if (interpretation != null) {
-                        DignifiedPlacementContent(interpretation, dignity, traits, planet, rulesHouses, houses, visible)
-                    } else {
-                        NeutralPlacementContent(planet, traits, rulesHouses, houses, visible)
-                    }
+                    // Unified content for all placements
+                    PlacementContent(
+                        planet = planet,
+                        dignity = dignity,
+                        interpretation = interpretation,
+                        traits = traits,
+                        rulesHouses = rulesHouses,
+                        houses = houses,
+                        visible = visible
+                    )
                 }
             }
         }
@@ -263,130 +321,123 @@ private fun DialogHeader(
     }
 }
 
+/**
+ * Unified content function for all planet placements
+ * Handles both dignified (with dignity interpretations) and neutral placements
+ */
 @Composable
-private fun DignifiedPlacementContent(
-    interpretation: DignityInterpretation,
+private fun PlacementContent(
+    planet: PlanetPosition,
     dignity: DignityType?,
+    interpretation: DignityInterpretation?,
     traits: List<String>,
-    planet: PlanetPosition,
     rulesHouses: List<Int>,
     houses: List<HousePosition>,
     visible: Boolean
 ) {
-    val isStrongDignity = dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION
+    var currentDelay = 0
 
-    // Overview
-    OverviewBubble(interpretation.overview, visible)
+    // SECTION 1: Main Interpretation (Dignity or Sign)
+    if (interpretation != null) {
+        // Has dignity interpretation (Domicile, Exaltation, Detriment, Fall)
+        val isStrongDignity = dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION
 
-    if (isStrongDignity) {
-        // Strong dignities: Strengths → How to Use → Examples → House Placement → Traits → Rulership
-        StrengthsBubble(interpretation.strengths, visible)
-        interpretation.howToUse?.let { HowToUseBubble(it, visible) }
+        OverviewBubble(interpretation.overview, visible)
+        currentDelay = 100
+
+        if (isStrongDignity) {
+            StrengthsBubble(interpretation.strengths, visible)
+            currentDelay = 200
+            interpretation.howToUse?.let {
+                HowToUseBubble(it, visible)
+                currentDelay = 300
+            }
+        } else {
+            ChallengesBubble(interpretation.challenges ?: emptyList(), visible)
+            currentDelay = 200
+            interpretation.howToWorkAround?.let {
+                HowToWorkAroundBubble(it, visible)
+                currentDelay = 300
+            }
+            PotentialStrengthsBubble(interpretation.strengths, visible)
+            currentDelay = 400
+        }
+
+        ExamplesBubble(interpretation.examples ?: emptyList(), delay = currentDelay, visible)
+        currentDelay += 100
     } else {
-        // Weak dignities: Challenges → How to Work Around → Potential Strengths → Examples → House Placement → Traits → Rulership
-        ChallengesBubble(interpretation.challenges ?: emptyList(), visible)
-        interpretation.howToWorkAround?.let { HowToWorkAroundBubble(it, visible) }
-        PotentialStrengthsBubble(interpretation.strengths, visible)
+        // No dignity - show sign interpretation
+        val isAscendant = planet.name.uppercase() == "ASCENDANT" || planet.name.uppercase() == "AC"
+        val isCelestialPoint = CelestialPointSignInterpretationService.isCelestialPoint(planet.name)
+
+        val signInterpretation = when {
+            isAscendant -> {
+                com.julesmeister.orbitandchill.service.RisingSignInterpretationService.getRisingSignInterpretation(planet.sign.lowercase())
+            }
+            isCelestialPoint -> {
+                CelestialPointSignInterpretationService.getInterpretation(
+                    planet.name.lowercase(),
+                    planet.sign.lowercase()
+                )
+            }
+            else -> {
+                SignInterpretationService.getInterpretation(
+                    planet.name.lowercase(),
+                    planet.sign.lowercase()
+                )
+            }
+        }
+        val hasInterpretation = !signInterpretation.startsWith("Interpretation not available") &&
+                               !signInterpretation.contains("coming soon")
+
+        SignInterpretationBubble(
+            planet.name.replaceFirstChar { it.uppercase() },
+            planet.sign.replaceFirstChar { it.uppercase() },
+            planet.longitude,
+            planet.house,
+            signInterpretation,
+            hasInterpretation,
+            visible
+        )
+        currentDelay = 100
     }
 
-    ExamplesBubble(
-        interpretation.examples ?: emptyList(),
-        delay = if (isStrongDignity) 400 else 500,
-        visible
-    )
-
-    HousePlacementBubble(
-        planet.name,
-        planet.house,
-        delay = if (isStrongDignity) 500 else 600,
+    // SECTION 2: Degree Position (universal)
+    DegreePositionBubble(
+        degreeInSign = (planet.longitude % 30).toInt(),
+        sign = planet.sign,
+        delay = currentDelay,
         straightEdgeOnLeft = true,
         visible
     )
+    currentDelay += 100
 
+    // SECTION 3: House Placement (universal)
+    HousePlacementBubble(
+        planet.name,
+        planet.house,
+        delay = currentDelay,
+        straightEdgeOnLeft = false,
+        visible
+    )
+    currentDelay += 100
+
+    // SECTION 4: Personality Traits (universal)
     PersonalityTraitsBubble(
         traits,
-        delay = if (isStrongDignity) 600 else 700,
-        straightEdgeOnLeft = false,
+        delay = currentDelay,
+        straightEdgeOnLeft = true,
         visible,
-        isDignified = true
+        isDignified = interpretation != null
     )
+    currentDelay += 100
 
+    // SECTION 5: House Rulership (universal)
     HouseRulershipBubble(
         planet.name,
         rulesHouses,
         houses,
-        delay = if (isStrongDignity) 700 else 800,
-        straightEdgeOnLeft = true,
-        visible
-    )
-
-    Spacer(modifier = Modifier.height(16.dp))
-}
-
-@Composable
-private fun NeutralPlacementContent(
-    planet: PlanetPosition,
-    traits: List<String>,
-    rulesHouses: List<Int>,
-    houses: List<HousePosition>,
-    visible: Boolean
-) {
-    // Check if this is Ascendant - use Rising Sign interpretations
-    val isAscendant = planet.name.uppercase() == "ASCENDANT" || planet.name.uppercase() == "AC"
-    val isCelestialPoint = CelestialPointSignInterpretationService.isCelestialPoint(planet.name)
-
-    val signInterpretation = when {
-        isAscendant -> {
-            // Use Rising Sign interpretation for Ascendant
-            com.julesmeister.orbitandchill.service.RisingSignInterpretationService.getRisingSignInterpretation(planet.sign.lowercase())
-        }
-        isCelestialPoint -> {
-            CelestialPointSignInterpretationService.getInterpretation(
-                planet.name.lowercase(),
-                planet.sign.lowercase()
-            )
-        }
-        else -> {
-            SignInterpretationService.getInterpretation(
-                planet.name.lowercase(),
-                planet.sign.lowercase()
-            )
-        }
-    }
-    val hasInterpretation = !signInterpretation.startsWith("Interpretation not available") &&
-                           !signInterpretation.contains("coming soon")
-
-    SignInterpretationBubble(
-        planet.name.replaceFirstChar { it.uppercase() },
-        planet.sign.replaceFirstChar { it.uppercase() },
-        planet.longitude,
-        planet.house,
-        signInterpretation,
-        hasInterpretation,
-        visible
-    )
-
-    HousePlacementBubble(
-        planet.name,
-        planet.house,
-        delay = 200,
-        straightEdgeOnLeft = false,
-        visible
-    )
-
-    PersonalityTraitsBubble(
-        traits,
-        delay = 300,
-        straightEdgeOnLeft = true,
-        visible,
-        isDignified = false
-    )
-
-    HouseRulershipBubble(
-        planet.name,
-        rulesHouses,
-        houses,
-        delay = 400,
+        delay = currentDelay,
         straightEdgeOnLeft = false,
         visible
     )

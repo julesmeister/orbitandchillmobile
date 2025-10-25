@@ -137,7 +137,6 @@ fun ChartScreen(
                 android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Success state")
                 ChartContentView(
                     person = selectedPerson!!,
-                    chartSvg = state.chartSvg,
                     paddingValues = paddingValues,
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true }

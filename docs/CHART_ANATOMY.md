@@ -110,13 +110,13 @@ The natal chart is a **circular diagram** with concentric rings radiating outwar
   - Then: `svgAngle = (relativeAngle + 180) % 360` (places ASC at 180° = 9 o'clock)
 - **Rotation**: Chart rotates so Ascendant always at 9 o'clock position
 
-### **Visual Boundaries**
+### **Visual Boundaries (Natal Chart)**
 
 | Component | Inner Radius | Outer Radius | Width | Purpose |
 |-----------|--------------|--------------|-------|---------|
 | Aspect Web | 0 | 150 | 150px | Aspect lines & markers |
-| House Wedges | 150 | 200 | 50px | House numbers & colors |
-| House Cusp Lines | 200 | 420 | 220px | Radial house boundaries |
+| House Wedges | 150 (Canvas: 210) | 200 (Canvas: 255) | 50px (Canvas: 45px) | House numbers & colors |
+| House Cusp Lines | 200 (Canvas: 210) | 420 | 220px (Canvas: 210px) | Radial house boundaries |
 | Retrograde ℞ | 260 | 260 | - | Retrograde indicator text |
 | Minutes ' | 280 | 280 | - | Arcminute precision text |
 | Zodiac Symbols (small) | 310 | 310 | - | Sign symbol for planet |
@@ -124,6 +124,8 @@ The natal chart is a **circular diagram** with concentric rings radiating outwar
 | Planet Markers | 380 | 380 | - | Planet symbols & circles |
 | Zodiac Wedges | 420 | 525 | 105px | Zodiac sign backgrounds |
 | Cardinal Labels | 570 | 570 | - | ASC/DSC/IC/MC text |
+
+**Note**: Canvas implementation uses slightly adjusted radii compared to SVG to prevent visual bleeding and improve rendering quality.
 
 ---
 
@@ -165,23 +167,24 @@ The bi-wheel chart overlays **current transits** (outer) on **natal chart** (inn
 - **Purpose**: Display transit houses and planets
 - **Components**:
   - Transit house cusp lines (r=525 to r=610)
-  - Transit house numbers (centered at r=567.5)
-  - Transit planet markers (positioned at r=567.5)
+  - Transit house numbers (centered at r=567.5, 12sp Normal weight)
+  - Transit planet markers (positioned at r=575)
 - **House Cusp Lines**:
   - Angular (1, 4, 7, 10): 2.5px stroke, 80% opacity
   - Intermediate: 1px stroke, 50% opacity
-- **Rotation**: Based on **transit Ascendant** (independent from natal)
-- **House Calculation**: Uses birth location + current time to calculate transit houses
+- **Rotation**: Uses **0.0 fixed zodiac** for positioning (houses appear at true ecliptic longitude)
+- **House Calculation**: Uses birth location + current time to calculate transit houses (independent from natal)
 
 **7. TRANSIT PLANET MARKERS**
-- **Location**: r=567.5 (middle of transit ring)
+- **Location**: r=575 (in transit ring)
 - **Purpose**: Show current planetary positions
 - **Components**:
-  - Dashed circles (r=20, stroke-dasharray: 4,2) - Same style as natal
-  - Planet symbols (27px)
+  - Dashed circles (r=18, stroke-width: 1px) - Smaller than natal
+  - Planet symbols (16sp)
   - Retrograde ℞ indicator (if applicable)
-- **Clickable**: JavaScript bridge to `Android.onTransitPlanetClick()`
-- **Colors**: Transit-specific colors (brighter palette)
+- **Clickable**: Canvas touch detection with `ClickableRegion.TransitPlanet`
+- **Colors**: Same colors as natal planets
+- **Labels**: Full planet labels displayed outside at r=670 (e.g., "Jupiter 15° Aries ℞")
 
 **8. LEGEND**
 - **Location**: Bottom-left corner (translate: -630, 560)
@@ -195,20 +198,22 @@ The bi-wheel chart overlays **current transits** (outer) on **natal chart** (inn
   - **Left side**: "Natal ASC: 15° Aries" (rotated -90°)
   - **Right side**: "Transit ASC: 22° Taurus" (rotated 90°)
 
-### **Visual Boundaries (Bi-Wheel)**
+### **Visual Boundaries (Bi-Wheel Canvas)**
 
 | Component | Inner Radius | Outer Radius | Width | Purpose |
 |-----------|--------------|--------------|-------|---------|
 | Aspect Web | 0 | 150 | 150px | Natal + transit aspects |
-| Natal Houses | 150 | 200 | 50px | Natal house wedges |
-| Natal Cusp Lines | 200 | 420 | 220px | Natal house boundaries |
+| Natal Houses | 210 | 255 | 45px | Natal house wedges |
+| Natal Cusp Lines | 210 | 420 | 210px | Natal house boundaries (stop at zodiac) |
 | Natal Planet Info | 260 | 340 | 80px | 4-ring text stack |
 | Natal Planets | 380 | 380 | - | Natal planet markers |
 | Zodiac Ring (Fixed) | 420 | 525 | 105px | Static ecliptic reference |
 | Transit Ring | 525 | 610 | 85px | Transit houses + planets |
 | Transit House Lines | 525 | 610 | 85px | Transit house boundaries |
-| Transit Planets | 567.5 | 567.5 | - | Transit planet markers |
-| ASC Labels | 640 | 640 | - | Natal/Transit ascendant |
+| Transit House Numbers | 567.5 | 567.5 | - | Transit house labels (12sp, Normal) |
+| Transit Planets | 575 | 575 | - | Transit planet markers |
+| Transit Planet Labels | 670 | 670 | - | Transit planet text outside chart |
+| ASC Labels | 640 | 640 | - | Natal/Transit ascendant (commented out) |
 
 ### **Key Differences from Natal Chart**
 
@@ -300,6 +305,40 @@ Same radii as bi-wheel chart, but with person-specific semantics.
 - `BiWheelChartService.kt` - Transit/synastry bi-wheel charts (BiWheelChartService.kt:256)
 - `ChartConstants.kt` - Colors, symbols, sign names
 - `ChartHelpers.kt` - Coordinate transformation, symbol rendering (ChartHelpers.kt:26)
+
+### **Canvas Rendering** (ui/components/chart/)
+
+The app now uses **native Compose Canvas rendering** instead of WebView for better performance (eliminates 300-500ms HTML/SVG parsing overhead).
+
+**Core Structure Files:**
+- `ChartCanvasView.kt` - Main Canvas orchestrator with click handling
+- `ChartStructureRendering.kt` - Background, zodiac, houses
+- `ChartPlanetRendering.kt` - Planet markers and info stacks
+- `ChartAspectRendering.kt` - Aspect lines and markers
+- `ChartTransitRendering.kt` - Transit ring (bi-wheel outer layer)
+- `ChartDrawingHelpers.kt` - Coordinate transformations and utilities
+
+**ChartStructureRendering.kt Functions:**
+- `drawBackgroundCircles()` - Circular borders at r=420, r=525
+- `drawDegreeMarkers()` - 360 tick marks with varying sizes (4 intervals: 1°, 5°, 10°, 30°)
+- `drawZodiacWedges()` - Zodiac sign colored wedges (r=420-525) using **manual polygon approximation** (60 segments)
+- `drawHouseWedges()` - House colored wedges (r=210-255) using **manual polygon approximation** (60 segments)
+- `drawCardinalLabels()` - ASC/DSC/IC/MC labels at r=570 (currently commented out due to rotation issues)
+
+**ChartTransitRendering.kt Functions (Bi-Wheel Mode):**
+- `drawTransitRingCircles()` - Outer transit ring borders at r=525, r=610
+- `drawTransitHouseCuspLines()` - Transit house cusp lines (r=525-610) calculated using current time
+- `drawTransitPlanets()` - Transit planet markers at r=575 with dashed circles
+- `drawTransitPlanetTicks()` - Transit planet position ticks on outer circle (r=610)
+- `drawTransitPlanetLabels()` - Transit planet labels outside chart (r=670)
+- `drawTransitAspectLines()` - Aspect lines between transit and natal planets
+
+**Key Technical Notes:**
+1. **Manual Polygon Approximation**: Both house and zodiac wedges use 60-segment manual polygon construction instead of `arcToRad()` because Compose Canvas `arcToRad()` bleeds beyond sweep angles for variable-width arcs (Placidus houses have 25-35° widths)
+2. **Fixed Zodiac in Transit View**: In bi-wheel mode, `chartAscendant = 0.0` (fixed zodiac with Aries at 9 o'clock), allowing natal and transit houses to rotate independently at their true ecliptic longitudes
+3. **House Cusp Line Boundaries**: Natal house cusp lines extend from r=210 to r=420 (stop at zodiac inner edge to prevent bleeding through zodiac ring)
+4. **Transit House Calculation**: Uses birth location + current transit time to calculate independent transit houses (not natal houses)
+5. **Coordinate System**: `getCanvasCoordinates(longitude, ascendantRef, radius)` - when `ascendantRef = 0.0`, positions elements at true ecliptic longitude; when `ascendantRef = natal ASC`, rotates chart so ASC is at 9 o'clock
 
 ### **UI Components** (ui/components/)
 - `ChartContentView.kt` - Main chart orchestrator (329 lines)

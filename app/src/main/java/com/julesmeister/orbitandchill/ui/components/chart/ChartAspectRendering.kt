@@ -157,3 +157,67 @@ internal fun DrawScope.drawAspectShape(
         }
     }
 }
+
+/**
+ * Draw synastry (cross-chart) aspect lines connecting Person 1 and Person 2 planets
+ */
+internal fun DrawScope.drawSynastryAspectLines(
+    ascendant: Double,
+    chart1: NatalChartData,
+    chart2: NatalChartData,
+    selectedAspects: Set<String>,
+    clickableRegions: MutableList<ClickableRegion>
+) {
+    // Calculate synastry aspects
+    val synastryAspects = com.julesmeister.orbitandchill.ui.screens.synastry.calculateSynastryAspects(chart1, chart2)
+
+    // Filter by selected aspect types
+    val filteredAspects = synastryAspects.filter { aspect ->
+        selectedAspects.contains(aspect.aspect.lowercase())
+    }
+
+    // Radii for aspect lines
+    val aspectRadius = 200.0  // Both planets draw aspect lines at same radius
+
+    filteredAspects.forEach { aspect ->
+        val planet1 = chart1.planets.find { it.name.equals(aspect.person1Planet, ignoreCase = true) }
+        val planet2 = chart2.planets.find { it.name.equals(aspect.person2Planet, ignoreCase = true) }
+
+        if (planet1 != null && planet2 != null) {
+            val pos1 = getCanvasCoordinates(planet1.longitude, ascendant, aspectRadius)
+            val pos2 = getCanvasCoordinates(planet2.longitude, ascendant, aspectRadius)
+
+            // Stroke width varies based on applying/separating
+            val strokeWidth = if (aspect.applying) 2.5f else 1.5f
+            val opacity = if (aspect.applying) 0.8f else 0.6f
+
+            // Get dash pattern based on aspect type
+            val pathEffect = when (aspect.aspect.lowercase()) {
+                "conjunction", "opposition" -> null
+                "trine", "sextile" -> PathEffect.dashPathEffect(floatArrayOf(4f, 2f), 0f)
+                "square" -> PathEffect.dashPathEffect(floatArrayOf(8f, 4f), 0f)
+                else -> PathEffect.dashPathEffect(floatArrayOf(2f, 2f), 0f)
+            }
+
+            // Draw aspect line
+            val color = parseHexColor(aspect.color)
+            drawLine(
+                color = color.copy(alpha = opacity),
+                start = Offset(pos1.first.toFloat(), pos1.second.toFloat()),
+                end = Offset(pos2.first.toFloat(), pos2.second.toFloat()),
+                strokeWidth = strokeWidth,
+                pathEffect = pathEffect
+            )
+
+            // Draw aspect shape at midpoint
+            val midX = (pos1.first + pos2.first) / 2f
+            val midY = (pos1.second + pos2.second) / 2f
+            drawAspectShape(
+                center = Offset(midX.toFloat(), midY.toFloat()),
+                aspectType = aspect.aspect,
+                color = color.copy(alpha = opacity),
+                size = 8f
+            )
+        }
+    }
+}

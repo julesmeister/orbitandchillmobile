@@ -1,6 +1,5 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
-import android.webkit.WebView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -27,7 +26,6 @@ fun CompatibilityView(
     chart1: NatalChartData,
     chart2: NatalChartData,
     compatibility: CompatibilityService.CompatibilityScore,
-    chartSvg: String,
     selectedAspects: Set<String>,
     onAspectsChanged: (Set<String>) -> Unit,
     showChart: Boolean,
