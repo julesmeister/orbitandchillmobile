@@ -1,6 +1,5 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
-import android.webkit.WebView
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -10,7 +9,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
-import com.julesmeister.orbitandchill.service.biwheel.generateSynastryChartSVG
 
 /**
  * Synastry Aspects View - displays synastry chart and cross-chart aspects with filters
@@ -25,19 +23,8 @@ fun SynastryAspectsView(
     // Aspect filter state for chart - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
 
-    // Generate chart dynamically when aspects change - use derivedStateOf for expensive SVG generation
-    val chartSvg = remember {
-        derivedStateOf {
-            generateSynastryChartSVG(
-                chart1 = chart1,
-                chart2 = chart2,
-                person1Name = person1.name,
-                person2Name = person2.name,
-                isDarkMode = false,
-                selectedAspects = selectedAspects
-            )
-        }
-    }.value
+    // State for clicked synastry planet (Person 2)
+    var selectedPerson2Planet by remember { mutableStateOf<String?>(null) }
 
     // Calculate synastry aspects - use derivedStateOf for expensive calculation
     val synastryAspects = remember {
@@ -125,9 +112,16 @@ fun SynastryAspectsView(
     ) {
         // Synastry Chart Card at the top
         SynastryChartCard(
-            chartSvg = chartSvg,
+            person1Name = person1.name,
+            person2Name = person2.name,
+            chart1 = chart1,
+            chart2 = chart2,
             selectedAspects = selectedAspects,
-            onAspectsChanged = { selectedAspects = it }
+            onAspectsChanged = { selectedAspects = it },
+            onSynastryPlanetClick = { planetName ->
+                android.util.Log.d("SYNASTRY_CLICK", "Planet clicked: $planetName")
+                selectedPerson2Planet = planetName
+            }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -222,16 +216,36 @@ fun SynastryAspectsView(
             onDismiss = { selectedAspect = null }
         )
     }
+
+    // Show dialog when Person 2's planet is clicked
+    selectedPerson2Planet?.let { planetName ->
+        SynastryPlanetDialog(
+            person1Name = person1.name,
+            person2Name = person2.name,
+            person2PlanetName = planetName,
+            chart1 = chart1,
+            chart2 = chart2,
+            onDismiss = { selectedPerson2Planet = null },
+            onAspectClick = { aspect ->
+                selectedPerson2Planet = null // Close planet dialog
+                selectedAspect = aspect // Open aspect dialog
+            }
+        )
+    }
 }
 
 /**
- * Synastry chart card with aspect filter buttons
+ * Synastry chart card using Canvas renderer
  */
 @Composable
 private fun SynastryChartCard(
-    chartSvg: String,
+    person1Name: String,
+    person2Name: String,
+    chart1: NatalChartData,
+    chart2: NatalChartData,
     selectedAspects: Set<String>,
-    onAspectsChanged: (Set<String>) -> Unit
+    onAspectsChanged: (Set<String>) -> Unit,
+    onSynastryPlanetClick: (String) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -256,41 +270,14 @@ private fun SynastryChartCard(
                 onAspectsChanged = onAspectsChanged
             )
 
-            // Get context first (outside remember block since it's a @Composable)
-            val context = androidx.compose.ui.platform.LocalContext.current
-
-            // Remember WebView instance to avoid recreation on recomposition
-            val webViewInstance = androidx.compose.runtime.remember {
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.setSupportZoom(true)
-                    settings.builtInZoomControls = true
-                    settings.displayZoomControls = false
-                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
-
-                    // Add JavaScript interface for synastry planet clicks
-                    addJavascriptInterface(object {
-                        @android.webkit.JavascriptInterface
-                        fun onSynastryOuterPlanetClick(planetName: String) {
-                            // Show planet info for Person 2's planet
-                            // TODO: Implement dialog showing planet details
-                            android.util.Log.d("SynastryChart", "Clicked Person 2's planet: $planetName")
-                        }
-
-                        @android.webkit.JavascriptInterface
-                        fun onPlanetClick(planetName: String) {
-                            // Show planet info for Person 1's planet
-                            android.util.Log.d("SynastryChart", "Clicked Person 1's planet: $planetName")
-                        }
-                    }, "Android")
-                }
-            }
-
-            androidx.compose.ui.viewinterop.AndroidView(
-                factory = { webViewInstance },
-                update = { webView ->
-                    webView.loadDataWithBaseURL(null, chartSvg, "text/html", "UTF-8", null)
-                },
+            // Canvas-based synastry chart
+            com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView(
+                chartData = chart1,  // Person 1 (inner ring)
+                synastryChartData = chart2,  // Person 2 (outer ring)
+                isSynastryView = true,
+                selectedAspects = selectedAspects,
+                onPlanetClick = { /* Person 1's planet clicked - could show info */ },
+                onSynastryPlanetClick = onSynastryPlanetClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)

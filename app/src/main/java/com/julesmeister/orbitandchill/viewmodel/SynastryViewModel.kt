@@ -7,7 +7,6 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.CompatibilityService
 import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
-import com.julesmeister.orbitandchill.service.biwheel.generateSynastryChartSVG
 import io.github.cosinekitty.astronomy.Time
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,15 +19,13 @@ import java.time.ZoneOffset
 data class SynastryResult(
     val chart1: NatalChartData,
     val chart2: NatalChartData,
-    val compatibility: CompatibilityService.CompatibilityScore,
-    val chartSvg: String
+    val compatibility: CompatibilityService.CompatibilityScore
 )
 
 sealed class SynastryUiState {
     data object Idle : SynastryUiState()
     data object Loading : SynastryUiState()
     data class Success(
-        val chartSvg: String,
         val chart1: NatalChartData,
         val chart2: NatalChartData,
         val compatibility: CompatibilityService.CompatibilityScore
@@ -110,20 +107,10 @@ class SynastryViewModel(application: Application) : AndroidViewModel(application
                     // Calculate compatibility
                     val compatibility = CompatibilityService.calculateCompatibility(chart1, chart2)
 
-                    // Generate synastry bi-wheel chart
-                    val chartSvg = generateSynastryChartSVG(
-                        chart1 = chart1,
-                        chart2 = chart2,
-                        person1Name = person1.name,
-                        person2Name = person2.name,
-                        isDarkMode = false
-                    )
-
-                    SynastryResult(chart1, chart2, compatibility, chartSvg)
+                    SynastryResult(chart1, chart2, compatibility)
                 }
 
                 _uiState.value = SynastryUiState.Success(
-                    chartSvg = result.chartSvg,
                     chart1 = result.chart1,
                     chart2 = result.chart2,
                     compatibility = result.compatibility

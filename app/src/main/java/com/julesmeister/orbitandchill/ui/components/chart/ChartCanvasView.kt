@@ -31,15 +31,19 @@ import kotlin.math.*
 @Composable
 fun ChartCanvasView(
     chartData: NatalChartData?,
-    selectedTransitDateTime: LocalDateTime,
-    onPlanetClick: (String) -> Unit,
-    onTransitPlanetClick: (GroupedTransitAspects?) -> Unit,
-    onTransitAspectClick: (String, String, String) -> Unit,
-    onNatalAspectClick: (ChartAspect?) -> Unit,
+    selectedTransitDateTime: LocalDateTime = LocalDateTime.now(),
+    onPlanetClick: (String) -> Unit = {},
+    onTransitPlanetClick: (GroupedTransitAspects?) -> Unit = {},
+    onSynastryPlanetClick: (String) -> Unit = {},  // Added for synastry outer ring planets
+    onTransitAspectClick: (String, String, String) -> Unit = { _, _, _ -> },
+    onNatalAspectClick: (ChartAspect?) -> Unit = {},
     selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile"),
     showNatalAspects: Boolean = true,
     showCelestialAspects: Boolean = false,
     isTransitView: Boolean = false,
+    isSynastryView: Boolean = false,
+    synastryChartData: NatalChartData? = null,
+    person: com.julesmeister.orbitandchill.data.Person? = null,
     modifier: Modifier = Modifier
 ) {
     if (chartData == null) return
@@ -49,10 +53,10 @@ fun ChartCanvasView(
 
     val ascendant = chartData.ascendant
 
-    // Get screen width and calculate chart size (95% of screen width, capped at 650dp)
+    // Get screen width and calculate chart size (99% of screen width, capped at 1200dp for larger display)
     val configuration = LocalConfiguration.current
     val screenWidthDp = configuration.screenWidthDp.dp
-    val chartSize = minOf(screenWidthDp * 0.95f, 650.dp)
+    val chartSize = minOf(screenWidthDp * 0.99f, 1200.dp)
 
     // Text measurer for drawing text on canvas
     val textMeasurer = rememberTextMeasurer()
@@ -65,15 +69,19 @@ fun ChartCanvasView(
     ) {
         if (isTransitView) {
             val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
+            android.util.Log.d("TRANSIT_CANVAS", "📊 Calculated ${currentTransits.size} current transits")
             val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
                 currentTransits,
                 chartData.planets,
                 chartData.houses
             )
-            com.julesmeister.orbitandchill.service.TransitService.groupTransitAspects(
+            android.util.Log.d("TRANSIT_CANVAS", "📊 Calculated ${transitAspects.size} transit aspects")
+            val grouped = com.julesmeister.orbitandchill.service.TransitService.groupTransitAspects(
                 currentTransits,
                 transitAspects
             )
+            android.util.Log.d("TRANSIT_CANVAS", "📊 Grouped into ${grouped.size} transit groups")
+            grouped
         } else {
             emptyList()
         }
@@ -81,6 +89,9 @@ fun ChartCanvasView(
 
     // Store clickable regions for planets and aspects
     val clickableRegions = remember { mutableListOf<ClickableRegion>() }
+
+    // Calculate viewBox size (must match the one used in Canvas drawing)
+    val viewBoxSize = if (isTransitView || isSynastryView) 1450.0 else 1250.0
 
     Canvas(
         modifier = Modifier
@@ -93,7 +104,7 @@ fun ChartCanvasView(
                     // Convert tap coordinates to chart coordinate system
                     val centerX = size.width / 2f
                     val centerY = size.height / 2f
-                    val scale = size.width / 1200f // 1200 is our viewBox width
+                    val scale = size.width / viewBoxSize.toFloat()
 
                     val chartX = ((offset.x - centerX) / scale).toDouble()
                     val chartY = ((offset.y - centerY) / scale).toDouble()
@@ -103,10 +114,16 @@ fun ChartCanvasView(
                         when (region) {
                             is ClickableRegion.Planet -> onPlanetClick(region.planetName)
                             is ClickableRegion.TransitPlanet -> {
-                                val groupedTransit = cachedGroupedTransits.find {
-                                    it.transitingPlanet == region.planetName
+                                if (isSynastryView) {
+                                    // In synastry view, outer ring planets are Person 2's planets
+                                    onSynastryPlanetClick(region.planetName)
+                                } else {
+                                    // In transit view, outer ring planets show transit aspects
+                                    val groupedTransit = cachedGroupedTransits.find {
+                                        it.transitingPlanet == region.planetName
+                                    }
+                                    onTransitPlanetClick(groupedTransit)
                                 }
-                                onTransitPlanetClick(groupedTransit)
                             }
                             is ClickableRegion.Aspect -> onNatalAspectClick(region.aspect)
                             is ClickableRegion.TransitAspect -> onTransitAspectClick(
@@ -122,8 +139,11 @@ fun ChartCanvasView(
         // Clear clickable regions for this frame
         clickableRegions.clear()
 
-        // Calculate scale factor to map -600 to 600 viewBox to canvas size
-        val viewBoxSize = 1200.0
+        // Calculate scale factor to map viewBox to canvas size
+        // Smaller viewBox = larger chart elements (chart fills more of the canvas)
+        // For transit/synastry view, use 1450 to accommodate outer labels and cardinal angles
+        // For natal view, use 1250 to make chart larger
+        val viewBoxSize = if (isTransitView || isSynastryView) 1450.0 else 1250.0
         // Use the actual canvas size (should be square)
         val scale = size.width / viewBoxSize.toFloat()
         val centerX = size.width / 2f
@@ -134,40 +154,105 @@ fun ChartCanvasView(
             translate(left = centerX, top = centerY)
             scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
         }) {
+            // In transit/synastry view, use fixed zodiac (0.0) like web version
+            // In natal view, rotate by ascendant so ASC is at 9 o'clock
+            val chartAscendant = if (isTransitView || isSynastryView) 0.0 else ascendant
+
             // 1. Draw background circles
             drawBackgroundCircles()
 
+            // 1b. If transit view, draw outer transit ring circles and house cusp lines
+            if (isTransitView && person != null) {
+                drawTransitRingCircles()
+                drawTransitHouseCuspLines(selectedTransitDateTime, person, textMeasurer)
+            }
+
+            // 1c. If synastry view, draw outer synastry ring circles and house cusps
+            if (isSynastryView && synastryChartData != null) {
+                drawTransitRingCircles()  // Use same circles as transit view
+                drawSynastryHouseCuspLines(synastryChartData, textMeasurer)  // Person 2's houses
+            }
+
             // 2. Draw degree markers
-            drawDegreeMarkers(ascendant, true) // outer
-            drawDegreeMarkers(ascendant, false) // inner
+            drawDegreeMarkers(chartAscendant, true) // outer
+            drawDegreeMarkers(chartAscendant, false) // inner
 
             // 3. Draw zodiac wedges with symbols
-            drawZodiacWedges(ascendant, textMeasurer)
+            drawZodiacWedges(chartAscendant, textMeasurer)
 
             // 4. Draw house wedges and cusp lines
-            drawHouseWedges(ascendant, chartData, textMeasurer)
+            drawHouseWedges(chartAscendant, chartData, textMeasurer)
 
             // 5. Draw aspect lines (behind planets)
-            drawAspectLines(
-                ascendant,
-                chartData,
-                selectedAspects,
-                showCelestialAspects,
-                clickableRegions
-            )
+            if (showNatalAspects) {
+                if (isSynastryView && synastryChartData != null) {
+                    // Draw synastry (cross-chart) aspects
+                    drawSynastryAspectLines(
+                        chartAscendant,
+                        chartData,
+                        synastryChartData,
+                        selectedAspects,
+                        clickableRegions
+                    )
+                } else {
+                    // Draw natal aspects
+                    drawAspectLines(
+                        chartAscendant,
+                        chartData,
+                        selectedAspects,
+                        showCelestialAspects,
+                        clickableRegions
+                    )
+                }
+            }
+
+            // 5b. If transit view, draw transit aspect lines
+            if (isTransitView) {
+                // Get current transits
+                val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
+                drawTransitAspectLines(
+                    chartAscendant,
+                    currentTransits,
+                    chartData.planets,
+                    chartData.houses,  // Pass natal houses for house determination
+                    selectedAspects,
+                    showCelestialAspects,
+                    clickableRegions
+                )
+            }
 
             // 6. Draw planet info stacks (degrees, signs, minutes, retrograde)
-            drawPlanetInfoStacks(ascendant, chartData, textMeasurer)
+            drawPlanetInfoStacks(chartAscendant, chartData, textMeasurer)
 
             // 7. Draw planet markers with dashed circles
-            drawPlanetMarkers(ascendant, chartData, textMeasurer, clickableRegions)
+            drawPlanetMarkers(chartAscendant, chartData, textMeasurer, clickableRegions)
 
             // 8. Draw planet ticks on inner circle
-            drawPlanetTicks(ascendant, chartData)
+            drawPlanetTicks(chartAscendant, chartData)
+
+            // 8b. If transit view, draw transit planets and ticks
+            if (isTransitView) {
+                val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
+                drawTransitPlanets(chartAscendant, currentTransits, textMeasurer, clickableRegions)
+                drawTransitPlanetTicks(chartAscendant, currentTransits)
+                drawTransitPlanetLabels(chartAscendant, currentTransits, textMeasurer)
+            }
+
+            // 8c. If synastry view, draw synastry (person 2) planets in outer ring
+            if (isSynastryView && synastryChartData != null) {
+                drawSynastryPlanets(chartAscendant, synastryChartData, textMeasurer, clickableRegions)
+                drawSynastryPlanetTicks(chartAscendant, synastryChartData)
+                drawSynastryPlanetLabels(chartAscendant, synastryChartData, textMeasurer)
+            }
 
             // 9. Draw cardinal angle labels (ASC, DSC, IC, MC)
-            // Temporarily commented out - rotate() might be corrupting transformation
-            // drawCardinalLabels(chartData, textMeasurer)
+            // Always use natal ascendant for cardinal labels, even in transit/synastry view
+            drawCardinalLabels(chartData, textMeasurer, ascendant, isTransitView || isSynastryView)
+
+            // 10. If transit view, draw ring labels (Inner Ring / Outer Ring)
+            if (isTransitView) {
+                drawRingLabels(textMeasurer)
+            }
         }
 
         android.util.Log.d("PERF_CANVAS", "⏱️ ChartCanvasView rendering took ${System.currentTimeMillis() - perfStart}ms")

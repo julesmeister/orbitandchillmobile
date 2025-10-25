@@ -20,6 +20,8 @@ import androidx.compose.ui.window.Dialog
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.SignInterpretationService
 import com.julesmeister.orbitandchill.service.CelestialPointSignInterpretationService
+import com.julesmeister.orbitandchill.service.ZodiacRulerService
+import com.julesmeister.orbitandchill.service.DegreeInterpretationService
 import com.julesmeister.orbitandchill.ui.utils.PlanetInfoData
 import com.julesmeister.orbitandchill.ui.utils.getPlanetGradientColors
 import com.julesmeister.orbitandchill.ui.utils.getPlanetInfo
@@ -223,6 +225,153 @@ fun PlanetInfoDialog(
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF2d3436),
                             lineHeight = 22.sp
+                        )
+                    }
+
+                    HorizontalDivider(
+                        color = Color(0xFFe0e0e0),
+                        thickness = 1.dp,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+
+                    // Zodiac Sign Ruler Information
+                    val rulerInfo = ZodiacRulerService.getRulerInfo(signName)
+                    if (rulerInfo != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = "About $signName ${rulerInfo.symbol}",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = planetColors[1]
+                            )
+
+                            // Sign attributes
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                // Ruler chip
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = Color(0xFF6C5CE7).copy(alpha = 0.1f),
+                                    border = BorderStroke(1.dp, Color(0xFF6C5CE7).copy(alpha = 0.3f))
+                                ) {
+                                    Text(
+                                        text = "♃ Ruled by ${rulerInfo.modernRuler ?: rulerInfo.traditionalRuler}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color(0xFF6C5CE7),
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+
+                                // Element chip
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = Color(0xFFE17055).copy(alpha = 0.1f),
+                                    border = BorderStroke(1.dp, Color(0xFFE17055).copy(alpha = 0.3f))
+                                ) {
+                                    Text(
+                                        text = "🔥 ${rulerInfo.element}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color(0xFFE17055),
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+
+                                // Modality chip
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = Color(0xFF00B894).copy(alpha = 0.1f),
+                                    border = BorderStroke(1.dp, Color(0xFF00B894).copy(alpha = 0.3f))
+                                ) {
+                                    Text(
+                                        text = "⚡ ${rulerInfo.modality}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color(0xFF00B894),
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = rulerInfo.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF636e72),
+                                lineHeight = 20.sp
+                            )
+                        }
+
+                        HorizontalDivider(
+                            color = Color(0xFFe0e0e0),
+                            thickness = 1.dp,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+                    }
+
+                    // Degree Position Interpretation
+                    val degreeInfo = DegreeInterpretationService.getDegreeInterpretation(degreeInSign)
+                    val isCritical = DegreeInterpretationService.isCriticalDegree(degreeInSign, signName)
+                    val decanInfo = DegreeInterpretationService.getDecanRuler(degreeInSign, signName)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Degree Position: ${degreeInSign}°",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = planetColors[1]
+                            )
+                            if (isCritical) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color(0xFFFFD700).copy(alpha = 0.2f),
+                                    border = BorderStroke(1.dp, Color(0xFFFFD700))
+                                ) {
+                                    Text(
+                                        text = "⭐ Critical",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFD4AF37),
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        // Degree theme
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = planetColors.last().copy(alpha = 0.08f)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = degreeInfo.theme,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = planetColors.last()
+                                )
+                                Text(
+                                    text = degreeInfo.interpretation,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF2d3436),
+                                    lineHeight = 18.sp
+                                )
+                            }
+                        }
+
+                        // Decan information
+                        Text(
+                            text = decanInfo,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF636e72),
+                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                         )
                     }
 

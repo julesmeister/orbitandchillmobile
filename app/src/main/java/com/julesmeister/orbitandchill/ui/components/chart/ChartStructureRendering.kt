@@ -22,7 +22,7 @@ import kotlin.math.PI
  * Draw background circles at r=525 and r=420
  */
 internal fun DrawScope.drawBackgroundCircles() {
-    val lineColor = Color(0xFF666666)  // Darker for better visibility
+    val lineColor = Color(0xFF333333)  // Much darker for better visibility
 
     drawCircle(
         color = lineColor,
@@ -47,17 +47,16 @@ internal fun DrawScope.drawDegreeMarkers(ascendant: Double, isOuter: Boolean) {
 
     for (i in 0 until 360) {
         val eclipticLongitude = i.toDouble()
-        val signIndex = (eclipticLongitude / 30).toInt() % 12
 
-        val baseColor = parseHexColor(ZODIAC_COLORS[signIndex])
-        val darkerColor = baseColor.copy(alpha = 0.7f)
+        // Use solid dark color instead of zodiac colors for much better visibility
+        val tickColor = Color(0xFF1F2937)  // Very dark gray, nearly black
 
         // Determine line size based on degree interval
-        val (lineLength, strokeWidth, opacity) = when {
-            i % 30 == 0 -> Triple(20.0, 3.5f, 1.0f)
-            i % 10 == 0 -> Triple(12.0, 2.5f, 0.9f)
-            i % 5 == 0 -> Triple(7.0, 2f, 0.75f)
-            else -> Triple(4.0, 1.5f, 0.5f)
+        val (lineLength, strokeWidth) = when {
+            i % 30 == 0 -> Pair(20.0, 4f)      // Major ticks at sign boundaries
+            i % 10 == 0 -> Pair(12.0, 3f)      // Medium ticks
+            i % 5 == 0 -> Pair(7.0, 2.5f)      // Minor ticks
+            else -> Pair(4.0, 2f)              // Smallest ticks
         }
 
         val outerPos = if (isOuter) {
@@ -73,7 +72,7 @@ internal fun DrawScope.drawDegreeMarkers(ascendant: Double, isOuter: Boolean) {
         }
 
         drawLine(
-            color = darkerColor.copy(alpha = opacity),
+            color = tickColor,
             start = Offset(outerPos.first.toFloat(), outerPos.second.toFloat()),
             end = Offset(innerPos.first.toFloat(), innerPos.second.toFloat()),
             strokeWidth = strokeWidth
@@ -93,33 +92,29 @@ internal fun DrawScope.drawZodiacWedges(ascendant: Double, textMeasurer: TextMea
         val signStartLongitude = index * 30.0
         val signEndLongitude = signStartLongitude + 30
 
-        // Draw wedge path - only draw the fill, not stroke to avoid visible connecting lines
+        // Use manual polygon approximation (same as house wedges) - arcToRad() bleeds
+        // Zodiac signs are fixed 30° width, so no variable-width issue, but still bleeds
+        val segments = 60
         val path = Path().apply {
-            // Outer arc
-            arcToRad(
-                rect = androidx.compose.ui.geometry.Rect(
-                    left = -outerRadius,
-                    top = -outerRadius,
-                    right = outerRadius,
-                    bottom = outerRadius
-                ),
-                startAngleRadians = calculateAngleRad(signStartLongitude, ascendant).toFloat(),
-                sweepAngleRadians = (30.0 * PI / 180.0).toFloat(),
-                forceMoveTo = true
-            )
+            // Calculate outer arc points from START to END
+            for (seg in 0..segments) {
+                val fraction = seg.toDouble() / segments
+                val angle = signStartLongitude + (30.0 * fraction)
+                val coords = getCanvasCoordinates(angle, ascendant, outerRadius.toDouble())
+                if (seg == 0) {
+                    moveTo(coords.first.toFloat(), coords.second.toFloat())
+                } else {
+                    lineTo(coords.first.toFloat(), coords.second.toFloat())
+                }
+            }
 
-            // Inner arc (reverse direction)
-            arcToRad(
-                rect = androidx.compose.ui.geometry.Rect(
-                    left = -innerRadius,
-                    top = -innerRadius,
-                    right = innerRadius,
-                    bottom = innerRadius
-                ),
-                startAngleRadians = calculateAngleRad(signEndLongitude, ascendant).toFloat(),
-                sweepAngleRadians = -(30.0 * PI / 180.0).toFloat(),
-                forceMoveTo = false
-            )
+            // Calculate inner arc points from END to START (reverse)
+            for (seg in segments downTo 0) {
+                val fraction = seg.toDouble() / segments
+                val angle = signStartLongitude + (30.0 * fraction)
+                val coords = getCanvasCoordinates(angle, ascendant, innerRadius.toDouble())
+                lineTo(coords.first.toFloat(), coords.second.toFloat())
+            }
 
             close()
         }
@@ -131,14 +126,14 @@ internal fun DrawScope.drawZodiacWedges(ascendant: Double, textMeasurer: TextMea
         )
 
         // Draw separator line at start of wedge (radial line from inner to outer)
-        val separatorColor = Color(0xFF19181A).copy(alpha = 0.3f)
+        val separatorColor = Color(0xFF1F2937)  // Solid dark gray, no transparency
         val separatorStart = getCanvasCoordinates(signStartLongitude, ascendant, innerRadius.toDouble())
         val separatorEnd = getCanvasCoordinates(signStartLongitude, ascendant, outerRadius.toDouble())
         drawLine(
             color = separatorColor,
             start = Offset(separatorStart.first.toFloat(), separatorStart.second.toFloat()),
             end = Offset(separatorEnd.first.toFloat(), separatorEnd.second.toFloat()),
-            strokeWidth = 1f
+            strokeWidth = 2f  // Increased from 1f for better visibility
         )
 
         // Draw zodiac symbol using custom font (matching Qualities list)
@@ -180,10 +175,10 @@ internal fun DrawScope.drawHouseWedges(
     val lineInnerR = 255.0
     val lineOuterR = 420.0
 
-    val houseStrokeColor = Color(0xFF19181A)
-    val houseTextColor = Color(0xFF374151)
-    val cuspStrokeAngular = Color(0xFF374151)
-    val cuspStrokeNormal = Color(0xFF94A3B8)
+    val houseStrokeColor = Color(0xFF000000)  // Pure black for maximum visibility
+    val houseTextColor = Color(0xFF1F2937)    // Darker text
+    val cuspStrokeAngular = Color(0xFF000000) // Pure black for angular houses
+    val cuspStrokeNormal = Color(0xFF374151)  // Darker for normal houses
 
     for (i in 0 until 12) {
         val house = chartData.houses[i]
@@ -258,9 +253,10 @@ internal fun DrawScope.drawHouseWedges(
             )
         )
 
-        // Draw house cusp line - extend from house ring inner edge through to outer planet ring
+        // Draw house cusp line - extend from house ring to inner edge of zodiac ring
+        // Don't extend through zodiac ring to avoid visual bleeding
         val lineInner = getCanvasCoordinates(house.cusp, ascendant, innerRadius.toDouble())
-        val lineOuter = getCanvasCoordinates(house.cusp, ascendant, lineOuterR)
+        val lineOuter = getCanvasCoordinates(house.cusp, ascendant, 420.0)  // Stop at zodiac inner edge
 
         val isAngularHouse = listOf(1, 4, 7, 10).contains(house.number)
         val strokeWidth = if (isAngularHouse) 3f else 1.5f
@@ -276,14 +272,14 @@ internal fun DrawScope.drawHouseWedges(
     }
 
     // Draw circular borders for house ring (like zodiac ring has at r=420 and r=525)
-    val borderColor = Color(0xFF9CA3AF)  // Medium gray
+    val borderColor = Color(0xFF374151)  // Much darker gray for better visibility
 
     // Inner border at r=210
     drawCircle(
         color = borderColor,
         radius = innerRadius,
         center = Offset(0f, 0f),
-        style = Stroke(width = 2f)
+        style = Stroke(width = 1.5f)
     )
 
     // Outer border at r=255
@@ -291,87 +287,111 @@ internal fun DrawScope.drawHouseWedges(
         color = borderColor,
         radius = outerRadius,
         center = Offset(0f, 0f),
-        style = Stroke(width = 2f)
+        style = Stroke(width = 1.5f)
     )
 }
 
 /**
  * Draw cardinal angle labels (ASC, DSC, IC, MC)
+ * AC and DC are vertical, MC and IC are horizontal
  */
 @OptIn(ExperimentalTextApi::class)
-internal fun DrawScope.drawCardinalLabels(chartData: NatalChartData, textMeasurer: TextMeasurer) {
+internal fun DrawScope.drawCardinalLabels(
+    chartData: NatalChartData,
+    textMeasurer: TextMeasurer,
+    chartAscendant: Double,
+    isTransitView: Boolean = false
+) {
     val labelColor = Color(0xFFDC2626)
-    val fontSize = 7.sp
+    val fontSize = 8.sp
+    // In transit view, position labels further out to avoid overlapping outer ring
+    val labelRadius = if (isTransitView) 680.0 else 580.0
 
-    // ASC (1st house cusp) - left side, vertical
+    // ASC (1st house cusp) - left side, VERTICAL
     val ascendant = chartData.ascendant
     val ascSign = (ascendant / 30).toInt()
     val ascDegree = (ascendant % 30).toInt()
     val ascSignName = if (ascSign < 12) SIGN_NAMES[ascSign] else "?"
-    val ascText = "ASC: ${ascDegree}° ${ascSignName} (${String.format("%.2f", ascendant)}°)"
+    val ascText = "AC ${ascDegree}° ${ascSignName}"
 
+    val ascPos = getCanvasCoordinates(ascendant, chartAscendant, labelRadius)
     val ascLayout = textMeasurer.measure(
         text = AnnotatedString(ascText),
         style = TextStyle(fontSize = fontSize, color = labelColor, fontWeight = FontWeight.Bold)
     )
 
-    rotate(-90f, pivot = Offset(-570f, 0f)) {
+    // Draw AC vertically (rotated -90 degrees)
+    rotate(-90f, pivot = Offset(ascPos.first.toFloat(), ascPos.second.toFloat())) {
         drawText(
             textLayoutResult = ascLayout,
-            topLeft = Offset(-570f - ascLayout.size.width / 2f, -ascLayout.size.height / 2f)
+            topLeft = Offset(
+                ascPos.first.toFloat() - ascLayout.size.width / 2f,
+                ascPos.second.toFloat() - ascLayout.size.height / 2f
+            )
         )
     }
 
-    // DSC (7th house cusp) - right side, vertical
+    // DSC (7th house cusp) - right side, VERTICAL
     val dsc = chartData.houses[6].cusp
     val dscSign = (dsc / 30).toInt()
     val dscDegree = (dsc % 30).toInt()
     val dscSignName = if (dscSign < 12) SIGN_NAMES[dscSign] else "?"
-    val dscText = "DSC: ${dscDegree}° ${dscSignName} (${String.format("%.2f", dsc)}°)"
+    val dscText = "DC ${dscDegree}° ${dscSignName}"
 
+    val dscPos = getCanvasCoordinates(dsc, chartAscendant, labelRadius)
     val dscLayout = textMeasurer.measure(
         text = AnnotatedString(dscText),
         style = TextStyle(fontSize = fontSize, color = labelColor, fontWeight = FontWeight.Bold)
     )
 
-    rotate(90f, pivot = Offset(570f, 0f)) {
+    // Draw DC vertically (rotated 90 degrees)
+    rotate(90f, pivot = Offset(dscPos.first.toFloat(), dscPos.second.toFloat())) {
         drawText(
             textLayoutResult = dscLayout,
-            topLeft = Offset(570f - dscLayout.size.width / 2f, -dscLayout.size.height / 2f)
+            topLeft = Offset(
+                dscPos.first.toFloat() - dscLayout.size.width / 2f,
+                dscPos.second.toFloat() - dscLayout.size.height / 2f
+            )
         )
     }
 
-    // MC (10th house cusp) - top, horizontal
+    // MC (10th house cusp) - top, HORIZONTAL
     val mc = chartData.houses[9].cusp
     val mcSign = (mc / 30).toInt()
     val mcDegree = (mc % 30).toInt()
     val mcSignName = if (mcSign < 12) SIGN_NAMES[mcSign] else "?"
-    val mcText = "MC: ${mcDegree}° ${mcSignName} (${String.format("%.2f", mc)}°)"
+    val mcText = "MC ${mcDegree}° ${mcSignName}"
 
+    val mcPos = getCanvasCoordinates(mc, chartAscendant, labelRadius)
     val mcLayout = textMeasurer.measure(
         text = AnnotatedString(mcText),
         style = TextStyle(fontSize = fontSize, color = labelColor, fontWeight = FontWeight.Bold)
     )
-
     drawText(
         textLayoutResult = mcLayout,
-        topLeft = Offset(-mcLayout.size.width / 2f, -570f - mcLayout.size.height / 2f)
+        topLeft = Offset(
+            mcPos.first.toFloat() - mcLayout.size.width / 2f,
+            mcPos.second.toFloat() - mcLayout.size.height / 2f
+        )
     )
 
-    // IC (4th house cusp) - bottom, horizontal
+    // IC (4th house cusp) - bottom, HORIZONTAL
     val ic = chartData.houses[3].cusp
     val icSign = (ic / 30).toInt()
     val icDegree = (ic % 30).toInt()
     val icSignName = if (icSign < 12) SIGN_NAMES[icSign] else "?"
-    val icText = "IC: ${icDegree}° ${icSignName} (${String.format("%.2f", ic)}°)"
+    val icText = "IC ${icDegree}° ${icSignName}"
 
+    val icPos = getCanvasCoordinates(ic, chartAscendant, labelRadius)
     val icLayout = textMeasurer.measure(
         text = AnnotatedString(icText),
         style = TextStyle(fontSize = fontSize, color = labelColor, fontWeight = FontWeight.Bold)
     )
-
     drawText(
         textLayoutResult = icLayout,
-        topLeft = Offset(-icLayout.size.width / 2f, 570f - icLayout.size.height / 2f)
+        topLeft = Offset(
+            icPos.first.toFloat() - icLayout.size.width / 2f,
+            icPos.second.toFloat() - icLayout.size.height / 2f
+        )
     )
 }

@@ -183,19 +183,6 @@ fun calculatePlacidusHouses(astroTime: Time, latitude: Double, longitude: Double
         ))
     }
 
-    // DEBUG: Log all house cusps with sizes
-    android.util.Log.d("HOUSE_CALC", "=== Placidus House Calculation ===")
-    android.util.Log.d("HOUSE_CALC", "ASC: ${String.format("%.2f", asc)}°")
-    android.util.Log.d("HOUSE_CALC", "MC: ${String.format("%.2f", mc)}°")
-    android.util.Log.d("HOUSE_CALC", "Latitude: $latitude°")
-    for (i in 0 until 12) {
-        val nextIndex = (i + 1) % 12
-        var nextCusp = houseCusps[nextIndex]
-        if (nextCusp < houseCusps[i]) nextCusp += 360
-        val houseSize = nextCusp - houseCusps[i]
-        android.util.Log.d("HOUSE_CALC", "House ${i+1}: cusp=${String.format("%.2f", houseCusps[i])}°, size=${String.format("%.2f", houseSize)}°")
-    }
-
     return HousesData(
         houses = houses,
         ascendant = asc,

@@ -57,7 +57,7 @@ internal fun Path.arcToRad(
 
     arcTo(
         rect = rect,
-        startAngleDegrees = startAngleDegrees - 90f, // Adjust for coordinate system
+        startAngleDegrees = startAngleDegrees, // No adjustment needed - getCanvasCoordinates already handles rotation
         sweepAngleDegrees = sweepAngleDegrees,
         forceMoveTo = forceMoveTo
     )
