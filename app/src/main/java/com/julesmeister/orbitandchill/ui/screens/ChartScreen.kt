@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.util.DebugLog
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
@@ -23,7 +24,7 @@ fun ChartScreen(
     preselectedPersonId: String? = null
 ) {
     val screenStart = System.currentTimeMillis()
-    android.util.Log.d("PERF_COMPOSE", "🔄 ChartScreen START composing")
+    DebugLog.d("PERF_COMPOSE", "🔄 ChartScreen START composing")
 
     val context = LocalContext.current
 
@@ -48,15 +49,15 @@ fun ChartScreen(
 
     val personsCollectStart = System.currentTimeMillis()
     val persons by personsViewModel.persons.collectAsState()
-    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen persons collect took ${System.currentTimeMillis() - personsCollectStart}ms")
+    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen persons collect took ${System.currentTimeMillis() - personsCollectStart}ms")
 
     val selectedPersonCollectStart = System.currentTimeMillis()
     val selectedPerson by chartViewModel.selectedPerson.collectAsState()
-    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen selectedPerson collect took ${System.currentTimeMillis() - selectedPersonCollectStart}ms")
+    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen selectedPerson collect took ${System.currentTimeMillis() - selectedPersonCollectStart}ms")
 
     val chartStateCollectStart = System.currentTimeMillis()
     val chartUiState by chartViewModel.chartUiState.collectAsState()
-    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen chartUiState collect took ${System.currentTimeMillis() - chartStateCollectStart}ms")
+    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen chartUiState collect took ${System.currentTimeMillis() - chartStateCollectStart}ms")
 
     var expanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
@@ -71,7 +72,7 @@ fun ChartScreen(
         }
     }
 
-    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartScreen composition took ${System.currentTimeMillis() - screenStart}ms - State: ${chartUiState::class.simpleName}")
+    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen composition took ${System.currentTimeMillis() - screenStart}ms - State: ${chartUiState::class.simpleName}")
 
     Scaffold(
         topBar = {
@@ -119,7 +120,7 @@ fun ChartScreen(
     ) { paddingValues ->
         when (val state = chartUiState) {
             is ChartUiState.Empty -> {
-                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Empty state")
+                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Empty state")
                 if (persons.isEmpty()) {
                     EmptyChartState(
                         onNavigateToPersons = onNavigateToPersons,
@@ -130,11 +131,11 @@ fun ChartScreen(
                 }
             }
             is ChartUiState.Loading -> {
-                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Loading state")
+                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Loading state")
                 LoadingState(modifier = Modifier.padding(paddingValues))
             }
             is ChartUiState.Success -> {
-                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Success state")
+                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Success state")
                 ChartContentView(
                     person = selectedPerson!!,
                     paddingValues = paddingValues,
@@ -143,7 +144,7 @@ fun ChartScreen(
                 )
             }
             is ChartUiState.Error -> {
-                android.util.Log.d("PERF_COMPOSE", "📄 ChartScreen showing Error state: ${state.message}")
+                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Error state: ${state.message}")
                 ErrorState(
                     message = state.message,
                     modifier = Modifier.padding(paddingValues)
