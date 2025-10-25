@@ -20,9 +20,10 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Tablet chart header layout with detailed information
+ * @param isCompact true for portrait mode (smaller text/spacing), false for landscape (full size)
  */
 @Composable
-fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
+fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boolean = false) {
     // Calculate dominant planets with remember to ensure proper evaluation
     val dominantPlanets = remember(chartData) {
         chartData?.let { chart ->
@@ -37,34 +38,34 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
         // Person name (top)
         Text(
             text = "${person.name}'s Natal Chart",
-            style = MaterialTheme.typography.titleMedium,
+            style = if (isCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = Color.White.copy(alpha = 0.9f)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(if (isCompact) 12.dp else 16.dp))
 
         // Birth date/time (large main text)
-        val dateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy")
+        val dateFormatter = DateTimeFormatter.ofPattern(if (isCompact) "MMM d, yyyy" else "MMMM d, yyyy")
         val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
         val date = person.birthDateTime.format(dateFormatter)
         val time = person.birthDateTime.format(timeFormatter)
 
         Text(
             text = date,
-            style = MaterialTheme.typography.displaySmall,
+            style = if (isCompact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
 
         Text(
             text = time,
-            style = MaterialTheme.typography.headlineSmall,
+            style = if (isCompact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Medium,
             color = Color.White.copy(alpha = 0.95f)
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(if (isCompact) 12.dp else 20.dp))
 
         // Bottom info row
         val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
@@ -133,7 +134,7 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
                         com.julesmeister.orbitandchill.ui.components.chartheader.DominantPlanetChip(
                             planet = planet,
                             rank = index + 1,
-                            isCompact = false
+                            isCompact = isCompact
                         )
                     }
                 } else {

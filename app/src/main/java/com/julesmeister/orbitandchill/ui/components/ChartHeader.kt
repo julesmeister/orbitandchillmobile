@@ -33,10 +33,14 @@ fun ChartHeader(person: Person, chartData: NatalChartData?) {
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val screenWidthDp = configuration.screenWidthDp
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
 
     // Tablet if EXPANDED class OR screen width >= 600dp (standard tablet breakpoint)
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED ||
             screenWidthDp >= 600
+
+    // Use compact mode for portrait tablets
+    val isCompact = isTablet && !isLandscape
 
     Box(
         modifier = Modifier
@@ -59,8 +63,8 @@ fun ChartHeader(person: Person, chartData: NatalChartData?) {
                 .padding(if (isTablet) 20.dp else 16.dp)
         ) {
             if (isTablet) {
-                // Tablet: Full detailed layout
-                TabletChartHeader(person, chartData)
+                // Tablet: Full detailed layout (compact for portrait)
+                TabletChartHeader(person, chartData, isCompact)
             } else {
                 // Phone: Minimalist compact layout
                 PhoneChartHeader(person, chartData)
