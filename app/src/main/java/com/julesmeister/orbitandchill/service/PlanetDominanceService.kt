@@ -236,6 +236,7 @@ object PlanetDominanceService {
      * Conjunction: +2 points
      * Tense (square, opposition): +1 point
      * ONLY counts aspects between major planets (not angles, nodes, etc.)
+     * ONLY counts aspects within standard orbs (max 8°)
      */
     private fun calculateAspectScore(planetName: String, chartData: NatalChartData): Int {
         val normalizedName = planetName.lowercase()
@@ -243,6 +244,15 @@ object PlanetDominanceService {
 
         // List of major planets only
         val majorPlanetNames = planetDisplayNames.keys
+
+        // Standard orbs for aspects (in degrees)
+        val maxOrbs = mapOf(
+            "conjunction" to 8.0,
+            "opposition" to 8.0,
+            "trine" to 8.0,
+            "square" to 7.0,
+            "sextile" to 6.0
+        )
 
         // Find all aspects involving this planet with other major planets
         val planetAspects = chartData.aspects.filter { aspect ->
@@ -255,16 +265,25 @@ object PlanetDominanceService {
             planet2 in majorPlanetNames
         }
 
-        // Score each aspect
+        // Score each aspect (only if within orb)
         for (aspect in planetAspects) {
             val aspectType = aspect.aspect.lowercase()
-            val points = when (aspectType) {
-                "trine", "sextile" -> 3         // Harmonious
-                "conjunction" -> 2               // Conjunction
-                "square", "opposition" -> 1      // Tense
-                else -> 0                        // Other aspects
+            val orbWidth = abs(aspect.orb)
+            val maxOrb = maxOrbs[aspectType] ?: 6.0
+
+            // Only count if within standard orb
+            if (orbWidth <= maxOrb) {
+                val points = when (aspectType) {
+                    "trine", "sextile" -> 3         // Harmonious
+                    "conjunction" -> 2               // Conjunction
+                    "square", "opposition" -> 1      // Tense
+                    else -> 0                        // Other aspects
+                }
+                DebugLog.d("PlanetDominance", "  -> Aspect: $aspectType with orb $orbWidth° (+$points points)")
+                totalScore += points
+            } else {
+                DebugLog.d("PlanetDominance", "  -> Skipping $aspectType: orb $orbWidth° exceeds max $maxOrb°")
             }
-            totalScore += points
         }
 
         return totalScore
