@@ -145,36 +145,39 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.7f)
                 )
+
+                // Sun Sign moved below location
+                val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.WbSunny,
+                        contentDescription = null,
+                        tint = Color(0xFFFFD700),
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = sunSign,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                }
             }
 
-            // Right: Sun Sign (zodiac sign of the Sun)
-            val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.Bottom)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.WbSunny,
-                    contentDescription = null,
-                    tint = Color(0xFFFFD700),
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = sunSign,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
-            }
-        }
-
-        // Dominant Planets (if chart data available)
-        chartData?.let { chart ->
-            val dominantPlanets = PlanetDominanceService.getTopDominantPlanets(chart, 3)
-            if (dominantPlanets.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                DominantPlanetsRow(dominantPlanets, isCompact = false)
+            // Right: Dominant Planets (if chart data available)
+            chartData?.let { chart ->
+                val dominantPlanets = PlanetDominanceService.getTopDominantPlanets(chart, 3)
+                if (dominantPlanets.isNotEmpty()) {
+                    Column(
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        DominantPlanetsColumn(dominantPlanets, isCompact = false)
+                    }
+                }
             }
         }
     }
@@ -273,7 +276,38 @@ private fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
 }
 
 /**
- * Display row of dominant planets with icons
+ * Display column of dominant planets (for tablet right side)
+ */
+@Composable
+private fun DominantPlanetsColumn(
+    dominantPlanets: List<PlanetDominanceService.DominantPlanet>,
+    isCompact: Boolean
+) {
+    Column(
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        // Label
+        Text(
+            text = "Dominant Planets",
+            style = if (isCompact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White.copy(alpha = 0.7f)
+        )
+
+        // Planet chips stacked vertically
+        dominantPlanets.forEachIndexed { index, planet ->
+            DominantPlanetChip(
+                planet = planet,
+                rank = index + 1,
+                isCompact = isCompact
+            )
+        }
+    }
+}
+
+/**
+ * Display row of dominant planets with icons (for phone)
  */
 @Composable
 private fun DominantPlanetsRow(
