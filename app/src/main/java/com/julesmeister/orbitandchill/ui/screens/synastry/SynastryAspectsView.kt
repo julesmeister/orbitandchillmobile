@@ -118,6 +118,10 @@ fun SynastryAspectsView(
     // Dialog state for selected aspect
     var selectedAspect by remember { mutableStateOf<SynastryAspect?>(null) }
 
+    // Dialog state for clicked planets
+    var selectedPlanetPerson1 by remember { mutableStateOf<com.julesmeister.orbitandchill.data.PlanetPosition?>(null) }
+    var selectedPlanetPerson2 by remember { mutableStateOf<com.julesmeister.orbitandchill.data.PlanetPosition?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -127,7 +131,15 @@ fun SynastryAspectsView(
         SynastryChartCard(
             chartSvg = chartSvg,
             selectedAspects = selectedAspects,
-            onAspectsChanged = { selectedAspects = it }
+            onAspectsChanged = { selectedAspects = it },
+            chart1 = chart1,
+            chart2 = chart2,
+            onPlanet1Click = { planetName ->
+                selectedPlanetPerson1 = chart1.planets.find { it.name.equals(planetName, ignoreCase = true) }
+            },
+            onPlanet2Click = { planetName ->
+                selectedPlanetPerson2 = chart2.planets.find { it.name.equals(planetName, ignoreCase = true) }
+            }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -222,6 +234,22 @@ fun SynastryAspectsView(
             onDismiss = { selectedAspect = null }
         )
     }
+
+    // Show planet info dialog for Person 1's planets
+    selectedPlanetPerson1?.let { planet ->
+        com.julesmeister.orbitandchill.ui.components.PlanetInfoDialog(
+            planet = planet,
+            onDismiss = { selectedPlanetPerson1 = null }
+        )
+    }
+
+    // Show planet info dialog for Person 2's planets
+    selectedPlanetPerson2?.let { planet ->
+        com.julesmeister.orbitandchill.ui.components.PlanetInfoDialog(
+            planet = planet,
+            onDismiss = { selectedPlanetPerson2 = null }
+        )
+    }
 }
 
 /**
@@ -231,7 +259,11 @@ fun SynastryAspectsView(
 private fun SynastryChartCard(
     chartSvg: String,
     selectedAspects: Set<String>,
-    onAspectsChanged: (Set<String>) -> Unit
+    onAspectsChanged: (Set<String>) -> Unit,
+    chart1: NatalChartData,
+    chart2: NatalChartData,
+    onPlanet1Click: (String) -> Unit,
+    onPlanet2Click: (String) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -272,15 +304,18 @@ private fun SynastryChartCard(
                     addJavascriptInterface(object {
                         @android.webkit.JavascriptInterface
                         fun onSynastryOuterPlanetClick(planetName: String) {
-                            // Show planet info for Person 2's planet
-                            // TODO: Implement dialog showing planet details
-                            android.util.Log.d("SynastryChart", "Clicked Person 2's planet: $planetName")
+                            // Post to main thread to trigger Compose state update
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                onPlanet2Click(planetName)
+                            }
                         }
 
                         @android.webkit.JavascriptInterface
                         fun onPlanetClick(planetName: String) {
-                            // Show planet info for Person 1's planet
-                            android.util.Log.d("SynastryChart", "Clicked Person 1's planet: $planetName")
+                            // Post to main thread to trigger Compose state update
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                onPlanet1Click(planetName)
+                            }
                         }
                     }, "Android")
                 }
