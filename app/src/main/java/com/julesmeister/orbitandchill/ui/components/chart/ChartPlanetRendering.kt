@@ -29,7 +29,8 @@ internal fun DrawScope.drawPlanetInfoStacks(
     val minutesColor = Color(0xFF64748B)
     val retrogradeColor = Color(0xFFDC2626)
 
-    chartData.planets.forEach { planet ->
+    // Filter out Chiron from chart display
+    chartData.planets.filter { it.name.lowercase() != "chiron" }.forEach { planet ->
         val longitude = planet.longitude
 
         // Calculate degree and minute within sign
@@ -39,11 +40,13 @@ internal fun DrawScope.drawPlanetInfoStacks(
         // Get zodiac sign index
         val signIndex = (longitude / 30).toInt() % 12
 
-        // Position info at different radii
-        val degreesPos = getCanvasCoordinates(longitude, ascendant, 340.0)
-        val signPos = getCanvasCoordinates(longitude, ascendant, 310.0)
-        val minutesPos = getCanvasCoordinates(longitude, ascendant, 280.0)
-        val retrogradePos = getCanvasCoordinates(longitude, ascendant, 260.0)
+        // Position info at different radii - more generous spacing for readability
+        // Planets are at r=380, so info stack goes INWARD (smaller radius = away from planets)
+        val degreesPos = getCanvasCoordinates(longitude, ascendant, 340.0)  // First layer inward from planets
+        val signPos = getCanvasCoordinates(longitude, ascendant, 315.0)     // Under degrees with more space (25 units)
+        val minutesPos = getCanvasCoordinates(longitude, ascendant, 292.0)  // Under zodiac with space (23 units)
+        // Retrograde at smaller radius (closer to center = below in radial layout)
+        val retrogradePos = getCanvasCoordinates(longitude, ascendant, 274.0) // Below minutes (18 units)
 
         // Degrees text
         val degreesText = textMeasurer.measure(
@@ -89,11 +92,11 @@ internal fun DrawScope.drawPlanetInfoStacks(
             )
         )
 
-        // Retrograde indicator
+        // Retrograde indicator - positioned at smaller radius (radially inward = "below" minutes)
         if (planet.retrograde) {
             val retrogradeText = textMeasurer.measure(
                 text = AnnotatedString("℞"),
-                style = TextStyle(fontSize = 7.sp, color = retrogradeColor, fontWeight = FontWeight.Bold)
+                style = TextStyle(fontSize = 5.sp, color = retrogradeColor, fontWeight = FontWeight.Bold)
             )
             drawText(
                 textLayoutResult = retrogradeText,
@@ -124,13 +127,16 @@ internal fun DrawScope.drawPlanetMarkers(
     val retrogradeColor = Color(0xFFFF0000)
     val pointerColor = Color(0xFF475569)
 
-    chartData.planets.forEach { planet ->
+    // Filter out Chiron from chart display
+    chartData.planets.filter { it.name.lowercase() != "chiron" }.forEach { planet ->
         val pos = getCanvasCoordinates(planet.longitude, ascendant, planetRadius)
         val pointerStart = getCanvasCoordinates(planet.longitude, ascendant, pointerStartRadius)
         val pointerEnd = getCanvasCoordinates(planet.longitude, ascendant, pointerEndRadius)
 
-        val color = parseHexColor(PLANET_COLORS[planet.name] ?: "#333333")
-        val symbol = PLANET_SYMBOLS[planet.name] ?: planet.name.first().toString().uppercase()
+        // Normalize planet name for lookup (handle "North Node" -> "northNode", etc.)
+        val normalizedName = planet.name.replace(" ", "").replaceFirstChar { it.lowercase() }
+        val color = parseHexColor(PLANET_COLORS[normalizedName] ?: "#333333")
+        val symbol = PLANET_SYMBOLS[normalizedName] ?: planet.name.first().toString().uppercase()
 
         // Pointer line
         drawLine(
@@ -183,7 +189,8 @@ internal fun DrawScope.drawPlanetTicks(ascendant: Double, chartData: NatalChartD
     val innerCircleRadius = 210.0
     val tickInnerRadius = 200.0
 
-    chartData.planets.forEach { planet ->
+    // Filter out Chiron from chart display
+    chartData.planets.filter { it.name.lowercase() != "chiron" }.forEach { planet ->
         val longitude = planet.longitude
         val color = parseHexColor(PLANET_COLORS[planet.name] ?: "#333333")
 
