@@ -126,6 +126,11 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
         Spacer(modifier = Modifier.height(20.dp))
 
         // Bottom info row
+        val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
+        val dominantPlanets = chartData?.let { chart ->
+            PlanetDominanceService.getTopDominantPlanets(chart, 3)
+        } ?: emptyList()
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -149,7 +154,6 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
                 )
 
                 // Sun Sign moved below location
-                val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically
@@ -170,12 +174,11 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
                 }
             }
 
-            // Right: Dominant Planets (if chart data available)
-            chartData?.let { chart ->
-                val dominantPlanets = PlanetDominanceService.getTopDominantPlanets(chart, 3)
-                if (dominantPlanets.isNotEmpty()) {
-                    DominantPlanetsColumn(dominantPlanets, isCompact = false)
-                }
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Right: Dominant Planets
+            if (dominantPlanets.isNotEmpty()) {
+                DominantPlanetsColumn(dominantPlanets, isCompact = false)
             }
         }
     }
