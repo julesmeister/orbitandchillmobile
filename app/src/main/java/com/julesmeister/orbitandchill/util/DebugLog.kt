@@ -9,7 +9,7 @@ import android.util.Log
  * Set ENABLE_LOGGING = true to re-enable debug logs for troubleshooting
  */
 object DebugLog {
-    private const val ENABLE_LOGGING = true // Set to true to enable debug logs
+    private const val ENABLE_LOGGING = false // Set to true to enable debug logs
 
     fun d(tag: String, message: String) {
         if (ENABLE_LOGGING) {

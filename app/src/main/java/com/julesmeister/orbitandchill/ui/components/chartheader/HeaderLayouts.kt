@@ -24,24 +24,44 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boolean = false) {
-    // Calculate dominant planets with remember to ensure proper evaluation
-    val dominantPlanets = remember(chartData) {
-        chartData?.let { chart ->
-            PlanetDominanceService.getTopDominantPlanets(chart, 3)
-        } ?: emptyList()
-    }
+    val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Person name (top)
-        Text(
-            text = "${person.name}'s Natal Chart",
-            style = if (isCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White.copy(alpha = 0.9f)
-        )
+        // Top row: Name and Sun Sign
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "${person.name}'s Natal Chart",
+                style = if (isCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+
+            // Sun Sign with icon (top right)
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.WbSunny,
+                    contentDescription = null,
+                    tint = Color(0xFFFFD700),
+                    modifier = Modifier.size(if (isCompact) 20.dp else 24.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = sunSign,
+                    style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(if (isCompact) 12.dp else 16.dp))
 
@@ -65,87 +85,21 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boo
             color = Color.White.copy(alpha = 0.95f)
         )
 
-        Spacer(modifier = Modifier.height(if (isCompact) 12.dp else 20.dp))
+        Spacer(modifier = Modifier.height(if (isCompact) 8.dp else 12.dp))
 
-        // Bottom info row
-        val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
-        ) {
-            // Left: Location and coordinates
-            Column(
-                modifier = Modifier
-                    .weight(0.6f, fill = false)
-            ) {
-                Text(
-                    text = person.birthPlace,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.White
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "${String.format("%.2f", person.latitude)}°, ${String.format("%.2f", person.longitude)}°",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.7f)
-                )
-
-                // Sun Sign moved below location
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.WbSunny,
-                        contentDescription = null,
-                        tint = Color(0xFFFFD700),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = sunSign,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-            }
-
-            // Right: Dominant Planets - always show the column
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                // Label
-                Text(
-                    text = "Dominant Planets",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White.copy(alpha = 0.7f)
-                )
-
-                // Planet chips stacked vertically
-                if (dominantPlanets.isNotEmpty()) {
-                    dominantPlanets.forEachIndexed { index, planet ->
-                        com.julesmeister.orbitandchill.ui.components.chartheader.DominantPlanetChip(
-                            planet = planet,
-                            rank = index + 1,
-                            isCompact = isCompact
-                        )
-                    }
-                } else {
-                    Text(
-                        text = "Calculating...",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.5f)
-                    )
-                }
-            }
-        }
+        // Location and coordinates
+        Text(
+            text = person.birthPlace,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = Color.White
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "${String.format("%.2f", person.latitude)}°, ${String.format("%.2f", person.longitude)}°",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.7f)
+        )
     }
 }
 
@@ -232,17 +186,5 @@ fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
             fontWeight = FontWeight.Normal,
             color = Color.White.copy(alpha = 0.7f)
         )
-
-        // Dominant Planets (if chart data available)
-        chartData?.let { chart ->
-            val dominantPlanets = PlanetDominanceService.getTopDominantPlanets(chart, 3)
-            if (dominantPlanets.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                com.julesmeister.orbitandchill.ui.components.chartheader.DominantPlanetsRow(
-                    dominantPlanets = dominantPlanets,
-                    isCompact = true
-                )
-            }
-        }
     }
 }
