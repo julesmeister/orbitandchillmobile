@@ -70,14 +70,15 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
         val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
             // Left: Location and coordinates
             Column(
                 modifier = Modifier
-                    .weight(1f, fill = false)
+                    .weight(0.6f, fill = false)
             ) {
                 Text(
                     text = person.birthPlace,
