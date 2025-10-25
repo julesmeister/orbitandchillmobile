@@ -89,6 +89,13 @@ fun ChartHeader(person: Person, chartData: NatalChartData?) {
 
 @Composable
 private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
+    // Calculate dominant planets with remember to ensure proper evaluation
+    val dominantPlanets = remember(chartData) {
+        chartData?.let { chart ->
+            PlanetDominanceService.getTopDominantPlanets(chart, 3)
+        } ?: emptyList()
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.SpaceBetween
@@ -127,9 +134,6 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
 
         // Bottom info row
         val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
-        val dominantPlanets = chartData?.let { chart ->
-            PlanetDominanceService.getTopDominantPlanets(chart, 3)
-        } ?: emptyList()
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -138,7 +142,8 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
         ) {
             // Left: Location and coordinates
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f, fill = false)
             ) {
                 Text(
                     text = person.birthPlace,
@@ -174,11 +179,35 @@ private fun TabletChartHeader(person: Person, chartData: NatalChartData?) {
                 }
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
+            // Right: Dominant Planets - always show the column
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                // Label
+                Text(
+                    text = "Dominant Planets",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = 0.7f)
+                )
 
-            // Right: Dominant Planets
-            if (dominantPlanets.isNotEmpty()) {
-                DominantPlanetsColumn(dominantPlanets, isCompact = false)
+                // Planet chips stacked vertically
+                if (dominantPlanets.isNotEmpty()) {
+                    dominantPlanets.forEachIndexed { index, planet ->
+                        DominantPlanetChip(
+                            planet = planet,
+                            rank = index + 1,
+                            isCompact = false
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "Calculating...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.5f)
+                    )
+                }
             }
         }
     }
