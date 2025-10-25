@@ -25,6 +25,8 @@ fun SynastryAspectsView(
 
     // State for clicked synastry planet (Person 2)
     var selectedPerson2Planet by remember { mutableStateOf<String?>(null) }
+    // State for clicked inner planet (Person 1)
+    var selectedPerson1Planet by remember { mutableStateOf<String?>(null) }
 
     // Calculate synastry aspects - use derivedStateOf for expensive calculation
     val synastryAspects = remember {
@@ -118,8 +120,12 @@ fun SynastryAspectsView(
             chart2 = chart2,
             selectedAspects = selectedAspects,
             onAspectsChanged = { selectedAspects = it },
+            onPlanetClick = { planetName ->
+                android.util.Log.d("SYNASTRY_CLICK", "Person 1 planet clicked: $planetName")
+                selectedPerson1Planet = planetName
+            },
             onSynastryPlanetClick = { planetName ->
-                android.util.Log.d("SYNASTRY_CLICK", "Planet clicked: $planetName")
+                android.util.Log.d("SYNASTRY_CLICK", "Person 2 planet clicked: $planetName")
                 selectedPerson2Planet = planetName
             }
         )
@@ -217,7 +223,23 @@ fun SynastryAspectsView(
         )
     }
 
-    // Show dialog when Person 2's planet is clicked
+    // Show dialog when Person 1's planet is clicked (inner ring)
+    selectedPerson1Planet?.let { planetName ->
+        SynastryPlanetDialog(
+            person1Name = person2.name,  // Swap: Show aspects to Person 2
+            person2Name = person1.name,  // Swap: From Person 1's planet
+            person2PlanetName = planetName,
+            chart1 = chart2,  // Swap charts
+            chart2 = chart1,  // Swap charts
+            onDismiss = { selectedPerson1Planet = null },
+            onAspectClick = { aspect ->
+                selectedPerson1Planet = null // Close planet dialog
+                selectedAspect = aspect // Open aspect dialog
+            }
+        )
+    }
+
+    // Show dialog when Person 2's planet is clicked (outer ring)
     selectedPerson2Planet?.let { planetName ->
         SynastryPlanetDialog(
             person1Name = person1.name,
@@ -245,6 +267,7 @@ private fun SynastryChartCard(
     chart2: NatalChartData,
     selectedAspects: Set<String>,
     onAspectsChanged: (Set<String>) -> Unit,
+    onPlanetClick: (String) -> Unit,
     onSynastryPlanetClick: (String) -> Unit
 ) {
     Card(
@@ -276,8 +299,8 @@ private fun SynastryChartCard(
                 synastryChartData = chart2,  // Person 2 (outer ring)
                 isSynastryView = true,
                 selectedAspects = selectedAspects,
-                onPlanetClick = { /* Person 1's planet clicked - could show info */ },
-                onSynastryPlanetClick = onSynastryPlanetClick,
+                onPlanetClick = onPlanetClick,  // Person 1's planet clicked
+                onSynastryPlanetClick = onSynastryPlanetClick,  // Person 2's planet clicked
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
