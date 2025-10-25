@@ -190,7 +190,7 @@ object PlanetDominanceService {
         // Planet is in the house whose cusp it has just passed
         val sortedHouses = chartData.houses.sortedBy { house ->
             // Normalize house cusp longitude to 0-360
-            val cuspLong = house.cuspLongitude % 360
+            val cuspLong = house.cusp % 360
             if (cuspLong < 0) cuspLong + 360 else cuspLong
         }
 
@@ -201,8 +201,8 @@ object PlanetDominanceService {
             val currentHouse = sortedHouses[i]
             val nextHouse = sortedHouses[(i + 1) % 12]
 
-            val currentCusp = currentHouse.cuspLongitude % 360
-            val nextCusp = nextHouse.cuspLongitude % 360
+            val currentCusp = currentHouse.cusp % 360
+            val nextCusp = nextHouse.cusp % 360
 
             // Handle wraparound at 0°
             val isInHouse = if (nextCusp > currentCusp) {
