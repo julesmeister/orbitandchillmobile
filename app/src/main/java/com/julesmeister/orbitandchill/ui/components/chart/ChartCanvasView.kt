@@ -180,7 +180,7 @@ fun ChartCanvasView(
             drawDegreeMarkers(chartAscendant, false) // inner
 
             // 3. Draw zodiac wedges with symbols
-            drawZodiacWedges(chartAscendant, textMeasurer)
+            drawZodiacWedges(chartAscendant, textMeasurer, chartData.houses)
 
             // 4. Draw house wedges and cusp lines
             drawHouseWedges(chartAscendant, chartData, textMeasurer)
@@ -210,6 +210,7 @@ fun ChartCanvasView(
 
             // 5b. If transit view, draw transit aspect lines (reuse cached transits)
             if (isTransitView && cachedCurrentTransits.isNotEmpty()) {
+                // Draw transit-to-natal aspects
                 drawTransitAspectLines(
                     chartAscendant,
                     cachedCurrentTransits,
