@@ -27,17 +27,18 @@ data class Transit(
 
 data class TransitAspect(
     val transitingPlanet: String,
-    val natalPlanet: String,
+    val natalPlanet: String,  // For transit-to-transit, this will be another transit planet
     val aspectType: String,
     val orb: Double,
     val applying: Boolean,
     val transitDegree: Double,
-    val natalDegree: Double,
+    val natalDegree: Double,  // For transit-to-transit, this will be the other transit planet's degree
     val exactDate: LocalDateTime?,
     val transitingHouse: Int? = null,
     val natalHouse: Int? = null,
     val transitingSign: String? = null,
-    val natalSign: String? = null
+    val natalSign: String? = null,
+    val isTransitToTransit: Boolean = false  // NEW: true if this is a transit-to-transit aspect
 )
 
 /**

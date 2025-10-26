@@ -183,7 +183,7 @@ fun SynastryAspectInfoDialog(
                                     color = Color(0xFF1a1a1a)
                                 )
                                 Text(
-                                    text = synastryInterpretation.interpretation,
+                                    text = parseMarkdownBold(synastryInterpretation.interpretation),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = Color(0xFF1a1a1a),
                                     lineHeight = 24.sp
@@ -218,7 +218,7 @@ fun SynastryAspectInfoDialog(
                                                 color = Color(0xFF2E7D32)
                                             )
                                             Text(
-                                                text = strength,
+                                                text = parseMarkdownBold(strength),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = Color(0xFF2E7D32),
                                                 lineHeight = 22.sp
@@ -256,7 +256,7 @@ fun SynastryAspectInfoDialog(
                                                 color = Color(0xFFD84315)
                                             )
                                             Text(
-                                                text = challenge,
+                                                text = parseMarkdownBold(challenge),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = Color(0xFFD84315),
                                                 lineHeight = 22.sp

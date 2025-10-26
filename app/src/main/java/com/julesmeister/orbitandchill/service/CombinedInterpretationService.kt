@@ -12,6 +12,18 @@ import com.julesmeister.orbitandchill.service.suitability.SunInLibraAttributes
 import com.julesmeister.orbitandchill.service.suitability.SunInPiscesAttributes
 import com.julesmeister.orbitandchill.service.suitability.SunInTaurusAttributes
 import com.julesmeister.orbitandchill.service.suitability.SunInVirgoAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInAriesAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInTaurusAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInGeminiAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInCancerAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInLeoAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInVirgoAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInLibraAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInScorpioAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInSagittariusAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInCapricornAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInAquariusAttributes
+import com.julesmeister.orbitandchill.service.suitability.MoonInPiscesAttributes
 
 /**
  * Combined Interpretation Service
@@ -42,7 +54,7 @@ object CombinedInterpretationService {
 
         return when (planet.lowercase()) {
             "sun" -> getSunAttributes(sign.lowercase(), house)
-            // Future: "moon" -> getMoonAttributes(sign, house)
+            "moon" -> getMoonAttributes(sign.lowercase(), house)
             // Future: "mercury" -> getMercuryAttributes(sign, house)
             else -> null
         }
@@ -65,6 +77,28 @@ object CombinedInterpretationService {
             "taurus" -> SunInTaurusAttributes.getAttributes(house)
             "virgo" -> SunInVirgoAttributes.getAttributes(house)
             // TODO: Add remaining signs (Scorpio, Sagittarius)
+            else -> null
+        }
+    }
+
+    /**
+     * Get Moon placement attributes - delegates to modular sign-specific files
+     * Moon represents: Emotions, instincts, subconscious, mother, nurturing, habits, comfort
+     */
+    private fun getMoonAttributes(sign: String, house: Int): PlacementAttributes? {
+        return when (sign) {
+            "aries" -> MoonInAriesAttributes.getAttributes(house)
+            "taurus" -> MoonInTaurusAttributes.getAttributes(house)
+            "gemini" -> MoonInGeminiAttributes.getAttributes(house)
+            "cancer" -> MoonInCancerAttributes.getAttributes(house)
+            "leo" -> MoonInLeoAttributes.getAttributes(house)
+            "virgo" -> MoonInVirgoAttributes.getAttributes(house)
+            "libra" -> MoonInLibraAttributes.getAttributes(house)
+            "scorpio" -> MoonInScorpioAttributes.getAttributes(house)
+            "sagittarius" -> MoonInSagittariusAttributes.getAttributes(house)
+            "capricorn" -> MoonInCapricornAttributes.getAttributes(house)
+            "aquarius" -> MoonInAquariusAttributes.getAttributes(house)
+            "pisces" -> MoonInPiscesAttributes.getAttributes(house)
             else -> null
         }
     }

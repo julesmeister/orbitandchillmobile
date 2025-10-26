@@ -28,7 +28,9 @@ import java.time.LocalDate
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ElectionalScreen() {
+fun ElectionalScreen(
+    onNavigateToPlanetaryHours: () -> Unit = {}
+) {
     val context = LocalContext.current
 
     val viewModel: ElectionalViewModel = viewModel(
@@ -63,6 +65,14 @@ fun ElectionalScreen() {
                                 contentDescription = "Back"
                             )
                         }
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onNavigateToPlanetaryHours) {
+                        Icon(
+                            imageVector = Icons.Default.AccessTime,
+                            contentDescription = "Planetary Hours"
+                        )
                     }
                 }
             )

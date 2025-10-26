@@ -1,0 +1,327 @@
+package com.julesmeister.orbitandchill.ui.screens.synastry
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.service.CompositeChartService
+import com.julesmeister.orbitandchill.ui.screens.synastry.composite.CompositePlanetInfoDialog
+
+/**
+ * Composite Aspects View - displays composite chart and aspects between composite planets
+ */
+@Composable
+fun CompositeAspectsView(
+    person1: Person,
+    person2: Person,
+    compositeChart: CompositeChartService.CompositeChartData
+) {
+    // Aspect filter state for chart - all aspects enabled by default
+    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // State for clicked composite planet
+    var selectedPlanet by remember { mutableStateOf<String?>(null) }
+
+    // Planet filter state - all major planets selected by default
+    var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")) }
+
+    // Aspect type filter state - all major aspects selected by default
+    var selectedAspectTypes by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // Tone filter state - "all" by default
+    var selectedTone by remember { mutableStateOf("all") }
+
+    // Filter composite aspects
+    val aspectsForCounting = remember(compositeChart.compositeAspects, selectedPlanets, selectedAspectTypes) {
+        compositeChart.compositeAspects.filter { aspect ->
+            val matchesPlanetFilter = selectedPlanets.any {
+                it.equals(aspect.planet1, ignoreCase = true) || it.equals(aspect.planet2, ignoreCase = true)
+            }
+            val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
+
+            matchesPlanetFilter && matchesAspectType
+        }
+    }
+
+    // Calculate tone counts
+    val toneCounts = remember(aspectsForCounting) {
+        val counts = mutableMapOf(
+            "all" to aspectsForCounting.size,
+            "harmonious" to 0,
+            "challenging" to 0,
+            "neutral" to 0
+        )
+        aspectsForCounting.forEach { aspect ->
+            val tone = com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect)
+            counts[tone] = (counts[tone] ?: 0) + 1
+        }
+        counts
+    }
+
+    // Apply tone filter for display
+    val filteredAspects = remember(aspectsForCounting, selectedTone) {
+        aspectsForCounting.filter { aspect ->
+            selectedTone == "all" || com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect) == selectedTone
+        }
+    }
+
+    // Score and sort all filtered aspects by importance
+    val scoredAspects = remember(filteredAspects) {
+        filteredAspects.map { aspect ->
+            val scored = com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(aspect)
+            aspect to scored.score
+        }.sortedByDescending { kotlin.math.abs(it.second) }
+    }
+
+    // Dialog state for selected aspect
+    var selectedAspect by remember { mutableStateOf<com.julesmeister.orbitandchill.data.ChartAspect?>(null) }
+
+    // Get window size for adaptive layout
+    val configuration = LocalConfiguration.current
+    val screenWidthDp = configuration.screenWidthDp
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val windowWidthSizeClass = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass
+    val isTablet = screenWidthDp >= 600 || windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        // Composite Chart Card at the top
+        CompositeChartCard(
+            person1Name = person1.name,
+            person2Name = person2.name,
+            compositeChart = compositeChart,
+            selectedAspects = selectedAspects,
+            onAspectsChanged = { selectedAspects = it },
+            onPlanetClick = { planetName ->
+                selectedPlanet = planetName
+            }
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Composite Chart Aspects",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+
+        Text(
+            text = "${person1.name} + ${person2.name} = The Relationship",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
+
+        // Meeting info if available
+        if (compositeChart.meetingDateTime != null && compositeChart.meetingPlace != null) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    Text(
+                        text = "Meeting Chart",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    // Format date time nicely
+                    val formatter = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy 'at' h:mm a")
+                    Text(
+                        text = "Met: ${compositeChart.meetingDateTime.format(formatter)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = "Place: ${compositeChart.meetingPlace}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+        }
+
+        // Planet filter
+        Text(
+            text = "Filter by Planet",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        com.julesmeister.orbitandchill.ui.components.PlanetFilterButtons(
+            selectedPlanets = selectedPlanets,
+            onPlanetsChanged = { selectedPlanets = it },
+            showGlyphs = false
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Aspect type filter
+        Text(
+            text = "Filter by Aspect Type",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        com.julesmeister.orbitandchill.ui.components.AspectTypeFilterButtons(
+            selectedAspects = selectedAspectTypes,
+            onAspectsChanged = { selectedAspectTypes = it }
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Tone filter
+        Text(
+            text = "Filter by Tone",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        com.julesmeister.orbitandchill.ui.components.ToneFilterButtons(
+            selectedTone = selectedTone,
+            onToneChanged = { selectedTone = it },
+            toneCounts = toneCounts
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Display scored aspects ordered by importance - single column
+        if (scoredAspects.isEmpty()) {
+            Text(
+                text = "No composite aspects found with current filters",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                scoredAspects.forEach { (aspect, score) ->
+                    com.julesmeister.orbitandchill.ui.components.AspectRow(
+                        aspect = aspect,
+                        score = score,
+                        isTablet = isTablet,
+                        onClick = { selectedAspect = aspect }
+                    )
+                }
+            }
+        }
+    }
+
+    // Show dialog when an aspect is selected - using the same beautiful dialog as Chart tab
+    selectedAspect?.let { aspect ->
+        val score = scoredAspects.find { it.first == aspect }?.second ?: 0
+        com.julesmeister.orbitandchill.ui.components.AspectInfoDialog(
+            aspect = aspect,
+            score = score,
+            onDismiss = { selectedAspect = null }
+        )
+    }
+
+    // Show dialog when a composite planet is clicked - using composite-specific dialog
+    selectedPlanet?.let { planetName ->
+        CompositePlanetInfoDialog(
+            person1Name = person1.name,
+            person2Name = person2.name,
+            planetName = planetName,
+            compositeChart = compositeChart,
+            onDismiss = { selectedPlanet = null },
+            onAspectClick = { aspect ->
+                selectedPlanet = null
+                selectedAspect = aspect
+            }
+        )
+    }
+}
+
+/**
+ * Composite chart card using Canvas renderer
+ */
+@Composable
+private fun CompositeChartCard(
+    person1Name: String,
+    person2Name: String,
+    compositeChart: CompositeChartService.CompositeChartData,
+    selectedAspects: Set<String>,
+    onAspectsChanged: (Set<String>) -> Unit,
+    onPlanetClick: (String) -> Unit
+) {
+    // Convert composite chart data to NatalChartData format for rendering
+    val compositeNatalData = remember(compositeChart) {
+        com.julesmeister.orbitandchill.data.NatalChartData(
+            planets = compositeChart.compositePlanets,
+            houses = compositeChart.compositeHouses,
+            aspects = compositeChart.compositeAspects,
+            ascendant = compositeChart.compositeAscendant,
+            midheaven = compositeChart.compositeMidheaven
+        )
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Composite Chart",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(16.dp)
+            )
+
+            Text(
+                text = "$person1Name + $person2Name",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 0.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Aspect filter buttons
+            com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
+                selectedAspects = selectedAspects,
+                onAspectsChanged = onAspectsChanged
+            )
+
+            // Canvas-based composite chart
+            com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView(
+                chartData = compositeNatalData,
+                isSynastryView = false,
+                selectedAspects = selectedAspects,
+                onPlanetClick = onPlanetClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+            )
+        }
+    }
+}

@@ -96,6 +96,11 @@ fun AspectsTable(chartData: NatalChartData) {
         ChartStrengthsComponent(chartData = chartData)
         android.util.Log.d("PERF_COMPOSE", "⏱️ ChartStrengthsComponent took ${System.currentTimeMillis() - strengthsStart}ms")
 
+        // Major Aspect Patterns (Grand Trines, T-Squares, etc.)
+        if (chartData.aspectPatterns.isNotEmpty()) {
+            AspectPatternsCard(patterns = chartData.aspectPatterns)
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()

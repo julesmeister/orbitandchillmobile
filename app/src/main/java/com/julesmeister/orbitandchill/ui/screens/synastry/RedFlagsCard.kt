@@ -19,10 +19,10 @@ fun RedFlagsCard(redFlags: List<String>) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = if (redFlags.any { it.startsWith("⚠️") })
-                MaterialTheme.colorScheme.errorContainer
+            containerColor = if (redFlags.any { it.contains("⚠️") })
+                Color(0xFFFFEBEE) // Light red background for warnings
             else
-                MaterialTheme.colorScheme.tertiaryContainer
+                Color(0xFFE8F5E9) // Light green background for no warnings
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -41,10 +41,10 @@ fun RedFlagsCard(redFlags: List<String>) {
                     text = "⚠️ Red Flags & Challenges",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (redFlags.any { it.startsWith("⚠️") })
-                        MaterialTheme.colorScheme.onErrorContainer
+                    color = if (redFlags.any { it.contains("⚠️") })
+                        Color(0xFFC62828) // Dark red for warning header
                     else
-                        MaterialTheme.colorScheme.onTertiaryContainer
+                        Color(0xFF2E7D32) // Dark green for no warnings header
                 )
             }
 
@@ -59,13 +59,13 @@ fun RedFlagsCard(redFlags: List<String>) {
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
                     ) {
                         Text(
-                            text = flag,
+                            text = parseMarkdownBold(flag),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(12.dp),
-                            color = if (flag.startsWith("⚠️"))
-                                MaterialTheme.colorScheme.error
+                            color = if (flag.contains("⚠️"))
+                                Color(0xFFB71C1C) // Deep red for warning text
                             else
-                                MaterialTheme.colorScheme.onSurface
+                                Color(0xFF1B5E20) // Deep green for no warnings text
                         )
                     }
                 }
@@ -78,10 +78,10 @@ fun RedFlagsCard(redFlags: List<String>) {
                     ) {
                         Text(
                             text = if (isExpanded) "Show less" else "Show ${redFlags.size - 2} more",
-                            color = if (redFlags.any { it.startsWith("⚠️") })
-                                MaterialTheme.colorScheme.onErrorContainer
+                            color = if (redFlags.any { it.contains("⚠️") })
+                                Color(0xFFC62828) // Dark red for expand button
                             else
-                                MaterialTheme.colorScheme.onTertiaryContainer
+                                Color(0xFF2E7D32) // Dark green for expand button
                         )
                     }
                 }

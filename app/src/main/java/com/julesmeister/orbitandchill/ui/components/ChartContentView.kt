@@ -130,7 +130,9 @@ fun ChartContentView(
 
             // LAZY LOAD: Only calculate transit aspects when on Transits tab
             val cachedTransitAspects = if (selectedTabIndex == 2 && cachedCurrentTransits != null) {
+                android.util.Log.d("TRANSIT_ASPECTS", "🔵 Transits tab active - about to calculate aspects")
                 remember(cachedCurrentTransits, chartData.planets.hashCode(), chartData.houses.hashCode(), showCelestialAspects) {
+                    android.util.Log.d("TRANSIT_ASPECTS", "🟢 Remember block executing - calculating fresh")
                     // Filter planets based on celestial aspects setting
                     val mainPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
                     val filteredPlanets = if (showCelestialAspects) {
@@ -139,6 +141,7 @@ fun ChartContentView(
                         chartData.planets.filter { mainPlanets.contains(it.name.lowercase()) }
                     }
 
+                    // Calculate only transit-to-natal aspects (no T2T)
                     com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
                         transits = cachedCurrentTransits,
                         natalPlanets = filteredPlanets,

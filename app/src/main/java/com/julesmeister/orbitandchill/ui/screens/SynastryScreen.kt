@@ -23,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.screens.synastry.*
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
+import com.julesmeister.orbitandchill.viewmodel.RelationshipViewModel
 import com.julesmeister.orbitandchill.viewmodel.SynastryUiState
 import com.julesmeister.orbitandchill.viewmodel.SynastryViewModel
 
@@ -49,10 +50,20 @@ fun SynastryScreen() {
         }
     )
 
+    val relationshipViewModel: RelationshipViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return RelationshipViewModel(context.applicationContext as android.app.Application) as T
+            }
+        }
+    )
+
     val persons by personsViewModel.persons.collectAsState()
     val synastryUiState by synastryViewModel.uiState.collectAsState()
     val savedPerson1Id by synastryViewModel.selectedPerson1Id.collectAsState()
     val savedPerson2Id by synastryViewModel.selectedPerson2Id.collectAsState()
+    val currentRelationship by relationshipViewModel.currentRelationship.collectAsState()
 
     var person1 by remember { mutableStateOf<Person?>(null) }
     var person2 by remember { mutableStateOf<Person?>(null) }
@@ -73,10 +84,17 @@ fun SynastryScreen() {
         }
     }
 
-    // Automatically analyze when both people are selected
+    // Load relationship when both people are selected
     LaunchedEffect(person1, person2) {
         if (person1 != null && person2 != null) {
-            synastryViewModel.analyzeSynastry(person1!!, person2!!)
+            relationshipViewModel.loadRelationship(person1!!.id, person2!!.id)
+        }
+    }
+
+    // Automatically analyze when both people are selected and relationship data loaded
+    LaunchedEffect(person1, person2, currentRelationship) {
+        if (person1 != null && person2 != null) {
+            synastryViewModel.analyzeSynastry(person1!!, person2!!, currentRelationship)
         }
     }
 
@@ -276,7 +294,8 @@ fun SynastryScreen() {
                                 person2 = person2!!,
                                 chart1 = state.chart1,
                                 chart2 = state.chart2,
-                                compatibility = state.compatibility
+                                compatibility = state.compatibility,
+                                compositeChart = state.compositeChart
                             )
                         }
                         is SynastryUiState.Error -> {

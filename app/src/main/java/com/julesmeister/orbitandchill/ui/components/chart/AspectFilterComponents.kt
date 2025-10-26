@@ -14,6 +14,50 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
+ * Helper: Simple filter chip with circle icon
+ */
+@Composable
+private fun SimpleFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    iconColor: androidx.compose.ui.graphics.Color
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium
+            )
+        },
+        leadingIcon = {
+            Box(
+                modifier = Modifier
+                    .size(14.dp)
+                    .background(
+                        color = iconColor,
+                        shape = CircleShape
+                    )
+            )
+        },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = iconColor.copy(alpha = 0.3f),
+            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        border = if (selected) {
+            FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = true
+            )
+        } else null
+    )
+}
+
+/**
  * Aspect filter buttons with counts displayed as badges
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -71,41 +115,11 @@ fun AspectFilterButtons(
 
         // Natal aspects filter - only show in transit view
         if (isTransitView) {
-            FilterChip(
+            SimpleFilterChip(
                 selected = showNatalAspects,
-                onClick = {
-                    onNatalAspectsChanged(!showNatalAspects)
-                },
-                label = {
-                    Text(
-                        text = "Natal",
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                },
-                leadingIcon = {
-                    Box(
-                        modifier = Modifier
-                            .size(14.dp)
-                            .background(
-                                color = androidx.compose.ui.graphics.Color(0xFF6B7280),
-                                shape = CircleShape
-                            )
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = androidx.compose.ui.graphics.Color(0xFF6B7280).copy(alpha = 0.3f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                border = if (showNatalAspects) {
-                    FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = true
-                    )
-                } else {
-                    null
-                }
+                onClick = { onNatalAspectsChanged(!showNatalAspects) },
+                label = "Natal",
+                iconColor = androidx.compose.ui.graphics.Color(0xFF6B7280)
             )
         }
 

@@ -16,13 +16,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.CompatibilityService
+import com.julesmeister.orbitandchill.service.CompositeChartService
 import com.julesmeister.orbitandchill.ui.dialogs.MeetingInfoDialog
 import com.julesmeister.orbitandchill.viewmodel.RelationshipViewModel
 import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 
 /**
- * Main synastry results view with tab selector (Compatibility / Aspects)
+ * Main synastry results view with tab selector (Compatibility / Aspects / Composite)
  */
 @Composable
 fun SynastryResultsView(
@@ -30,7 +31,8 @@ fun SynastryResultsView(
     person2: Person,
     chart1: NatalChartData,
     chart2: NatalChartData,
-    compatibility: CompatibilityService.CompatibilityScore
+    compatibility: CompatibilityService.CompatibilityScore,
+    compositeChart: CompositeChartService.CompositeChartData? = null
 ) {
     val context = LocalContext.current
 
@@ -99,7 +101,8 @@ fun SynastryResultsView(
         // Tab selector - split-button style like Chart tab
         TabSelector(
             selectedTabIndex = selectedTabIndex,
-            onTabSelected = { selectedTabIndex = it }
+            onTabSelected = { selectedTabIndex = it },
+            hasCompositeChart = compositeChart != null
         )
 
         // Meeting info button
@@ -141,6 +144,16 @@ fun SynastryResultsView(
                     chart2 = chart2
                 )
             }
+            2 -> {
+                // Composite chart view (only if meeting exists)
+                if (compositeChart != null) {
+                    CompositeAspectsView(
+                        person1 = person1,
+                        person2 = person2,
+                        compositeChart = compositeChart
+                    )
+                }
+            }
         }
     }
 
@@ -168,12 +181,13 @@ fun SynastryResultsView(
 }
 
 /**
- * Tab selector component - Compatibility / Aspects
+ * Tab selector component - Compatibility / Aspects / Composite
  */
 @Composable
 private fun TabSelector(
     selectedTabIndex: Int,
-    onTabSelected: (Int) -> Unit
+    onTabSelected: (Int) -> Unit,
+    hasCompositeChart: Boolean
 ) {
     Row(
         modifier = Modifier
@@ -222,8 +236,8 @@ private fun TabSelector(
             shape = RoundedCornerShape(
                 topStart = 4.dp,
                 bottomStart = 4.dp,
-                topEnd = 16.dp,
-                bottomEnd = 16.dp
+                topEnd = if (hasCompositeChart) 4.dp else 16.dp,
+                bottomEnd = if (hasCompositeChart) 4.dp else 16.dp
             ),
             color = if (selectedTabIndex == 1)
                 MaterialTheme.colorScheme.primaryContainer
@@ -246,6 +260,42 @@ private fun TabSelector(
                     else
                         MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+
+        // Composite tab (only show if meeting exists)
+        if (hasCompositeChart) {
+            Surface(
+                onClick = { onTabSelected(2) },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 16.dp,
+                    bottomEnd = 16.dp
+                ),
+                color = if (selectedTabIndex == 2)
+                    MaterialTheme.colorScheme.primaryContainer
+                else
+                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = if (selectedTabIndex == 2) 2.dp else 0.dp
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Composite",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selectedTabIndex == 2) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selectedTabIndex == 2)
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        else
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

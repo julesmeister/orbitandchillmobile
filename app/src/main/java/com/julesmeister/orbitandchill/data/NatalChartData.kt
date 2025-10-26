@@ -36,12 +36,24 @@ data class ChartAspect(
     val applying: Boolean
 )
 
+data class AspectPattern(
+    val name: String,              // "Grand Trine", "T-Square"
+    val patternType: String,       // "grand_trine", "t_square"
+    val element: String? = null,   // For Grand Trine: "Fire", "Earth", "Air", "Water"
+    val quality: String? = null,   // For T-Square: "Cardinal", "Fixed", "Mutable"
+    val planets: List<String>,     // All planets involved in the pattern
+    val apexPlanet: String? = null, // For T-Square: the planet receiving the squares
+    val strength: Double,          // 0.0-1.0 based on orb tightness
+    val aspects: List<ChartAspect> // The specific aspects that form this pattern
+)
+
 data class NatalChartData(
     val planets: List<PlanetPosition>,
     val houses: List<HousePosition>,
     val aspects: List<ChartAspect>,
     val ascendant: Double,
-    val midheaven: Double
+    val midheaven: Double,
+    val aspectPatterns: List<AspectPattern> = emptyList() // Major aspect patterns (Grand Trines, T-Squares, etc.)
 )
 
 data class ChartMetadata(

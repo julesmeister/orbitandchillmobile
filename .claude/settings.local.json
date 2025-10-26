@@ -8,7 +8,9 @@
       "Bash(git merge:*)",
       "Bash(git rm:*)",
       "Bash(git branch:*)",
-      "Bash(sed:*)"
+      "Bash(sed:*)",
+      "Read(//c/Users/User/Documents/orbit-and-chill/**)",
+      "WebSearch"
     ],
     "deny": [],
     "ask": []

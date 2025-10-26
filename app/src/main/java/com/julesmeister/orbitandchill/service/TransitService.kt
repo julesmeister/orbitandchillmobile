@@ -118,92 +118,198 @@ object TransitService {
         }
     }
 
+    // Aspect definitions with orbs for transit aspects (tighter than natal aspects)
+    // Using 3° max orb to match AstroSeek behavior and reduce clutter
+    private val ASPECT_DEFINITIONS = mapOf(
+        "conjunction" to Pair(0.0, 3.0),
+        "opposition" to Pair(180.0, 3.0),
+        "trine" to Pair(120.0, 3.0),
+        "square" to Pair(90.0, 3.0),
+        "sextile" to Pair(60.0, 3.0)
+    )
+
+    // Outer planets set - shared constant
+    private val OUTER_PLANETS = setOf("jupiter", "saturn", "uranus", "neptune", "pluto")
+
+    // Skip points for transit aspects - shared constant
+    // Note: We skip celestial points (nodes, lilith, chiron) for transits to reduce clutter
+    // These are included in natal chart aspects but not transit aspects (matching AstroSeek behavior)
+    private val SKIP_POINTS = setOf("vertex", "partoffortune", "lilith", "chiron", "northnode", "southnode")
+
+    /**
+     * Helper: Calculate angular distance between two longitudes
+     */
+    private inline fun calculateAngularDistance(lon1: Double, lon2: Double): Double {
+        var distance = abs(lon1 - lon2)
+        if (distance > 180) distance = 360 - distance
+        return distance
+    }
+
+    /**
+     * Helper: Find aspects between two positions
+     */
+    private inline fun findAspects(
+        lon1: Double,
+        lon2: Double,
+        aspectDefinitions: Map<String, Pair<Double, Double>> = ASPECT_DEFINITIONS
+    ): List<Pair<String, Double>> {
+        val angularDistance = calculateAngularDistance(lon1, lon2)
+        return aspectDefinitions.mapNotNull { (aspectType, aspectData) ->
+            val (targetAngle, maxOrb) = aspectData
+            val orbToAspect = abs(angularDistance - targetAngle)
+            if (orbToAspect <= maxOrb) aspectType to orbToAspect else null
+        }
+    }
+
     /**
      * Calculate aspects between current transits and natal planets
+     * Optimized version with reduced allocations and lookups
      */
     fun calculateTransitAspects(
         transits: List<Transit>,
         natalPlanets: List<PlanetPosition>,
         houses: List<com.julesmeister.orbitandchill.data.HousePosition>? = null
     ): List<TransitAspect> {
-        val transitAspects = mutableListOf<TransitAspect>()
+        android.util.Log.d("TRANSIT_ASPECTS", "========================================")
+        android.util.Log.d("TRANSIT_ASPECTS", "🔍 CALCULATING TRANSIT ASPECTS")
+        android.util.Log.d("TRANSIT_ASPECTS", "========================================")
 
-        // Aspect definitions with orbs
-        val aspectDefinitions = mapOf(
-            "conjunction" to Pair(0.0, 8.0),
-            "opposition" to Pair(180.0, 8.0),
-            "trine" to Pair(120.0, 8.0),
-            "square" to Pair(90.0, 8.0),
-            "sextile" to Pair(60.0, 6.0)
-        )
+        // Pre-calculate transit longitudes to avoid repeated conversions
+        val transitData = transits.map { transit ->
+            val longitude = getAbsoluteLongitude(transit.sign, transit.degree)
+            val house = houses?.let { determineHouse(longitude, it) }
+            Triple(transit, longitude, house)
+        }
 
-        for (transit in transits) {
-            // Convert transit position to absolute longitude (0-360)
-            val transitLongitude = getAbsoluteLongitude(transit.sign, transit.degree)
+        // Log positions
+        android.util.Log.d("TRANSIT_ASPECTS", "📍 Transit Positions:")
+        transitData.forEach { (transit, lon, _) ->
+            android.util.Log.d("TRANSIT_ASPECTS", "  ${transit.planetName}: ${String.format("%.2f", transit.degree)}° ${transit.sign} (${String.format("%.2f", lon)}° absolute)")
+        }
 
-            // Calculate transiting planet's house if house cusps are provided
-            val transitingHouse = houses?.let {
-                determineHouse(transitLongitude, it)
-            }
+        android.util.Log.d("TRANSIT_ASPECTS", "\n📍 Natal Positions:")
+        natalPlanets.forEach { natal ->
+            android.util.Log.d("TRANSIT_ASPECTS", "  ${natal.name}: ${String.format("%.2f", natal.longitude % 30)}° ${natal.sign} (${String.format("%.2f", natal.longitude)}° absolute)")
+        }
 
-            for (natalPlanet in natalPlanets) {
-                // Skip aspects to calculated points (but include nodes, Lilith, and Chiron for house themes)
-                if (natalPlanet.name.lowercase() in listOf("vertex", "partoffortune")) {
-                    continue
-                }
-
-                // IMPORTANT: Skip outer-planet-to-outer-planet transits (not personally meaningful)
-                // Only show transits TO personal planets (Sun-Mars) and angles/points
-                val outerPlanets = setOf("jupiter", "saturn", "uranus", "neptune", "pluto")
+        // Calculate aspects with optimized loop
+        val transitAspects = buildList {
+            for ((transit, transitLon, transitHouse) in transitData) {
                 val transitPlanetLower = transit.planetName.lowercase()
-                val natalPlanetLower = natalPlanet.name.lowercase()
 
-                // If BOTH are outer planets, skip this aspect (generational, not personal)
-                if (transitPlanetLower in outerPlanets && natalPlanetLower in outerPlanets) {
-                    continue
-                }
+                for (natalPlanet in natalPlanets) {
+                    // Skip calculated points
+                    if (natalPlanet.name.lowercase() in SKIP_POINTS) continue
 
-                val natalLongitude = natalPlanet.longitude
+                    // Note: We now include outer-to-outer transits to match AstroSeek behavior
+                    // These are generational but can be significant when exact (e.g., Uranus square Saturn)
 
-                // Check each aspect type
-                for ((aspectType, aspectData) in aspectDefinitions) {
-                    val (targetAngle, maxOrb) = aspectData
+                    // Find all aspects between these positions
+                    val aspects = findAspects(transitLon, natalPlanet.longitude)
 
-                    // Calculate angular distance
-                    var angularDistance = abs(transitLongitude - natalLongitude)
-                    if (angularDistance > 180) {
-                        angularDistance = 360 - angularDistance
-                    }
+                    for ((aspectType, orb) in aspects) {
+                        android.util.Log.d("TRANSIT_ASPECTS", "✨ FOUND ASPECT: ${transit.planetName} $aspectType ${natalPlanet.name} (orb: ${String.format("%.2f", orb)}°)")
 
-                    // Check if within orb of aspect
-                    val orbToAspect = abs(angularDistance - targetAngle)
-                    if (orbToAspect <= maxOrb) {
-                        // Determine if applying or separating (simplified - always applying for now)
-                        val applying = true
-
-                        transitAspects.add(
-                            TransitAspect(
-                                transitingPlanet = transit.planetName,
-                                natalPlanet = natalPlanet.name,
-                                aspectType = aspectType,
-                                orb = orbToAspect,
-                                applying = applying,
-                                transitDegree = transitLongitude,
-                                natalDegree = natalLongitude,
-                                exactDate = null, // Could calculate this
-                                transitingHouse = transitingHouse,
-                                natalHouse = natalPlanet.house,
-                                transitingSign = transit.sign,
-                                natalSign = natalPlanet.sign
-                            )
-                        )
+                        add(TransitAspect(
+                            transitingPlanet = transit.planetName,
+                            natalPlanet = natalPlanet.name,
+                            aspectType = aspectType,
+                            orb = orb,
+                            applying = true,  // TODO: Calculate properly
+                            transitDegree = transitLon,
+                            natalDegree = natalPlanet.longitude,
+                            exactDate = null,
+                            transitingHouse = transitHouse,
+                            natalHouse = natalPlanet.house,
+                            transitingSign = transit.sign,
+                            natalSign = natalPlanet.sign
+                        ))
                     }
                 }
             }
         }
 
-        // Sort by orb (closest aspects first)
+        android.util.Log.d("TRANSIT_ASPECTS", "\n📊 SUMMARY: ${transitAspects.size} aspects found")
+        transitAspects.sortedBy { it.orb }.take(10).forEach { aspect ->
+            android.util.Log.d("TRANSIT_ASPECTS", "  ${aspect.transitingPlanet} ${aspect.aspectType} ${aspect.natalPlanet} (orb: ${String.format("%.2f", aspect.orb)}°)")
+        }
+        android.util.Log.d("TRANSIT_ASPECTS", "========================================\n")
+
         return transitAspects.sortedBy { it.orb }
+    }
+
+    /**
+     * Calculate aspects between transiting planets (transit-to-transit)
+     * Optimized version using shared helper functions
+     */
+    fun calculateTransitToTransitAspects(transits: List<Transit>): List<TransitAspect> {
+        android.util.Log.d("TRANSIT_ASPECTS", "\n🌍 CALCULATING TRANSIT-TO-TRANSIT ASPECTS")
+
+        // Pre-calculate longitudes once
+        val transitLongitudes = transits.map { getAbsoluteLongitude(it.sign, it.degree) }
+
+        // Use buildList for efficient collection building
+        val transitAspects = buildList {
+            for (i in transits.indices) {
+                val transit1 = transits[i]
+                val lon1 = transitLongitudes[i]
+
+                for (j in (i + 1) until transits.size) {
+                    val transit2 = transits[j]
+                    val lon2 = transitLongitudes[j]
+
+                    // Find all aspects using shared helper
+                    val aspects = findAspects(lon1, lon2)
+
+                    for ((aspectType, orb) in aspects) {
+                        android.util.Log.d("TRANSIT_ASPECTS", "  ✨ ${transit1.planetName} $aspectType ${transit2.planetName} (orb: ${String.format("%.2f", orb)}°)")
+
+                        add(TransitAspect(
+                            transitingPlanet = transit1.planetName,
+                            natalPlanet = transit2.planetName,
+                            aspectType = aspectType,
+                            orb = orb,
+                            applying = true,  // TODO: Calculate properly
+                            transitDegree = lon1,
+                            natalDegree = lon2,
+                            exactDate = null,
+                            transitingHouse = null,
+                            natalHouse = null,
+                            transitingSign = transit1.sign,
+                            natalSign = transit2.sign,
+                            isTransitToTransit = true
+                        ))
+                    }
+                }
+            }
+        }
+
+        android.util.Log.d("TRANSIT_ASPECTS", "Total transit-to-transit aspects: ${transitAspects.size}\n")
+        return transitAspects.sortedBy { it.orb }
+    }
+
+    /**
+     * Combine transit-to-natal and transit-to-transit aspects
+     * Returns a single list sorted by orb (like AstroSeek)
+     */
+    fun calculateAllTransitAspects(
+        transits: List<Transit>,
+        natalPlanets: List<PlanetPosition>,
+        houses: List<com.julesmeister.orbitandchill.data.HousePosition>? = null,
+        includeTransitToTransit: Boolean = true
+    ): List<TransitAspect> {
+        val allAspects = mutableListOf<TransitAspect>()
+
+        // Add transit-to-natal aspects
+        allAspects.addAll(calculateTransitAspects(transits, natalPlanets, houses))
+
+        // Optionally add transit-to-transit aspects
+        if (includeTransitToTransit) {
+            allAspects.addAll(calculateTransitToTransitAspects(transits))
+        }
+
+        // Sort by orb (tightest aspects first)
+        return allAspects.sortedBy { it.orb }
     }
 
     /**

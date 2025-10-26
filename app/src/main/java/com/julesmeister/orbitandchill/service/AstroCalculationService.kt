@@ -186,12 +186,16 @@ fun calculatePlanetaryPositions(
         // Calculate aspects including celestial points
         val aspects = calculateAspects(allCelestialBodies)
 
+        // Detect aspect patterns (Grand Trines, T-Squares, etc.)
+        val aspectPatterns = AspectPatternService.detectPatterns(allCelestialBodies, aspects)
+
         return NatalChartData(
             planets = allCelestialBodies,
             houses = housesData.houses,
             aspects = aspects,
             ascendant = housesData.ascendant,
-            midheaven = housesData.midheaven
+            midheaven = housesData.midheaven,
+            aspectPatterns = aspectPatterns
         )
     } catch (error: Exception) {
         throw RuntimeException("Failed to calculate planetary positions: ${error.message}", error)

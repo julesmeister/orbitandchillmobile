@@ -5,7 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.data.Relationship
 import com.julesmeister.orbitandchill.service.CompatibilityService
+import com.julesmeister.orbitandchill.service.CompositeChartService
 import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
 import io.github.cosinekitty.astronomy.Time
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +21,8 @@ import java.time.ZoneOffset
 data class SynastryResult(
     val chart1: NatalChartData,
     val chart2: NatalChartData,
-    val compatibility: CompatibilityService.CompatibilityScore
+    val compatibility: CompatibilityService.CompatibilityScore,
+    val compositeChart: CompositeChartService.CompositeChartData?
 )
 
 sealed class SynastryUiState {
@@ -28,7 +31,8 @@ sealed class SynastryUiState {
     data class Success(
         val chart1: NatalChartData,
         val chart2: NatalChartData,
-        val compatibility: CompatibilityService.CompatibilityScore
+        val compatibility: CompatibilityService.CompatibilityScore,
+        val compositeChart: CompositeChartService.CompositeChartData?
     ) : SynastryUiState()
     data class Error(val message: String) : SynastryUiState()
 }
@@ -61,7 +65,7 @@ class SynastryViewModel(application: Application) : AndroidViewModel(application
         prefs.edit().putString("person2_id", personId).apply()
     }
 
-    fun analyzeSynastry(person1: Person, person2: Person) {
+    fun analyzeSynastry(person1: Person, person2: Person, relationship: Relationship? = null) {
         viewModelScope.launch {
             _uiState.value = SynastryUiState.Loading
 
@@ -104,16 +108,35 @@ class SynastryViewModel(application: Application) : AndroidViewModel(application
                         longitude = person2.longitude
                     )
 
-                    // Calculate compatibility
-                    val compatibility = CompatibilityService.calculateCompatibility(chart1, chart2)
+                    // Calculate composite chart if meeting data exists
+                    val compositeChart = if (relationship?.meetingDateTime != null) {
+                        CompositeChartService.calculateCompositeChart(
+                            chart1 = chart1,
+                            chart2 = chart2,
+                            meetingDateTime = relationship.meetingDateTime,
+                            meetingPlace = relationship.meetingPlace,
+                            meetingLatitude = relationship.meetingLatitude,
+                            meetingLongitude = relationship.meetingLongitude
+                        )
+                    } else null
 
-                    SynastryResult(chart1, chart2, compatibility)
+                    // Calculate compatibility (with composite insights if available)
+                    val compatibility = CompatibilityService.calculateCompatibilityWithComposite(
+                        chart1,
+                        chart2,
+                        compositeChart,
+                        person1.name,
+                        person2.name
+                    )
+
+                    SynastryResult(chart1, chart2, compatibility, compositeChart)
                 }
 
                 _uiState.value = SynastryUiState.Success(
                     chart1 = result.chart1,
                     chart2 = result.chart2,
-                    compatibility = result.compatibility
+                    compatibility = result.compatibility,
+                    compositeChart = result.compositeChart
                 )
             } catch (e: Exception) {
                 _uiState.value = SynastryUiState.Error(

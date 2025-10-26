@@ -1,0 +1,44 @@
+Generate PlacementAttributes for MOON in LIBRA for ALL 12 houses.
+
+MOON = Emotions, instincts, subconscious, mother, nurturing, habits, comfort, emotional needs
+LIBRA = Cardinal Air - Harmonious, diplomatic, relationship-focused, aesthetic, balanced
+
+For EACH house (1-12), provide COMPACT data in this EXACT JSON format:
+
+{
+  "house": 1,
+  "strengths": ["trait1", "trait2", "trait3", "trait4", "trait5"],
+  "challenges": ["challenge1", "challenge2", "challenge3", "challenge4"],
+  "motivations": ["motivation1", "motivation2", "motivation3"],
+  "talents": ["talent1", "talent2", "talent3"],
+  "coreTraits": ["trait1", "trait2", "trait3", "trait4"],
+  "energyType": "ACTIVE/PASSIVE/BALANCED/DYNAMIC/INTENSE/GENTLE",
+  "expressionStyle": "One sentence describing how Moon in Libra expresses in this house area",
+  "careerFields": ["field1", "field2", "field3", "field4", "field5", "field6"],
+  "businessIdeas": ["idea1", "idea2", "idea3", "idea4", "idea5", "idea6"],
+  "workStyle": "One sentence",
+  "idealWorkEnvironment": "One sentence",
+  "leadershipStyle": "One sentence",
+  "loveStyle": "One sentence",
+  "romanticNeeds": ["need1", "need2", "need3", "need4"],
+  "idealPartnerTraits": ["trait1", "trait2", "trait3", "trait4"],
+  "relationshipChallenges": ["challenge1", "challenge2", "challenge3"],
+  "dealbreakers": ["breaker1", "breaker2", "breaker3"]
+}
+
+House contexts:
+1st: Self, identity, appearance, how you come across
+2nd: Money, values, possessions, self-worth, resources
+3rd: Communication, siblings, learning, short trips, neighbors
+4th: Home, family, roots, private life, emotional foundation
+5th: Creativity, romance, children, self-expression, fun
+6th: Work, health, daily routines, service, habits
+7th: Partnerships, marriage, one-on-one relationships, contracts
+8th: Transformation, shared resources, intimacy, psychology, death/rebirth
+9th: Philosophy, higher education, travel, beliefs, expansion
+10th: Career, public image, authority, achievements, reputation
+11th: Groups, friendships, social causes, hopes, aspirations
+12th: Spirituality, subconscious, hidden matters, isolation, service
+
+Return ONLY a JSON array of 12 objects, one per house. NO markdown, NO explanations, JUST the JSON array.
+Keep text concise - each field should be SHORT and actionable.

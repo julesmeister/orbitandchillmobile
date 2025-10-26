@@ -7,10 +7,40 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/**
+ * Parse markdown-style **bold** syntax and return AnnotatedString with proper styling
+ */
+fun parseMarkdownBold(text: String): androidx.compose.ui.text.AnnotatedString {
+    return buildAnnotatedString {
+        var currentIndex = 0
+        val boldPattern = Regex("""\*\*(.*?)\*\*""")
+
+        boldPattern.findAll(text).forEach { matchResult ->
+            // Append text before the match
+            append(text.substring(currentIndex, matchResult.range.first))
+
+            // Append bold text without asterisks
+            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(matchResult.groupValues[1])
+            }
+
+            currentIndex = matchResult.range.last + 1
+        }
+
+        // Append remaining text
+        if (currentIndex < text.length) {
+            append(text.substring(currentIndex))
+        }
+    }
+}
 
 @Composable
 fun LoadingCompatibilityCard() {
@@ -155,7 +185,7 @@ fun CompatibilityScoreCard(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = details,
+                        text = parseMarkdownBold(details),
                         style = MaterialTheme.typography.bodyMedium,
                         lineHeight = 22.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
