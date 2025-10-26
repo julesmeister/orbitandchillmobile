@@ -198,7 +198,7 @@ private fun DrawScope.drawZodiacSymbolWithLabels(
     val symbolLayoutResult = textMeasurer.measure(
         text = AnnotatedString(zodiacChar),
         style = TextStyle(
-            fontSize = 14.sp,
+            fontSize = 19.sp,
             color = Color(0xFF1F2937),
             fontFamily = com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
         )
@@ -208,7 +208,7 @@ private fun DrawScope.drawZodiacSymbolWithLabels(
     val degreeLayoutResult = textMeasurer.measure(
         text = AnnotatedString(degreeText),
         style = TextStyle(
-            fontSize = 6.sp,
+            fontSize = 9.sp,
             color = Color(0xFF1F2937)
         )
     )
@@ -217,7 +217,7 @@ private fun DrawScope.drawZodiacSymbolWithLabels(
     val minuteLayoutResult = textMeasurer.measure(
         text = AnnotatedString(minuteText),
         style = TextStyle(
-            fontSize = 6.sp,
+            fontSize = 9.sp,
             color = Color(0xFF1F2937)
         )
     )
