@@ -150,9 +150,10 @@ fun calculatePlanetaryPositions(
         val moon = planets.find { it.name == "moon" }
         if (sun != null && moon != null) {
             // Determine if it's a day birth (sun above horizon)
-            // Houses 10, 11, 12, 1, 2, 3 are ABOVE the horizon
+            // Houses 7, 8, 9, 10, 11, 12 are ABOVE the horizon (daytime)
+            // Houses 1, 2, 3, 4, 5, 6 are BELOW the horizon (nighttime)
             val sunHouse = determineHouse(sun.longitude, housesData.houses)
-            val isDayBirth = sunHouse <= 3 || sunHouse >= 10
+            val isDayBirth = sunHouse >= 7
 
             val partOfFortune = calculatePartOfFortune(
                 sun.longitude,
