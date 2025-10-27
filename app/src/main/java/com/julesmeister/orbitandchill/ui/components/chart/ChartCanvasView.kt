@@ -246,8 +246,10 @@ fun ChartCanvasView(
             }
 
             // 9. Draw cardinal angle labels (ASC, DSC, IC, MC)
-            // Always use natal ascendant for cardinal labels, even in transit/synastry view
-            drawCardinalLabels(chartData, textMeasurer, ascendant, isTransitView || isSynastryView)
+            // Hide in transit/synastry view to reduce clutter since chart is fixed (not rotated)
+            if (!isTransitView && !isSynastryView) {
+                drawCardinalLabels(chartData, textMeasurer, ascendant, false)
+            }
 
             // 10. If transit view, draw ring labels (Inner Ring / Outer Ring)
             if (isTransitView) {
