@@ -20,9 +20,14 @@ import com.julesmeister.orbitandchill.ui.components.qualities.*
  * Main qualities table component
  * Displays planetary qualities, angular points, and house cusps
  * NOW WITH: Tab navigation between Traditional View and Life Guidance View
+ *
+ * CONFIGURATION: Set enableLifeGuidance = true to show Life Guidance tab
  */
 @Composable
 fun QualitiesTable(chartData: NatalChartData) {
+    // Configuration flag: Set to true to enable Life Guidance tab (line 29)
+    val enableLifeGuidance = false
+
     val recomposeStart = System.currentTimeMillis()
     android.util.Log.d("PERF_COMPOSE", "🔄 QualitiesTable START - ${chartData.planets.size} planets")
 
@@ -31,7 +36,7 @@ fun QualitiesTable(chartData: NatalChartData) {
     var selectedAnglePoint by remember { mutableStateOf<PlanetPosition?>(null) }
     // Tab state: 0 = Traditional View, 1 = Life Guidance View
     var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf("Traditional", "Life Guidance")
+    val tabs = if (enableLifeGuidance) listOf("Traditional", "Life Guidance") else listOf("Traditional")
 
     // Define planet order with Ascendant after Moon
     val planetOrder = listOf("Sun", "Moon", "Ascendant", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
@@ -135,60 +140,74 @@ fun QualitiesTable(chartData: NatalChartData) {
         Column(
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Split button style tabs (matching Qualities/Aspects/Transits style)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .height(48.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                tabs.forEachIndexed { index, title ->
-                    Surface(
-                        onClick = { selectedTab = index },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(
-                            topStart = if (index == 0) 16.dp else 4.dp,
-                            bottomStart = if (index == 0) 16.dp else 4.dp,
-                            topEnd = if (index == tabs.size - 1) 16.dp else 4.dp,
-                            bottomEnd = if (index == tabs.size - 1) 16.dp else 4.dp
-                        ),
-                        color = if (selectedTab == index)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else
-                            MaterialTheme.colorScheme.surfaceContainerHigh
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+            // Split button style tabs (only show if Life Guidance is enabled)
+            if (enableLifeGuidance) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .height(48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    tabs.forEachIndexed { index, title ->
+                        Surface(
+                            onClick = { selectedTab = index },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(
+                                topStart = if (index == 0) 16.dp else 4.dp,
+                                bottomStart = if (index == 0) 16.dp else 4.dp,
+                                topEnd = if (index == tabs.size - 1) 16.dp else 4.dp,
+                                bottomEnd = if (index == tabs.size - 1) 16.dp else 4.dp
+                            ),
+                            color = if (selectedTab == index)
+                                MaterialTheme.colorScheme.primaryContainer
+                            else
+                                MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
-                                color = if (selectedTab == index)
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (selectedTab == index)
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // Content based on selected tab
+            // Content based on selected tab (only show TraditionalQualitiesView if Life Guidance disabled)
             android.util.Log.d("PERF_COMPOSE", "⏱️ QualitiesTable recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
-            when (selectedTab) {
-                0 -> TraditionalQualitiesView(
+            if (enableLifeGuidance) {
+                when (selectedTab) {
+                    0 -> TraditionalQualitiesView(
+                        allPlanets = allPlanets,
+                        allHouses = allHouses,
+                        angularPoints = angularPoints,
+                        onPlanetClick = { planet, dignity -> selectedQuality = Pair(planet, dignity) },
+                        onHouseClick = { selectedHouse = it },
+                        onAnglePointClick = { selectedAnglePoint = it }
+                    )
+                    1 -> LifeGuidanceView(
+                        planets = allPlanets
+                    )
+                }
+            } else {
+                // Life Guidance disabled - only show Traditional view
+                TraditionalQualitiesView(
                     allPlanets = allPlanets,
                     allHouses = allHouses,
                     angularPoints = angularPoints,
                     onPlanetClick = { planet, dignity -> selectedQuality = Pair(planet, dignity) },
                     onHouseClick = { selectedHouse = it },
                     onAnglePointClick = { selectedAnglePoint = it }
-                )
-                1 -> LifeGuidanceView(
-                    planets = allPlanets
                 )
             }
         }

@@ -344,6 +344,7 @@ The app now uses **native Compose Canvas rendering** instead of WebView for bett
 - `ChartContentView.kt` - Main chart orchestrator (329 lines)
 - `ChartScreen.kt` - Screen-level container (148 lines)
 - `QualitiesTable.kt` - Qualities tab with LazyColumn (326 lines)
+  - **Life Guidance toggle**: Line 29 (`enableLifeGuidance = false`) - Set to `true` to show Life Guidance tab
 - `AspectsTableView.kt` - Aspects tab with LazyColumn (277 lines)
 - `TransitComponents.kt` - Transits tab orchestrator (290 lines)
 - `chart/AspectFilterComponents.kt` - Aspect filter buttons with counts (309 lines)
