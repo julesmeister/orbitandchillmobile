@@ -10,7 +10,10 @@
       "Bash(git branch:*)",
       "Bash(sed:*)",
       "Read(//c/Users/User/Documents/orbit-and-chill/**)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(for file in \"C:\\Users\\User\\Documents\\orbitandchillmobile\\app\\src\\main\\java\\com\\julesmeister\\orbitandchill\\service\\composite\"/*.kt)",
+      "Bash(done)",
+      "Bash(./gradlew app:testDebugUnitTest:*)"
     ],
     "deny": [],
     "ask": []
