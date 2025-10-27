@@ -196,7 +196,7 @@ fun AlphabeticalFastScroller(
 
                 Box(
                     modifier = Modifier
-                        .size(if (isSelected) 28.dp else if (isAvailable) 22.dp else 8.dp)
+                        .size(if (isSelected) 24.dp else if (isAvailable) 18.dp else 8.dp)
                         .clip(CircleShape) // Clip the ripple to circle shape
                         .clickable(
                             enabled = isAvailable,
@@ -228,7 +228,7 @@ fun AlphabeticalFastScroller(
                     if (isAvailable) {
                         Text(
                             text = letter.toString(),
-                            fontSize = if (isSelected) 11.sp else 9.sp,
+                            fontSize = if (isSelected) 11.sp else 7.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isSelected) {
                                 MaterialTheme.colorScheme.onPrimary
@@ -236,7 +236,7 @@ fun AlphabeticalFastScroller(
                                 Color(0xFF1A1A1A) // Darker text for better contrast against pastel
                             },
                             style = MaterialTheme.typography.labelSmall.copy(
-                                lineHeight = if (isSelected) 11.sp else 9.sp,
+                                lineHeight = if (isSelected) 11.sp else 7.sp,
                                 platformStyle = PlatformTextStyle(
                                     includeFontPadding = false
                                 )
