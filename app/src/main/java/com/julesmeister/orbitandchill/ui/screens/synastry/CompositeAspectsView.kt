@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.CompositeChartService
 import com.julesmeister.orbitandchill.ui.screens.synastry.composite.CompositePlanetInfoDialog
+import com.julesmeister.orbitandchill.ui.screens.synastry.composite.CompositeQualitiesView
 
 /**
  * Composite Aspects View - displays composite chart and aspects between composite planets
@@ -23,6 +24,9 @@ fun CompositeAspectsView(
     person2: Person,
     compositeChart: CompositeChartService.CompositeChartData
 ) {
+    // Sub-tab state: 0 = Aspects, 1 = Qualities
+    var selectedSubTab by remember { mutableStateOf(0) }
+
     // Aspect filter state for chart - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
 
@@ -109,6 +113,219 @@ fun CompositeAspectsView(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Sub-tab selector (Aspects / Qualities)
+        CompositeSubTabSelector(
+            selectedSubTab = selectedSubTab,
+            onSubTabSelected = { selectedSubTab = it }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Content based on selected sub-tab
+        when (selectedSubTab) {
+            0 -> {
+                // Aspects tab
+                CompositeAspectsContent(
+                    person1 = person1,
+                    person2 = person2,
+                    compositeChart = compositeChart,
+                    selectedPlanets = selectedPlanets,
+                    onPlanetsChanged = { selectedPlanets = it },
+                    selectedAspectTypes = selectedAspectTypes,
+                    onAspectTypesChanged = { selectedAspectTypes = it },
+                    selectedTone = selectedTone,
+                    onToneChanged = { selectedTone = it },
+                    isTablet = isTablet,
+                    onAspectClick = { selectedAspect = it }
+                )
+            }
+            1 -> {
+                // Qualities tab
+                CompositeQualitiesView(
+                    compositeChart = compositeChart,
+                    person1Name = person1.name,
+                    person2Name = person2.name
+                )
+            }
+        }
+    }
+
+    // Show dialog when an aspect is selected - using the same beautiful dialog as Chart tab
+    selectedAspect?.let { aspect ->
+        val scoredAspects = remember(filteredAspects) {
+            filteredAspects.map { aspect ->
+                val scored = com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(aspect)
+                aspect to scored.score
+            }.sortedByDescending { kotlin.math.abs(it.second) }
+        }
+        val score = scoredAspects.find { it.first == aspect }?.second ?: 0
+        com.julesmeister.orbitandchill.ui.components.AspectInfoDialog(
+            aspect = aspect,
+            score = score,
+            onDismiss = { selectedAspect = null }
+        )
+    }
+
+    // Show dialog when a composite planet is clicked - using composite-specific dialog
+    selectedPlanet?.let { planetName ->
+        CompositePlanetInfoDialog(
+            person1Name = person1.name,
+            person2Name = person2.name,
+            planetName = planetName,
+            compositeChart = compositeChart,
+            onDismiss = { selectedPlanet = null },
+            onAspectClick = { aspect ->
+                selectedPlanet = null
+                selectedAspect = aspect
+            }
+        )
+    }
+}
+
+/**
+ * Sub-tab selector for Composite tab (Aspects / Qualities)
+ */
+@Composable
+private fun CompositeSubTabSelector(
+    selectedSubTab: Int,
+    onSubTabSelected: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        // Aspects tab
+        Surface(
+            onClick = { onSubTabSelected(0) },
+            modifier = Modifier.weight(1f),
+            shape = RoundedCornerShape(
+                topStart = 16.dp,
+                bottomStart = 16.dp,
+                topEnd = 4.dp,
+                bottomEnd = 4.dp
+            ),
+            color = if (selectedSubTab == 0)
+                MaterialTheme.colorScheme.primaryContainer
+            else
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = if (selectedSubTab == 0) 2.dp else 0.dp
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Text(
+                    text = "Aspects",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selectedSubTab == 0) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selectedSubTab == 0)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // Qualities tab
+        Surface(
+            onClick = { onSubTabSelected(1) },
+            modifier = Modifier.weight(1f),
+            shape = RoundedCornerShape(
+                topStart = 4.dp,
+                bottomStart = 4.dp,
+                topEnd = 16.dp,
+                bottomEnd = 16.dp
+            ),
+            color = if (selectedSubTab == 1)
+                MaterialTheme.colorScheme.primaryContainer
+            else
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = if (selectedSubTab == 1) 2.dp else 0.dp
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Text(
+                    text = "Qualities",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selectedSubTab == 1) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selectedSubTab == 1)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Aspects content for Composite tab
+ */
+@Composable
+private fun CompositeAspectsContent(
+    person1: Person,
+    person2: Person,
+    compositeChart: CompositeChartService.CompositeChartData,
+    selectedPlanets: Set<String>,
+    onPlanetsChanged: (Set<String>) -> Unit,
+    selectedAspectTypes: Set<String>,
+    onAspectTypesChanged: (Set<String>) -> Unit,
+    selectedTone: String,
+    onToneChanged: (String) -> Unit,
+    isTablet: Boolean,
+    onAspectClick: (com.julesmeister.orbitandchill.data.ChartAspect) -> Unit
+) {
+    // Filter composite aspects
+    val aspectsForCounting = remember(compositeChart.compositeAspects, selectedPlanets, selectedAspectTypes) {
+        compositeChart.compositeAspects.filter { aspect ->
+            val matchesPlanetFilter = selectedPlanets.any {
+                it.equals(aspect.planet1, ignoreCase = true) || it.equals(aspect.planet2, ignoreCase = true)
+            }
+            val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
+
+            matchesPlanetFilter && matchesAspectType
+        }
+    }
+
+    // Calculate tone counts
+    val toneCounts = remember(aspectsForCounting) {
+        val counts = mutableMapOf(
+            "all" to aspectsForCounting.size,
+            "harmonious" to 0,
+            "challenging" to 0,
+            "neutral" to 0
+        )
+        aspectsForCounting.forEach { aspect ->
+            val tone = com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect)
+            counts[tone] = (counts[tone] ?: 0) + 1
+        }
+        counts
+    }
+
+    // Apply tone filter for display
+    val filteredAspects = remember(aspectsForCounting, selectedTone) {
+        aspectsForCounting.filter { aspect ->
+            selectedTone == "all" || com.julesmeister.orbitandchill.ui.components.getAspectTone(aspect.aspect) == selectedTone
+        }
+    }
+
+    // Score and sort all filtered aspects by importance
+    val scoredAspects = remember(filteredAspects) {
+        filteredAspects.map { aspect ->
+            val scored = com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(aspect)
+            aspect to scored.score
+        }.sortedByDescending { kotlin.math.abs(it.second) }
+    }
+
+    Column {
         Text(
             text = "Composite Chart Aspects",
             style = MaterialTheme.typography.titleMedium,
@@ -172,7 +389,7 @@ fun CompositeAspectsView(
         )
         com.julesmeister.orbitandchill.ui.components.PlanetFilterButtons(
             selectedPlanets = selectedPlanets,
-            onPlanetsChanged = { selectedPlanets = it },
+            onPlanetsChanged = onPlanetsChanged,
             showGlyphs = false
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -187,7 +404,7 @@ fun CompositeAspectsView(
         )
         com.julesmeister.orbitandchill.ui.components.AspectTypeFilterButtons(
             selectedAspects = selectedAspectTypes,
-            onAspectsChanged = { selectedAspectTypes = it }
+            onAspectsChanged = onAspectTypesChanged
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -201,7 +418,7 @@ fun CompositeAspectsView(
         )
         com.julesmeister.orbitandchill.ui.components.ToneFilterButtons(
             selectedTone = selectedTone,
-            onToneChanged = { selectedTone = it },
+            onToneChanged = onToneChanged,
             toneCounts = toneCounts
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -224,36 +441,11 @@ fun CompositeAspectsView(
                         aspect = aspect,
                         score = score,
                         isTablet = isTablet,
-                        onClick = { selectedAspect = aspect }
+                        onClick = { onAspectClick(aspect) }
                     )
                 }
             }
         }
-    }
-
-    // Show dialog when an aspect is selected - using the same beautiful dialog as Chart tab
-    selectedAspect?.let { aspect ->
-        val score = scoredAspects.find { it.first == aspect }?.second ?: 0
-        com.julesmeister.orbitandchill.ui.components.AspectInfoDialog(
-            aspect = aspect,
-            score = score,
-            onDismiss = { selectedAspect = null }
-        )
-    }
-
-    // Show dialog when a composite planet is clicked - using composite-specific dialog
-    selectedPlanet?.let { planetName ->
-        CompositePlanetInfoDialog(
-            person1Name = person1.name,
-            person2Name = person2.name,
-            planetName = planetName,
-            compositeChart = compositeChart,
-            onDismiss = { selectedPlanet = null },
-            onAspectClick = { aspect ->
-                selectedPlanet = null
-                selectedAspect = aspect
-            }
-        )
     }
 }
 
