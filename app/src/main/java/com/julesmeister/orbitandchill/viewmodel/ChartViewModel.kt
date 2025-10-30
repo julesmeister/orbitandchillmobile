@@ -236,32 +236,34 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Export natal chart to PDF with qualities and aspects tables
-     * The chartBitmap should be captured from the actual ChartCanvasView
+     * Export natal chart to PDF with header, chart, and data tables
+     * Both bitmaps are captured from actual rendered components
      */
     fun exportToPdf(
         context: Context,
         person: Person,
         chartData: NatalChartData,
+        headerBitmap: Bitmap?,
         chartBitmap: Bitmap?,
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
         viewModelScope.launch {
             try {
-                if (chartBitmap == null) {
+                if (headerBitmap == null || chartBitmap == null) {
                     withContext(Dispatchers.Main) {
-                        onError("Failed to capture chart image")
+                        onError("Failed to capture chart images")
                     }
                     return@launch
                 }
 
                 withContext(Dispatchers.IO) {
-                    // Generate PDF with chart and tables
+                    // Generate PDF with header, chart and tables
                     val pdfPath = PdfExportService.exportChartToPdf(
                         context = context,
                         person = person,
                         chartData = chartData,
+                        headerBitmap = headerBitmap,
                         chartBitmap = chartBitmap
                     )
 

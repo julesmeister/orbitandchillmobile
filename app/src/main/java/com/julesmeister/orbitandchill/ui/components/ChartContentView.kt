@@ -38,7 +38,7 @@ fun ChartContentView(
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     onHealthForecastClick: () -> Unit = {},
     captureChartForPdf: Boolean = false,
-    onChartCaptured: (android.graphics.Bitmap) -> Unit = {}
+    onChartCaptured: (headerBitmap: android.graphics.Bitmap, chartBitmap: android.graphics.Bitmap) -> Unit = { _, _ -> }
 ) {
 
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
@@ -101,7 +101,21 @@ fun ChartContentView(
             )
     ) {
         // Header - no animation for better scroll performance
-        ChartHeader(person = person, chartData = chartData)
+        // Capture header with graphics layer for PDF export
+        val headerGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawWithContent {
+                    headerGraphicsLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(headerGraphicsLayer)
+                }
+        ) {
+            ChartHeader(person = person, chartData = chartData)
+        }
 
         // Aspect filter buttons
         if (chartData != null) {
@@ -180,12 +194,13 @@ fun ChartContentView(
         }
 
         // Chart visualization - using Canvas renderer only
-        val graphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val chartGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
 
         LaunchedEffect(captureChartForPdf) {
             if (captureChartForPdf) {
-                val bitmap = graphicsLayer.toImageBitmap()
-                onChartCaptured(bitmap.asAndroidBitmap())
+                val headerBitmap = headerGraphicsLayer.toImageBitmap().asAndroidBitmap()
+                val chartBitmap = chartGraphicsLayer.toImageBitmap().asAndroidBitmap()
+                onChartCaptured(headerBitmap, chartBitmap)
             }
         }
 
@@ -193,10 +208,10 @@ fun ChartContentView(
             modifier = Modifier
                 .fillMaxWidth()
                 .drawWithContent {
-                    graphicsLayer.record {
+                    chartGraphicsLayer.record {
                         this@drawWithContent.drawContent()
                     }
-                    drawLayer(graphicsLayer)
+                    drawLayer(chartGraphicsLayer)
                 },
             horizontalArrangement = Arrangement.Center
         ) {

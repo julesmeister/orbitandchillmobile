@@ -28,6 +28,7 @@ object PdfExportService {
         context: Context,
         person: Person,
         chartData: NatalChartData,
+        headerBitmap: Bitmap,
         chartBitmap: Bitmap
     ): String {
         val documentsDir = File(
@@ -43,11 +44,11 @@ object PdfExportService {
                 Document(pdfDoc, PageSize.A4).apply {
                     setMargins(40f, 40f, 40f, 40f)
 
-                    // Title and birth info
-                    addTitle(person)
+                    // Header image (captured from app)
+                    addImage(headerBitmap, 500f)
 
                     // Chart image
-                    addChartImage(chartBitmap)
+                    addImage(chartBitmap, 400f)
 
                     // Page break
                     add(Paragraph("\n"))
@@ -79,34 +80,12 @@ object PdfExportService {
         return file.absolutePath
     }
 
-    private fun Document.addTitle(person: Person) {
-        add(Paragraph("Natal Chart: ${person.name}")
-            .setFontSize(20f)
-            .setBold()
-            .setTextAlignment(TextAlignment.CENTER))
-
-        val birthFormatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy 'at' hh:mm a")
-        add(Paragraph(
-            "Born ${person.birthDateTime.format(birthFormatter)}\n" +
-            "${person.birthPlace} (${formatCoordinate(person.latitude, "N", "S")}, " +
-            "${formatCoordinate(person.longitude, "E", "W")})"
-        )
-            .setFontSize(10f)
-            .setTextAlignment(TextAlignment.CENTER)
-            .setMarginBottom(10f))
-    }
-
-    private fun Document.addChartImage(chartBitmap: Bitmap) {
+    private fun Document.addImage(bitmap: Bitmap, width: Float) {
         val stream = ByteArrayOutputStream()
-        chartBitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
         val imageData = ImageDataFactory.create(stream.toByteArray())
         add(Image(imageData)
-            .setWidth(400f)
+            .setWidth(width)
             .setHorizontalAlignment(com.itextpdf.layout.properties.HorizontalAlignment.CENTER))
-    }
-
-    private fun formatCoordinate(value: Double, positive: String, negative: String): String {
-        val direction = if (value >= 0) positive else negative
-        return String.format("%.2f°%s", kotlin.math.abs(value), direction)
     }
 }
