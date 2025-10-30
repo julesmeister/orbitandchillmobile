@@ -38,7 +38,12 @@ fun ChartContentView(
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     onHealthForecastClick: () -> Unit = {},
     captureChartForPdf: Boolean = false,
-    onChartCaptured: (headerBitmap: android.graphics.Bitmap, chartBitmap: android.graphics.Bitmap) -> Unit = { _, _ -> }
+    onChartCaptured: (
+        headerBitmap: android.graphics.Bitmap,
+        chartBitmap: android.graphics.Bitmap,
+        qualitiesBitmap: android.graphics.Bitmap,
+        aspectsBitmap: android.graphics.Bitmap
+    ) -> Unit = { _, _, _, _ -> }
 ) {
 
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
@@ -196,11 +201,21 @@ fun ChartContentView(
         // Chart visualization - using Canvas renderer only
         val chartGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
 
+        // Graphics layers for capturing tab content
+        val qualitiesGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val aspectsGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+
         LaunchedEffect(captureChartForPdf) {
             if (captureChartForPdf) {
+                // Give UI time to render all tabs
+                delay(100)
+
                 val headerBitmap = headerGraphicsLayer.toImageBitmap().asAndroidBitmap()
                 val chartBitmap = chartGraphicsLayer.toImageBitmap().asAndroidBitmap()
-                onChartCaptured(headerBitmap, chartBitmap)
+                val qualitiesBitmap = qualitiesGraphicsLayer.toImageBitmap().asAndroidBitmap()
+                val aspectsBitmap = aspectsGraphicsLayer.toImageBitmap().asAndroidBitmap()
+
+                onChartCaptured(headerBitmap, chartBitmap, qualitiesBitmap, aspectsBitmap)
             }
         }
 
@@ -242,26 +257,49 @@ fun ChartContentView(
                 onTabSelected = { selectedTabIndex = it }
             )
 
-            AnimatedVisibility(
-                visible = showTabContent,
-                enter = fadeIn(animationSpec = tween(durationMillis = 400)) +
-                        slideInVertically(
-                            initialOffsetY = { it / 6 },
-                            animationSpec = tween(durationMillis = 400)
-                        ),
-                exit = fadeOut(animationSpec = tween(durationMillis = 200)) +
-                        slideOutVertically(
-                            targetOffsetY = { it / 6 },
-                            animationSpec = tween(durationMillis = 200)
-                        )
-            ) {
-                // Use key() to force proper disposal and lazy loading of tabs
-                // Only the selected tab will be composed and rendered
-                androidx.compose.runtime.key(selectedTabIndex) {
-                    when (selectedTabIndex) {
-                        0 -> QualitiesTable(chartData = chartData)
-                        1 -> AspectsTable(chartData = chartData)
-                        2 -> TransitsContent(
+            // Render all tabs for PDF capture, but show only selected tab
+            Box {
+                // Qualities tab - always rendered for capture
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (selectedTabIndex == 0) Modifier else Modifier.height(0.dp))
+                        .drawWithContent {
+                            qualitiesGraphicsLayer.record {
+                                this@drawWithContent.drawContent()
+                            }
+                            if (selectedTabIndex == 0) {
+                                drawLayer(qualitiesGraphicsLayer)
+                            }
+                        }
+                ) {
+                    if (showTabContent || captureChartForPdf) {
+                        QualitiesTable(chartData = chartData)
+                    }
+                }
+
+                // Aspects tab - always rendered for capture
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (selectedTabIndex == 1) Modifier else Modifier.height(0.dp))
+                        .drawWithContent {
+                            aspectsGraphicsLayer.record {
+                                this@drawWithContent.drawContent()
+                            }
+                            if (selectedTabIndex == 1) {
+                                drawLayer(aspectsGraphicsLayer)
+                            }
+                        }
+                ) {
+                    if (showTabContent || captureChartForPdf) {
+                        AspectsTable(chartData = chartData)
+                    }
+                }
+
+                // Transits tab - only render when selected (not needed for PDF)
+                if (selectedTabIndex == 2 && showTabContent) {
+                    TransitsContent(
                         person = person,
                         chartData = chartData,
                         selectedDateTime = selectedTransitDateTime,
@@ -278,7 +316,6 @@ fun ChartContentView(
                         showCelestialAspects = showCelestialAspects,
                         onHealthForecastClick = onHealthForecastClick
                     )
-                    }
                 }
             }
         }

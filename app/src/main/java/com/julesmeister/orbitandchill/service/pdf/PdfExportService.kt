@@ -8,19 +8,17 @@ import com.itextpdf.kernel.geom.PageSize
 import com.itextpdf.kernel.pdf.PdfDocument
 import com.itextpdf.kernel.pdf.PdfWriter
 import com.itextpdf.layout.Document
+import com.itextpdf.layout.element.AreaBreak
 import com.itextpdf.layout.element.Image
-import com.itextpdf.layout.element.Paragraph
-import com.itextpdf.layout.properties.TextAlignment
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.time.format.DateTimeFormatter
 
 /**
- * Service for exporting natal chart data to PDF
- * Modular architecture: splits into QualitiesTablePdf and AspectsTablePdf
+ * Screenshot-based PDF export service
+ * Uses actual app UI screenshots for perfect visual consistency
  */
 object PdfExportService {
 
@@ -29,7 +27,9 @@ object PdfExportService {
         person: Person,
         chartData: NatalChartData,
         headerBitmap: Bitmap,
-        chartBitmap: Bitmap
+        chartBitmap: Bitmap,
+        qualitiesBitmap: Bitmap,
+        aspectsBitmap: Bitmap
     ): String {
         val documentsDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
@@ -44,35 +44,17 @@ object PdfExportService {
                 Document(pdfDoc, PageSize.A4).apply {
                     setMargins(40f, 40f, 40f, 40f)
 
-                    // Header image (captured from app)
+                    // Page 1: Header + Chart
                     addImage(headerBitmap, 500f)
-
-                    // Chart image
                     addImage(chartBitmap, 400f)
 
-                    // Page break
-                    add(Paragraph("\n"))
+                    // Page 2: Qualities
+                    add(AreaBreak(PageSize.A4))
+                    addImage(qualitiesBitmap, 500f)
 
-                    // Qualities section
-                    add(Paragraph("Planetary Qualities")
-                        .setFontSize(16f)
-                        .setBold()
-                        .setMarginTop(15f)
-                        .setMarginBottom(10f))
-
-                    PdfQualitiesTable.addQualitiesTable(this, chartData)
-
-                    // New page for aspects
-                    add(com.itextpdf.layout.element.AreaBreak(PageSize.A4))
-
-                    // Aspects section
-                    add(Paragraph("Planetary Aspects")
-                        .setFontSize(16f)
-                        .setBold()
-                        .setMarginTop(15f)
-                        .setMarginBottom(10f))
-
-                    PdfAspectsTable.addAspectsTable(this, chartData)
+                    // Page 3: Aspects
+                    add(AreaBreak(PageSize.A4))
+                    addImage(aspectsBitmap, 500f)
                 }.close()
             }
         }

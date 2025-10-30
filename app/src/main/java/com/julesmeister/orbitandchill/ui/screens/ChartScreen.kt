@@ -192,15 +192,17 @@ fun ChartScreen(
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true },
                     captureChartForPdf = captureChartForPdf,
-                    onChartCaptured = { headerBitmap, chartBitmap ->
+                    onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, aspectsBitmap ->
                         captureChartForPdf = false
-                        // Export to PDF with captured bitmaps
+                        // Export to PDF with all captured screenshots
                         chartViewModel.exportToPdf(
                             context = context,
                             person = selectedPerson!!,
                             chartData = state.chartData,
                             headerBitmap = headerBitmap,
                             chartBitmap = chartBitmap,
+                            qualitiesBitmap = qualitiesBitmap,
+                            aspectsBitmap = aspectsBitmap,
                             onSuccess = { path ->
                                 pdfExportMessage = "PDF saved to:\n$path"
                                 showPdfExportDialog = true

@@ -236,8 +236,8 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Export natal chart to PDF with header, chart, and data tables
-     * Both bitmaps are captured from actual rendered components
+     * Export natal chart to PDF with all screenshots
+     * All bitmaps are captured from actual rendered UI components
      */
     fun exportToPdf(
         context: Context,
@@ -245,12 +245,15 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         chartData: NatalChartData,
         headerBitmap: Bitmap?,
         chartBitmap: Bitmap?,
+        qualitiesBitmap: Bitmap?,
+        aspectsBitmap: Bitmap?,
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
         viewModelScope.launch {
             try {
-                if (headerBitmap == null || chartBitmap == null) {
+                if (headerBitmap == null || chartBitmap == null ||
+                    qualitiesBitmap == null || aspectsBitmap == null) {
                     withContext(Dispatchers.Main) {
                         onError("Failed to capture chart images")
                     }
@@ -258,13 +261,15 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 withContext(Dispatchers.IO) {
-                    // Generate PDF with header, chart and tables
+                    // Generate PDF with all screenshots
                     val pdfPath = PdfExportService.exportChartToPdf(
                         context = context,
                         person = person,
                         chartData = chartData,
                         headerBitmap = headerBitmap,
-                        chartBitmap = chartBitmap
+                        chartBitmap = chartBitmap,
+                        qualitiesBitmap = qualitiesBitmap,
+                        aspectsBitmap = aspectsBitmap
                     )
 
                     // Call success callback on main thread
