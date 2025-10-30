@@ -49,9 +49,6 @@ fun ChartCanvasView(
 ) {
     if (chartData == null) return
 
-    val perfStart = System.currentTimeMillis()
-    com.julesmeister.orbitandchill.util.DebugLog.d("PERF_CANVAS", "🎨 ChartCanvasView START rendering")
-
     val ascendant = chartData.ascendant
 
     // Get screen width and calculate chart size (99% of screen width, capped at 1200dp for larger display)
@@ -71,18 +68,15 @@ fun ChartCanvasView(
     ) {
         if (isTransitView) {
             val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
-            com.julesmeister.orbitandchill.util.DebugLog.d("TRANSIT_CANVAS", "📊 Calculated ${currentTransits.size} current transits")
             val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
                 currentTransits,
                 chartData.planets,
                 chartData.houses
             )
-            com.julesmeister.orbitandchill.util.DebugLog.d("TRANSIT_CANVAS", "📊 Calculated ${transitAspects.size} transit aspects")
             val grouped = com.julesmeister.orbitandchill.service.TransitService.groupTransitAspects(
                 currentTransits,
                 transitAspects
             )
-            com.julesmeister.orbitandchill.util.DebugLog.d("TRANSIT_CANVAS", "📊 Grouped into ${grouped.size} transit groups")
             Pair(currentTransits, grouped)
         } else {
             Pair(emptyList(), emptyList())
@@ -101,7 +95,7 @@ fun ChartCanvasView(
             .wrapContentSize(Alignment.Center)
             .size(chartSize)  // Responsive size: 85% of screen width, max 600dp
             .then(modifier)
-            .pointerInput(Unit) {
+            .pointerInput(isTransitView, isSynastryView, cachedGroupedTransits.size) {
                 detectTapGestures { offset ->
                     // Convert tap coordinates to chart coordinate system
                     val centerX = size.width / 2f
@@ -256,8 +250,6 @@ fun ChartCanvasView(
                 drawRingLabels(textMeasurer)
             }
         }
-
-        com.julesmeister.orbitandchill.util.DebugLog.d("PERF_CANVAS", "⏱️ ChartCanvasView rendering took ${System.currentTimeMillis() - perfStart}ms")
     }
 }
 

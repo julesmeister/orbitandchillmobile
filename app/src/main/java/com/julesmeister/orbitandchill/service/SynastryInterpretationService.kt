@@ -91,19 +91,7 @@ object SynastryInterpretationService {
         val key1 = "$normalizedPlanet1-$normalizedPlanet2-$normalizedAspect"
         val key2 = "$normalizedPlanet2-$normalizedPlanet1-$normalizedAspect"
 
-        // Debug logging
-        println("=== SYNASTRY INTERPRETATION LOOKUP ===")
-        println("Input: planet1='$planet1', planet2='$planet2', aspect='$aspect'")
-        println("Normalized: planet1='$normalizedPlanet1', planet2='$normalizedPlanet2', aspect='$normalizedAspect'")
-        println("Trying key1: '$key1'")
-        println("Trying key2: '$key2'")
-        println("Found in key1: ${interpretations.containsKey(key1)}")
-        println("Found in key2: ${interpretations.containsKey(key2)}")
-
-        val result = interpretations[key1] ?: interpretations[key2]
-        println("Result: ${if (result != null) "FOUND" else "NOT FOUND"}")
-
-        return result
+        return interpretations[key1] ?: interpretations[key2]
     }
 
     /**

@@ -1,7 +1,8 @@
 package com.julesmeister.orbitandchill.viewmodel
-import com.julesmeister.orbitandchill.util.DebugLog
 
 import android.app.Application
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -12,11 +13,14 @@ import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.PlanetPosition
+import com.julesmeister.orbitandchill.service.pdf.PdfExportService
 import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
 import com.julesmeister.orbitandchill.util.UserPreferences
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import java.util.*
 
@@ -153,24 +157,18 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     private fun calculateChart(person: Person, forceRecalculate: Boolean = false) {
         viewModelScope.launch {
             try {
-                val startTime = System.currentTimeMillis()
                 _chartUiState.value = ChartUiState.Loading
-                com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Chart calculation started for ${person.name}")
 
                 // Try to load from cache first (unless force recalculate)
-                val cacheStartTime = System.currentTimeMillis()
                 val cachedChartData = if (!forceRecalculate) {
                     loadCachedChartData(person)
                 } else {
                     null
                 }
-                com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Cache load took ${System.currentTimeMillis() - cacheStartTime}ms - ${if (cachedChartData != null) "HIT" else "MISS"}")
 
                 val chartData = if (cachedChartData != null) {
                     cachedChartData
                 } else {
-                    val calcStartTime = System.currentTimeMillis()
-                    com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Starting planetary calculations...")
                     // Convert LocalDateTime to UTC for astronomy calculations
                     // The astronomy Time constructor expects UTC time, not local time
                     val zoneId = try {
@@ -199,18 +197,14 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                         latitude = person.latitude,
                         longitude = person.longitude
                     )
-                    com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Planetary calculations took ${System.currentTimeMillis() - calcStartTime}ms")
 
                     // Save to cache for next time
-                    val cacheWriteStart = System.currentTimeMillis()
                     saveCachedChartData(person, newChartData)
-                    com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ Cache write took ${System.currentTimeMillis() - cacheWriteStart}ms")
 
                     newChartData
                 }
 
                 _chartUiState.value = ChartUiState.Success(chartData)
-                com.julesmeister.orbitandchill.util.DebugLog.d("PERF", "⏱️ TOTAL chart calculation took ${System.currentTimeMillis() - startTime}ms")
             } catch (e: Exception) {
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
             }
@@ -237,6 +231,49 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 _selectedPerson.value = updatedPerson
             } catch (e: Exception) {
                 // Silently fail - transit preferences are not critical
+            }
+        }
+    }
+
+    /**
+     * Export natal chart to PDF with qualities and aspects tables
+     * The chartBitmap should be captured from the actual ChartCanvasView
+     */
+    fun exportToPdf(
+        context: Context,
+        person: Person,
+        chartData: NatalChartData,
+        chartBitmap: Bitmap?,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                if (chartBitmap == null) {
+                    withContext(Dispatchers.Main) {
+                        onError("Failed to capture chart image")
+                    }
+                    return@launch
+                }
+
+                withContext(Dispatchers.IO) {
+                    // Generate PDF with chart and tables
+                    val pdfPath = PdfExportService.exportChartToPdf(
+                        context = context,
+                        person = person,
+                        chartData = chartData,
+                        chartBitmap = chartBitmap
+                    )
+
+                    // Call success callback on main thread
+                    withContext(Dispatchers.Main) {
+                        onSuccess(pdfPath)
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    onError(e.message ?: "Unknown error occurred")
+                }
             }
         }
     }

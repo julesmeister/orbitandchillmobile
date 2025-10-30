@@ -119,9 +119,6 @@ internal fun DrawScope.drawHouseWedges(
         // CRITICAL FIX: Normalize nextHouseCusp for coordinate calculations
         val normalizedNextCusp = nextHouseCusp % 360
 
-        // DEBUG: Log house cusp values
-        com.julesmeister.orbitandchill.util.DebugLog.d("HOUSE_CANVAS", "House ${house.number}: cusp=${house.cusp}°, nextCusp=$normalizedNextCusp° (normalized from $nextHouseCusp°), size=$houseSize°")
-
         // SOLUTION: Manually draw polygon approximation of annular sector
         // arcToRad() is BROKEN for variable-width arcs - it bleeds beyond boundaries
         // Instead: draw 60 line segments to approximate each arc (smooth enough to look circular)

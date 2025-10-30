@@ -53,9 +53,6 @@ import kotlinx.coroutines.launch
 fun PersonsScreen(
     onPersonClick: (Person) -> Unit = {}
 ) {
-    val recomposeStart = System.currentTimeMillis()
-    android.util.Log.d("PERF_COMPOSE", "🔄 PersonsScreen START recomposing")
-
     val context = LocalContext.current
     val viewModel: PersonsViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -65,9 +62,7 @@ fun PersonsScreen(
             }
         }
     )
-    val personsCollectStart = System.currentTimeMillis()
     val persons by viewModel.persons.collectAsState()
-    android.util.Log.d("PERF_COMPOSE", "⏱️ Persons collectAsState took ${System.currentTimeMillis() - personsCollectStart}ms - ${persons.size} persons")
     var showAddDialog by remember { mutableStateOf(false) }
     var personToEdit by remember { mutableStateOf<Person?>(null) }
     var personToDelete by remember { mutableStateOf<Person?>(null) }
@@ -191,21 +186,15 @@ fun PersonsScreen(
         } else {
             // Sort persons alphabetically and group by first letter
             // Use derivedStateOf for expensive sorting operation
-            val sortStart = System.currentTimeMillis()
             val sortedPersons = remember {
                 derivedStateOf {
-                    val sorted = persons.sortedBy { it.name.lowercase() }
-                    android.util.Log.d("PERF_COMPOSE", "⏱️ Person sorting took ${System.currentTimeMillis() - sortStart}ms")
-                    sorted
+                    persons.sortedBy { it.name.lowercase() }
                 }
             }.value
 
-            val groupStart = System.currentTimeMillis()
             val groupedPersons = remember {
                 derivedStateOf {
-                    val grouped = sortedPersons.groupBy { it.name.first().uppercaseChar() }
-                    android.util.Log.d("PERF_COMPOSE", "⏱️ Person grouping took ${System.currentTimeMillis() - groupStart}ms")
-                    grouped
+                    sortedPersons.groupBy { it.name.first().uppercaseChar() }
                 }
             }.value
 
@@ -299,7 +288,6 @@ fun PersonsScreen(
             }
         }
     }
-    android.util.Log.d("PERF_COMPOSE", "⏱️ PersonsScreen recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
 
     // Add Person Dialog
     if (showAddDialog) {

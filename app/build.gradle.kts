@@ -83,6 +83,9 @@ dependencies {
     // TOTP (Google Authenticator) for authentication
     implementation("dev.turingcomplete:kotlin-onetimepassword:2.4.1")
 
+    // iText for PDF generation
+    implementation("com.itextpdf:itext7-core:7.2.5")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

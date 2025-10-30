@@ -61,12 +61,8 @@ object ElectionalAstrologyService {
             currentDate = currentDate.plusDays(1)
         }
 
-        android.util.Log.d("ElectionalAstrology", "Scan complete: Found ${windows.size} favorable windows out of $totalDays days")
-
         // Merge adjacent high-scoring days into windows
-        val merged = mergeAdjacentWindows(windows).sortedByDescending { it.rating }
-        android.util.Log.d("ElectionalAstrology", "After merging: ${merged.size} windows")
-        return merged
+        return mergeAdjacentWindows(windows).sortedByDescending { it.rating }
     }
 
     /**
@@ -84,17 +80,6 @@ object ElectionalAstrologyService {
         val factors = mutableListOf<String>()
         var score = 50 // Start neutral
 
-        // Debug: Log details for first day only
-        if (date == LocalDate.now()) {
-            android.util.Log.d("ElectionalAstrology", "=== FIRST DAY DEBUG ($date) ===")
-            android.util.Log.d("ElectionalAstrology", "Transits calculated: ${transits.size} planets")
-            android.util.Log.d("ElectionalAstrology", "Transit keys: ${transits.keys}")
-            android.util.Log.d("ElectionalAstrology", "Natal chart has: ${natalChart.size} positions")
-            android.util.Log.d("ElectionalAstrology", "Natal keys: ${natalChart.keys}")
-            android.util.Log.d("ElectionalAstrology", "Transit Sun: ${transits["sun"]?.longitude}")
-            android.util.Log.d("ElectionalAstrology", "Natal Sun: ${natalChart["sun"]?.longitude}")
-        }
-
         // Check goal-specific requirements
         val pointsAdded = when (goalType) {
             ElectionGoalType.LAUNCH_PROJECT -> checkLaunchFactors(transits, natalChart, factors)
@@ -106,13 +91,6 @@ object ElectionalAstrologyService {
             else -> checkGeneralFactors(transits, natalChart, factors)
         }
         score += pointsAdded
-
-        // Debug: Log scoring for first day
-        if (date == LocalDate.now()) {
-            android.util.Log.d("ElectionalAstrology", "Points added: $pointsAdded, Total score: $score")
-            android.util.Log.d("ElectionalAstrology", "Factors found: $factors")
-            android.util.Log.d("ElectionalAstrology", "==============================")
-        }
 
         // Universal negative factors
         if (isMercuryRetrograde(dateTime) && goalType in listOf(

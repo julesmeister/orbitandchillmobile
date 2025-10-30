@@ -49,14 +49,12 @@ fun HealthInsightsView(
 
     // Analyze health transits
     val healthInsights = remember(transitAspects, natalPlanets, transitPlanets, natalHouses) {
-        val result = HealthAstrologyService.analyzeHealthTransits(
+        HealthAstrologyService.analyzeHealthTransits(
             transitAspects,
             natalPlanets,
             transitPlanets,
             natalHouses  // Pass natal houses for 6th house detection
         )
-        android.util.Log.d("HealthAstrology", "Analyzed ${result.size} body systems, transitAspects: ${transitAspects.size}, 6th house check: ${natalHouses != null}")
-        result
     }
 
     // Get vitality score
@@ -71,9 +69,7 @@ fun HealthInsightsView(
 
     // Filter to show active systems first
     val displayInsights = remember(healthInsights) {
-        val active = healthInsights.filter { it.totalAspects > 0 }
-        android.util.Log.d("HealthAstrology", "Displaying ${active.size} active body systems")
-        active
+        healthInsights.filter { it.totalAspects > 0 }
     }
 
     // Check if 6th house is involved and calculate health quality
@@ -110,7 +106,6 @@ fun HealthInsightsView(
         EmptyHealthState()
     } else {
         // Render health insight cards directly (just like THEMES tab)
-        android.util.Log.d("HealthAstrology", "Rendering ${displayInsights.size} health cards")
         displayInsights.forEach { insight ->
             HealthInsightCard(
                 insight = insight,

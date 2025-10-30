@@ -13,6 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
@@ -33,19 +36,10 @@ fun ChartContentView(
     paddingValues: PaddingValues,
     chartData: NatalChartData? = null,
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
-    onHealthForecastClick: () -> Unit = {}
+    onHealthForecastClick: () -> Unit = {},
+    captureChartForPdf: Boolean = false,
+    onChartCaptured: (android.graphics.Bitmap) -> Unit = {}
 ) {
-    val recomposeStart = System.currentTimeMillis()
-    val threadId = Thread.currentThread().id
-    android.util.Log.d("PERF_COMPOSE", "🔄 ChartContentView START [thread=$threadId] for person: ${person.name}")
-
-    // Track if we're blocking the main thread
-    DisposableEffect(Unit) {
-        android.util.Log.d("PERF_COMPOSE", "✅ ChartContentView ENTERED composition")
-        onDispose {
-            android.util.Log.d("PERF_COMPOSE", "🗑️ ChartContentView DISPOSED")
-        }
-    }
 
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
     val selectedPlanet = chartData?.planets?.find { it.name == selectedPlanetName }
@@ -97,8 +91,6 @@ fun ChartContentView(
         showTabContent = true
     }
 
-    android.util.Log.d("PERF_COMPOSE", "⏱️ ChartContentView recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -130,9 +122,7 @@ fun ChartContentView(
 
             // LAZY LOAD: Only calculate transit aspects when on Transits tab
             val cachedTransitAspects = if (selectedTabIndex == 2 && cachedCurrentTransits != null) {
-                android.util.Log.d("TRANSIT_ASPECTS", "🔵 Transits tab active - about to calculate aspects")
                 remember(cachedCurrentTransits, chartData.planets.hashCode(), chartData.houses.hashCode(), showCelestialAspects) {
-                    android.util.Log.d("TRANSIT_ASPECTS", "🟢 Remember block executing - calculating fresh")
                     // Filter planets based on celestial aspects setting
                     val mainPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
                     val filteredPlanets = if (showCelestialAspects) {
@@ -190,8 +180,24 @@ fun ChartContentView(
         }
 
         // Chart visualization - using Canvas renderer only
+        val graphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+
+        LaunchedEffect(captureChartForPdf) {
+            if (captureChartForPdf) {
+                val bitmap = graphicsLayer.toImageBitmap()
+                onChartCaptured(bitmap.asAndroidBitmap())
+            }
+        }
+
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawWithContent {
+                    graphicsLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(graphicsLayer)
+                },
             horizontalArrangement = Arrangement.Center
         ) {
             ChartCanvasView(

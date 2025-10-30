@@ -364,6 +364,33 @@ fun GroupedTransitDialog(
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
                                 )
+
+                                // Duration information - show if any aspect has duration data
+                                groupedTransit.aspects.firstOrNull()?.duration?.let { duration ->
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 4.dp),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        // Duration and time remaining
+                                        Text(
+                                            text = "${com.julesmeister.orbitandchill.service.TransitDurationService.formatDuration(duration)} | ${com.julesmeister.orbitandchill.service.TransitDurationService.formatTimeRemaining(duration)}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+                                        )
+
+                                        // Energy manifestation text
+                                        Text(
+                                            text = com.julesmeister.orbitandchill.service.TransitDurationService.getEnergyManifestationText(duration, groupedTransit.transitingPlanet),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
+                                            lineHeight = 16.sp
+                                        )
+                                    }
+                                }
                             }
                         }
                         Surface(

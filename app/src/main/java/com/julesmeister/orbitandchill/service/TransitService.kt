@@ -170,26 +170,11 @@ object TransitService {
         natalPlanets: List<PlanetPosition>,
         houses: List<com.julesmeister.orbitandchill.data.HousePosition>? = null
     ): List<TransitAspect> {
-        android.util.Log.d("TRANSIT_ASPECTS", "========================================")
-        android.util.Log.d("TRANSIT_ASPECTS", "🔍 CALCULATING TRANSIT ASPECTS")
-        android.util.Log.d("TRANSIT_ASPECTS", "========================================")
-
         // Pre-calculate transit longitudes to avoid repeated conversions
         val transitData = transits.map { transit ->
             val longitude = getAbsoluteLongitude(transit.sign, transit.degree)
             val house = houses?.let { determineHouse(longitude, it) }
             Triple(transit, longitude, house)
-        }
-
-        // Log positions
-        android.util.Log.d("TRANSIT_ASPECTS", "📍 Transit Positions:")
-        transitData.forEach { (transit, lon, _) ->
-            android.util.Log.d("TRANSIT_ASPECTS", "  ${transit.planetName}: ${String.format("%.2f", transit.degree)}° ${transit.sign} (${String.format("%.2f", lon)}° absolute)")
-        }
-
-        android.util.Log.d("TRANSIT_ASPECTS", "\n📍 Natal Positions:")
-        natalPlanets.forEach { natal ->
-            android.util.Log.d("TRANSIT_ASPECTS", "  ${natal.name}: ${String.format("%.2f", natal.longitude % 30)}° ${natal.sign} (${String.format("%.2f", natal.longitude)}° absolute)")
         }
 
         // Calculate aspects with optimized loop
@@ -208,7 +193,14 @@ object TransitService {
                     val aspects = findAspects(transitLon, natalPlanet.longitude)
 
                     for ((aspectType, orb) in aspects) {
-                        android.util.Log.d("TRANSIT_ASPECTS", "✨ FOUND ASPECT: ${transit.planetName} $aspectType ${natalPlanet.name} (orb: ${String.format("%.2f", orb)}°)")
+                        // Calculate duration information
+                        val duration = TransitDurationService.calculateTransitDuration(
+                            transitingPlanet = transit.planetName,
+                            aspectType = aspectType,
+                            currentOrb = orb,
+                            applying = true,  // TODO: Calculate properly by comparing transit speed
+                            referenceTime = transit.transitDateTime
+                        )
 
                         add(TransitAspect(
                             transitingPlanet = transit.planetName,
@@ -218,22 +210,17 @@ object TransitService {
                             applying = true,  // TODO: Calculate properly
                             transitDegree = transitLon,
                             natalDegree = natalPlanet.longitude,
-                            exactDate = null,
+                            exactDate = duration.exactDate,
                             transitingHouse = transitHouse,
                             natalHouse = natalPlanet.house,
                             transitingSign = transit.sign,
-                            natalSign = natalPlanet.sign
+                            natalSign = natalPlanet.sign,
+                            duration = duration
                         ))
                     }
                 }
             }
         }
-
-        android.util.Log.d("TRANSIT_ASPECTS", "\n📊 SUMMARY: ${transitAspects.size} aspects found")
-        transitAspects.sortedBy { it.orb }.take(10).forEach { aspect ->
-            android.util.Log.d("TRANSIT_ASPECTS", "  ${aspect.transitingPlanet} ${aspect.aspectType} ${aspect.natalPlanet} (orb: ${String.format("%.2f", aspect.orb)}°)")
-        }
-        android.util.Log.d("TRANSIT_ASPECTS", "========================================\n")
 
         return transitAspects.sortedBy { it.orb }
     }
@@ -243,8 +230,6 @@ object TransitService {
      * Optimized version using shared helper functions
      */
     fun calculateTransitToTransitAspects(transits: List<Transit>): List<TransitAspect> {
-        android.util.Log.d("TRANSIT_ASPECTS", "\n🌍 CALCULATING TRANSIT-TO-TRANSIT ASPECTS")
-
         // Pre-calculate longitudes once
         val transitLongitudes = transits.map { getAbsoluteLongitude(it.sign, it.degree) }
 
@@ -262,8 +247,6 @@ object TransitService {
                     val aspects = findAspects(lon1, lon2)
 
                     for ((aspectType, orb) in aspects) {
-                        android.util.Log.d("TRANSIT_ASPECTS", "  ✨ ${transit1.planetName} $aspectType ${transit2.planetName} (orb: ${String.format("%.2f", orb)}°)")
-
                         add(TransitAspect(
                             transitingPlanet = transit1.planetName,
                             natalPlanet = transit2.planetName,
@@ -284,7 +267,6 @@ object TransitService {
             }
         }
 
-        android.util.Log.d("TRANSIT_ASPECTS", "Total transit-to-transit aspects: ${transitAspects.size}\n")
         return transitAspects.sortedBy { it.orb }
     }
 

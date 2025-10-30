@@ -38,7 +38,8 @@ data class TransitAspect(
     val natalHouse: Int? = null,
     val transitingSign: String? = null,
     val natalSign: String? = null,
-    val isTransitToTransit: Boolean = false  // NEW: true if this is a transit-to-transit aspect
+    val isTransitToTransit: Boolean = false,  // NEW: true if this is a transit-to-transit aspect
+    val duration: com.julesmeister.orbitandchill.service.TransitDurationService.TransitDuration? = null  // Duration and timing info
 )
 
 /**

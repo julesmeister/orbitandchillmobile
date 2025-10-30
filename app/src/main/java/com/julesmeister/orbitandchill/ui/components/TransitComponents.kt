@@ -24,9 +24,6 @@ fun TransitsContent(
     showCelestialAspects: Boolean = false,
     onHealthForecastClick: () -> Unit = {}
 ) {
-    val recomposeStart = System.currentTimeMillis()
-    android.util.Log.d("PERF_COMPOSE", "🔄 TransitsContent START recomposing")
-
     val context = androidx.compose.ui.platform.LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("transit_prefs", android.content.Context.MODE_PRIVATE) }
 
@@ -52,11 +49,8 @@ fun TransitsContent(
     var selectedTone by remember { mutableStateOf("all") }
 
     // Calculate transits for selected date/time
-    val transitCalcStart = System.currentTimeMillis()
     val currentTransits = remember(selectedDateTime) {
-        val transits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedDateTime)
-        android.util.Log.d("PERF_COMPOSE", "⏱️ Transit calculation took ${System.currentTimeMillis() - transitCalcStart}ms")
-        transits
+        com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedDateTime)
     }
 
     // Filter natal planets based on celestial aspects setting
@@ -81,7 +75,6 @@ fun TransitsContent(
             }
 
             val house = com.julesmeister.orbitandchill.service.determineHouse(eclipticLongitude, chartData.houses)
-            android.util.Log.d("TransitHouses", "Transit ${transit.planetName} at ${transit.degree}° ${transit.sign} (ecliptic: ${eclipticLongitude}°) is in house $house")
             com.julesmeister.orbitandchill.data.PlanetPosition(
                 name = transit.planetName,
                 longitude = eclipticLongitude,  // Use full ecliptic longitude
@@ -153,7 +146,8 @@ fun TransitsContent(
             selectedDateTime = selectedDateTime,
             onDateTimeChange = onDateTimeChange,
             selectedTimeSpan = selectedTimeSpan,
-            onTimeSpanChange = onTimeSpanChange
+            onTimeSpanChange = onTimeSpanChange,
+            birthDateTime = person.birthDateTime
         )
 
         Spacer(modifier = Modifier.height(16.dp))

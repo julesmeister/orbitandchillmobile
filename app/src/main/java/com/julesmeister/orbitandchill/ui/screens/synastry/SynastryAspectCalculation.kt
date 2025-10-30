@@ -22,11 +22,6 @@ data class SynastryAspect(
 fun calculateSynastryAspects(chart1: NatalChartData, chart2: NatalChartData): List<SynastryAspect> {
     val synastryAspects = mutableListOf<SynastryAspect>()
 
-    // Debug: Print all planets in both charts
-    println("=== SYNASTRY ASPECT CALCULATION DEBUG ===")
-    println("Chart 1 planets: ${chart1.planets.map { it.name }}")
-    println("Chart 2 planets: ${chart2.planets.map { it.name }}")
-
     // Major planets for synastry (excluding angles and minor asteroids)
     val majorPlanets = listOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
 
@@ -36,9 +31,6 @@ fun calculateSynastryAspects(chart1: NatalChartData, chart2: NatalChartData): Li
     val chart2Planets = chart2.planets.filter { planet ->
         majorPlanets.any { it.equals(planet.name, ignoreCase = true) }
     }
-
-    println("Filtered Chart 1 planets: ${chart1Planets.map { it.name }}")
-    println("Filtered Chart 2 planets: ${chart2Planets.map { it.name }}")
 
     // Aspect definitions with orbs
     val aspects = mapOf(
@@ -59,7 +51,6 @@ fun calculateSynastryAspects(chart1: NatalChartData, chart2: NatalChartData): Li
     )
 
     // Check all combinations of Person A's planets with Person B's planets
-    println("Starting aspect calculations between ${chart1Planets.size} x ${chart2Planets.size} planets...")
     for (p1 in chart1Planets) {
         for (p2 in chart2Planets) {
             for ((aspectName, aspectData) in aspects) {
@@ -68,10 +59,7 @@ fun calculateSynastryAspects(chart1: NatalChartData, chart2: NatalChartData): Li
                 val normalizedAngle = if (angle > 180) 360 - angle else angle
                 val diff = Math.abs(normalizedAngle - exactAngle)
 
-                println("  Testing ${p1.name}(${p1.longitude}°) vs ${p2.name}(${p2.longitude}°): $aspectName (exact=$exactAngle°, orb=$maxOrb°) -> diff=$diff°")
-
                 if (diff <= maxOrb) {
-                    println("    ✓ FOUND ASPECT!")
                     // Determine if aspect is applying or separating
                     val isApplying = p1.longitude < p2.longitude
 
@@ -90,8 +78,6 @@ fun calculateSynastryAspects(chart1: NatalChartData, chart2: NatalChartData): Li
             }
         }
     }
-
-    println("Total synastry aspects found: ${synastryAspects.size}")
 
     // Sort by orb (tightest orbs first)
     return synastryAspects.sortedBy { it.orb }

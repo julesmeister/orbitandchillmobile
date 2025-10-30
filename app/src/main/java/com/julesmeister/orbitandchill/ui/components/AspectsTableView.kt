@@ -20,9 +20,6 @@ import com.julesmeister.orbitandchill.data.NatalChartData
  */
 @Composable
 fun AspectsTable(chartData: NatalChartData) {
-    val recomposeStart = System.currentTimeMillis()
-    android.util.Log.d("PERF_COMPOSE", "🔄 AspectsTable START - ${chartData.aspects.size} aspects")
-
     var selectedAspect by remember { mutableStateOf<ChartAspect?>(null) }
 
     // Detect tablet mode for adaptive layout
@@ -78,23 +75,17 @@ fun AspectsTable(chartData: NatalChartData) {
     }
 
     // Score all filtered aspects and sort by score
-    val scoringStart = System.currentTimeMillis()
     val scoredAspects = remember(filteredAspects) {
-        val scored = filteredAspects.map { aspect ->
+        filteredAspects.map { aspect ->
             com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(aspect)
         }.sortedByDescending { kotlin.math.abs(it.score) }
-        android.util.Log.d("PERF_COMPOSE", "⏱️ Aspect scoring took ${System.currentTimeMillis() - scoringStart}ms for ${filteredAspects.size} aspects")
-        scored
     }
 
-    val layoutStart = System.currentTimeMillis()
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
         // Chart Strengths Summary
-        val strengthsStart = System.currentTimeMillis()
         ChartStrengthsComponent(chartData = chartData)
-        android.util.Log.d("PERF_COMPOSE", "⏱️ ChartStrengthsComponent took ${System.currentTimeMillis() - strengthsStart}ms")
 
         // Major Aspect Patterns (Grand Trines, T-Squares, etc.)
         if (chartData.aspectPatterns.isNotEmpty()) {
@@ -115,7 +106,6 @@ fun AspectsTable(chartData: NatalChartData) {
             )
 
         // Filters layout - horizontal on tablet, vertical on phone
-        val filtersStart = System.currentTimeMillis()
         if (isTablet) {
             // Tablet: Row layout with three filter columns
             Row(
@@ -214,11 +204,9 @@ fun AspectsTable(chartData: NatalChartData) {
                 toneCounts = toneCounts
             )
         }
-        android.util.Log.d("PERF_COMPOSE", "⏱️ Filter buttons took ${System.currentTimeMillis() - filtersStart}ms")
         Spacer(modifier = Modifier.height(16.dp))
 
         // Display scored aspects ordered by importance
-        val aspectsRenderStart = System.currentTimeMillis()
         if (scoredAspects.isEmpty()) {
             Text(
                 text = "No planetary aspects found",
@@ -273,10 +261,8 @@ fun AspectsTable(chartData: NatalChartData) {
                 }
             }
         }
-        android.util.Log.d("PERF_COMPOSE", "⏱️ Aspect rows rendering took ${System.currentTimeMillis() - aspectsRenderStart}ms for ${scoredAspects.size} aspects")
         }
     }
-    android.util.Log.d("PERF_COMPOSE", "⏱️ AspectsTable recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
 
     // Show dialog when an aspect is selected
     selectedAspect?.let { aspect ->

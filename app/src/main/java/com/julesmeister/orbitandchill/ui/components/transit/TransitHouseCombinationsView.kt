@@ -37,16 +37,12 @@ fun TransitHouseCombinationsView(
 
     // Analyze life themes
     val themeActivations = remember(transitAspects, natalPlanets, transitPlanets) {
-        val result = HouseThemesService.analyzeLifeThemes(transitAspects, natalPlanets, transitPlanets)
-        android.util.Log.d("TransitThemes", "Analyzed ${result.size} themes, transitAspects: ${transitAspects.size}, natalPlanets: ${natalPlanets.size}, transitPlanets: ${transitPlanets.size}")
-        result
+        HouseThemesService.analyzeLifeThemes(transitAspects, natalPlanets, transitPlanets)
     }
 
     // Filter to show only active themes (themes with aspects > 0)
     val displayThemes = remember(themeActivations) {
-        val activeThemes = themeActivations.filter { it.totalAspects > 0 }
-        android.util.Log.d("TransitThemes", "Displaying ${activeThemes.size} active themes")
-        activeThemes
+        themeActivations.filter { it.totalAspects > 0 }
     }
 
     // Game-style monthly header
@@ -114,7 +110,6 @@ fun TransitHouseCombinationsView(
         EmptyThemesState()
     } else {
         // Render theme cards directly without LazyColumn (just like GROUPED and LIST tabs)
-        android.util.Log.d("TransitThemes", "Rendering ${displayThemes.size} theme cards directly")
         displayThemes.forEach { activation ->
             ThemeCard(
                 activation = activation,

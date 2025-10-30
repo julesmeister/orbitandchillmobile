@@ -190,9 +190,6 @@ private fun DrawScope.drawZodiacSymbolWithLabels(
         (-canvasAngle - 90 + 180).toFloat()
     }
 
-    // Debug logging
-    android.util.Log.d("ZODIAC_ROTATION", "Wedge $zodiacIndex: wedgeCenter=$wedgeCenterAngle°, relAngle=$relativeAngle°, canvasAngle=$canvasAngle°, rotation=$rotationAngle°")
-
     // Measure all text elements
     val zodiacChar = getZodiacFontChar(zodiacIndex)
     val symbolLayoutResult = textMeasurer.measure(

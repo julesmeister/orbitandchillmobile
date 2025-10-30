@@ -1,5 +1,4 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
-import com.julesmeister.orbitandchill.util.DebugLog
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,11 +113,9 @@ fun SynastryAspectsView(
             selectedAspects = selectedAspects,
             onAspectsChanged = { selectedAspects = it },
             onPlanetClick = { planetName ->
-                com.julesmeister.orbitandchill.util.DebugLog.d("SYNASTRY_CLICK", "Person 1 planet clicked: $planetName")
                 selectedPerson1Planet = planetName
             },
             onSynastryPlanetClick = { planetName ->
-                com.julesmeister.orbitandchill.util.DebugLog.d("SYNASTRY_CLICK", "Person 2 planet clicked: $planetName")
                 selectedPerson2Planet = planetName
             }
         )

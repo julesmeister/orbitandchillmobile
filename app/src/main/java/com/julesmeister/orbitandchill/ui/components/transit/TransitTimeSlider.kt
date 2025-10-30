@@ -12,47 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.foundation.layout.FlowRow
-import java.time.Duration
-import java.time.temporal.ChronoUnit
-import kotlin.math.abs
-
-/**
- * Formats a relative time string (e.g., "2 days ago", "in 5 hours")
- */
-private fun formatRelativeTime(dateTime: java.time.LocalDateTime): String {
-    val now = java.time.LocalDateTime.now()
-    val duration = Duration.between(now, dateTime)
-    val seconds = duration.seconds
-    val isPast = seconds < 0
-    val absSeconds = abs(seconds)
-
-    val prefix = if (isPast) "" else "in "
-    val suffix = if (isPast) " ago" else ""
-
-    return when {
-        absSeconds < 60 -> "now"
-        absSeconds < 3600 -> {
-            val minutes = absSeconds / 60
-            "$prefix${minutes}m$suffix"
-        }
-        absSeconds < 86400 -> {
-            val hours = absSeconds / 3600
-            "$prefix${hours}h$suffix"
-        }
-        absSeconds < 2592000 -> { // 30 days
-            val days = absSeconds / 86400
-            "$prefix${days}d$suffix"
-        }
-        absSeconds < 31536000 -> { // 365 days
-            val months = absSeconds / 2592000
-            "$prefix${months}mo$suffix"
-        }
-        else -> {
-            val years = absSeconds / 31536000
-            "$prefix${years}y$suffix"
-        }
-    }
-}
+import java.time.LocalDateTime
 
 /**
  * Time span options for the transit time navigator
@@ -78,12 +38,12 @@ enum class TimeSpan(val days: Int, val label: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TransitTimeSlider(
-    selectedDateTime: java.time.LocalDateTime,
-    onDateTimeChange: (java.time.LocalDateTime) -> Unit,
+    selectedDateTime: LocalDateTime,
+    onDateTimeChange: (LocalDateTime) -> Unit,
     selectedTimeSpan: TimeSpan = TimeSpan.ONE_MONTH,
-    onTimeSpanChange: (TimeSpan) -> Unit = {}
+    onTimeSpanChange: (TimeSpan) -> Unit = {},
+    birthDateTime: LocalDateTime? = null
 ) {
-    val isDarkMode = false  // Force light mode
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
@@ -101,7 +61,6 @@ fun TransitTimeSlider(
 
     // Date formatter with AM/PM
     val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy h:mm a")
-    val relativeTime = formatRelativeTime(selectedDateTime)
 
     // Track current slider position (starts at center, moves during drag)
     var sliderPosition by remember { mutableFloatStateOf(centerOffset) }
@@ -157,6 +116,16 @@ fun TransitTimeSlider(
                         Spacer(modifier = Modifier.width(8.dp))
 
                         NowButton(onDateTimeChange)
+
+                        // Solar Return navigation - only show if birthDateTime is provided
+                        if (birthDateTime != null) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            SolarReturnButtons(
+                                birthDateTime = birthDateTime,
+                                selectedDateTime = selectedDateTime,
+                                onDateTimeChange = onDateTimeChange
+                            )
+                        }
                     }
                 }
             } else {
@@ -177,7 +146,21 @@ fun TransitTimeSlider(
                             color = androidx.compose.ui.graphics.Color(0xFF1565C0)  // Dark blue for light background
                         )
 
-                        NowButton(onDateTimeChange)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            NowButton(onDateTimeChange)
+
+                            // Solar Return navigation - only show if birthDateTime is provided
+                            if (birthDateTime != null) {
+                                SolarReturnButtons(
+                                    birthDateTime = birthDateTime,
+                                    selectedDateTime = selectedDateTime,
+                                    onDateTimeChange = onDateTimeChange
+                                )
+                            }
+                        }
                     }
 
                     // Time span buttons in a wrapped flow row for phone
@@ -303,60 +286,5 @@ fun TransitTimeSlider(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun TimeSpanButtons(
-    selectedTimeSpan: TimeSpan,
-    onTimeSpanChange: (TimeSpan) -> Unit,
-    isCompact: Boolean
-) {
-    TimeSpan.values().forEach { span ->
-        FilledTonalButton(
-            onClick = { onTimeSpanChange(span) },
-            contentPadding = PaddingValues(
-                horizontal = if (isCompact) 8.dp else 12.dp,
-                vertical = 6.dp
-            ),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = if (selectedTimeSpan == span)
-                    MaterialTheme.colorScheme.primary
-                else
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                contentColor = if (selectedTimeSpan == span)
-                    MaterialTheme.colorScheme.onPrimary
-                else
-                    MaterialTheme.colorScheme.onPrimaryContainer
-            ),
-            modifier = Modifier.height(32.dp),
-            shape = RoundedCornerShape(8.dp)
-        ) {
-            Text(
-                text = span.label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (selectedTimeSpan == span) FontWeight.Bold else FontWeight.Medium
-            )
-        }
-    }
-}
-
-@Composable
-private fun NowButton(onDateTimeChange: (java.time.LocalDateTime) -> Unit) {
-    FilledTonalButton(
-        onClick = { onDateTimeChange(java.time.LocalDateTime.now()) },
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-        ),
-        modifier = Modifier.height(32.dp),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Text(
-            text = "Now",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
     }
 }

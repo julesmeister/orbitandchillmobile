@@ -1,21 +1,32 @@
 package com.julesmeister.orbitandchill.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
-import com.julesmeister.orbitandchill.util.DebugLog
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,9 +34,6 @@ fun ChartScreen(
     onNavigateToPersons: () -> Unit,
     preselectedPersonId: String? = null
 ) {
-    val screenStart = System.currentTimeMillis()
-    DebugLog.d("PERF_COMPOSE", "🔄 ChartScreen START composing")
-
     val context = LocalContext.current
 
     // Get PersonsViewModel to access list of persons
@@ -47,20 +55,41 @@ fun ChartScreen(
         }
     )
 
-    val personsCollectStart = System.currentTimeMillis()
     val persons by personsViewModel.persons.collectAsState()
-    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen persons collect took ${System.currentTimeMillis() - personsCollectStart}ms")
-
-    val selectedPersonCollectStart = System.currentTimeMillis()
     val selectedPerson by chartViewModel.selectedPerson.collectAsState()
-    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen selectedPerson collect took ${System.currentTimeMillis() - selectedPersonCollectStart}ms")
-
-    val chartStateCollectStart = System.currentTimeMillis()
     val chartUiState by chartViewModel.chartUiState.collectAsState()
-    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen chartUiState collect took ${System.currentTimeMillis() - chartStateCollectStart}ms")
+
+    val coroutineScope = rememberCoroutineScope()
 
     var expanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
+    var showPdfExportDialog by remember { mutableStateOf(false) }
+    var pdfExportMessage by remember { mutableStateOf<String?>(null) }
+    var captureChartForPdf by remember { mutableStateOf(false) }
+    var hasStoragePermission by remember {
+        mutableStateOf(
+            // Android 13+ doesn't need WRITE_EXTERNAL_STORAGE for public Documents directory
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    // Permission launcher for storage access
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        hasStoragePermission = isGranted
+        if (isGranted && chartUiState is ChartUiState.Success) {
+            // Permission granted, trigger chart capture
+            captureChartForPdf = true
+        } else if (!isGranted) {
+            pdfExportMessage = "Storage permission denied. Cannot export PDF."
+            showPdfExportDialog = true
+        }
+    }
 
     // Handle preselected person from navigation
     LaunchedEffect(preselectedPersonId, persons) {
@@ -71,8 +100,6 @@ fun ChartScreen(
             }
         }
     }
-
-    DebugLog.d("PERF_COMPOSE", "⏱️ ChartScreen composition took ${System.currentTimeMillis() - screenStart}ms - State: ${chartUiState::class.simpleName}")
 
     Scaffold(
         topBar = {
@@ -89,6 +116,32 @@ fun ChartScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            // PDF export button - only show when chart is loaded
+                            if (chartUiState is ChartUiState.Success) {
+                                IconButton(
+                                    onClick = {
+                                        if (hasStoragePermission) {
+                                            // Permission already granted, trigger chart capture
+                                            captureChartForPdf = true
+                                        } else {
+                                            // Request permission on Android 12 and below
+                                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                                permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                            } else {
+                                                // Android 13+, no permission needed
+                                                captureChartForPdf = true
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PictureAsPdf,
+                                        contentDescription = "Export to PDF",
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+
                             // Refresh button - only show when chart is loaded
                             if (chartUiState is ChartUiState.Success) {
                                 IconButton(
@@ -120,7 +173,6 @@ fun ChartScreen(
     ) { paddingValues ->
         when (val state = chartUiState) {
             is ChartUiState.Empty -> {
-                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Empty state")
                 if (persons.isEmpty()) {
                     EmptyChartState(
                         onNavigateToPersons = onNavigateToPersons,
@@ -131,20 +183,36 @@ fun ChartScreen(
                 }
             }
             is ChartUiState.Loading -> {
-                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Loading state")
                 LoadingState(modifier = Modifier.padding(paddingValues))
             }
             is ChartUiState.Success -> {
-                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Success state")
                 ChartContentView(
                     person = selectedPerson!!,
                     paddingValues = paddingValues,
                     chartData = state.chartData,
-                    onHealthForecastClick = { showHealthForecast = true }
+                    onHealthForecastClick = { showHealthForecast = true },
+                    captureChartForPdf = captureChartForPdf,
+                    onChartCaptured = { bitmap ->
+                        captureChartForPdf = false
+                        // Export to PDF with captured bitmap
+                        chartViewModel.exportToPdf(
+                            context = context,
+                            person = selectedPerson!!,
+                            chartData = state.chartData,
+                            chartBitmap = bitmap,
+                            onSuccess = { path ->
+                                pdfExportMessage = "PDF saved to:\n$path"
+                                showPdfExportDialog = true
+                            },
+                            onError = { error ->
+                                pdfExportMessage = "Error: $error"
+                                showPdfExportDialog = true
+                            }
+                        )
+                    }
                 )
             }
             is ChartUiState.Error -> {
-                DebugLog.d("PERF_COMPOSE", "📄 ChartScreen showing Error state: ${state.message}")
                 ErrorState(
                     message = state.message,
                     modifier = Modifier.padding(paddingValues)
@@ -158,6 +226,34 @@ fun ChartScreen(
         HealthForecastScreen(
             person = selectedPerson,
             onBack = { showHealthForecast = false }
+        )
+    }
+
+    // PDF export result dialog
+    if (showPdfExportDialog && pdfExportMessage != null) {
+        AlertDialog(
+            onDismissRequest = {
+                showPdfExportDialog = false
+                pdfExportMessage = null
+            },
+            title = {
+                Text(
+                    text = if (pdfExportMessage!!.startsWith("Error")) "Export Failed" else "Export Successful"
+                )
+            },
+            text = {
+                Text(text = pdfExportMessage!!)
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showPdfExportDialog = false
+                        pdfExportMessage = null
+                    }
+                ) {
+                    Text("OK")
+                }
+            }
         )
     }
 }

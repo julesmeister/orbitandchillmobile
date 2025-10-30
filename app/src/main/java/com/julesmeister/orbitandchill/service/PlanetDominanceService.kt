@@ -1,7 +1,6 @@
 package com.julesmeister.orbitandchill.service
 
 import com.julesmeister.orbitandchill.data.NatalChartData
-import com.julesmeister.orbitandchill.util.DebugLog
 import kotlin.math.abs
 
 /**
@@ -171,10 +170,7 @@ object PlanetDominanceService {
             val diff = abs(planetLongitude - angle)
             val distance = minOf(diff, 360 - diff)  // Handle wraparound
 
-            DebugLog.d("PlanetDominance", "  Angle check: planet at $planetLongitude° vs $angleName at $angle° = ${distance}° apart")
-
             if (distance <= 6.5) {
-                DebugLog.d("PlanetDominance", "  -> Within 6.5° of $angleName! +$points points")
                 return points  // Return first matching angle
             }
         }
@@ -249,18 +245,6 @@ object PlanetDominanceService {
         // Traditional planets + luminaries (for stricter aspect counting)
         val traditionalPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn")
 
-        // Debug: Log ALL aspects for this planet first
-        val allAspects = chartData.aspects.filter { aspect ->
-            aspect.planet1.lowercase() == normalizedName || aspect.planet2.lowercase() == normalizedName
-        }
-        if (allAspects.isNotEmpty()) {
-            DebugLog.d("PlanetDominance", "  All aspects for $normalizedName:")
-            allAspects.forEach { aspect ->
-                val other = if (aspect.planet1.lowercase() == normalizedName) aspect.planet2 else aspect.planet1
-                DebugLog.d("PlanetDominance", "    ${aspect.aspect} to $other (orb: ${aspect.orb}°)")
-            }
-        }
-
         // Standard orbs for aspects (in degrees)
         // AstroSeek appears to use tighter orbs than standard
         val maxOrbs = mapOf(
@@ -304,9 +288,6 @@ object PlanetDominanceService {
             val orbWidth = abs(aspect.orb)
             val maxOrb = maxOrbs[aspectType] ?: 6.0
 
-            // Log which planets are involved
-            val otherPlanet = if (aspect.planet1.lowercase() == normalizedName) aspect.planet2 else aspect.planet1
-
             // Only count if within standard orb
             if (orbWidth <= maxOrb) {
                 val points = when (aspectType) {
@@ -315,10 +296,7 @@ object PlanetDominanceService {
                     "square", "opposition" -> 1      // Tense
                     else -> 0                        // Other aspects
                 }
-                DebugLog.d("PlanetDominance", "  -> Aspect: $aspectType to $otherPlanet with orb $orbWidth° (+$points points)")
                 totalScore += points
-            } else {
-                DebugLog.d("PlanetDominance", "  -> Skipping $aspectType to $otherPlanet: orb $orbWidth° exceeds max $maxOrb°")
             }
         }
 
@@ -382,8 +360,6 @@ object PlanetDominanceService {
 
             // Total score = sum of all components
             val totalScore = signScore + houseScore + angleScore + rulerScore + aspectScore
-
-            DebugLog.d("PlanetDominance", "$planetName: sign=$signScore house=$houseScore angle=$angleScore ruler=$rulerScore aspect=$aspectScore TOTAL=$totalScore (in ${planet.sign}, house $houseNumber)")
 
             dominantPlanets.add(
                 DominantPlanet(

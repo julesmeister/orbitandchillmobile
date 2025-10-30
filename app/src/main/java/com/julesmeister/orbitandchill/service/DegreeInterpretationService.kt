@@ -30,35 +30,35 @@ object DegreeInterpretationService {
             0 -> DegreeInfo(
                 degree = 0,
                 theme = "Pure Beginning",
-                interpretation = "This is a power degree of pure potential and new beginnings. There's an urgency to express this planet's energy in its rawest, most pioneering form. You're learning to initiate this energy from scratch.",
+                interpretation = "At 0°, this planet hits hard and fast - pure instinct, zero filter. You act on this energy immediately, often before you fully understand it. Expect bold moves, quick reactions, and a tendency to dive in headfirst. The rest of the sign will teach you control; right now it's all impulse.",
                 isCritical = true
             )
             29 -> DegreeInfo(
                 degree = 29,
-                theme = "Completion & Mastery",
-                interpretation = "This is an anaretic degree - the final degree of karmic completion. There's wisdom here, but also urgency. You're finishing something important with this planet's energy, preparing for transition. Old soul vibes.",
+                theme = "Last Chance",
+                interpretation = "The anaretic degree - shit's urgent. Whatever this planet represents, you feel like you're running out of time to get it right. This creates intensity, sometimes desperation. You'll repeat old patterns until you finally master them and move on. Crisis mode that eventually forces growth.",
                 isCritical = true
             )
 
             // First decan (0-9 degrees) - Pure sign energy
             in 1..9 -> DegreeInfo(
                 degree = normalizedDegree,
-                theme = "Pure Expression",
-                interpretation = "Early degrees carry the pure, unfiltered essence of this sign. You're learning to express this planet's energy in its most authentic form. Fresh, enthusiastic, sometimes naive, but always genuine."
+                theme = "Raw & Unfiltered",
+                interpretation = "This planet expresses in the most obvious, stereotypical way for this sign. You'll overdo it at times because you're still figuring out dosage. People can easily guess this placement - it's not subtle. Use this directness as your strength; just watch for going too hard too fast."
             )
 
             // Second decan (10-19 degrees) - Sign energy developing complexity
             in 10..19 -> DegreeInfo(
                 degree = normalizedDegree,
-                theme = "Developing Mastery",
-                interpretation = "Middle degrees show this planet maturing in expression. You've moved past the basics and are developing nuance, skill, and deeper understanding. You're building real competence here."
+                theme = "Finding Your Style",
+                interpretation = "You're not a beginner with this energy anymore, but you're not done learning either. This is where you experiment - trying different approaches until you find what actually works for YOU. Mistakes here teach you what NOT to do. Stay flexible and keep testing."
             )
 
             // Third decan (20-28 degrees) - Sign energy reaching wisdom
             in 20..28 -> DegreeInfo(
                 degree = normalizedDegree,
-                theme = "Wisdom & Integration",
-                interpretation = "Later degrees carry maturity and wisdom. You're integrating this planet's lessons at a deeper level. There's experience here, the ability to teach others, and refined expression."
+                theme = "Playing the Long Game",
+                interpretation = "You've been working with this energy long enough to see patterns and consequences. You know the pitfalls, you've made the mistakes already. Now you can use this planet strategically instead of reactively. Others come to you for advice about this shit because you actually know what you're talking about."
             )
 
             else -> DegreeInfo(
@@ -79,10 +79,10 @@ object DegreeInterpretationService {
 
         return when (normalizedDegree) {
             0 -> "First Degree - Pure Beginning"
-            29 -> "Anaretic Degree - Karmic Completion"
-            in 1..9 -> "Early Degree - Pure Expression"
-            in 10..19 -> "Middle Degree - Developing Mastery"
-            in 20..28 -> "Late Degree - Wisdom"
+            29 -> "Anaretic Degree - Last Chance Energy"
+            in 1..9 -> "Early Degree - Raw & Unfiltered"
+            in 10..19 -> "Middle Degree - Finding Your Style"
+            in 20..28 -> "Late Degree - Playing the Long Game"
             else -> "Unknown"
         }
     }

@@ -128,23 +128,6 @@ object HouseThemesService {
         // Create a map of transiting planet name to house (if transit planets provided)
         val transitHouses = transitPlanets.associate { it.name.lowercase() to it.house }
 
-        android.util.Log.d("ThemeAnalysis", "=== STARTING THEME ANALYSIS ===")
-        android.util.Log.d("ThemeAnalysis", "Transit aspects: ${transitAspects.size}")
-        android.util.Log.d("ThemeAnalysis", "Natal planets with houses: ${planetHouses}")
-        android.util.Log.d("ThemeAnalysis", "Transit planets with houses: ${transitHouses}")
-
-        // Log planets by house
-        (1..12).forEach { house ->
-            val planetsInHouse = planetHouses.filter { it.value == house }.keys
-            if (planetsInHouse.isNotEmpty()) {
-                android.util.Log.d("ThemeAnalysis", "House $house natal planets: $planetsInHouse")
-            }
-        }
-
-        transitAspects.forEach { aspect ->
-            android.util.Log.d("ThemeAnalysis", "Aspect: ${aspect.transitingPlanet} ${aspect.aspectType} ${aspect.natalPlanet}")
-        }
-
         return LifeTheme.values().map { theme ->
             analyzeTheme(theme, transitAspects, planetHouses, transitHouses)
         }.sortedByDescending { it.score.coerceAtLeast(0) + it.totalAspects }  // Sort by activity level
@@ -169,10 +152,6 @@ object HouseThemesService {
 
             val matchesNatal = natalPlanetHouse != null && natalPlanetHouse in theme.houses
             val matchesTransit = transitingPlanetHouse != null && transitingPlanetHouse in theme.houses
-
-            if (matchesNatal || matchesTransit) {
-                android.util.Log.d("ThemeAnalysis", "${theme.displayName} (house ${theme.houses.first()}): ${aspect.transitingPlanet} (house $transitingPlanetHouse) ${aspect.aspectType} natal ${aspect.natalPlanet} (house $natalPlanetHouse) - matchesNatal=$matchesNatal, matchesTransit=$matchesTransit")
-            }
 
             matchesNatal || matchesTransit
         }

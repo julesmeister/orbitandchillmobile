@@ -28,9 +28,6 @@ fun QualitiesTable(chartData: NatalChartData) {
     // Configuration flag: Set to true to enable Life Guidance tab (line 29)
     val enableLifeGuidance = false
 
-    val recomposeStart = System.currentTimeMillis()
-    android.util.Log.d("PERF_COMPOSE", "🔄 QualitiesTable START - ${chartData.planets.size} planets")
-
     var selectedQuality by remember { mutableStateOf<Pair<PlanetPosition, DignityType?>?>(null) }
     var selectedHouse by remember { mutableStateOf<HousePosition?>(null) }
     var selectedAnglePoint by remember { mutableStateOf<PlanetPosition?>(null) }
@@ -184,7 +181,6 @@ fun QualitiesTable(chartData: NatalChartData) {
             }
 
             // Content based on selected tab (only show TraditionalQualitiesView if Life Guidance disabled)
-            android.util.Log.d("PERF_COMPOSE", "⏱️ QualitiesTable recomposition took ${System.currentTimeMillis() - recomposeStart}ms")
             if (enableLifeGuidance) {
                 when (selectedTab) {
                     0 -> TraditionalQualitiesView(
