@@ -13,7 +13,9 @@
       "WebSearch",
       "Bash(for file in \"C:\\Users\\User\\Documents\\orbitandchillmobile\\app\\src\\main\\java\\com\\julesmeister\\orbitandchill\\service\\composite\"/*.kt)",
       "Bash(done)",
-      "Bash(./gradlew app:testDebugUnitTest:*)"
+      "Bash(./gradlew app:testDebugUnitTest:*)",
+      "Bash(adb logcat:*)",
+      "Bash(findstr:*)"
     ],
     "deny": [],
     "ask": []

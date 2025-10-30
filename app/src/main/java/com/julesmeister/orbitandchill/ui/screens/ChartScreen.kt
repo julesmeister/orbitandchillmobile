@@ -63,9 +63,8 @@ fun ChartScreen(
 
     var expanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
-    var showPdfExportDialog by remember { mutableStateOf(false) }
-    var pdfExportMessage by remember { mutableStateOf<String?>(null) }
     var captureChartForPdf by remember { mutableStateOf(false) }
+    var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.PdfExportState>(com.julesmeister.orbitandchill.ui.components.PdfExportState.Hidden) }
     var hasStoragePermission by remember {
         mutableStateOf(
             // Android 13+ doesn't need WRITE_EXTERNAL_STORAGE for public Documents directory
@@ -83,11 +82,11 @@ fun ChartScreen(
     ) { isGranted ->
         hasStoragePermission = isGranted
         if (isGranted && chartUiState is ChartUiState.Success) {
-            // Permission granted, trigger chart capture
+            // Permission granted, show exporting state and trigger chart capture
+            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
             captureChartForPdf = true
         } else if (!isGranted) {
-            pdfExportMessage = "Storage permission denied. Cannot export PDF."
-            showPdfExportDialog = true
+            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Error("Storage permission denied. Cannot export PDF.")
         }
     }
 
@@ -121,7 +120,8 @@ fun ChartScreen(
                                 IconButton(
                                     onClick = {
                                         if (hasStoragePermission) {
-                                            // Permission already granted, trigger chart capture
+                                            // Permission already granted, show exporting state and trigger chart capture
+                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
                                             captureChartForPdf = true
                                         } else {
                                             // Request permission on Android 12 and below
@@ -129,6 +129,7 @@ fun ChartScreen(
                                                 permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                                             } else {
                                                 // Android 13+, no permission needed
+                                                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
                                                 captureChartForPdf = true
                                             }
                                         }
@@ -192,7 +193,7 @@ fun ChartScreen(
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true },
                     captureChartForPdf = captureChartForPdf,
-                    onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, aspectsBitmap ->
+                    onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps ->
                         captureChartForPdf = false
                         // Export to PDF with all captured screenshots
                         chartViewModel.exportToPdf(
@@ -202,14 +203,13 @@ fun ChartScreen(
                             headerBitmap = headerBitmap,
                             chartBitmap = chartBitmap,
                             qualitiesBitmap = qualitiesBitmap,
-                            aspectsBitmap = aspectsBitmap,
+                            housesBitmap = housesBitmap,
+                            aspectsBitmaps = aspectsBitmaps,
                             onSuccess = { path ->
-                                pdfExportMessage = "PDF saved to:\n$path"
-                                showPdfExportDialog = true
+                                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Success(path)
                             },
                             onError = { error ->
-                                pdfExportMessage = "Error: $error"
-                                showPdfExportDialog = true
+                                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Error(error)
                             }
                         )
                     }
@@ -232,31 +232,11 @@ fun ChartScreen(
         )
     }
 
-    // PDF export result dialog
-    if (showPdfExportDialog && pdfExportMessage != null) {
-        AlertDialog(
-            onDismissRequest = {
-                showPdfExportDialog = false
-                pdfExportMessage = null
-            },
-            title = {
-                Text(
-                    text = if (pdfExportMessage!!.startsWith("Error")) "Export Failed" else "Export Successful"
-                )
-            },
-            text = {
-                Text(text = pdfExportMessage!!)
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showPdfExportDialog = false
-                        pdfExportMessage = null
-                    }
-                ) {
-                    Text("OK")
-                }
-            }
-        )
-    }
+    // PDF export modal with wavy design
+    com.julesmeister.orbitandchill.ui.components.PdfExportModal(
+        state = pdfExportState,
+        onDismiss = {
+            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Hidden
+        }
+    )
 }

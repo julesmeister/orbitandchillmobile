@@ -19,6 +19,7 @@ import java.io.FileOutputStream
 /**
  * Screenshot-based PDF export service
  * Uses actual app UI screenshots for perfect visual consistency
+ * Generates multi-page PDF: Header+Chart, Qualities, Houses, Aspects (paginated)
  */
 object PdfExportService {
 
@@ -29,7 +30,8 @@ object PdfExportService {
         headerBitmap: Bitmap,
         chartBitmap: Bitmap,
         qualitiesBitmap: Bitmap,
-        aspectsBitmap: Bitmap
+        housesBitmap: Bitmap,
+        aspectsBitmaps: List<Bitmap>
     ): String {
         val documentsDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
@@ -42,19 +44,29 @@ object PdfExportService {
         PdfWriter(FileOutputStream(file)).use { writer ->
             PdfDocument(writer).use { pdfDoc ->
                 Document(pdfDoc, PageSize.A4).apply {
-                    setMargins(40f, 40f, 40f, 40f)
+                    // Reduced left/right margins (20f) for better use of page width
+                    setMargins(40f, 20f, 40f, 20f)  // top, right, bottom, left
+
+                    // Calculate available width: A4 width (595) - left margin (20) - right margin (20) = 555
+                    val availableWidth = 555f
 
                     // Page 1: Header + Chart
-                    addImage(headerBitmap, 500f)
-                    addImage(chartBitmap, 400f)
+                    addImage(headerBitmap, availableWidth)
+                    addImage(chartBitmap, availableWidth)  // Much larger chart!
 
-                    // Page 2: Qualities
+                    // Page 2: Planetary Qualities
                     add(AreaBreak(PageSize.A4))
-                    addImage(qualitiesBitmap, 500f)
+                    addImage(qualitiesBitmap, availableWidth)
 
-                    // Page 3: Aspects
+                    // Page 3: Houses (Angular Points + House Cusps)
                     add(AreaBreak(PageSize.A4))
-                    addImage(aspectsBitmap, 500f)
+                    addImage(housesBitmap, availableWidth)
+
+                    // Pages 4+: Aspects (multiple pages if needed)
+                    aspectsBitmaps.forEach { aspectsBitmap ->
+                        add(AreaBreak(PageSize.A4))
+                        addImage(aspectsBitmap, availableWidth)
+                    }
                 }.close()
             }
         }

@@ -60,7 +60,7 @@ fun ChartTabSelector(
             }
         }
 
-        // Aspects tab
+        // Houses tab
         Surface(
             onClick = { onTabSelected(1) },
             modifier = Modifier
@@ -83,7 +83,7 @@ fun ChartTabSelector(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Aspects",
+                    text = "Houses",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (selectedTabIndex == 1)
@@ -94,7 +94,7 @@ fun ChartTabSelector(
             }
         }
 
-        // Transits tab
+        // Aspects tab
         Surface(
             onClick = { onTabSelected(2) },
             modifier = Modifier
@@ -103,8 +103,8 @@ fun ChartTabSelector(
             shape = RoundedCornerShape(
                 topStart = 4.dp,
                 bottomStart = 4.dp,
-                topEnd = 16.dp,
-                bottomEnd = 16.dp
+                topEnd = 4.dp,
+                bottomEnd = 4.dp
             ),
             color = if (selectedTabIndex == 2)
                 MaterialTheme.colorScheme.primaryContainer
@@ -117,10 +117,44 @@ fun ChartTabSelector(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Transits",
+                    text = "Aspects",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (selectedTabIndex == 2)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else
+                        MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
+        // Transits tab
+        Surface(
+            onClick = { onTabSelected(3) },
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            shape = RoundedCornerShape(
+                topStart = 4.dp,
+                bottomStart = 4.dp,
+                topEnd = 16.dp,
+                bottomEnd = 16.dp
+            ),
+            color = if (selectedTabIndex == 3)
+                MaterialTheme.colorScheme.primaryContainer
+            else
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = if (selectedTabIndex == 3) 3.dp else 1.dp
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Transits",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (selectedTabIndex == 3)
                         MaterialTheme.colorScheme.onPrimaryContainer
                     else
                         MaterialTheme.colorScheme.onSurface

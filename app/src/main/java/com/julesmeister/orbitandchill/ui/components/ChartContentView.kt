@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -42,8 +43,9 @@ fun ChartContentView(
         headerBitmap: android.graphics.Bitmap,
         chartBitmap: android.graphics.Bitmap,
         qualitiesBitmap: android.graphics.Bitmap,
-        aspectsBitmap: android.graphics.Bitmap
-    ) -> Unit = { _, _, _, _ -> }
+        housesBitmap: android.graphics.Bitmap,
+        aspectsBitmaps: List<android.graphics.Bitmap>
+    ) -> Unit = { _, _, _, _, _ -> }
 ) {
 
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
@@ -129,9 +131,9 @@ fun ChartContentView(
                 setOf("lilith", "chiron", "north node", "south node", "part of fortune", "vertex")
             }
 
-            // LAZY LOAD: Only calculate transits when on Transits tab (selectedTabIndex == 2)
-            // This saves expensive calculations on Qualities and Aspects tabs
-            val cachedCurrentTransits = if (selectedTabIndex == 2) {
+            // LAZY LOAD: Only calculate transits when on Transits tab (selectedTabIndex == 3)
+            // This saves expensive calculations on Qualities, Houses, and Aspects tabs
+            val cachedCurrentTransits = if (selectedTabIndex == 3) {
                 remember(selectedTransitDateTime.withSecond(0).withNano(0)) {
                     com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
                 }
@@ -140,7 +142,7 @@ fun ChartContentView(
             }
 
             // LAZY LOAD: Only calculate transit aspects when on Transits tab
-            val cachedTransitAspects = if (selectedTabIndex == 2 && cachedCurrentTransits != null) {
+            val cachedTransitAspects = if (selectedTabIndex == 3 && cachedCurrentTransits != null) {
                 remember(cachedCurrentTransits, chartData.planets.hashCode(), chartData.houses.hashCode(), showCelestialAspects) {
                     // Filter planets based on celestial aspects setting
                     val mainPlanets = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
@@ -165,7 +167,7 @@ fun ChartContentView(
             val aspectCounts = remember(chartData.aspects.hashCode(), selectedTabIndex, cachedTransitAspects.hashCode(), showCelestialAspects) {
                 val counts = mutableMapOf<String, Int>()
 
-                if (selectedTabIndex == 2) {
+                if (selectedTabIndex == 3) {
                     // Transit view - use cached transit aspects
                     cachedTransitAspects.groupingBy { it.aspectType.lowercase() }
                         .eachCount()
@@ -193,7 +195,7 @@ fun ChartContentView(
                 onNatalAspectsChanged = { showNatalAspects = it },
                 showCelestialAspects = showCelestialAspects,
                 onCelestialAspectsChanged = { showCelestialAspects = it },
-                isTransitView = selectedTabIndex == 2,
+                isTransitView = selectedTabIndex == 3,
                 aspectCounts = aspectCounts
             )
         }
@@ -203,7 +205,30 @@ fun ChartContentView(
 
         // Graphics layers for capturing tab content
         val qualitiesGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-        val aspectsGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val housesGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+
+        // Calculate how many aspect pages we need
+        val aspectPages = if (chartData != null) {
+            calculateAspectPages(chartData, aspectsPerPage = 12)
+        } else 1
+
+        // Create graphics layers for each aspect page
+        // Note: We create up to 5 layers (supporting up to 60 aspects = 5 pages)
+        val aspectsGraphicsLayer0 = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val aspectsGraphicsLayer1 = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val aspectsGraphicsLayer2 = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val aspectsGraphicsLayer3 = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        val aspectsGraphicsLayer4 = androidx.compose.ui.graphics.rememberGraphicsLayer()
+
+        val aspectsGraphicsLayers = remember(aspectPages) {
+            listOf(
+                aspectsGraphicsLayer0,
+                aspectsGraphicsLayer1,
+                aspectsGraphicsLayer2,
+                aspectsGraphicsLayer3,
+                aspectsGraphicsLayer4
+            ).take(aspectPages)
+        }
 
         LaunchedEffect(captureChartForPdf) {
             if (captureChartForPdf) {
@@ -213,9 +238,14 @@ fun ChartContentView(
                 val headerBitmap = headerGraphicsLayer.toImageBitmap().asAndroidBitmap()
                 val chartBitmap = chartGraphicsLayer.toImageBitmap().asAndroidBitmap()
                 val qualitiesBitmap = qualitiesGraphicsLayer.toImageBitmap().asAndroidBitmap()
-                val aspectsBitmap = aspectsGraphicsLayer.toImageBitmap().asAndroidBitmap()
+                val housesBitmap = housesGraphicsLayer.toImageBitmap().asAndroidBitmap()
 
-                onChartCaptured(headerBitmap, chartBitmap, qualitiesBitmap, aspectsBitmap)
+                // Capture all aspect pages
+                val aspectsBitmaps = aspectsGraphicsLayers.map { layer ->
+                    layer.toImageBitmap().asAndroidBitmap()
+                }
+
+                onChartCaptured(headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps)
             }
         }
 
@@ -242,7 +272,7 @@ fun ChartContentView(
                 selectedAspects = selectedAspects,
                 showNatalAspects = showNatalAspects,
                 showCelestialAspects = showCelestialAspects,
-                isTransitView = selectedTabIndex == 2,
+                isTransitView = selectedTabIndex == 3,
                 person = person
             )
         }
@@ -257,20 +287,19 @@ fun ChartContentView(
                 onTabSelected = { selectedTabIndex = it }
             )
 
-            // Render all tabs for PDF capture, but show only selected tab
-            Box {
+            // Render tabs - always render Qualities, Houses, and Aspects for PDF capture
+            // Use Box overlay approach to keep all tabs composed but only show selected
+            Box(modifier = Modifier.fillMaxWidth()) {
                 // Qualities tab - always rendered for capture
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (selectedTabIndex == 0) Modifier else Modifier.height(0.dp))
+                        .alpha(if (selectedTabIndex == 0) 1f else 0f)
                         .drawWithContent {
                             qualitiesGraphicsLayer.record {
                                 this@drawWithContent.drawContent()
                             }
-                            if (selectedTabIndex == 0) {
-                                drawLayer(qualitiesGraphicsLayer)
-                            }
+                            drawLayer(qualitiesGraphicsLayer)
                         }
                 ) {
                     if (showTabContent || captureChartForPdf) {
@@ -278,27 +307,67 @@ fun ChartContentView(
                     }
                 }
 
-                // Aspects tab - always rendered for capture
+                // Houses tab - always rendered for capture (Angular Points + House Cusps)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (selectedTabIndex == 1) Modifier else Modifier.height(0.dp))
+                        .alpha(if (selectedTabIndex == 1) 1f else 0f)
                         .drawWithContent {
-                            aspectsGraphicsLayer.record {
+                            housesGraphicsLayer.record {
                                 this@drawWithContent.drawContent()
                             }
-                            if (selectedTabIndex == 1) {
-                                drawLayer(aspectsGraphicsLayer)
-                            }
+                            drawLayer(housesGraphicsLayer)
                         }
                 ) {
                     if (showTabContent || captureChartForPdf) {
-                        AspectsTable(chartData = chartData)
+                        HousesTable(chartData = chartData)
+                    }
+                }
+
+                // Aspects tab - render multiple pages for PDF, single view for app
+                if (!captureChartForPdf) {
+                    // Normal app view - single scrollable aspects table
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(if (selectedTabIndex == 2) 1f else 0f)
+                    ) {
+                        if (showTabContent) {
+                            AspectsTable(
+                                chartData = chartData,
+                                showFilters = true,
+                                pageIndex = 0,
+                                aspectsPerPage = Int.MAX_VALUE  // Show all in app
+                            )
+                        }
+                    }
+                } else {
+                    // PDF capture mode - render each page separately
+                    for (pageIndex in aspectsGraphicsLayers.indices) {
+                        val layer = aspectsGraphicsLayers[pageIndex]
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .alpha(0f)  // Hidden
+                                .drawWithContent {
+                                    layer.record {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                    drawLayer(layer)
+                                }
+                        ) {
+                            AspectsTable(
+                                chartData = chartData,
+                                showFilters = false,
+                                pageIndex = pageIndex,
+                                aspectsPerPage = 12
+                            )
+                        }
                     }
                 }
 
                 // Transits tab - only render when selected (not needed for PDF)
-                if (selectedTabIndex == 2 && showTabContent) {
+                if (selectedTabIndex == 3 && showTabContent) {
                     TransitsContent(
                         person = person,
                         chartData = chartData,

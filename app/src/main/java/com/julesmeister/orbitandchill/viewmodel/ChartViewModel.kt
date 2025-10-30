@@ -238,6 +238,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Export natal chart to PDF with all screenshots
      * All bitmaps are captured from actual rendered UI components
+     * Supports multiple aspect pages for charts with many aspects
      */
     fun exportToPdf(
         context: Context,
@@ -246,14 +247,15 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         headerBitmap: Bitmap?,
         chartBitmap: Bitmap?,
         qualitiesBitmap: Bitmap?,
-        aspectsBitmap: Bitmap?,
+        housesBitmap: Bitmap?,
+        aspectsBitmaps: List<Bitmap>,
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
         viewModelScope.launch {
             try {
                 if (headerBitmap == null || chartBitmap == null ||
-                    qualitiesBitmap == null || aspectsBitmap == null) {
+                    qualitiesBitmap == null || housesBitmap == null || aspectsBitmaps.isEmpty()) {
                     withContext(Dispatchers.Main) {
                         onError("Failed to capture chart images")
                     }
@@ -269,7 +271,8 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                         headerBitmap = headerBitmap,
                         chartBitmap = chartBitmap,
                         qualitiesBitmap = qualitiesBitmap,
-                        aspectsBitmap = aspectsBitmap
+                        housesBitmap = housesBitmap,
+                        aspectsBitmaps = aspectsBitmaps
                     )
 
                     // Call success callback on main thread

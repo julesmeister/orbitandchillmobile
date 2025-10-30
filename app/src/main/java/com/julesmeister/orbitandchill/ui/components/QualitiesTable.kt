@@ -235,7 +235,8 @@ fun QualitiesTable(chartData: NatalChartData) {
 }
 
 /**
- * Traditional Qualities View - Uses parent LazyColumn for scrolling
+ * Traditional Qualities View - Planetary qualities only (no angular points or house cusps)
+ * Angular points and house cusps moved to separate HousesTable component for PDF export
  */
 @Composable
 private fun TraditionalQualitiesView(
@@ -280,46 +281,6 @@ private fun TraditionalQualitiesView(
                     houses = allHouses,
                     isTablet = isTablet,  // Pass down calculated value
                     onClick = onPlanetClick
-                )
-            }
-        }
-
-        // Angular Points Section
-        if (angularPoints.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Angular Points",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 4.dp)
-            )
-
-            angularPoints.forEach { point ->
-                AnglePointRow(
-                    point = point,
-                    onClick = onAnglePointClick
-                )
-            }
-        }
-
-        // House Cusps Section
-        if (allPlanets.isNotEmpty() && allHouses.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "House Cusps",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 4.dp)
-            )
-        }
-
-        if (allHouses.isNotEmpty()) {
-            allHouses.forEach { house ->
-                HouseQualityRow(
-                    house = house,
-                    onClick = onHouseClick
                 )
             }
         }
