@@ -2,9 +2,11 @@ package com.julesmeister.orbitandchill.ui.components.chart
 import com.julesmeister.orbitandchill.util.DebugLog
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -98,22 +100,36 @@ fun ChartCanvasView(
     var zoomScale by remember { mutableStateOf(1f) }
     var panOffset by remember { mutableStateOf(Offset.Zero) }
 
-    // Transformable state for pinch-to-zoom and pan gestures
-    val transformableState = rememberTransformableState { zoomChange, offsetChange, _ ->
-        // Update zoom scale (constrain between 0.5x and 5x)
-        zoomScale = (zoomScale * zoomChange).coerceIn(0.5f, 5f)
-
-        // Update pan offset
-        panOffset += offsetChange
-    }
-
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentSize(Alignment.Center)
             .size(chartSize)  // Responsive size: 85% of screen width, max 600dp
             .then(modifier)
-            .transformable(state = transformableState)
+            .pointerInput(Unit) {
+                // Custom gesture detector: zoom with pinch, pan ONLY with 2 fingers
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        val pointerCount = event.changes.size
+
+                        // Pinch-to-zoom with 2+ fingers
+                        if (pointerCount >= 2) {
+                            val zoom = event.calculateZoom()
+                            zoomScale = (zoomScale * zoom).coerceIn(0.5f, 5f)
+
+                            // Pan only when 2+ fingers are on screen
+                            val pan = event.calculatePan()
+                            panOffset += pan
+
+                            // Consume the event to prevent scrolling
+                            event.changes.forEach { it.consume() }
+                        }
+                        // With 1 finger, don't consume - allows page scrolling
+                    } while (event.changes.any { it.pressed })
+                }
+            }
             .pointerInput(isTransitView, isSynastryView, cachedGroupedTransits.size, zoomScale, panOffset) {
                 detectTapGestures { offset ->
                     // Convert tap coordinates to chart coordinate system (accounting for zoom and pan)
