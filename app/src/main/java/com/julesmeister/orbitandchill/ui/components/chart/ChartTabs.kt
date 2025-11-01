@@ -137,8 +137,8 @@ fun ChartTabSelector(
             shape = RoundedCornerShape(
                 topStart = 4.dp,
                 bottomStart = 4.dp,
-                topEnd = 16.dp,
-                bottomEnd = 16.dp
+                topEnd = 4.dp,
+                bottomEnd = 4.dp
             ),
             color = if (selectedTabIndex == 3)
                 MaterialTheme.colorScheme.primaryContainer
@@ -155,6 +155,40 @@ fun ChartTabSelector(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (selectedTabIndex == 3)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else
+                        MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
+        // Matrix tab
+        Surface(
+            onClick = { onTabSelected(4) },
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            shape = RoundedCornerShape(
+                topStart = 4.dp,
+                bottomStart = 4.dp,
+                topEnd = 16.dp,
+                bottomEnd = 16.dp
+            ),
+            color = if (selectedTabIndex == 4)
+                MaterialTheme.colorScheme.primaryContainer
+            else
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = if (selectedTabIndex == 4) 3.dp else 1.dp
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Matrix",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (selectedTabIndex == 4)
                         MaterialTheme.colorScheme.onPrimaryContainer
                     else
                         MaterialTheme.colorScheme.onSurface

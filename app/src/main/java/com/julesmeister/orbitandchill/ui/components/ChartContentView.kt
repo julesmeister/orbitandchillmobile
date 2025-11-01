@@ -386,6 +386,14 @@ fun ChartContentView(
                         onHealthForecastClick = onHealthForecastClick
                     )
                 }
+
+                // Matrix of Destiny tab - only render when selected
+                if (selectedTabIndex == 4 && showTabContent) {
+                    MatrixOfDestinyCanvas(
+                        birthDate = person.birthDateTime.toLocalDate(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
