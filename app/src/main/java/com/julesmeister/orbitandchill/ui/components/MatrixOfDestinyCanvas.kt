@@ -154,8 +154,8 @@ private fun MatrixOctagram(
                 detectTapGestures { offset ->
                     val tappedPos = detectTappedPosition(
                         offset,
-                        size.width,
-                        size.height,
+                        size.width.toFloat(),
+                        size.height.toFloat(),
                         matrix
                     )
                     tappedPos?.let { onPositionClick(it) }
