@@ -88,6 +88,9 @@ fun ChartContentView(
     // Celestial aspects visibility - disabled by default (Lilith, Chiron, Nodes, etc.)
     var showCelestialAspects by remember { mutableStateOf(false) }
 
+    // Matrix view toggle - shows Matrix of Destiny instead of natal chart
+    var showMatrixView by remember { mutableStateOf(false) }
+
     // Progressive loading state - show tab content only (removed header/chart animations for performance)
     var showTabContent by remember { mutableStateOf(true) }
 
@@ -195,6 +198,8 @@ fun ChartContentView(
                 onNatalAspectsChanged = { showNatalAspects = it },
                 showCelestialAspects = showCelestialAspects,
                 onCelestialAspectsChanged = { showCelestialAspects = it },
+                showMatrixView = showMatrixView,
+                onMatrixViewChanged = { showMatrixView = it },
                 isTransitView = selectedTabIndex == 3,
                 aspectCounts = aspectCounts
             )
@@ -249,32 +254,42 @@ fun ChartContentView(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .drawWithContent {
-                    chartGraphicsLayer.record {
-                        this@drawWithContent.drawContent()
-                    }
-                    drawLayer(chartGraphicsLayer)
-                },
-            horizontalArrangement = Arrangement.Center
-        ) {
-            ChartCanvasView(
-                chartData = chartData,
-                selectedTransitDateTime = selectedTransitDateTime,
-                onPlanetClick = { planetName -> selectedPlanetName = planetName },
-                onTransitPlanetClick = { groupedTransit -> selectedGroupedTransit = groupedTransit },
-                onTransitAspectClick = { transitPlanet, natalPlanet, aspectType ->
-                    selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
-                },
-                onNatalAspectClick = { aspect -> selectedNatalAspect = aspect },
-                selectedAspects = selectedAspects,
-                showNatalAspects = showNatalAspects,
-                showCelestialAspects = showCelestialAspects,
-                isTransitView = selectedTabIndex == 3,
-                person = person
+        // Show Matrix of Destiny or Natal Chart based on toggle
+        if (showMatrixView) {
+            // Matrix of Destiny view
+            MatrixOfDestinyCanvas(
+                birthDate = person.birthDateTime.toLocalDate(),
+                modifier = Modifier.fillMaxWidth()
             )
+        } else {
+            // Normal natal chart view
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .drawWithContent {
+                        chartGraphicsLayer.record {
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(chartGraphicsLayer)
+                    },
+                horizontalArrangement = Arrangement.Center
+            ) {
+                ChartCanvasView(
+                    chartData = chartData,
+                    selectedTransitDateTime = selectedTransitDateTime,
+                    onPlanetClick = { planetName -> selectedPlanetName = planetName },
+                    onTransitPlanetClick = { groupedTransit -> selectedGroupedTransit = groupedTransit },
+                    onTransitAspectClick = { transitPlanet, natalPlanet, aspectType ->
+                        selectedTransitAspectInfo = Triple(transitPlanet, natalPlanet, aspectType)
+                    },
+                    onNatalAspectClick = { aspect -> selectedNatalAspect = aspect },
+                    selectedAspects = selectedAspects,
+                    showNatalAspects = showNatalAspects,
+                    showCelestialAspects = showCelestialAspects,
+                    isTransitView = selectedTabIndex == 3,
+                    person = person
+                )
+            }
         }
 
         // Tabs and content
@@ -384,14 +399,6 @@ fun ChartContentView(
                         externalSelectedAspects = selectedAspects,
                         showCelestialAspects = showCelestialAspects,
                         onHealthForecastClick = onHealthForecastClick
-                    )
-                }
-
-                // Matrix of Destiny tab - only render when selected
-                if (selectedTabIndex == 4 && showTabContent) {
-                    MatrixOfDestinyCanvas(
-                        birthDate = person.birthDateTime.toLocalDate(),
-                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }

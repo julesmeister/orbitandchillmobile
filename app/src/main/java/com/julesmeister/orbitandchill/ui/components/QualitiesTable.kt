@@ -257,16 +257,7 @@ private fun TraditionalQualitiesView(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Planetary Qualities Header
-        Text(
-            text = "Planetary Qualities",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 4.dp)
-        )
-
-        // Planetary Qualities List
+        // Planetary Qualities List (header removed to save space)
         if (allPlanets.isEmpty()) {
             Text(
                 text = "No planetary data found",

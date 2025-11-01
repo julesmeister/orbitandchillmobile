@@ -42,12 +42,21 @@ sealed class PdfExportState {
 }
 
 /**
+ * Callback for actions in the PDF export modal
+ */
+data class PdfExportActions(
+    val onDismiss: () -> Unit,
+    val onOpenPdf: ((String) -> Unit)? = null
+)
+
+/**
  * Custom wavy modal for PDF export with adaptive tablet/phone layouts
  */
 @Composable
 fun PdfExportModal(
     state: PdfExportState,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onOpenPdf: ((String) -> Unit)? = null
 ) {
     if (state !is PdfExportState.Hidden) {
         Dialog(
@@ -87,7 +96,7 @@ fun PdfExportModal(
                 ) {
                     when (state) {
                         is PdfExportState.Exporting -> ExportingContent()
-                        is PdfExportState.Success -> SuccessContent(state.filePath, onDismiss)
+                        is PdfExportState.Success -> SuccessContent(state.filePath, onDismiss, onOpenPdf)
                         is PdfExportState.Error -> ErrorContent(state.message, onDismiss)
                         else -> Unit
                     }
@@ -229,7 +238,11 @@ private fun ExportingContent() {
  * Success content with checkmark animation
  */
 @Composable
-private fun SuccessContent(filePath: String, onDismiss: () -> Unit) {
+private fun SuccessContent(
+    filePath: String,
+    onDismiss: () -> Unit,
+    onOpenPdf: ((String) -> Unit)? = null
+) {
     var visible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -283,22 +296,53 @@ private fun SuccessContent(filePath: String, onDismiss: () -> Unit) {
                 }
             }
 
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFE0AAFF)
-                ),
-                shape = RoundedCornerShape(12.dp)
+            // Action buttons row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "OK",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A1A2E)
-                )
+                // Open PDF button
+                if (onOpenPdf != null) {
+                    Button(
+                        onClick = {
+                            onOpenPdf(filePath)
+                            onDismiss()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF7B2CBF)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            text = "Open",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                // OK button
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE0AAFF)
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = "OK",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1A1A2E)
+                    )
+                }
             }
         }
     }

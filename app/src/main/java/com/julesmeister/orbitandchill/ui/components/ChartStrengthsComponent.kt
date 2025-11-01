@@ -36,16 +36,7 @@ fun ChartStrengthsComponent(chartData: NatalChartData) {
             .fillMaxWidth()
             .padding(16.dp)
     ) {
-        // Header
-        Text(
-            text = "Chart Strengths",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
-
-        // Overall Balance Card with adaptive layout
+        // Overall Balance Card with adaptive layout (header removed to save space)
         if (isTablet) {
             // Tablet: Modern card grid layout with individual metric cards
             Column(

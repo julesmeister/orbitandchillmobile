@@ -125,14 +125,6 @@ fun AspectsTable(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            Text(
-                text = "Planetary Aspects",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
         // Filters layout - horizontal on tablet, vertical on phone (hidden for PDF export)
         if (showFilters) {
             if (isTablet) {

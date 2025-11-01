@@ -69,6 +69,8 @@ fun AspectFilterButtons(
     onNatalAspectsChanged: (Boolean) -> Unit = {},
     showCelestialAspects: Boolean = false,
     onCelestialAspectsChanged: (Boolean) -> Unit = {},
+    showMatrixView: Boolean = false,
+    onMatrixViewChanged: (Boolean) -> Unit = {},
     isTransitView: Boolean = false,
     aspectCounts: Map<String, Int> = emptyMap()
 ) {
@@ -167,6 +169,63 @@ fun AspectFilterButtons(
                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant
             ),
             border = if (showCelestialAspects) {
+                FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = true
+                )
+            } else {
+                null
+            }
+        )
+
+        // Matrix of Destiny view toggle
+        FilterChip(
+            selected = showMatrixView,
+            onClick = {
+                onMatrixViewChanged(!showMatrixView)
+            },
+            label = {
+                Text(
+                    text = "Matrix",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (showMatrixView) FontWeight.Bold else FontWeight.Normal
+                )
+            },
+            leadingIcon = {
+                // Octagram icon using Canvas
+                androidx.compose.foundation.Canvas(modifier = Modifier.size(14.dp)) {
+                    val canvasSize = size.minDimension
+                    val center = androidx.compose.ui.geometry.Offset(canvasSize / 2, canvasSize / 2)
+                    val radius = canvasSize * 0.4f
+
+                    // Draw simple octagram (8-pointed star)
+                    val path = androidx.compose.ui.graphics.Path()
+                    val points = 8
+                    val outerRadius = radius
+                    val innerRadius = radius * 0.4f
+
+                    for (i in 0 until points * 2) {
+                        val angle = (i * Math.PI / points - Math.PI / 2).toFloat()
+                        val r = if (i % 2 == 0) outerRadius else innerRadius
+                        val x = center.x + r * kotlin.math.cos(angle)
+                        val y = center.y + r * kotlin.math.sin(angle)
+                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    path.close()
+
+                    drawPath(
+                        path = path,
+                        color = androidx.compose.ui.graphics.Color(0xFFFF6B9D)
+                    )
+                }
+            },
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = androidx.compose.ui.graphics.Color(0xFFFF6B9D).copy(alpha = 0.3f),
+                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            border = if (showMatrixView) {
                 FilterChipDefaults.filterChipBorder(
                     enabled = true,
                     selected = true

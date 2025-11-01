@@ -15,7 +15,9 @@
       "Bash(done)",
       "Bash(./gradlew app:testDebugUnitTest:*)",
       "Bash(adb logcat:*)",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(gradlew.bat compileDebugKotlin:*)",
+      "Bash(./gradlew.bat compileDebugKotlin)"
     ],
     "deny": [],
     "ask": []

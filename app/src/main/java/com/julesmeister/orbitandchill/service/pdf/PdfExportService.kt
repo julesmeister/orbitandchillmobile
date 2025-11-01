@@ -38,14 +38,26 @@ object PdfExportService {
             "OrbitAndChill"
         ).apply { if (!exists()) mkdirs() }
 
-        val filename = "${person.name.replace(" ", "_")}_NatalChart_${System.currentTimeMillis()}.pdf"
+        // Clean up old PDFs for this person before creating new one
+        val personNamePattern = person.name.replace(" ", "_")
+        documentsDir.listFiles()?.forEach { file ->
+            if (file.name.startsWith(personNamePattern) && file.name.endsWith(".pdf")) {
+                try {
+                    file.delete()
+                } catch (e: Exception) {
+                    // Silently ignore deletion failures
+                }
+            }
+        }
+
+        val filename = "${personNamePattern}_NatalChart_${System.currentTimeMillis()}.pdf"
         val file = File(documentsDir, filename)
 
         PdfWriter(FileOutputStream(file)).use { writer ->
             PdfDocument(writer).use { pdfDoc ->
                 Document(pdfDoc, PageSize.A4).apply {
-                    // Reduced left/right margins (20f) for better use of page width
-                    setMargins(40f, 20f, 40f, 20f)  // top, right, bottom, left
+                    // Reduced top margin (10f) for all pages
+                    setMargins(10f, 20f, 20f, 20f)  // top, right, bottom, left
 
                     // Calculate available width: A4 width (595) - left margin (20) - right margin (20) = 555
                     val availableWidth = 555f

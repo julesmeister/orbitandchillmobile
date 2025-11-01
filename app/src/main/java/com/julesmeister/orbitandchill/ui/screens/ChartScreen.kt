@@ -1,9 +1,11 @@
 package com.julesmeister.orbitandchill.ui.screens
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
+import androidx.core.content.FileProvider
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -27,6 +29,7 @@ import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -237,6 +240,24 @@ fun ChartScreen(
         state = pdfExportState,
         onDismiss = {
             pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Hidden
+        },
+        onOpenPdf = { filePath ->
+            try {
+                val file = File(filePath)
+                val uri = FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    file
+                )
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/pdf")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                }
+                context.startActivity(Intent.createChooser(intent, "Open PDF with"))
+            } catch (e: Exception) {
+                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Error("Failed to open PDF: ${e.message}")
+            }
         }
     )
 }

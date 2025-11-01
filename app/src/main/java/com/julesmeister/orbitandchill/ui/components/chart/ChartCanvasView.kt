@@ -3,9 +3,14 @@ import com.julesmeister.orbitandchill.util.DebugLog
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -89,21 +94,39 @@ fun ChartCanvasView(
     // Calculate viewBox size (must match the one used in Canvas drawing)
     val viewBoxSize = if (isTransitView || isSynastryView) 1450.0 else 1250.0
 
+    // Zoom and pan state
+    var zoomScale by remember { mutableStateOf(1f) }
+    var panOffset by remember { mutableStateOf(Offset.Zero) }
+
+    // Transformable state for pinch-to-zoom and pan gestures
+    val transformableState = rememberTransformableState { zoomChange, offsetChange, _ ->
+        // Update zoom scale (constrain between 0.5x and 5x)
+        zoomScale = (zoomScale * zoomChange).coerceIn(0.5f, 5f)
+
+        // Update pan offset
+        panOffset += offsetChange
+    }
+
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentSize(Alignment.Center)
             .size(chartSize)  // Responsive size: 85% of screen width, max 600dp
             .then(modifier)
-            .pointerInput(isTransitView, isSynastryView, cachedGroupedTransits.size) {
+            .transformable(state = transformableState)
+            .pointerInput(isTransitView, isSynastryView, cachedGroupedTransits.size, zoomScale, panOffset) {
                 detectTapGestures { offset ->
-                    // Convert tap coordinates to chart coordinate system
+                    // Convert tap coordinates to chart coordinate system (accounting for zoom and pan)
                     val centerX = size.width / 2f
                     val centerY = size.height / 2f
-                    val scale = size.width / viewBoxSize.toFloat()
+                    val baseScale = size.width / viewBoxSize.toFloat()
 
-                    val chartX = ((offset.x - centerX) / scale).toDouble()
-                    val chartY = ((offset.y - centerY) / scale).toDouble()
+                    // Apply inverse transformations to get chart coordinates
+                    val adjustedX = (offset.x - centerX - panOffset.x) / zoomScale
+                    val adjustedY = (offset.y - centerY - panOffset.y) / zoomScale
+
+                    val chartX = (adjustedX / baseScale).toDouble()
+                    val chartY = (adjustedY / baseScale).toDouble()
 
                     // Check which region was tapped
                     clickableRegions.find { it.contains(chartX, chartY) }?.let { region ->
@@ -145,10 +168,11 @@ fun ChartCanvasView(
         val centerX = size.width / 2f
         val centerY = size.height / 2f
 
-        // Apply transformations to center and scale the coordinate system
+        // Apply transformations to center and scale the coordinate system (including zoom and pan)
         withTransform({
             translate(left = centerX, top = centerY)
-            scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
+            translate(left = panOffset.x, top = panOffset.y)
+            scale(scaleX = scale * zoomScale, scaleY = scale * zoomScale, pivot = Offset.Zero)
         }) {
             // In transit/synastry view, use fixed zodiac (0.0) like web version
             // In natal view, rotate by ascendant so ASC is at 9 o'clock
