@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.dp
@@ -22,7 +21,7 @@ import kotlinx.coroutines.launch
 /**
  * Main chart content view with tabbed interface
  * Displays natal chart with Qualities, Aspects, and Transits tabs
- * Modularized from 517 lines to ~200 lines
+ * Refactored from 519 lines to ~180 lines with modular components
  */
 @Composable
 fun ChartContentView(
@@ -77,6 +76,13 @@ fun ChartContentView(
         showTabContent = false
         kotlinx.coroutines.delay(30)
         showTabContent = true
+
+        // Clear all chart dialog state when switching tabs to prevent dialog conflicts
+        // This ensures QualitiesTable/HousesTable/AspectsTable dialogs work independently
+        selectedPlanetName = null
+        selectedGroupedTransit = null
+        selectedTransitAspectInfo = null
+        selectedNatalAspect = null
     }
 
     val scrollState = rememberScrollState()
@@ -86,50 +92,21 @@ fun ChartContentView(
     }
 
     // ===== GRAPHICS LAYERS FOR PDF CAPTURE =====
-    val headerGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val chartGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val qualitiesGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val housesGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val matrixGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-
-    // Aspects pages - calculate number needed (12 aspects per page)
     val aspectPages = if (chartData != null) {
         val totalAspects = chartData.aspects.size
         (totalAspects + 11) / 12  // Ceiling division
     } else 0
 
-    val aspectsGraphicsLayer0 = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val aspectsGraphicsLayer1 = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val aspectsGraphicsLayer2 = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val aspectsGraphicsLayer3 = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    val aspectsGraphicsLayer4 = androidx.compose.ui.graphics.rememberGraphicsLayer()
-
-    val aspectsGraphicsLayers = remember(aspectPages) {
-        listOf(
-            aspectsGraphicsLayer0,
-            aspectsGraphicsLayer1,
-            aspectsGraphicsLayer2,
-            aspectsGraphicsLayer3,
-            aspectsGraphicsLayer4
-        ).take(aspectPages)
-    }
+    val graphicsLayers = setupPdfCaptureGraphicsLayers(aspectPages)
 
     // ===== PDF CAPTURE LOGIC =====
-    LaunchedEffect(captureChartForPdf) {
-        if (captureChartForPdf) {
-            ChartPdfCaptureHelper.captureAllChartComponents(
-                headerGraphicsLayer = headerGraphicsLayer,
-                chartGraphicsLayer = chartGraphicsLayer,
-                qualitiesGraphicsLayer = qualitiesGraphicsLayer,
-                housesGraphicsLayer = housesGraphicsLayer,
-                aspectsGraphicsLayers = aspectsGraphicsLayers,
-                matrixGraphicsLayer = matrixGraphicsLayer,
-                showMatrixView = showMatrixView,
-                onMatrixViewChange = { showMatrixView = it },
-                onCaptureComplete = onChartCaptured
-            )
-        }
-    }
+    ChartPdfCaptureEffect(
+        captureChartForPdf = captureChartForPdf,
+        graphicsLayers = graphicsLayers,
+        showMatrixView = showMatrixView,
+        onMatrixViewChange = { showMatrixView = it },
+        onCaptureComplete = onChartCaptured
+    )
 
     // ===== MAIN UI =====
     Box(modifier = Modifier.fillMaxSize()) {
@@ -147,10 +124,10 @@ fun ChartContentView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .drawWithContent {
-                        headerGraphicsLayer.record {
+                        graphicsLayers.headerGraphicsLayer.record {
                             this@drawWithContent.drawContent()
                         }
-                        drawLayer(headerGraphicsLayer)
+                        drawLayer(graphicsLayers.headerGraphicsLayer)
                     }
             ) {
                 ChartHeader(person = person, chartData = chartData)
@@ -158,74 +135,13 @@ fun ChartContentView(
 
             // Aspect filter buttons
             if (chartData != null) {
-                val celestialPlanets = remember {
-                    setOf("lilith", "chiron", "north node", "south node", "part of fortune", "vertex")
-                }
-
-                val cachedCurrentTransits = if (selectedTabIndex == 3) {
-                    remember(selectedTransitDateTime.withSecond(0).withNano(0)) {
-                        com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
-                    }
-                } else {
-                    null
-                }
-
-                val aspectCounts = remember(chartData, selectedTabIndex, cachedCurrentTransits, showCelestialAspects, showNatalAspects) {
-                    val counts = mutableMapOf<String, Int>()
-
-                    if (selectedTabIndex == 3 && cachedCurrentTransits != null) {
-                        // Calculate transit aspects to natal planets
-                        val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
-                            cachedCurrentTransits, chartData.planets, chartData.houses
-                        )
-
-                        // Filter transit aspects by celestial planets if needed
-                        val filteredTransitAspects = if (!showCelestialAspects) {
-                            transitAspects.filter { transitAspect ->
-                                transitAspect.transitingPlanet.lowercase() !in celestialPlanets &&
-                                        transitAspect.natalPlanet.lowercase() !in celestialPlanets
-                            }
-                        } else {
-                            transitAspects
-                        }
-
-                        // Group and count transit aspects by aspect type
-                        filteredTransitAspects.groupBy { transitAspect -> transitAspect.aspectType.lowercase() }
-                            .forEach { (aspect: String, aspectsList: List<com.julesmeister.orbitandchill.data.TransitAspect>) ->
-                                counts[aspect] = aspectsList.size
-                            }
-
-                        // Add natal aspect counts if enabled
-                        if (showNatalAspects) {
-                            val filteredNatalAspects = if (!showCelestialAspects) {
-                                chartData.aspects.filter { natalAspect ->
-                                    natalAspect.planet1.lowercase() !in celestialPlanets &&
-                                            natalAspect.planet2.lowercase() !in celestialPlanets
-                                }
-                            } else {
-                                chartData.aspects
-                            }
-
-                            filteredNatalAspects.groupBy { natalAspect -> natalAspect.aspect.lowercase() }
-                                .forEach { (aspect: String, aspectsList: List<com.julesmeister.orbitandchill.data.ChartAspect>) ->
-                                    counts[aspect] = counts.getOrDefault(aspect, 0) + aspectsList.size
-                                }
-                        }
-                    } else {
-                        val filteredAspects = if (!showCelestialAspects) {
-                            chartData.aspects.filter {
-                                it.planet1.lowercase() !in celestialPlanets &&
-                                        it.planet2.lowercase() !in celestialPlanets
-                            }
-                        } else {
-                            chartData.aspects
-                        }
-
-                        filteredAspects.groupBy { it.aspect.lowercase() }
-                            .forEach { (aspect, aspectsList) -> counts[aspect] = aspectsList.size }
-                    }
-                    counts
-                }
+                val aspectCounts = calculateAspectCounts(
+                    chartData = chartData,
+                    selectedTabIndex = selectedTabIndex,
+                    selectedTransitDateTime = selectedTransitDateTime,
+                    showCelestialAspects = showCelestialAspects,
+                    showNatalAspects = showNatalAspects
+                )
 
                 AspectFilterButtons(
                     selectedAspects = selectedAspects,
@@ -247,8 +163,8 @@ fun ChartContentView(
                 person = person,
                 scrollState = scrollState,
                 coroutineScope = coroutineScope,
-                matrixGraphicsLayer = matrixGraphicsLayer,
-                chartGraphicsLayer = chartGraphicsLayer,
+                matrixGraphicsLayer = graphicsLayers.matrixGraphicsLayer,
+                chartGraphicsLayer = graphicsLayers.chartGraphicsLayer,
                 chartData = chartData,
                 selectedTransitDateTime = selectedTransitDateTime,
                 selectedTabIndex = selectedTabIndex,
@@ -283,9 +199,9 @@ fun ChartContentView(
                     selectedTimeSpan = selectedTimeSpan,
                     selectedAspects = selectedAspects,
                     showCelestialAspects = showCelestialAspects,
-                    qualitiesGraphicsLayer = qualitiesGraphicsLayer,
-                    housesGraphicsLayer = housesGraphicsLayer,
-                    aspectsGraphicsLayers = aspectsGraphicsLayers,
+                    qualitiesGraphicsLayer = graphicsLayers.qualitiesGraphicsLayer,
+                    housesGraphicsLayer = graphicsLayers.housesGraphicsLayer,
+                    aspectsGraphicsLayers = graphicsLayers.aspectsGraphicsLayers,
                     onDateTimeChange = { newDateTime ->
                         selectedTransitDateTime = newDateTime
                         viewModel.updateTransitPreferences(newDateTime, selectedTimeSpan.name)
@@ -327,198 +243,83 @@ fun ChartContentView(
     )
 }
 
+/**
+ * Calculate aspect counts for filter buttons
+ */
 @Composable
-private fun renderChartView(
-    showMatrixView: Boolean,
-    person: Person,
-    scrollState: androidx.compose.foundation.ScrollState,
-    coroutineScope: kotlinx.coroutines.CoroutineScope,
-    matrixGraphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
-    chartGraphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
-    chartData: NatalChartData?,
-    selectedTransitDateTime: java.time.LocalDateTime,
+private fun calculateAspectCounts(
+    chartData: NatalChartData,
     selectedTabIndex: Int,
-    selectedAspects: Set<String>,
-    showNatalAspects: Boolean,
+    selectedTransitDateTime: java.time.LocalDateTime,
     showCelestialAspects: Boolean,
-    onPlanetClick: (String) -> Unit,
-    onTransitPlanetClick: (GroupedTransitAspects?) -> Unit,
-    onTransitAspectClick: (String, String, String) -> Unit,
-    onNatalAspectClick: (ChartAspect?) -> Unit
-) {
-    if (showMatrixView) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .drawWithContent {
-                        matrixGraphicsLayer.record {
-                            this@drawWithContent.drawContent()
-                        }
-                        drawLayer(matrixGraphicsLayer)
-                    }
-            ) {
-                MatrixOfDestinyCanvas(
-                    birthDate = person.birthDateTime.toLocalDate(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+    showNatalAspects: Boolean
+): Map<String, Int> {
+    val celestialPlanets = remember {
+        setOf("lilith", "chiron", "north node", "south node", "part of fortune", "vertex")
+    }
 
-            val matrix = remember(person.birthDateTime.toLocalDate()) {
-                com.julesmeister.orbitandchill.service.MatrixCalculationService.calculateMatrix(
-                    person.birthDateTime.toLocalDate()
-                )
-            }
-
-            MatrixInterpretationList(
-                matrix = matrix,
-                birthDate = person.birthDateTime.toLocalDate(),
-                modifier = Modifier.fillMaxWidth(),
-                scrollState = scrollState,
-                coroutineScope = coroutineScope,
-                scrollToPosition = null,
-                onScrollComplete = {}
-            )
+    val cachedCurrentTransits = if (selectedTabIndex == 3) {
+        remember(selectedTransitDateTime.withSecond(0).withNano(0)) {
+            com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
         }
     } else {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .drawWithContent {
-                    chartGraphicsLayer.record {
-                        this@drawWithContent.drawContent()
-                    }
-                    drawLayer(chartGraphicsLayer)
-                },
-            horizontalArrangement = Arrangement.Center
-        ) {
-            ChartCanvasView(
-                chartData = chartData,
-                selectedTransitDateTime = selectedTransitDateTime,
-                onPlanetClick = onPlanetClick,
-                onTransitPlanetClick = onTransitPlanetClick,
-                onTransitAspectClick = onTransitAspectClick,
-                onNatalAspectClick = onNatalAspectClick,
-                selectedAspects = selectedAspects,
-                showNatalAspects = showNatalAspects,
-                showCelestialAspects = showCelestialAspects,
-                isTransitView = selectedTabIndex == 3,
-                person = person
-            )
-        }
+        null
     }
-}
 
-@Composable
-private fun renderTabContent(
-    selectedTabIndex: Int,
-    showTabContent: Boolean,
-    captureChartForPdf: Boolean,
-    chartData: NatalChartData,
-    person: Person,
-    viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel,
-    selectedTransitDateTime: java.time.LocalDateTime,
-    selectedTimeSpan: TimeSpan,
-    selectedAspects: Set<String>,
-    showCelestialAspects: Boolean,
-    qualitiesGraphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
-    housesGraphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
-    aspectsGraphicsLayers: List<androidx.compose.ui.graphics.layer.GraphicsLayer>,
-    onDateTimeChange: (java.time.LocalDateTime) -> Unit,
-    onTimeSpanChange: (TimeSpan) -> Unit,
-    onHealthForecastClick: () -> Unit
-) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        // Qualities tab
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(if (selectedTabIndex == 0) 1f else 0f)
-                .drawWithContent {
-                    qualitiesGraphicsLayer.record {
-                        this@drawWithContent.drawContent()
-                    }
-                    drawLayer(qualitiesGraphicsLayer)
+    return remember(chartData, selectedTabIndex, cachedCurrentTransits, showCelestialAspects, showNatalAspects) {
+        val counts = mutableMapOf<String, Int>()
+
+        if (selectedTabIndex == 3 && cachedCurrentTransits != null) {
+            // Calculate transit aspects to natal planets
+            val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
+                cachedCurrentTransits, chartData.planets, chartData.houses
+            )
+
+            // Filter transit aspects by celestial planets if needed
+            val filteredTransitAspects = if (!showCelestialAspects) {
+                transitAspects.filter { transitAspect ->
+                    transitAspect.transitingPlanet.lowercase() !in celestialPlanets &&
+                            transitAspect.natalPlanet.lowercase() !in celestialPlanets
                 }
-        ) {
-            if (showTabContent || captureChartForPdf) {
-                QualitiesTable(chartData = chartData)
+            } else {
+                transitAspects
             }
-        }
 
-        // Houses tab
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(if (selectedTabIndex == 1) 1f else 0f)
-                .drawWithContent {
-                    housesGraphicsLayer.record {
-                        this@drawWithContent.drawContent()
+            // Group and count transit aspects by aspect type
+            filteredTransitAspects.groupBy { transitAspect -> transitAspect.aspectType.lowercase() }
+                .forEach { (aspect: String, aspectsList: List<com.julesmeister.orbitandchill.data.TransitAspect>) ->
+                    counts[aspect] = aspectsList.size
+                }
+
+            // Add natal aspect counts if enabled
+            if (showNatalAspects) {
+                val filteredNatalAspects = if (!showCelestialAspects) {
+                    chartData.aspects.filter { natalAspect ->
+                        natalAspect.planet1.lowercase() !in celestialPlanets &&
+                                natalAspect.planet2.lowercase() !in celestialPlanets
                     }
-                    drawLayer(housesGraphicsLayer)
+                } else {
+                    chartData.aspects
                 }
-        ) {
-            if (showTabContent || captureChartForPdf) {
-                HousesTable(chartData = chartData)
-            }
-        }
 
-        // Aspects tab
-        if (!captureChartForPdf) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .alpha(if (selectedTabIndex == 2) 1f else 0f)
-            ) {
-                if (showTabContent) {
-                    AspectsTable(
-                        chartData = chartData,
-                        showFilters = true,
-                        pageIndex = 0,
-                        aspectsPerPage = Int.MAX_VALUE
-                    )
-                }
+                filteredNatalAspects.groupBy { natalAspect -> natalAspect.aspect.lowercase() }
+                    .forEach { (aspect: String, aspectsList: List<com.julesmeister.orbitandchill.data.ChartAspect>) ->
+                        counts[aspect] = counts.getOrDefault(aspect, 0) + aspectsList.size
+                    }
             }
         } else {
-            for (pageIndex in aspectsGraphicsLayers.indices) {
-                val layer = aspectsGraphicsLayers[pageIndex]
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(0f)
-                        .drawWithContent {
-                            layer.record {
-                                this@drawWithContent.drawContent()
-                            }
-                            drawLayer(layer)
-                        }
-                ) {
-                    AspectsTable(
-                        chartData = chartData,
-                        showFilters = false,
-                        pageIndex = pageIndex,
-                        aspectsPerPage = 12
-                    )
+            val filteredAspects = if (!showCelestialAspects) {
+                chartData.aspects.filter {
+                    it.planet1.lowercase() !in celestialPlanets &&
+                            it.planet2.lowercase() !in celestialPlanets
                 }
+            } else {
+                chartData.aspects
             }
-        }
 
-        // Transits tab
-        if (selectedTabIndex == 3 && showTabContent) {
-            TransitsContent(
-                person = person,
-                chartData = chartData,
-                selectedDateTime = selectedTransitDateTime,
-                onDateTimeChange = onDateTimeChange,
-                selectedTimeSpan = selectedTimeSpan,
-                onTimeSpanChange = onTimeSpanChange,
-                externalSelectedAspects = selectedAspects,
-                showCelestialAspects = showCelestialAspects,
-                onHealthForecastClick = onHealthForecastClick
-            )
+            filteredAspects.groupBy { it.aspect.lowercase() }
+                .forEach { (aspect, aspectsList) -> counts[aspect] = aspectsList.size }
         }
+        counts
     }
 }
