@@ -56,15 +56,14 @@ object MatrixCalculationService {
         )
 
         // Step 4: Calculate center points
+        val ePoint = reduceNumber(
+            basePoints.aPoint + basePoints.bPoint +
+            basePoints.cPoint + basePoints.dPoint
+        )  // E: Personal center (A + B + C + D)
+
         val centerPoints = CenterPoints(
-            ePoint = reduceNumber(
-                basePoints.aPoint + basePoints.bPoint +
-                basePoints.cPoint + basePoints.dPoint
-            ),  // E: Personal center
-            jPoint = reduceNumber(
-                straightSquare.fPoint + straightSquare.gPoint +
-                straightSquare.hPoint + straightSquare.iPoint
-            )   // J: Family center
+            ePoint = ePoint,
+            jPoint = reduceNumber(basePoints.dPoint + ePoint)  // J: Past Life Mistakes (D + E)
         )
 
         // Step 5: Calculate inner circle elements
@@ -74,6 +73,65 @@ object MatrixCalculationService {
             guard = reduceNumber(basePoints.aPoint + centerPoints.ePoint),      // Guard/Blockage
             earthPurpose = reduceNumber(basePoints.aPoint + basePoints.cPoint), // Earth Purpose
             skyPurpose = reduceNumber(basePoints.bPoint + basePoints.dPoint)    // Sky Purpose
+        )
+
+        // Step 5b: Calculate all additional inner positions (matching React implementation)
+        val nPoint = reduceNumber(basePoints.cPoint + centerPoints.ePoint)
+        val lPoint = reduceNumber(centerPoints.jPoint + nPoint)
+        val mPoint = reduceNumber(lPoint + nPoint)
+        val kPoint = reduceNumber(centerPoints.jPoint + lPoint)
+        val qPoint = reduceNumber(nPoint + basePoints.cPoint)
+        val rPoint = reduceNumber(centerPoints.jPoint + basePoints.dPoint)
+        val sPoint = reduceNumber(basePoints.aPoint + centerPoints.ePoint)
+        val tPoint = reduceNumber(basePoints.bPoint + centerPoints.ePoint)
+        val oPoint = reduceNumber(basePoints.aPoint + sPoint)
+        val pPoint = reduceNumber(basePoints.bPoint + tPoint)
+        val uPoint = reduceNumber(straightSquare.fPoint + straightSquare.gPoint + straightSquare.hPoint + straightSquare.iPoint)
+        val vPoint = reduceNumber(centerPoints.ePoint + uPoint)
+        val wPoint = reduceNumber(sPoint + centerPoints.ePoint)
+        val xPoint = reduceNumber(tPoint + centerPoints.ePoint)
+
+        // Generational line inner circles
+        // F line (top-left diagonal toward center)
+        val f2Point = reduceNumber(straightSquare.fPoint + uPoint)  // F2 = F + U (inner, closer to center)
+        val f1Point = reduceNumber(straightSquare.fPoint + f2Point) // F1 = F + F2 (outer, closer to F)
+
+        // G line (top-right diagonal toward center)
+        val g2Point = reduceNumber(straightSquare.gPoint + uPoint)  // G2 = G + U (inner, closer to center)
+        val g1Point = reduceNumber(straightSquare.gPoint + g2Point) // G1 = G + G2 (outer, closer to G)
+
+        // H and I are SWAPPED: H values go on I positions, I values go on H positions
+        // H line values (but positioned on I's diagonal - bottom-left)
+        val h2Point = reduceNumber(straightSquare.hPoint + uPoint)  // H2 = H + U
+        val h1Point = reduceNumber(straightSquare.hPoint + h2Point) // H1 = H + H2
+
+        // I line values (but positioned on H's diagonal - bottom-right)
+        val i2Point = reduceNumber(straightSquare.iPoint + uPoint)  // I2 = I + U
+        val i1Point = reduceNumber(straightSquare.iPoint + i2Point) // I1 = I + I2
+
+        val additionalPositions = AdditionalPositions(
+            nPoint = nPoint,
+            lPoint = lPoint,
+            mPoint = mPoint,
+            kPoint = kPoint,
+            qPoint = qPoint,
+            rPoint = rPoint,
+            sPoint = sPoint,
+            tPoint = tPoint,
+            oPoint = oPoint,
+            pPoint = pPoint,
+            uPoint = uPoint,
+            vPoint = vPoint,
+            wPoint = wPoint,
+            xPoint = xPoint,
+            f1Point = f1Point,
+            f2Point = f2Point,
+            g1Point = g1Point,
+            g2Point = g2Point,
+            h1Point = h1Point,
+            h2Point = h2Point,
+            i1Point = i1Point,
+            i2Point = i2Point
         )
 
         // Step 6: Calculate karmic tail
@@ -97,6 +155,7 @@ object MatrixCalculationService {
             straightSquare = straightSquare,
             centerPoints = centerPoints,
             innerCircle = innerCircle,
+            additionalPositions = additionalPositions,
             karmicTail = karmicTail,
             ageConnections = ageConnections,
             ageDestinyMap = ageDestinyMap

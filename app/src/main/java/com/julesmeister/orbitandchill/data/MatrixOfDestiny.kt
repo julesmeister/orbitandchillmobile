@@ -46,7 +46,7 @@ data class CenterPoints(
 )
 
 /**
- * Represents inner circle elements
+ * Represents inner circle elements - matches React implementation
  */
 data class InnerCircleElements(
     val heart: Int,           // Heart/Wishes (E + G)
@@ -54,6 +54,34 @@ data class InnerCircleElements(
     val guard: Int,           // Guard/Blockage (A + E)
     val earthPurpose: Int,    // Earth Purpose (A + C)
     val skyPurpose: Int       // Sky Purpose (B + D)
+)
+
+/**
+ * Additional inner positions - matching React's positions object
+ */
+data class AdditionalPositions(
+    val nPoint: Int,  // Past Life Income (C + E)
+    val lPoint: Int,  // Work Life Balance (J + N)
+    val mPoint: Int,  // Ingredients for Love (L + N)
+    val kPoint: Int,  // Income Streams (J + L)
+    val qPoint: Int,  // Past Life Money Mindset (N + C)
+    val rPoint: Int,  // Present Life Task (J + D)
+    val sPoint: Int,  // (A + E)
+    val tPoint: Int,  // Self Expression (B + E)
+    val oPoint: Int,  // As a Parent (A + S)
+    val pPoint: Int,  // Higher Self (B + T)
+    val uPoint: Int,  // (F + G + H + I)
+    val vPoint: Int,  // Sexuality (E + U)
+    val wPoint: Int,  // (S + E)
+    val xPoint: Int,  // (T + E)
+    val f1Point: Int, // Dad's Talents (F + U)
+    val f2Point: Int, // Dad's Talents inner (F + F1)
+    val g1Point: Int, // Mom's Talents (G + U)
+    val g2Point: Int, // Mom's Talents inner (G + G1)
+    val h1Point: Int, // Mom's Karma (I + U)
+    val h2Point: Int, // Mom's Karma inner (I + H1)
+    val i1Point: Int, // Dad's Karma (H + U)
+    val i2Point: Int  // Dad's Karma inner (H + I1)
 )
 
 /**
@@ -93,6 +121,7 @@ data class MatrixCalculation(
     val straightSquare: StraightSquare,
     val centerPoints: CenterPoints,
     val innerCircle: InnerCircleElements,
+    val additionalPositions: AdditionalPositions,  // All additional inner circles
     val karmicTail: KarmicTail,
     val ageConnections: List<AgeConnection>,
     val ageDestinyMap: Map<Int, Int>  // Maps age bracket code to destiny arcana number

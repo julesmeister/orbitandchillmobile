@@ -72,7 +72,8 @@ fun AspectFilterButtons(
     showMatrixView: Boolean = false,
     onMatrixViewChanged: (Boolean) -> Unit = {},
     isTransitView: Boolean = false,
-    aspectCounts: Map<String, Int> = emptyMap()
+    aspectCounts: Map<String, Int> = emptyMap(),
+    hideNonMatrixFilters: Boolean = false  // NEW: Hide all filters except Matrix toggle
 ) {
     val aspectData = listOf(
         "conjunction" to androidx.compose.ui.graphics.Color(0xFFFFD700),  // Gold
@@ -89,48 +90,50 @@ fun AspectFilterButtons(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Clear All button with pastel background
-        FilterChip(
-            selected = false,
-            onClick = {
-                onAspectsChanged(emptySet())
-            },
-            label = {
-                Text(
-                    text = "Clear All",
-                    style = MaterialTheme.typography.labelMedium
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Clear,
-                    contentDescription = "Clear all aspects",
-                    modifier = Modifier.size(16.dp)
-                )
-            },
-            colors = FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                labelColor = MaterialTheme.colorScheme.onErrorContainer
-            ),
-            border = null
-        )
-
-        // Natal aspects filter - only show in transit view
-        if (isTransitView) {
-            SimpleFilterChip(
-                selected = showNatalAspects,
-                onClick = { onNatalAspectsChanged(!showNatalAspects) },
-                label = "Natal",
-                iconColor = androidx.compose.ui.graphics.Color(0xFF6B7280)
+        // Only show non-Matrix filters when Matrix view is not active
+        if (!hideNonMatrixFilters) {
+            // Clear All button with pastel background
+            FilterChip(
+                selected = false,
+                onClick = {
+                    onAspectsChanged(emptySet())
+                },
+                label = {
+                    Text(
+                        text = "Clear All",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = "Clear all aspects",
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+                    labelColor = MaterialTheme.colorScheme.onErrorContainer
+                ),
+                border = null
             )
-        }
 
-        // Celestial aspects filter (Lilith, Chiron, Nodes, etc.)
-        FilterChip(
-            selected = showCelestialAspects,
-            onClick = {
-                onCelestialAspectsChanged(!showCelestialAspects)
-            },
+            // Natal aspects filter - only show in transit view
+            if (isTransitView) {
+                SimpleFilterChip(
+                    selected = showNatalAspects,
+                    onClick = { onNatalAspectsChanged(!showNatalAspects) },
+                    label = "Natal",
+                    iconColor = androidx.compose.ui.graphics.Color(0xFF6B7280)
+                )
+            }
+
+            // Celestial aspects filter (Lilith, Chiron, Nodes, etc.)
+            FilterChip(
+                selected = showCelestialAspects,
+                onClick = {
+                    onCelestialAspectsChanged(!showCelestialAspects)
+                },
             label = {
                 Text(
                     text = "Celestial",
@@ -177,8 +180,9 @@ fun AspectFilterButtons(
                 null
             }
         )
+        } // End of !hideNonMatrixFilters block
 
-        // Matrix of Destiny view toggle
+        // Matrix of Destiny view toggle - always shown
         FilterChip(
             selected = showMatrixView,
             onClick = {
@@ -235,8 +239,10 @@ fun AspectFilterButtons(
             }
         )
 
-        aspectData.forEach { (aspectName, aspectColor) ->
-            FilterChip(
+        // Only show aspect filter buttons when Matrix view is not active
+        if (!hideNonMatrixFilters) {
+            aspectData.forEach { (aspectName, aspectColor) ->
+                FilterChip(
                 selected = aspectName in selectedAspects,
                 onClick = {
                     val newSelection = if (aspectName in selectedAspects) {
@@ -300,7 +306,8 @@ fun AspectFilterButtons(
                     null  // No border when unselected
                 }
             )
-        }
+            }
+        } // End of !hideNonMatrixFilters block for aspects
     }
 }
 

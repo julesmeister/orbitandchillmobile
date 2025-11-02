@@ -249,6 +249,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         qualitiesBitmap: Bitmap?,
         housesBitmap: Bitmap?,
         aspectsBitmaps: List<Bitmap>,
+        matrixBitmap: Bitmap?,
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
@@ -263,7 +264,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 withContext(Dispatchers.IO) {
-                    // Generate PDF with all screenshots
+                    // Generate PDF with all screenshots (including Matrix if available)
                     val pdfPath = PdfExportService.exportChartToPdf(
                         context = context,
                         person = person,
@@ -272,7 +273,8 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                         chartBitmap = chartBitmap,
                         qualitiesBitmap = qualitiesBitmap,
                         housesBitmap = housesBitmap,
-                        aspectsBitmaps = aspectsBitmaps
+                        aspectsBitmaps = aspectsBitmaps,
+                        matrixBitmap = matrixBitmap
                     )
 
                     // Call success callback on main thread

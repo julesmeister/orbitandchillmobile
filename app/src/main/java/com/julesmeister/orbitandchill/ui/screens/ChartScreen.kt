@@ -10,9 +10,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.ui.screens.chart.*
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
@@ -64,7 +68,12 @@ fun ChartScreen(
 
     val coroutineScope = rememberCoroutineScope()
 
+    // Adaptive layout detection
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
     var expanded by remember { mutableStateOf(false) }
+    var moreMenuExpanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.PdfExportState>(com.julesmeister.orbitandchill.ui.components.PdfExportState.Hidden) }
@@ -106,70 +115,58 @@ fun ChartScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Natal Chart")
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // PDF export button - only show when chart is loaded
-                            if (chartUiState is ChartUiState.Success) {
-                                IconButton(
-                                    onClick = {
-                                        if (hasStoragePermission) {
-                                            // Permission already granted, show exporting state and trigger chart capture
-                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
-                                            captureChartForPdf = true
-                                        } else {
-                                            // Request permission on Android 12 and below
-                                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                                permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                            } else {
-                                                // Android 13+, no permission needed
-                                                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
-                                                captureChartForPdf = true
-                                            }
-                                        }
+                title = { Text("Natal Chart") },
+                actions = {
+                    if (isTablet) {
+                        // Tablet: Show all buttons inline
+                        ChartAppBarActionsTablet(
+                            chartUiState = chartUiState,
+                            persons = persons,
+                            selectedPerson = selectedPerson,
+                            expanded = expanded,
+                            onExpandChange = { expanded = it },
+                            onPersonSelected = { person -> chartViewModel.selectPerson(person) },
+                            onRefreshChart = { chartViewModel.refreshChart() },
+                            onExportPdf = {
+                                if (hasStoragePermission) {
+                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                    captureChartForPdf = true
+                                } else {
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                        permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                    } else {
+                                        pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                        captureChartForPdf = true
                                     }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.PictureAsPdf,
-                                        contentDescription = "Export to PDF",
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
                                 }
                             }
-
-                            // Refresh button - only show when chart is loaded
-                            if (chartUiState is ChartUiState.Success) {
-                                IconButton(
-                                    onClick = { chartViewModel.refreshChart() }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Refresh,
-                                        contentDescription = "Refresh chart",
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
+                        )
+                    } else {
+                        // Mobile: Show person selector + overflow menu
+                        ChartAppBarActionsMobile(
+                            chartUiState = chartUiState,
+                            persons = persons,
+                            selectedPerson = selectedPerson,
+                            personSelectorExpanded = expanded,
+                            onPersonSelectorExpandChange = { expanded = it },
+                            onPersonSelected = { person -> chartViewModel.selectPerson(person) },
+                            moreMenuExpanded = moreMenuExpanded,
+                            onMoreMenuExpandChange = { moreMenuExpanded = it },
+                            onRefreshChart = { chartViewModel.refreshChart() },
+                            onExportPdf = {
+                                if (hasStoragePermission) {
+                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                    captureChartForPdf = true
+                                } else {
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                        permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                    } else {
+                                        pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                        captureChartForPdf = true
+                                    }
                                 }
                             }
-
-                            // Person selector dropdown
-                            PersonSelector(
-                                persons = persons,
-                                selectedPerson = selectedPerson,
-                                expanded = expanded,
-                                onExpandChange = { expanded = it },
-                                onPersonSelected = { person ->
-                                    chartViewModel.selectPerson(person)
-                                }
-                            )
-                        }
+                        )
                     }
                 }
             )
@@ -196,7 +193,7 @@ fun ChartScreen(
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true },
                     captureChartForPdf = captureChartForPdf,
-                    onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps ->
+                    onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps, matrixBitmap ->
                         captureChartForPdf = false
                         // Export to PDF with all captured screenshots
                         chartViewModel.exportToPdf(
@@ -208,6 +205,7 @@ fun ChartScreen(
                             qualitiesBitmap = qualitiesBitmap,
                             housesBitmap = housesBitmap,
                             aspectsBitmaps = aspectsBitmaps,
+                            matrixBitmap = matrixBitmap,
                             onSuccess = { path ->
                                 pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Success(path)
                             },
@@ -236,28 +234,11 @@ fun ChartScreen(
     }
 
     // PDF export modal with wavy design
-    com.julesmeister.orbitandchill.ui.components.PdfExportModal(
-        state = pdfExportState,
+    ChartPdfExportHandler(
+        pdfExportState = pdfExportState,
+        context = context,
         onDismiss = {
             pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Hidden
-        },
-        onOpenPdf = { filePath ->
-            try {
-                val file = File(filePath)
-                val uri = FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    file
-                )
-                val intent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, "application/pdf")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
-                }
-                context.startActivity(Intent.createChooser(intent, "Open PDF with"))
-            } catch (e: Exception) {
-                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Error("Failed to open PDF: ${e.message}")
-            }
         }
     )
 }

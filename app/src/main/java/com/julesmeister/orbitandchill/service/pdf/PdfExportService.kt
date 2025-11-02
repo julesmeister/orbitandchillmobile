@@ -31,7 +31,8 @@ object PdfExportService {
         chartBitmap: Bitmap,
         qualitiesBitmap: Bitmap,
         housesBitmap: Bitmap,
-        aspectsBitmaps: List<Bitmap>
+        aspectsBitmaps: List<Bitmap>,
+        matrixBitmap: Bitmap? = null
     ): String {
         val documentsDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
@@ -79,6 +80,15 @@ object PdfExportService {
                         add(AreaBreak(PageSize.A4))
                         addImage(aspectsBitmap, availableWidth)
                     }
+
+                    // Last Page: Matrix of Destiny (if available)
+                    if (matrixBitmap != null) {
+                        println("✅ Adding Matrix chart to PDF (${matrixBitmap.width}x${matrixBitmap.height})")
+                        add(AreaBreak(PageSize.A4))
+                        addImage(matrixBitmap, availableWidth)
+                    } else {
+                        println("⚠️ No Matrix bitmap to add to PDF")
+                    }
                 }.close()
             }
         }
@@ -87,11 +97,16 @@ object PdfExportService {
     }
 
     private fun Document.addImage(bitmap: Bitmap, width: Float) {
+        // Compress bitmap with JPEG for much smaller file size (80% quality is visually identical)
         val stream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 80, stream)
         val imageData = ImageDataFactory.create(stream.toByteArray())
         add(Image(imageData)
             .setWidth(width)
             .setHorizontalAlignment(com.itextpdf.layout.properties.HorizontalAlignment.CENTER))
+
+        // Force garbage collection after each image to free memory
+        stream.close()
+        System.gc()
     }
 }
