@@ -153,7 +153,8 @@ fun ChartContentView(
                     showMatrixView = showMatrixView,
                     onMatrixViewChanged = { showMatrixView = it },
                     isTransitView = selectedTabIndex == 3,
-                    aspectCounts = aspectCounts
+                    aspectCounts = aspectCounts,
+                    hideNonMatrixFilters = showMatrixView
                 )
             }
 
