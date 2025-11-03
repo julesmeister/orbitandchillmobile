@@ -47,7 +47,7 @@ fun AppBarSplitButton(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left side: Person selector - rounded on left, minimal curve on right
