@@ -85,55 +85,167 @@ fun ChartAppBarActionsMobile(
     onRefreshChart: () -> Unit,
     onExportPdf: () -> Unit
 ) {
-    // Split button design - merges PersonSelector and overflow menu with subtle gap
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(end = 16.dp)
+    // True split button design - ONE button with divider
+    Surface(
+        modifier = Modifier.padding(end = 16.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        tonalElevation = 2.dp
     ) {
-        // Person selector dropdown (left side)
-        PersonSelector(
-            persons = persons,
-            selectedPerson = selectedPerson,
-            expanded = personSelectorExpanded,
-            onExpandChange = onPersonSelectorExpandChange,
-            onPersonSelected = onPersonSelected,
-            modifier = Modifier.padding(end = 0.dp) // Remove default padding for tight spacing
-        )
-
-        // Custom overflow menu (right side) - only show when chart is loaded
-        if (chartUiState is ChartUiState.Success) {
-            CustomOverflowMenu(
-                expanded = moreMenuExpanded,
-                onExpandChange = onMoreMenuExpandChange,
-                onExportPdf = onExportPdf,
-                onRefreshChart = onRefreshChart
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Person selector dropdown (left side) - no background, integrated into split button
+            SplitButtonPersonSelector(
+                persons = persons,
+                selectedPerson = selectedPerson,
+                expanded = personSelectorExpanded,
+                onExpandChange = onPersonSelectorExpandChange,
+                onPersonSelected = onPersonSelected
             )
+
+            // Divider between the two parts
+            if (chartUiState is ChartUiState.Success) {
+                VerticalDivider(
+                    modifier = Modifier
+                        .height(28.dp)
+                        .width(1.dp),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
+                )
+
+                // Custom overflow menu (right side) - no background, integrated into split button
+                SplitButtonOverflowMenu(
+                    expanded = moreMenuExpanded,
+                    onExpandChange = onMoreMenuExpandChange,
+                    onExportPdf = onExportPdf,
+                    onRefreshChart = onRefreshChart
+                )
+            }
         }
     }
 }
 
 /**
- * Custom overflow menu styled to match PersonSelector (right side of split button)
+ * Person selector for split button - transparent background, integrated into parent surface
  */
 @Composable
-private fun CustomOverflowMenu(
+private fun SplitButtonPersonSelector(
+    persons: List<com.julesmeister.orbitandchill.data.Person>,
+    selectedPerson: com.julesmeister.orbitandchill.data.Person?,
+    expanded: Boolean,
+    onExpandChange: (Boolean) -> Unit,
+    onPersonSelected: (com.julesmeister.orbitandchill.data.Person) -> Unit
+) {
+    if (persons.isNotEmpty()) {
+        Box {
+            // Transparent button - background provided by parent Surface
+            TextButton(
+                onClick = { onExpandChange(true) },
+                modifier = Modifier.height(40.dp),
+                colors = ButtonDefaults.textButtonColors(
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = selectedPerson?.name ?: "Select Person",
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            // Use PersonSelector's dropdown menu
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { onExpandChange(false) },
+                offset = DpOffset(x = 0.dp, y = 4.dp),
+                modifier = Modifier
+                    .widthIn(min = 200.dp)
+                    .background(
+                        color = androidx.compose.ui.graphics.Color(0xFF1C1B1F),
+                        shape = RoundedCornerShape(20.dp)
+                    ),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                persons.forEach { person ->
+                    val isSelected = selectedPerson?.id == person.id
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = person.name,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) androidx.compose.ui.graphics.Color(0xFFFFFFFF) else androidx.compose.ui.graphics.Color(0xFFE6E1E5)
+                            )
+                        },
+                        onClick = {
+                            onPersonSelected(person)
+                            onExpandChange(false)
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = null,
+                                tint = if (isSelected)
+                                    androidx.compose.ui.graphics.Color(0xFFD0BCFF)
+                                else androidx.compose.ui.graphics.Color(0xFF938F99),
+                                modifier = Modifier.size(22.dp)
+                            )
+                        },
+                        colors = MenuDefaults.itemColors(
+                            textColor = if (isSelected)
+                                androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+                            else androidx.compose.ui.graphics.Color(0xFFE6E1E5)
+                        ),
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(14.dp)),
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 14.dp
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Overflow menu for split button - transparent background, integrated into parent surface
+ */
+@Composable
+private fun SplitButtonOverflowMenu(
     expanded: Boolean,
     onExpandChange: (Boolean) -> Unit,
     onExportPdf: () -> Unit,
     onRefreshChart: () -> Unit
 ) {
     Box {
-        // Trigger button - styled to match PersonSelector for cohesive split button look
-        FilledTonalButton(
+        // Transparent icon button - background provided by parent Surface
+        IconButton(
             onClick = { onExpandChange(true) },
-            modifier = Modifier.height(40.dp),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier
+                .height(40.dp)
+                .width(44.dp),
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(20.dp)
+            )
         ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
