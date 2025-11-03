@@ -38,6 +38,9 @@ fun renderChartView(
     onNatalAspectClick: (ChartAspect?) -> Unit
 ) {
     if (showMatrixView) {
+        // State for matrix position click
+        var scrollToPosition by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(24.dp)
@@ -54,7 +57,10 @@ fun renderChartView(
             ) {
                 MatrixOfDestinyCanvas(
                     birthDate = person.birthDateTime.toLocalDate(),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    onPositionClick = { position ->
+                        scrollToPosition = position
+                    }
                 )
             }
 
@@ -70,8 +76,8 @@ fun renderChartView(
                 modifier = Modifier.fillMaxWidth(),
                 scrollState = scrollState,
                 coroutineScope = coroutineScope,
-                scrollToPosition = null,
-                onScrollComplete = {}
+                scrollToPosition = scrollToPosition,
+                onScrollComplete = { scrollToPosition = null }
             )
         }
     } else {
