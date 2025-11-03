@@ -70,7 +70,7 @@ fun ChartAppBarActionsTablet(
 }
 
 /**
- * Chart app bar actions for mobile - shows person selector + custom overflow menu
+ * Chart app bar actions for mobile - shows person selector + custom overflow menu as split button
  */
 @Composable
 fun ChartAppBarActionsMobile(
@@ -85,20 +85,23 @@ fun ChartAppBarActionsMobile(
     onRefreshChart: () -> Unit,
     onExportPdf: () -> Unit
 ) {
+    // Split button design - merges PersonSelector and overflow menu with subtle gap
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(end = 16.dp)
     ) {
-        // Person selector dropdown
+        // Person selector dropdown (left side)
         PersonSelector(
             persons = persons,
             selectedPerson = selectedPerson,
             expanded = personSelectorExpanded,
             onExpandChange = onPersonSelectorExpandChange,
-            onPersonSelected = onPersonSelected
+            onPersonSelected = onPersonSelected,
+            modifier = Modifier.padding(end = 0.dp) // Remove default padding for tight spacing
         )
 
-        // Custom overflow menu - only show when chart is loaded
+        // Custom overflow menu (right side) - only show when chart is loaded
         if (chartUiState is ChartUiState.Success) {
             CustomOverflowMenu(
                 expanded = moreMenuExpanded,
@@ -111,7 +114,7 @@ fun ChartAppBarActionsMobile(
 }
 
 /**
- * Custom overflow menu styled to match PersonSelector
+ * Custom overflow menu styled to match PersonSelector (right side of split button)
  */
 @Composable
 private fun CustomOverflowMenu(
@@ -120,8 +123,8 @@ private fun CustomOverflowMenu(
     onExportPdf: () -> Unit,
     onRefreshChart: () -> Unit
 ) {
-    Box(modifier = Modifier.padding(end = 16.dp)) {
-        // Trigger button styled like PersonSelector
+    Box {
+        // Trigger button - styled to match PersonSelector for cohesive split button look
         FilledTonalButton(
             onClick = { onExpandChange(true) },
             modifier = Modifier.height(40.dp),
@@ -129,7 +132,8 @@ private fun CustomOverflowMenu(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(20.dp)
         ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
