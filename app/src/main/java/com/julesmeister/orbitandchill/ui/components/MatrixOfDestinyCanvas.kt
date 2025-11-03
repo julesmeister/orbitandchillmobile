@@ -93,16 +93,20 @@ private fun MatrixOctagram(
     Canvas(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                // Custom gesture detector: zoom with pinch, pan ONLY with 2 fingers
+            .pointerInput(zoomScale, panOffset) {
+                // Combined gesture detector: tap for selection, pinch-zoom, and 2-finger pan
                 awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var isTap = true
+                    var hasMoved = false
+
                     do {
                         val event = awaitPointerEvent()
                         val pointerCount = event.changes.size
 
                         // Pinch-to-zoom with 2+ fingers
                         if (pointerCount >= 2) {
+                            isTap = false
                             val zoom = event.calculateZoom()
                             zoomScale = (zoomScale * zoom).coerceIn(0.5f, 5f)
 
@@ -112,28 +116,33 @@ private fun MatrixOctagram(
 
                             // Consume the event to prevent scrolling
                             event.changes.forEach { it.consume() }
+                        } else if (pointerCount == 1) {
+                            // Check if single finger moved (not a tap)
+                            val change = event.changes.first()
+                            if (change.position != change.previousPosition) {
+                                hasMoved = true
+                            }
                         }
-                        // With 1 finger, don't consume - allows page scrolling
                     } while (event.changes.any { it.pressed })
-                }
-            }
-            .pointerInput(zoomScale, panOffset) {
-                detectTapGestures { offset ->
-                    // Convert tap coordinates accounting for zoom and pan
-                    val centerX = size.width / 2f
-                    val centerY = size.height / 2f
 
-                    // Apply inverse transformations to get chart coordinates
-                    val adjustedX = (offset.x - centerX - panOffset.x) / zoomScale + centerX
-                    val adjustedY = (offset.y - centerY - panOffset.y) / zoomScale + centerY
+                    // If it was a single-finger tap (no movement), detect position click
+                    if (isTap && !hasMoved) {
+                        val offset = down.position
+                        val centerX = size.width / 2f
+                        val centerY = size.height / 2f
 
-                    val tappedPos = detectTappedPosition(
-                        Offset(adjustedX, adjustedY),
-                        size.width.toFloat(),
-                        size.height.toFloat(),
-                        matrix
-                    )
-                    tappedPos?.let { onPositionClick(it) }
+                        // Apply inverse transformations to get chart coordinates
+                        val adjustedX = (offset.x - centerX - panOffset.x) / zoomScale + centerX
+                        val adjustedY = (offset.y - centerY - panOffset.y) / zoomScale + centerY
+
+                        val tappedPos = detectTappedPosition(
+                            Offset(adjustedX, adjustedY),
+                            size.width.toFloat(),
+                            size.height.toFloat(),
+                            matrix
+                        )
+                        tappedPos?.let { onPositionClick(it) }
+                    }
                 }
             }
     ) {
