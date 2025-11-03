@@ -98,7 +98,8 @@ private fun MatrixOctagram(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     var isTap = true
-                    var hasMoved = false
+                    var totalDrag = 0f
+                    val touchSlop = 20f  // Allow small movement for tap (about 20 pixels)
 
                     do {
                         val event = awaitPointerEvent()
@@ -117,16 +118,21 @@ private fun MatrixOctagram(
                             // Consume the event to prevent scrolling
                             event.changes.forEach { it.consume() }
                         } else if (pointerCount == 1) {
-                            // Check if single finger moved (not a tap)
+                            // Track total drag distance for single finger
                             val change = event.changes.first()
-                            if (change.position != change.previousPosition) {
-                                hasMoved = true
+                            val dx = change.position.x - change.previousPosition.x
+                            val dy = change.position.y - change.previousPosition.y
+                            totalDrag += kotlin.math.sqrt(dx * dx + dy * dy)
+
+                            // Only mark as moved if drag exceeds touch slop
+                            if (totalDrag > touchSlop) {
+                                isTap = false
                             }
                         }
                     } while (event.changes.any { it.pressed })
 
-                    // If it was a single-finger tap (no movement), detect position click
-                    if (isTap && !hasMoved) {
+                    // If it was a single-finger tap (minimal movement), detect position click
+                    if (isTap) {
                         val offset = down.position
                         val centerX = size.width / 2f
                         val centerY = size.height / 2f
