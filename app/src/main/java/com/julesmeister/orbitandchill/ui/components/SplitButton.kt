@@ -45,17 +45,22 @@ fun AppBarSplitButton(
     showMoreMenu: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    Row(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        tonalElevation = 2.dp
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(0.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // Left side: Person selector - rounded on left, minimal curve on right
+        Surface(
+            shape = RoundedCornerShape(
+                topStart = 20.dp,
+                topEnd = 5.dp,
+                bottomEnd = 5.dp,
+                bottomStart = 20.dp
+            ),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            tonalElevation = 2.dp
         ) {
-            // Left side: Person selector
             SplitButtonPersonSelector(
                 persons = persons,
                 selectedPerson = selectedPerson,
@@ -63,17 +68,20 @@ fun AppBarSplitButton(
                 onExpandChange = onPersonSelectorExpandChange,
                 onPersonSelected = onPersonSelected
             )
+        }
 
-            // Divider between the two parts
-            if (showMoreMenu) {
-                VerticalDivider(
-                    modifier = Modifier
-                        .height(28.dp)
-                        .width(1.dp),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
-                )
-
-                // Right side: Overflow menu
+        // Right side: Overflow menu - minimal curve on left, rounded on right
+        if (showMoreMenu) {
+            Surface(
+                shape = RoundedCornerShape(
+                    topStart = 5.dp,
+                    topEnd = 20.dp,
+                    bottomEnd = 20.dp,
+                    bottomStart = 5.dp
+                ),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                tonalElevation = 2.dp
+            ) {
                 SplitButtonOverflowMenu(
                     expanded = moreMenuExpanded,
                     onExpandChange = onMoreMenuExpandChange,
