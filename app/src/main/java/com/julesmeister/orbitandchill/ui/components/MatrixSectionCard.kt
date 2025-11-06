@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.FlowRow
 import com.julesmeister.orbitandchill.service.ArcanaInfoService
 import com.julesmeister.orbitandchill.service.MatrixInterpretationService
+import com.julesmeister.orbitandchill.service.matrix.FunMatrixInterpretationService
 
 /**
  * Section card that can display one or more arcana interpretations (for merged sections)
@@ -84,6 +85,7 @@ fun MatrixSectionCard(
             // Display all arcana interpretations in this section
             section.arcanaNumbers.forEach { (arcanaNumber, emoji) ->
                 ArcanaInterpretationContent(
+                    position = section.positions.first(), // Use first position for interpretation lookup
                     arcanaNumber = arcanaNumber,
                     emoji = emoji,
                     vibrantColor = vibrantColor,
@@ -134,6 +136,7 @@ private fun ArcanaBadge(arcanaNumber: Int) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ArcanaInterpretationContent(
+    position: String,
     arcanaNumber: Int,
     emoji: String,
     vibrantColor: androidx.compose.ui.graphics.Color,
@@ -145,8 +148,25 @@ private fun ArcanaInterpretationContent(
     val arcanaInfo = remember(arcanaNumber) {
         ArcanaInfoService.getArcanaInfo(arcanaNumber)
     }
-    val interpretation = remember(arcanaNumber) {
-        MatrixInterpretationService.getInterpretation(arcanaNumber)
+
+    // Try to get position-specific "fun" interpretation first, fallback to generic
+    val funInterpretation = remember(position, arcanaNumber) {
+        FunMatrixInterpretationService.getInterpretation(position, arcanaNumber)
+    }
+
+    val interpretation = remember(arcanaNumber, funInterpretation) {
+        if (funInterpretation != null) {
+            // Convert FunMatrix interpretation to ArcanaInterpretation format
+            MatrixInterpretationService.ArcanaInterpretation(
+                number = funInterpretation.arcanaNumber,
+                name = arcanaInfo.name,
+                interpretation = funInterpretation.interpretation,
+                keywords = funInterpretation.keywords
+            )
+        } else {
+            // Fallback to generic arcana interpretation
+            MatrixInterpretationService.getInterpretation(arcanaNumber)
+        }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -33,6 +33,7 @@ object FunMatrixInterpretationService {
             "B" -> EmotionalNatureInterpretations.getInterpretation(arcana)
             "K" -> MoneyFlowInterpretations.getInterpretation(arcana)
             "M" -> LoveFormulaInterpretations.getInterpretation(arcana)
+            "Q" -> MoneyMindsetInterpretations.getInterpretation(arcana)
             // TODO: Add more positions as we create them
             else -> return null
         }
@@ -42,6 +43,7 @@ object FunMatrixInterpretationService {
             "B" -> EmotionalNatureInterpretations.getKeywords(arcana)
             "K" -> MoneyFlowInterpretations.getKeywords(arcana)
             "M" -> LoveFormulaInterpretations.getKeywords(arcana)
+            "Q" -> MoneyMindsetInterpretations.getKeywords(arcana)
             else -> emptyList()
         }
 
@@ -66,7 +68,7 @@ object FunMatrixInterpretationService {
      * Check if a position has fun interpretations available
      */
     fun hasInterpretation(position: String): Boolean {
-        return position in listOf("A", "B", "K", "M")
+        return position in listOf("A", "B", "K", "M", "Q")
         // TODO: Update as we add more positions
     }
 }

@@ -1,29 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(find:*)",
-      "Bash(git checkout:*)",
-      "Bash(git merge:*)",
-      "Bash(git rm:*)",
-      "Bash(git branch:*)",
-      "Bash(sed:*)",
-      "Read(//c/Users/User/Documents/orbit-and-chill/**)",
-      "WebSearch",
-      "Bash(for file in \"C:\\Users\\User\\Documents\\orbitandchillmobile\\app\\src\\main\\java\\com\\julesmeister\\orbitandchill\\service\\composite\"/*.kt)",
-      "Bash(done)",
-      "Bash(./gradlew app:testDebugUnitTest:*)",
-      "Bash(adb logcat:*)",
-      "Bash(findstr:*)",
-      "Bash(gradlew.bat compileDebugKotlin:*)",
-      "Bash(./gradlew.bat compileDebugKotlin)",
-      "Bash(dir \"C:\\Users\\User\\Documents\\orbit-and-chill\\src\\components\")",
-      "Bash(powershell -Command \"(Get-Content ''C:\\Users\\User\\Documents\\orbitandchillmobile\\app\\src\\main\\java\\com\\julesmeister\\orbitandchill\\ui\\components\\MatrixInterpretationList.kt'' | Measure-Object -Line).Lines\")",
-      "Bash(powershell -Command:*)",
-      "Bash(ls -la \"C:\\Users\\User\\Documents\\orbitandchillmobile\\app\\src\\main\\java\\com\\julesmeister\\orbitandchill\\ui\\components\\chart\"\" | grep -E \"ChartPdf)",
-      "Bash(BackToTop)",
-      "Bash(ChartDialogs \")"
+      "Bash(mkdir:*)",
+      "Bash(git add:*)"
     ],
     "deny": [],
     "ask": []

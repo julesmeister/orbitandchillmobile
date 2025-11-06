@@ -33,7 +33,7 @@ fun MatrixInterpretationList(
 
     // Get all interpretation sections (includes current age energy if birthDate provided)
     // Use derivedStateOf to avoid unnecessary recompositions when dependencies haven't changed
-    val interpretations by remember {
+    val interpretations by remember(matrix, birthDate) {
         derivedStateOf {
             getMatrixInterpretations(matrix, birthDate)
         }
