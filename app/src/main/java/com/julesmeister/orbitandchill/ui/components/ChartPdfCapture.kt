@@ -1,5 +1,8 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -14,6 +17,50 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
  * Helper object for PDF capture coordination
  */
 object ChartPdfCaptureHelper {
+    /**
+     * Process bitmap: Add white background and scale down if needed
+     */
+    private fun processBitmap(bitmap: Bitmap, name: String): Bitmap {
+        // Convert hardware bitmap to software bitmap if needed
+        val softwareBitmap = if (bitmap.config == Bitmap.Config.HARDWARE) {
+            bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: bitmap
+        } else {
+            bitmap
+        }
+
+        // Create new bitmap with white background
+        val bitmapWithBg = Bitmap.createBitmap(
+            softwareBitmap.width, softwareBitmap.height, Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bitmapWithBg)
+        canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(softwareBitmap, 0f, 0f, null)
+
+        // Clean up
+        if (softwareBitmap !== bitmap) {
+            softwareBitmap.recycle()
+        }
+        bitmap.recycle()
+
+        // Scale down if too large
+        val maxDimension = 3000
+        return if (bitmapWithBg.width > maxDimension || bitmapWithBg.height > maxDimension) {
+            val scale = maxDimension.toFloat() / maxOf(bitmapWithBg.width, bitmapWithBg.height)
+            val scaledBitmap = Bitmap.createScaledBitmap(
+                bitmapWithBg,
+                (bitmapWithBg.width * scale).toInt(),
+                (bitmapWithBg.height * scale).toInt(),
+                true
+            )
+            bitmapWithBg.recycle()
+            println("📐 $name scaled: ${scaledBitmap.width}x${scaledBitmap.height}")
+            scaledBitmap
+        } else {
+            println("✅ $name captured: ${bitmapWithBg.width}x${bitmapWithBg.height}")
+            bitmapWithBg
+        }
+    }
+
     suspend fun captureAllChartComponents(
         headerGraphicsLayer: GraphicsLayer,
         chartGraphicsLayer: GraphicsLayer,
@@ -32,37 +79,55 @@ object ChartPdfCaptureHelper {
             matrixBitmap: android.graphics.Bitmap?
         ) -> Unit
     ) {
-        // Wait for all layers to be fully rendered
-        kotlinx.coroutines.delay(300)
+        // Remember original Matrix view state
+        val wasMatrixViewActive = showMatrixView
 
-        // Capture header
-        val headerBitmap = headerGraphicsLayer.toImageBitmap().asAndroidBitmap()
+        // Step 1: Capture natal chart first (if Matrix was active, switch to natal temporarily)
+        if (wasMatrixViewActive) {
+            onMatrixViewChange(false)
+            kotlinx.coroutines.delay(200)  // Let natal chart render
+        }
 
-        // Capture chart
-        val chartBitmap = chartGraphicsLayer.toImageBitmap().asAndroidBitmap()
+        // Give UI time to render all tabs
+        kotlinx.coroutines.delay(100)
 
-        // Capture qualities
-        val qualitiesBitmap = qualitiesGraphicsLayer.toImageBitmap().asAndroidBitmap()
-
-        // Capture houses
-        val housesBitmap = housesGraphicsLayer.toImageBitmap().asAndroidBitmap()
+        // Capture natal chart components with white backgrounds
+        val headerBitmap = processBitmap(
+            headerGraphicsLayer.toImageBitmap().asAndroidBitmap(), "Header"
+        )
+        val chartBitmap = processBitmap(
+            chartGraphicsLayer.toImageBitmap().asAndroidBitmap(), "Chart"
+        )
+        val qualitiesBitmap = processBitmap(
+            qualitiesGraphicsLayer.toImageBitmap().asAndroidBitmap(), "Qualities"
+        )
+        val housesBitmap = processBitmap(
+            housesGraphicsLayer.toImageBitmap().asAndroidBitmap(), "Houses"
+        )
 
         // Capture all aspect pages
-        val aspectsBitmaps = aspectsGraphicsLayers.map { layer ->
-            layer.toImageBitmap().asAndroidBitmap()
+        val aspectsBitmaps = aspectsGraphicsLayers.mapIndexed { index, layer ->
+            processBitmap(
+                layer.toImageBitmap().asAndroidBitmap(), "Aspects-$index"
+            )
         }
 
-        // Capture matrix if currently shown
-        var matrixBitmap: android.graphics.Bitmap? = null
-        if (showMatrixView) {
-            matrixBitmap = matrixGraphicsLayer.toImageBitmap().asAndroidBitmap()
-        } else {
-            // Temporarily enable matrix view to capture it
-            onMatrixViewChange(true)
-            kotlinx.coroutines.delay(500) // Wait for matrix to render
-            matrixBitmap = matrixGraphicsLayer.toImageBitmap().asAndroidBitmap()
-            onMatrixViewChange(false) // Restore original view
+        // Step 2: Toggle Matrix view ON to capture it
+        onMatrixViewChange(true)
+        kotlinx.coroutines.delay(1000)  // Give Matrix canvas extra time to render
+
+        // Capture Matrix chart
+        val matrixBitmap = try {
+            processBitmap(
+                matrixGraphicsLayer.toImageBitmap().asAndroidBitmap(), "Matrix"
+            )
+        } catch (e: Exception) {
+            println("❌ Matrix capture failed: ${e.message}")
+            null
         }
+
+        // Step 3: Restore original view state
+        onMatrixViewChange(wasMatrixViewActive)
 
         onCaptureComplete(
             headerBitmap,
