@@ -23,14 +23,17 @@ import com.julesmeister.orbitandchill.service.PLANET_SYMBOLS
 internal fun DrawScope.drawPlanetInfoStacks(
     ascendant: Double,
     chartData: NatalChartData,
-    textMeasurer: TextMeasurer
+    textMeasurer: TextMeasurer,
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
 ) {
     val degreesColor = Color(0xFF374151)
     val minutesColor = Color(0xFF64748B)
     val retrogradeColor = Color(0xFFDC2626)
 
-    // Filter out Chiron from chart display
-    chartData.planets.filter { it.name.lowercase() != "chiron" }.forEach { planet ->
+    // Filter out Chiron from chart display and apply planet filter
+    chartData.planets.filter { planet ->
+        planet.name.lowercase() != "chiron" && planet.name.lowercase() in selectedPlanets
+    }.forEach { planet ->
         val longitude = planet.longitude
 
         // Calculate degree and minute within sign
@@ -117,7 +120,8 @@ internal fun DrawScope.drawPlanetMarkers(
     ascendant: Double,
     chartData: NatalChartData,
     textMeasurer: TextMeasurer,
-    clickableRegions: MutableList<ClickableRegion>
+    clickableRegions: MutableList<ClickableRegion>,
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
 ) {
     val planetRadius = 380.0
     val circleRadius = 20f
@@ -127,8 +131,10 @@ internal fun DrawScope.drawPlanetMarkers(
     val retrogradeColor = Color(0xFFFF0000)
     val pointerColor = Color(0xFF475569)
 
-    // Filter out Chiron from chart display
-    chartData.planets.filter { it.name.lowercase() != "chiron" }.forEach { planet ->
+    // Filter out Chiron from chart display and apply planet filter
+    chartData.planets.filter { planet ->
+        planet.name.lowercase() != "chiron" && planet.name.lowercase() in selectedPlanets
+    }.forEach { planet ->
         val pos = getCanvasCoordinates(planet.longitude, ascendant, planetRadius)
         val pointerStart = getCanvasCoordinates(planet.longitude, ascendant, pointerStartRadius)
         val pointerEnd = getCanvasCoordinates(planet.longitude, ascendant, pointerEndRadius)
@@ -185,12 +191,18 @@ internal fun DrawScope.drawPlanetMarkers(
 /**
  * Draw planet ticks on inner circle edge
  */
-internal fun DrawScope.drawPlanetTicks(ascendant: Double, chartData: NatalChartData) {
+internal fun DrawScope.drawPlanetTicks(
+    ascendant: Double,
+    chartData: NatalChartData,
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
+) {
     val innerCircleRadius = 210.0
     val tickInnerRadius = 200.0
 
-    // Filter out Chiron from chart display
-    chartData.planets.filter { it.name.lowercase() != "chiron" }.forEach { planet ->
+    // Filter out Chiron from chart display and apply planet filter
+    chartData.planets.filter { planet ->
+        planet.name.lowercase() != "chiron" && planet.name.lowercase() in selectedPlanets
+    }.forEach { planet ->
         val longitude = planet.longitude
         val color = parseHexColor(PLANET_COLORS[planet.name] ?: "#333333")
 

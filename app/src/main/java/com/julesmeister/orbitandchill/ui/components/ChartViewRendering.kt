@@ -35,6 +35,7 @@ fun renderChartView(
     selectedAspects: Set<String>,
     showNatalAspects: Boolean,
     showCelestialAspects: Boolean,
+    selectedPlanets: Set<String>,
     onPlanetClick: (String) -> Unit,
     onTransitPlanetClick: (GroupedTransitAspects?) -> Unit,
     onTransitAspectClick: (String, String, String) -> Unit,
@@ -105,6 +106,7 @@ fun renderChartView(
                 selectedAspects = selectedAspects,
                 showNatalAspects = showNatalAspects,
                 showCelestialAspects = showCelestialAspects,
+                selectedPlanets = selectedPlanets,
                 isTransitView = selectedTabIndex == 3,
                 person = person
             )

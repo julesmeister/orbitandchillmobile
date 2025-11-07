@@ -69,6 +69,9 @@ fun ChartContentView(
     var showNatalAspects by remember { mutableStateOf(true) }
     var showCelestialAspects by remember { mutableStateOf(false) }
     var showMatrixView by remember { mutableStateOf(false) }
+    var selectedPlanets by remember {
+        mutableStateOf(setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"))
+    }
 
     // UI states
     var showTabContent by remember { mutableStateOf(true) }
@@ -133,7 +136,7 @@ fun ChartContentView(
                 ChartHeader(person = person, chartData = chartData)
             }
 
-            // Aspect filter buttons
+            // Aspect filter buttons - pulled closer to header with negative margin
             if (chartData != null) {
                 val aspectCounts = calculateAspectCounts(
                     chartData = chartData,
@@ -143,19 +146,23 @@ fun ChartContentView(
                     showNatalAspects = showNatalAspects
                 )
 
-                AspectFilterButtons(
-                    selectedAspects = selectedAspects,
-                    onAspectsChanged = { selectedAspects = it },
-                    showNatalAspects = showNatalAspects,
-                    onNatalAspectsChanged = { showNatalAspects = it },
-                    showCelestialAspects = showCelestialAspects,
-                    onCelestialAspectsChanged = { showCelestialAspects = it },
-                    showMatrixView = showMatrixView,
-                    onMatrixViewChanged = { showMatrixView = it },
-                    isTransitView = selectedTabIndex == 3,
-                    aspectCounts = aspectCounts,
-                    hideNonMatrixFilters = showMatrixView
-                )
+                Box(modifier = Modifier.padding(top = 4.dp)) {
+                    AspectFilterButtons(
+                        selectedAspects = selectedAspects,
+                        onAspectsChanged = { selectedAspects = it },
+                        showNatalAspects = showNatalAspects,
+                        onNatalAspectsChanged = { showNatalAspects = it },
+                        showCelestialAspects = showCelestialAspects,
+                        onCelestialAspectsChanged = { showCelestialAspects = it },
+                        showMatrixView = showMatrixView,
+                        onMatrixViewChanged = { showMatrixView = it },
+                        isTransitView = selectedTabIndex == 3,
+                        aspectCounts = aspectCounts,
+                        hideNonMatrixFilters = showMatrixView,
+                        selectedPlanets = selectedPlanets,
+                        onPlanetsChanged = { selectedPlanets = it }
+                    )
+                }
             }
 
             // Matrix or Natal Chart view
@@ -172,6 +179,7 @@ fun ChartContentView(
                 selectedAspects = selectedAspects,
                 showNatalAspects = showNatalAspects,
                 showCelestialAspects = showCelestialAspects,
+                selectedPlanets = selectedPlanets,
                 onPlanetClick = { selectedPlanetName = it },
                 onTransitPlanetClick = { selectedGroupedTransit = it },
                 onTransitAspectClick = { t, n, a ->

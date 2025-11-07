@@ -48,6 +48,7 @@ fun ChartCanvasView(
     selectedAspects: Set<String> = setOf("conjunction", "opposition", "trine", "square", "sextile"),
     showNatalAspects: Boolean = true,
     showCelestialAspects: Boolean = false,
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"),
     isTransitView: Boolean = false,
     isSynastryView: Boolean = false,
     synastryChartData: NatalChartData? = null,
@@ -257,13 +258,13 @@ fun ChartCanvasView(
             }
 
             // 6. Draw planet info stacks (degrees, signs, minutes, retrograde)
-            drawPlanetInfoStacks(chartAscendant, chartData, textMeasurer)
+            drawPlanetInfoStacks(chartAscendant, chartData, textMeasurer, selectedPlanets)
 
             // 7. Draw planet markers with dashed circles
-            drawPlanetMarkers(chartAscendant, chartData, textMeasurer, clickableRegions)
+            drawPlanetMarkers(chartAscendant, chartData, textMeasurer, clickableRegions, selectedPlanets)
 
             // 8. Draw planet ticks on inner circle
-            drawPlanetTicks(chartAscendant, chartData)
+            drawPlanetTicks(chartAscendant, chartData, selectedPlanets)
 
             // 8b. If transit view, draw transit planets and ticks (reuse cached transits)
             if (isTransitView && cachedCurrentTransits.isNotEmpty()) {

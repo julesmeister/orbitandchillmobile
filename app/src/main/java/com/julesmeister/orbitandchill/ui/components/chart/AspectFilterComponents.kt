@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,6 +27,7 @@ private fun SimpleFilterChip(
     FilterChip(
         selected = selected,
         onClick = onClick,
+        modifier = Modifier.height(28.dp),
         label = {
             Text(
                 text = label,
@@ -59,6 +61,7 @@ private fun SimpleFilterChip(
 
 /**
  * Aspect filter buttons with counts displayed as badges
+ * Now includes planet filters merged into the same FlowRow
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -73,7 +76,9 @@ fun AspectFilterButtons(
     onMatrixViewChanged: (Boolean) -> Unit = {},
     isTransitView: Boolean = false,
     aspectCounts: Map<String, Int> = emptyMap(),
-    hideNonMatrixFilters: Boolean = false  // NEW: Hide all filters except Matrix toggle
+    hideNonMatrixFilters: Boolean = false,  // Hide all filters except Matrix toggle
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"),
+    onPlanetsChanged: (Set<String>) -> Unit = {}
 ) {
     val aspectData = listOf(
         "conjunction" to androidx.compose.ui.graphics.Color(0xFFFFD700),  // Gold
@@ -83,12 +88,25 @@ fun AspectFilterButtons(
         "sextile" to androidx.compose.ui.graphics.Color(0xFF9B59B6)       // Purple
     )
 
+    val planetData = listOf(
+        "sun" to "Sun",
+        "moon" to "Moon",
+        "mercury" to "Mercury",
+        "venus" to "Venus",
+        "mars" to "Mars",
+        "jupiter" to "Jupiter",
+        "saturn" to "Saturn",
+        "uranus" to "Uranus",
+        "neptune" to "Neptune",
+        "pluto" to "Pluto"
+    )
+
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         // Only show non-Matrix filters when Matrix view is not active
         if (!hideNonMatrixFilters) {
@@ -98,6 +116,7 @@ fun AspectFilterButtons(
                 onClick = {
                     onAspectsChanged(emptySet())
                 },
+                modifier = Modifier.height(28.dp),
                 label = {
                     Text(
                         text = "Clear All",
@@ -134,7 +153,8 @@ fun AspectFilterButtons(
                 onClick = {
                     onCelestialAspectsChanged(!showCelestialAspects)
                 },
-            label = {
+                modifier = Modifier.height(28.dp),
+                label = {
                 Text(
                     text = "Celestial",
                     style = MaterialTheme.typography.labelMedium
@@ -188,6 +208,7 @@ fun AspectFilterButtons(
             onClick = {
                 onMatrixViewChanged(!showMatrixView)
             },
+            modifier = Modifier.height(28.dp),
             label = {
                 Text(
                     text = "Matrix",
@@ -252,6 +273,7 @@ fun AspectFilterButtons(
                     }
                     onAspectsChanged(newSelection)
                 },
+                modifier = Modifier.height(28.dp),
                 label = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -308,7 +330,104 @@ fun AspectFilterButtons(
             )
             }
         } // End of !hideNonMatrixFilters block for aspects
+
+        // Planet filters - show after aspect filters when not in Matrix view
+        if (!hideNonMatrixFilters) {
+            // All Planets / Clear All toggle
+            FilterChip(
+                selected = selectedPlanets.size == planetData.size,
+                onClick = {
+                    if (selectedPlanets.size == planetData.size) {
+                        // Clear all planets
+                        onPlanetsChanged(emptySet())
+                    } else {
+                        // Select all planets
+                        onPlanetsChanged(planetData.map { it.first }.toSet())
+                    }
+                },
+                modifier = Modifier.height(28.dp),
+                label = {
+                    Text(
+                        text = if (selectedPlanets.size == planetData.size) "Clear Planets" else "All Planets",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = if (selectedPlanets.size == planetData.size) {
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = true
+                    )
+                } else null
+            )
+
+            // Individual planet filters
+            planetData.forEach { (planetKey, planetName) ->
+                val planetColor = getPlanetColorFromConstants(planetKey)
+
+                FilterChip(
+                    selected = planetKey in selectedPlanets,
+                    onClick = {
+                        val newSelection = if (planetKey in selectedPlanets) {
+                            selectedPlanets - planetKey
+                        } else {
+                            selectedPlanets + planetKey
+                        }
+                        onPlanetsChanged(newSelection)
+                    },
+                    modifier = Modifier.height(28.dp),
+                    label = {
+                        Text(
+                            text = planetName,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    },
+                    leadingIcon = {
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .background(
+                                    color = planetColor,
+                                    shape = CircleShape
+                                )
+                        )
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = planetColor.copy(alpha = 0.3f),
+                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    border = if (planetKey in selectedPlanets) {
+                        FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = true
+                        )
+                    } else null
+                )
+            }
+        } // End of planet filters block
     }
+}
+
+/**
+ * Get planet color from ChartConstants
+ */
+private fun getPlanetColorFromConstants(planetKey: String): androidx.compose.ui.graphics.Color {
+    val hexColor = com.julesmeister.orbitandchill.service.PLANET_COLORS[planetKey] ?: "#808080"
+    return androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(hexColor))
 }
 
 /**
