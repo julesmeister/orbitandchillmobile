@@ -3,6 +3,7 @@ package com.julesmeister.orbitandchill.service
 import com.julesmeister.orbitandchill.constants.SIGNS
 import com.julesmeister.orbitandchill.data.*
 import io.github.cosinekitty.astronomy.*
+import io.github.cosinekitty.astronomy.Observer
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
@@ -29,9 +30,12 @@ object TransitService {
     }
 
     /**
-     * Get current transits for all major planets
+     * Get current transits for all major planets and celestial points
      */
-    fun getCurrentTransits(dateTime: LocalDateTime = LocalDateTime.now()): List<Transit> {
+    fun getCurrentTransits(
+        dateTime: LocalDateTime = LocalDateTime.now(),
+        includeCelestialPoints: Boolean = true
+    ): List<Transit> {
         val transits = mutableListOf<Transit>()
         val astroTime = localDateTimeToTime(dateTime)
 
@@ -79,6 +83,122 @@ object TransitService {
             } catch (e: Exception) {
                 // Skip planets that fail
                 continue
+            }
+        }
+
+        // Add celestial points if requested
+        if (includeCelestialPoints) {
+            try {
+                // Convert LocalDateTime to Date for celestial calculations
+                val javaDate = Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant())
+
+                // Observer location for Vertex calculation (use London as default)
+                val observer = Observer(51.5074, -0.1278, 0.0)
+
+                // Calculate Lilith
+                try {
+                    val lilith = calculateLilith(javaDate)
+                    val signIndex = floor(lilith.longitude / 30).toInt()
+                    val degreeInSign = lilith.longitude % 30
+                    val sign = SIGNS[signIndex]
+                    transits.add(
+                        Transit(
+                            planetName = "lilith", // Use camelCase to match natal chart naming
+                            sign = sign,
+                            degree = degreeInSign,
+                            retrograde = true, // Lilith is technically retrograde
+                            transitDateTime = dateTime
+                        )
+                    )
+                } catch (e: Exception) {
+                    // Skip Lilith if calculation fails
+                }
+
+                // Calculate Lunar Nodes (returns pair of North and South)
+                try {
+                    val (northNode, southNode) = calculateLunarNodes(javaDate)
+
+                    // North Node
+                    val nnSignIndex = floor(northNode.longitude / 30).toInt()
+                    val nnDegreeInSign = northNode.longitude % 30
+                    val nnSign = SIGNS[nnSignIndex]
+                    transits.add(
+                        Transit(
+                            planetName = "northNode", // Use camelCase to match natal chart naming
+                            sign = nnSign,
+                            degree = nnDegreeInSign,
+                            retrograde = true, // Nodes are always retrograde
+                            transitDateTime = dateTime
+                        )
+                    )
+
+                    // South Node
+                    val snSignIndex = floor(southNode.longitude / 30).toInt()
+                    val snDegreeInSign = southNode.longitude % 30
+                    val snSign = SIGNS[snSignIndex]
+                    transits.add(
+                        Transit(
+                            planetName = "southNode", // Use camelCase to match natal chart naming
+                            sign = snSign,
+                            degree = snDegreeInSign,
+                            retrograde = true, // Nodes are always retrograde
+                            transitDateTime = dateTime
+                        )
+                    )
+                } catch (e: Exception) {
+                    // Skip nodes if calculation fails
+                }
+
+                // Calculate Vertex
+                try {
+                    val vertex = calculateVertex(javaDate, observer.latitude, observer.longitude)
+                    val vSignIndex = floor(vertex.longitude / 30).toInt()
+                    val vDegreeInSign = vertex.longitude % 30
+                    val vSign = SIGNS[vSignIndex]
+                    transits.add(
+                        Transit(
+                            planetName = "vertex", // Use camelCase to match natal chart naming
+                            sign = vSign,
+                            degree = vDegreeInSign,
+                            retrograde = false,
+                            transitDateTime = dateTime
+                        )
+                    )
+                } catch (e: Exception) {
+                    // Skip Vertex if calculation fails
+                }
+
+                // Calculate Part of Fortune (needs Sun and Moon positions)
+                try {
+                    // Get Sun and Moon from already calculated transits
+                    val sunTransit = transits.find { it.planetName == "Sun" }
+                    val moonTransit = transits.find { it.planetName == "Moon" }
+
+                    if (sunTransit != null && moonTransit != null) {
+                        // Calculate absolute longitudes
+                        val sunLon = (SIGNS.indexOf(sunTransit.sign) * 30.0) + sunTransit.degree
+                        val moonLon = (SIGNS.indexOf(moonTransit.sign) * 30.0) + moonTransit.degree
+
+                        // Assume day chart (Sun above horizon) and use 0.0 as simplified ascendant
+                        val pof = calculatePartOfFortune(sunLon, moonLon, 0.0, true)
+                        val pofSignIndex = floor(pof.longitude / 30).toInt()
+                        val pofDegreeInSign = pof.longitude % 30
+                        val pofSign = SIGNS[pofSignIndex]
+                        transits.add(
+                            Transit(
+                                planetName = "partOfFortune", // Use camelCase to match natal chart naming
+                                sign = pofSign,
+                                degree = pofDegreeInSign,
+                                retrograde = false,
+                                transitDateTime = dateTime
+                            )
+                        )
+                    }
+                } catch (e: Exception) {
+                    // Skip Part of Fortune if calculation fails
+                }
+            } catch (e: Exception) {
+                // Skip all celestial points if there's a general error
             }
         }
 

@@ -83,6 +83,64 @@ fun DegreePositionBubble(
                 lineHeight = 24.sp
             )
 
+            // Stojanovic empirical findings (if available)
+            degreeInfo.stojanovic?.let { stojanovic ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFDCFCE7).copy(alpha = 0.8f), // Light green for empirical data
+                    border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.3f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "🔬 Nikola Stojanovic's Research",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF065F46)
+                        )
+
+                        Text(
+                            text = "Observation: ${stojanovic.observation}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF047857),
+                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                        )
+
+                        Text(
+                            text = stojanovic.meaning,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFF064E3B),
+                            lineHeight = 22.sp
+                        )
+
+                        stojanovic.examples?.let { examples ->
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(0xFF10B981).copy(alpha = 0.1f)
+                            ) {
+                                Text(
+                                    text = "📊 Examples: $examples",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF065F46),
+                                    modifier = Modifier.padding(8.dp),
+                                    lineHeight = 20.sp
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = "Based on empirical chart research, not zodiac theory",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF6B7280),
+                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                        )
+                    }
+                }
+            }
+
             // Decan information
             Text(
                 text = decanInfo,

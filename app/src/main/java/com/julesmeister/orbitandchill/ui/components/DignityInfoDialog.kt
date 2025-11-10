@@ -432,6 +432,17 @@ private fun PlacementContent(
     )
     currentDelay += 100
 
+    // SECTION 4.5: Vedic Moon Health (Moon only)
+    if (planet.name.lowercase() == "moon" && planet.house in 1..12) {
+        VedicMoonHealthBubble(
+            house = planet.house,
+            delay = currentDelay,
+            straightEdgeOnLeft = false,
+            dialogVisible = visible
+        )
+        currentDelay += 100
+    }
+
     // SECTION 5: House Rulership (universal)
     HouseRulershipBubble(
         planet.name,

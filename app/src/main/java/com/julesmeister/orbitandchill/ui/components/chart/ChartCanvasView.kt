@@ -72,10 +72,14 @@ fun ChartCanvasView(
         selectedTransitDateTime.withSecond(0).withNano(0),
         chartData.planets.size,
         chartData.houses.size,
-        isTransitView
+        isTransitView,
+        showCelestialAspects
     ) {
         if (isTransitView) {
-            val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(selectedTransitDateTime)
+            val currentTransits = com.julesmeister.orbitandchill.service.TransitService.getCurrentTransits(
+                selectedTransitDateTime,
+                includeCelestialPoints = showCelestialAspects
+            )
             val transitAspects = com.julesmeister.orbitandchill.service.TransitService.calculateTransitAspects(
                 currentTransits,
                 chartData.planets,
@@ -258,13 +262,13 @@ fun ChartCanvasView(
             }
 
             // 6. Draw planet info stacks (degrees, signs, minutes, retrograde)
-            drawPlanetInfoStacks(chartAscendant, chartData, textMeasurer, selectedPlanets)
+            drawPlanetInfoStacks(chartAscendant, chartData, textMeasurer, selectedPlanets, showCelestialAspects)
 
             // 7. Draw planet markers with dashed circles
-            drawPlanetMarkers(chartAscendant, chartData, textMeasurer, clickableRegions, selectedPlanets)
+            drawPlanetMarkers(chartAscendant, chartData, textMeasurer, clickableRegions, selectedPlanets, showCelestialAspects)
 
             // 8. Draw planet ticks on inner circle
-            drawPlanetTicks(chartAscendant, chartData, selectedPlanets)
+            drawPlanetTicks(chartAscendant, chartData, selectedPlanets, showCelestialAspects)
 
             // 8b. If transit view, draw transit planets and ticks (reuse cached transits)
             if (isTransitView && cachedCurrentTransits.isNotEmpty()) {

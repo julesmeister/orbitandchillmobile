@@ -276,6 +276,114 @@ internal fun KeywordsSection(
 }
 
 /**
+ * Vedic health interpretation section for Moon
+ */
+@Composable
+internal fun VedicMoonHealthSection(
+    house: Int,
+    planetColors: List<Color>,
+    modifier: Modifier = Modifier
+) {
+    val healthInterpretation = VedicMoonHealthService.getMoonHealthInterpretation(house)
+
+    if (healthInterpretation != null) {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Section title
+            Text(
+                text = "Vedic Medical Astrology",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = planetColors[1]
+            )
+
+            // Body area highlight
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFF00B894).copy(alpha = 0.1f),
+                border = BorderStroke(1.dp, Color(0xFF00B894).copy(alpha = 0.3f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "🔍 Sensitive Body Area",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF00B894)
+                    )
+                    Text(
+                        text = healthInterpretation.bodyArea,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF2d3436)
+                    )
+                }
+            }
+
+            // Sensitivity description
+            Text(
+                text = healthInterpretation.sensitivity,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF2d3436),
+                lineHeight = 22.sp
+            )
+
+            // Common symptoms
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFE17055).copy(alpha = 0.08f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "⚠️ Common Stress Symptoms",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFE17055)
+                    )
+                    Text(
+                        text = healthInterpretation.symptoms,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF2d3436),
+                        lineHeight = 20.sp
+                    )
+                }
+            }
+
+            // Healing approach
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFF6C5CE7).copy(alpha = 0.08f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "✨ Healing Approach",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF6C5CE7)
+                    )
+                    Text(
+                        text = healthInterpretation.healingApproach,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF2d3436),
+                        lineHeight = 20.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
  * Simple divider component
  */
 @Composable

@@ -107,6 +107,15 @@ fun PlanetInfoDialog(
                         planetColors = planetColors
                     )
 
+                    // Vedic Health Section (Moon only)
+                    if (planet.name.lowercase() == "moon" && planet.house > 0) {
+                        ContentDivider()
+                        VedicMoonHealthSection(
+                            house = planet.house,
+                            planetColors = planetColors
+                        )
+                    }
+
                     ContentDivider()
 
                     // Keywords section

@@ -17,6 +17,14 @@ import com.julesmeister.orbitandchill.service.PLANET_SYMBOLS
  */
 
 /**
+ * Helper function to determine if a planet is a celestial point
+ */
+private fun isCelestialPoint(planetName: String): Boolean {
+    val normalized = planetName.lowercase().replace(" ", "")
+    return normalized in listOf("lilith", "northnode", "southnode", "partoffortune", "vertex", "chiron")
+}
+
+/**
  * Draw planet info stacks (degrees, zodiac symbols, minutes, retrograde indicators)
  */
 @OptIn(ExperimentalTextApi::class)
@@ -24,15 +32,31 @@ internal fun DrawScope.drawPlanetInfoStacks(
     ascendant: Double,
     chartData: NatalChartData,
     textMeasurer: TextMeasurer,
-    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"),
+    showCelestialPoints: Boolean = false
 ) {
     val degreesColor = Color(0xFF374151)
     val minutesColor = Color(0xFF64748B)
     val retrogradeColor = Color(0xFFDC2626)
 
-    // Filter out Chiron from chart display and apply planet filter
+    // Filter planets based on:
+    // 1. Exclude Chiron (always)
+    // 2. Apply planet filter (selected planets)
+    // 3. Filter celestial points based on showCelestialPoints flag
     chartData.planets.filter { planet ->
-        planet.name.lowercase() != "chiron" && planet.name.lowercase() in selectedPlanets
+        val normalized = planet.name.lowercase()
+        val isCelestial = isCelestialPoint(planet.name)
+
+        // Always exclude Chiron
+        if (normalized == "chiron") return@filter false
+
+        // Include only if in selected planets
+        if (normalized !in selectedPlanets && !isCelestial) return@filter false
+
+        // Filter celestial points based on toggle
+        if (isCelestial && !showCelestialPoints) return@filter false
+
+        true
     }.forEach { planet ->
         val longitude = planet.longitude
 
@@ -121,7 +145,8 @@ internal fun DrawScope.drawPlanetMarkers(
     chartData: NatalChartData,
     textMeasurer: TextMeasurer,
     clickableRegions: MutableList<ClickableRegion>,
-    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"),
+    showCelestialPoints: Boolean = false
 ) {
     val planetRadius = 380.0
     val circleRadius = 20f
@@ -131,9 +156,24 @@ internal fun DrawScope.drawPlanetMarkers(
     val retrogradeColor = Color(0xFFFF0000)
     val pointerColor = Color(0xFF475569)
 
-    // Filter out Chiron from chart display and apply planet filter
+    // Filter planets based on:
+    // 1. Exclude Chiron (always)
+    // 2. Apply planet filter (selected planets)
+    // 3. Filter celestial points based on showCelestialPoints flag
     chartData.planets.filter { planet ->
-        planet.name.lowercase() != "chiron" && planet.name.lowercase() in selectedPlanets
+        val normalized = planet.name.lowercase()
+        val isCelestial = isCelestialPoint(planet.name)
+
+        // Always exclude Chiron
+        if (normalized == "chiron") return@filter false
+
+        // Include only if in selected planets
+        if (normalized !in selectedPlanets && !isCelestial) return@filter false
+
+        // Filter celestial points based on toggle
+        if (isCelestial && !showCelestialPoints) return@filter false
+
+        true
     }.forEach { planet ->
         val pos = getCanvasCoordinates(planet.longitude, ascendant, planetRadius)
         val pointerStart = getCanvasCoordinates(planet.longitude, ascendant, pointerStartRadius)
@@ -194,14 +234,30 @@ internal fun DrawScope.drawPlanetMarkers(
 internal fun DrawScope.drawPlanetTicks(
     ascendant: Double,
     chartData: NatalChartData,
-    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto")
+    selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"),
+    showCelestialPoints: Boolean = false
 ) {
     val innerCircleRadius = 210.0
     val tickInnerRadius = 200.0
 
-    // Filter out Chiron from chart display and apply planet filter
+    // Filter planets based on:
+    // 1. Exclude Chiron (always)
+    // 2. Apply planet filter (selected planets)
+    // 3. Filter celestial points based on showCelestialPoints flag
     chartData.planets.filter { planet ->
-        planet.name.lowercase() != "chiron" && planet.name.lowercase() in selectedPlanets
+        val normalized = planet.name.lowercase()
+        val isCelestial = isCelestialPoint(planet.name)
+
+        // Always exclude Chiron
+        if (normalized == "chiron") return@filter false
+
+        // Include only if in selected planets
+        if (normalized !in selectedPlanets && !isCelestial) return@filter false
+
+        // Filter celestial points based on toggle
+        if (isCelestial && !showCelestialPoints) return@filter false
+
+        true
     }.forEach { planet ->
         val longitude = planet.longitude
         val color = parseHexColor(PLANET_COLORS[planet.name] ?: "#333333")
