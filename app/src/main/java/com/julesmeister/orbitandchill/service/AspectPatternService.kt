@@ -10,6 +10,12 @@ import com.julesmeister.orbitandchill.data.PlanetPosition
  */
 object AspectPatternService {
 
+    // Only major planets should form aspect patterns (not celestial points)
+    private val MAJOR_PLANETS = setOf(
+        "Sun", "Moon", "Mercury", "Venus", "Mars",
+        "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"
+    )
+
     private val ELEMENT_BY_SIGN = mapOf(
         "Aries" to "Fire", "Leo" to "Fire", "Sagittarius" to "Fire",
         "Taurus" to "Earth", "Virgo" to "Earth", "Capricorn" to "Earth",
@@ -32,11 +38,16 @@ object AspectPatternService {
     ): List<AspectPattern> {
         val patterns = mutableListOf<AspectPattern>()
 
+        // Filter to only major planets (not celestial points)
+        val majorPlanetAspects = aspects.filter { aspect ->
+            aspect.planet1 in MAJOR_PLANETS && aspect.planet2 in MAJOR_PLANETS
+        }
+
         // Detect Grand Trines
-        patterns.addAll(detectGrandTrines(planets, aspects))
+        patterns.addAll(detectGrandTrines(planets, majorPlanetAspects))
 
         // Detect T-Squares
-        patterns.addAll(detectTSquares(planets, aspects))
+        patterns.addAll(detectTSquares(planets, majorPlanetAspects))
 
         return patterns.sortedByDescending { it.strength }
     }

@@ -16,6 +16,7 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.chart.*
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
+import java.time.LocalDateTime
 import kotlinx.coroutines.launch
 
 /**
@@ -62,6 +63,14 @@ fun ChartContentView(
                 TimeSpan.ONE_MONTH
             }
         )
+    }
+
+    // Birth time navigator state
+    var overrideBirthDateTime by remember(person.id) {
+        mutableStateOf<LocalDateTime?>(null)
+    }
+    var natalTimeSpan by remember(person.id) {
+        mutableStateOf(TimeSpan.ONE_MONTH)
     }
 
     // Filter states
@@ -134,6 +143,31 @@ fun ChartContentView(
                     }
             ) {
                 ChartHeader(person = person, chartData = chartData)
+            }
+
+            // Birth time navigator (shown on all tabs except Transits which has its own navigator)
+            if (chartData != null && selectedTabIndex != 3) {
+                Spacer(modifier = Modifier.height(8.dp))
+                NatalTimeNavigator(
+                    selectedDateTime = overrideBirthDateTime ?: person.birthDateTime,
+                    originalBirthDateTime = person.birthDateTime,
+                    onDateTimeChange = { newDateTime ->
+                        overrideBirthDateTime = newDateTime
+                        viewModel.calculateChartWithDateTime(newDateTime)
+                    },
+                    onReset = {
+                        overrideBirthDateTime = null
+                        viewModel.resetChart()
+                    },
+                    onSave = {
+                        val dateTimeToSave = overrideBirthDateTime ?: return@NatalTimeNavigator
+                        viewModel.updateBirthDateTime(dateTimeToSave)
+                        overrideBirthDateTime = null
+                    },
+                    selectedTimeSpan = natalTimeSpan,
+                    onTimeSpanChange = { natalTimeSpan = it }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
             // Aspect filter buttons - pulled closer to header with negative margin

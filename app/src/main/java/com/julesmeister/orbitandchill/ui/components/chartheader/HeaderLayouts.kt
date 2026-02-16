@@ -28,7 +28,7 @@ import java.time.format.DateTimeFormatter
 fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boolean = false) {
     val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
     val dateFormatter = DateTimeFormatter.ofPattern(if (isCompact) "MMM d, yyyy" else "MMMM d, yyyy")
-    val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
+    val timeFormatter = DateTimeFormatter.ofPattern("EEEE, h:mm a")
     val date = person.birthDateTime.format(dateFormatter)
     val time = person.birthDateTime.format(timeFormatter)
 
@@ -218,7 +218,7 @@ private fun ElementCount(emoji: String, count: Int) {
 @Composable
 fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
     val dateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
-    val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
+    val timeFormatter = DateTimeFormatter.ofPattern("EEE, h:mm a")
     val date = person.birthDateTime.format(dateFormatter)
     val time = person.birthDateTime.format(timeFormatter)
     val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"

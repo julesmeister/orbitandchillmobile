@@ -144,13 +144,21 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Refresh chart - recalculates planetary positions and clears cache
-     * Useful for forcing a fresh calculation without changing person details
+     * Refresh chart - reloads person from database and recalculates planetary positions
+     * Picks up any edits made in PersonsScreen (birth date, location, etc.)
      */
     fun refreshChart() {
-        val person = _selectedPerson.value
-        if (person != null) {
-            calculateChart(person, forceRecalculate = true)
+        val person = _selectedPerson.value ?: return
+        viewModelScope.launch {
+            try {
+                val freshPerson = personDao.getPersonById(person.id)
+                if (freshPerson != null) {
+                    _selectedPerson.value = freshPerson
+                    calculateChart(freshPerson, forceRecalculate = true)
+                }
+            } catch (e: Exception) {
+                calculateChart(person, forceRecalculate = true)
+            }
         }
     }
 
@@ -207,6 +215,83 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 _chartUiState.value = ChartUiState.Success(chartData)
             } catch (e: Exception) {
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
+            }
+        }
+    }
+
+    /**
+     * Recalculate chart with a temporary override date/time.
+     * Used by the Birth Time Navigator to explore hypothetical birth times.
+     * Does NOT cache the result or update the person entity.
+     */
+    fun calculateChartWithDateTime(overrideDateTime: java.time.LocalDateTime) {
+        val person = _selectedPerson.value ?: return
+
+        viewModelScope.launch {
+            try {
+                val zoneId = try {
+                    ZoneId.of(person.timezone)
+                } catch (e: Exception) {
+                    ZoneId.of("UTC")
+                }
+
+                val zonedDateTime = overrideDateTime.atZone(zoneId)
+                val utcDateTime = zonedDateTime.withZoneSameInstant(ZoneId.of("UTC"))
+
+                val astroTime = io.github.cosinekitty.astronomy.Time(
+                    utcDateTime.year,
+                    utcDateTime.monthValue,
+                    utcDateTime.dayOfMonth,
+                    utcDateTime.hour,
+                    utcDateTime.minute,
+                    utcDateTime.second.toDouble()
+                )
+
+                val newChartData = calculatePlanetaryPositions(
+                    astroTime = astroTime,
+                    latitude = person.latitude,
+                    longitude = person.longitude
+                )
+
+                _chartUiState.value = ChartUiState.Success(newChartData)
+            } catch (e: Exception) {
+                // Keep current state on error - don't disrupt the UI
+            }
+        }
+    }
+
+    /**
+     * Reset chart to the person's original birth time.
+     * Reloads from cache if available.
+     */
+    fun resetChart() {
+        val person = _selectedPerson.value ?: return
+        calculateChart(person)
+    }
+
+    /**
+     * Persist the overridden birth date/time to the person entity.
+     * Updates the person's birth time, clears cached chart data, and recalculates.
+     */
+    fun updateBirthDateTime(newBirthDateTime: java.time.LocalDateTime) {
+        val person = _selectedPerson.value ?: return
+
+        viewModelScope.launch {
+            try {
+                val updatedPerson = person.copy(
+                    birthDateTime = newBirthDateTime,
+                    cachedPlanets = null,
+                    cachedHouses = null,
+                    cachedAspects = null,
+                    cachedAscendant = null,
+                    cachedMidheaven = null,
+                    chartCalculatedAt = null
+                )
+                personDao.updatePerson(updatedPerson)
+                _selectedPerson.value = updatedPerson
+                calculateChart(updatedPerson, forceRecalculate = true)
+            } catch (e: Exception) {
+                // Keep current state on error
             }
         }
     }

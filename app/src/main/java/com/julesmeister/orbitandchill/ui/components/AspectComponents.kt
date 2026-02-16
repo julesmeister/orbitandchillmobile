@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.ChartAspect
+import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -287,5 +288,152 @@ fun getAspectColors(aspectType: String): Pair<androidx.compose.ui.graphics.Color
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer
         )
+    }
+}
+
+/**
+ * Aspect pattern row component with split-button design
+ * Displays pattern name, planets, element/quality badge, and strength
+ */
+@Composable
+fun AspectPatternRow(
+    pattern: AspectPattern,
+    isTablet: Boolean = false,
+    onClick: () -> Unit = {}
+) {
+    // Get color for pattern badge
+    val badgeColor = when (pattern.element ?: pattern.quality) {
+        "Fire" -> androidx.compose.ui.graphics.Color(0xFFE74C3C) // Red
+        "Earth" -> androidx.compose.ui.graphics.Color(0xFF27AE60) // Green
+        "Air" -> androidx.compose.ui.graphics.Color(0xFF3498DB) // Blue
+        "Water" -> androidx.compose.ui.graphics.Color(0xFF9B59B6) // Purple
+        "Cardinal" -> androidx.compose.ui.graphics.Color(0xFFE67E22) // Orange
+        "Fixed" -> androidx.compose.ui.graphics.Color(0xFF16A085) // Teal
+        "Mutable" -> androidx.compose.ui.graphics.Color(0xFFF39C12) // Yellow-Orange
+        else -> MaterialTheme.colorScheme.primary
+    }
+
+    // M3 Split Button style with soft outer edges, sharper connecting edges
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            // Left section: Pattern name (60% width)
+            Surface(
+                modifier = Modifier
+                    .weight(0.6f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
+                    topStart = 16.dp,
+                    bottomStart = 16.dp,
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp
+                ),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 1.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = if (isTablet) 16.dp else 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Start
+                ) {
+                    Text(
+                        text = pattern.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // Middle section: Element/Quality badge
+            Surface(
+                modifier = Modifier
+                    .weight(0.25f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp
+                ),
+                color = badgeColor.copy(alpha = 0.2f)
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = pattern.element ?: pattern.quality ?: "",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = badgeColor
+                    )
+                }
+            }
+
+            // Third section: Planets count
+            Surface(
+                modifier = Modifier
+                    .weight(0.15f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp
+                ),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 1.dp
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${pattern.planets.size}★",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            // Fourth section: Strength percentage
+            Surface(
+                modifier = Modifier
+                    .weight(0.2f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(
+                    topStart = 4.dp,
+                    bottomStart = 4.dp,
+                    topEnd = 16.dp,
+                    bottomEnd = 16.dp
+                ),
+                color = androidx.compose.ui.graphics.Color(0xFF7C3AED).copy(alpha = 0.15f),
+                tonalElevation = 1.dp
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${(pattern.strength * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = androidx.compose.ui.graphics.Color(0xFF7C3AED)
+                    )
+                }
+            }
+        }
     }
 }

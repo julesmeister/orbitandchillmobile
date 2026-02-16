@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.data.ChartAspect
+import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.data.NatalChartData
 
 /**
@@ -29,6 +30,7 @@ fun AspectsTable(
     aspectsPerPage: Int = 12
 ) {
     var selectedAspect by remember { mutableStateOf<ChartAspect?>(null) }
+    var selectedPattern by remember { mutableStateOf<AspectPattern?>(null) }
 
     // Detect tablet mode for adaptive layout
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
@@ -113,11 +115,6 @@ fun AspectsTable(
         // Chart Strengths Summary (only on first page)
         if (pageIndex == 0) {
             ChartStrengthsComponent(chartData = chartData)
-
-            // Major Aspect Patterns (Grand Trines, T-Squares, etc.)
-            if (chartData.aspectPatterns.isNotEmpty()) {
-                AspectPatternsCard(patterns = chartData.aspectPatterns)
-            }
         }
 
         Column(
@@ -228,8 +225,19 @@ fun AspectsTable(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        // Display scored aspects ordered by importance
-        if (scoredAspects.isEmpty()) {
+        // Display aspect patterns and scored aspects
+        val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
+        val hasAspects = scoredAspects.isNotEmpty()
+
+        // DEBUG: Show pattern status
+        Text(
+            text = "DEBUG: Patterns=${chartData.aspectPatterns.size}, hasPatterns=$hasPatterns, pageIndex=$pageIndex",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
+
+        if (!hasPatterns && !hasAspects) {
             Text(
                 text = "No planetary aspects found",
                 style = MaterialTheme.typography.bodyMedium,
@@ -239,11 +247,60 @@ fun AspectsTable(
         } else {
             if (isTablet) {
                 // Tablet: Two-column grid layout - uses parent scroll
-                val chunkedAspects = remember(scoredAspects) { scoredAspects.chunked(2) }
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // Add aspect patterns at the top (first page only)
+                    if (hasPatterns) {
+                        // Section header for patterns
+                        Text(
+                            text = "Major Aspect Patterns (${chartData.aspectPatterns.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+
+                        val chunkedPatterns = remember(chartData.aspectPatterns) {
+                            chartData.aspectPatterns.chunked(2)
+                        }
+                        chunkedPatterns.forEach { rowPatterns ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                rowPatterns.forEach { pattern ->
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        AspectPatternRow(
+                                            pattern = pattern,
+                                            isTablet = isTablet,
+                                            onClick = { selectedPattern = pattern }
+                                        )
+                                    }
+                                }
+                                // Add empty box to fill space if odd number
+                                if (rowPatterns.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+
+                        // Spacer between patterns and aspects
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // Section header for aspects
+                        Text(
+                            text = "Planetary Aspects",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+
+                    // Add regular aspects
+                    val chunkedAspects = remember(scoredAspects) { scoredAspects.chunked(2) }
                     chunkedAspects.forEach { rowAspects ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -254,7 +311,7 @@ fun AspectsTable(
                                     AspectRow(
                                         aspect = scoredAspect.aspect,
                                         score = scoredAspect.score,
-                                        isTablet = isTablet,  // Pass down calculated value
+                                        isTablet = isTablet,
                                         onClick = { selectedAspect = scoredAspect.aspect }
                                     )
                                 }
@@ -272,11 +329,44 @@ fun AspectsTable(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // Add aspect patterns at the top (first page only)
+                    if (hasPatterns) {
+                        // Section header for patterns
+                        Text(
+                            text = "Major Aspect Patterns (${chartData.aspectPatterns.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+
+                        chartData.aspectPatterns.forEach { pattern ->
+                            AspectPatternRow(
+                                pattern = pattern,
+                                isTablet = isTablet,
+                                onClick = { selectedPattern = pattern }
+                            )
+                        }
+
+                        // Spacer between patterns and aspects
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // Section header for aspects
+                        Text(
+                            text = "Planetary Aspects",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    }
+
+                    // Add regular aspects
                     scoredAspects.forEach { scoredAspect ->
                         AspectRow(
                             aspect = scoredAspect.aspect,
                             score = scoredAspect.score,
-                            isTablet = isTablet,  // Pass down calculated value
+                            isTablet = isTablet,
                             onClick = { selectedAspect = scoredAspect.aspect }
                         )
                     }
@@ -295,6 +385,14 @@ fun AspectsTable(
             aspect = aspect,
             score = score,
             onDismiss = { selectedAspect = null }
+        )
+    }
+
+    // Show dialog when an aspect pattern is selected
+    selectedPattern?.let { pattern ->
+        AspectPatternInfoDialog(
+            pattern = pattern,
+            onDismiss = { selectedPattern = null }
         )
     }
 }
