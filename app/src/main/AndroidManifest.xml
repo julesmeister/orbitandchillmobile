@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Alarm permission for planetary hours -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
     <!-- Storage permissions for export/import -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />

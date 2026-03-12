@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.ui.screens.planetaryhours
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -317,11 +318,15 @@ private fun PlanetSquircleColumn(
 }
 
 /**
- * Planetary hour row — used inside dashboard card grouped list
+ * Planetary hour row — tappable to set alarm
  */
 @Composable
-fun PlanetaryHourRow(hour: PlanetaryHour) {
+fun PlanetaryHourRow(
+    hour: PlanetaryHour,
+    onSetAlarm: (PlanetaryHour) -> Unit = {},
+) {
     val hourColor = parseColor(hour.color)
+    var showAlarmDialog by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
@@ -330,6 +335,7 @@ fun PlanetaryHourRow(hour: PlanetaryHour) {
                 if (hour.isCurrent) Modifier.background(hourColor.copy(alpha = 0.06f))
                 else Modifier
             )
+            .clickable { showAlarmDialog = true }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -378,6 +384,99 @@ fun PlanetaryHourRow(hour: PlanetaryHour) {
             )
         }
     }
+
+    if (showAlarmDialog) {
+        SetAlarmDialog(
+            hour = hour,
+            hourColor = hourColor,
+            onConfirm = {
+                onSetAlarm(hour)
+                showAlarmDialog = false
+            },
+            onDismiss = { showAlarmDialog = false },
+        )
+    }
+}
+
+/**
+ * Alarm confirmation dialog
+ */
+@Composable
+private fun SetAlarmDialog(
+    hour: PlanetaryHour,
+    hourColor: Color,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            OrbitIconBox(
+                icon = Icons.Default.Alarm,
+                tint = hourColor,
+                size = 48.dp,
+                iconSize = 24.dp,
+            )
+        },
+        title = {
+            Text(
+                "Set Alarm",
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Set an alarm for the ${hour.planet} hour?",
+                    fontSize = 14.sp,
+                    color = OrbitOnSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(hourColor.copy(alpha = 0.08f))
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(hour.symbol, fontSize = 22.sp, color = hourColor)
+                    Column {
+                        Text(
+                            hour.startTime.format(timeFormatter),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OrbitOnSurface,
+                        )
+                        Text(
+                            hour.influence,
+                            fontSize = 12.sp,
+                            color = OrbitOnSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Icon(
+                    Icons.Default.Alarm,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = hourColor,
+                )
+                Spacer(Modifier.width(4.dp))
+                Text("Set Alarm", color = hourColor)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    )
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

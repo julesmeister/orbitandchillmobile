@@ -1,5 +1,8 @@
 package com.julesmeister.orbitandchill.ui.screens
 
+import android.content.Intent
+import android.provider.AlarmClock
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,9 +15,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.julesmeister.orbitandchill.service.PlanetaryHour
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.ui.screens.planetaryhours.*
@@ -78,8 +83,23 @@ fun PlanetaryHoursScreen(
 
 @Composable
 private fun PlanetaryHoursContent(data: PlanetaryHoursData) {
+    val context = LocalContext.current
     val dayHours = remember(data) { data.hours.filter { it.isDayHour } }
     val nightHours = remember(data) { data.hours.filter { !it.isDayHour } }
+
+    val onSetAlarm: (PlanetaryHour) -> Unit = { hour ->
+        val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
+            putExtra(AlarmClock.EXTRA_HOUR, hour.startTime.hour)
+            putExtra(AlarmClock.EXTRA_MINUTES, hour.startTime.minute)
+            putExtra(AlarmClock.EXTRA_MESSAGE, "${hour.symbol} ${hour.planet} Hour")
+            putExtra(AlarmClock.EXTRA_SKIP_UI, false)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(context, "No alarm app found", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -131,7 +151,7 @@ private fun PlanetaryHoursContent(data: PlanetaryHoursData) {
                         if (index > 0) {
                             OrbitListDivider()
                         }
-                        PlanetaryHourRow(hour)
+                        PlanetaryHourRow(hour, onSetAlarm = onSetAlarm)
                     }
                 }
             }
@@ -149,7 +169,7 @@ private fun PlanetaryHoursContent(data: PlanetaryHoursData) {
                         if (index > 0) {
                             OrbitListDivider()
                         }
-                        PlanetaryHourRow(hour)
+                        PlanetaryHourRow(hour, onSetAlarm = onSetAlarm)
                     }
                 }
             }
