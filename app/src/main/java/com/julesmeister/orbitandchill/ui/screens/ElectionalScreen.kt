@@ -1,22 +1,23 @@
 package com.julesmeister.orbitandchill.ui.screens
 
 import android.app.Application
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
+import com.julesmeister.orbitandchill.ui.components.OrbitBackButton
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.ui.screens.electional.*
 import com.julesmeister.orbitandchill.viewmodel.ElectionalUiState
 import com.julesmeister.orbitandchill.viewmodel.ElectionalViewModel
@@ -29,6 +30,7 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ElectionalScreen(
+    onNavigateBack: () -> Unit = {},
     onNavigateToPlanetaryHours: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -48,39 +50,26 @@ fun ElectionalScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text("Electional Astrology")
-                },
+            OrbitTopAppBar(
+                title = "Electional Astrology",
+                subtitle = "Time It Right",
                 navigationIcon = {
-                    if (uiState !is ElectionalUiState.PersonSelection) {
-                        IconButton(onClick = {
-                            when (uiState) {
-                                is ElectionalUiState.GoalSelection -> viewModel.reset()
-                                else -> viewModel.backToGoalSelection()
-                            }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.ArrowBack,
-                                contentDescription = "Back"
-                            )
+                    OrbitBackButton(onClick = {
+                        when (uiState) {
+                            is ElectionalUiState.PersonSelection -> onNavigateBack()
+                            is ElectionalUiState.GoalSelection -> viewModel.reset()
+                            else -> viewModel.backToGoalSelection()
                         }
-                    }
+                    })
                 },
-                actions = {
-                    IconButton(onClick = onNavigateToPlanetaryHours) {
-                        Icon(
-                            imageVector = Icons.Default.AccessTime,
-                            contentDescription = "Planetary Hours"
-                        )
-                    }
-                }
+                actions = {}
             )
         }
     ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg)
                 .padding(paddingValues)
         ) {
             when (val state = uiState) {
@@ -170,9 +159,8 @@ private fun PersonSelectionView(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp)
-                    .padding(end = 40.dp), // Space for fast scroller
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(start = 12.dp, end = 44.dp), // Space for fast scroller
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 item { Spacer(modifier = Modifier.height(8.dp)) }
 

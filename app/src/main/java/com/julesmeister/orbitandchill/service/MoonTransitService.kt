@@ -144,12 +144,31 @@ object MoonTransitService {
     }
 
     /**
+     * Get moon phase for a specific birth date/time using the person's timezone
+     * (not system default). This is important for accurate birth chart moon phases.
+     */
+    fun getBirthMoonPhase(birthDateTime: LocalDateTime, timezone: String): MoonPhase {
+        val utc = birthDateTime.atZone(ZoneId.of(timezone)).withZoneSameInstant(ZoneOffset.UTC)
+        val astroTime = Time(
+            utc.year, utc.monthValue, utc.dayOfMonth,
+            utc.hour, utc.minute, utc.second.toDouble()
+        )
+        return calculateMoonPhaseFromTime(astroTime, birthDateTime)
+    }
+
+    /**
      * Get current moon phase name and illumination
      */
     fun getCurrentMoonPhase(dateTime: LocalDateTime): MoonPhase {
         val astroTime = localDateTimeToTime(dateTime)
+        return calculateMoonPhaseFromTime(astroTime, dateTime)
+    }
+
+    /**
+     * Core moon phase calculation from an Astronomy Engine Time object
+     */
+    private fun calculateMoonPhaseFromTime(astroTime: Time, originalDateTime: LocalDateTime): MoonPhase {
         val illumination = illumination(Body.Moon, astroTime)
-        val phaseAngle = illumination.phaseAngle
 
         // Calculate Sun and Moon longitudes to determine if moon is waxing or waning
         val moonVec = geoVector(Body.Moon, astroTime, Aberration.Corrected)
@@ -162,10 +181,6 @@ object MoonTransitService {
         var elongation = moonEcliptic.elon - sunEcliptic.elon
         if (elongation < 0) elongation += 360.0
         if (elongation >= 360) elongation -= 360.0
-
-        // Moon is waxing when elongation is 0-180° (New Moon to Full Moon)
-        // Moon is waning when elongation is 180-360° (Full Moon to New Moon)
-        val isWaxing = elongation < 180.0
 
         // Determine phase name based on elongation
         // Using narrower ranges for New Moon and Full Moon for better accuracy
@@ -183,8 +198,8 @@ object MoonTransitService {
         return MoonPhase(
             phaseName = phaseName,
             illumination = illumination.phaseFraction,
-            dateTime = dateTime,
-            nextPhaseDate = null, // Could calculate this if needed
+            dateTime = originalDateTime,
+            nextPhaseDate = null,
             emoji = getPhaseEmoji(phaseName)
         )
     }

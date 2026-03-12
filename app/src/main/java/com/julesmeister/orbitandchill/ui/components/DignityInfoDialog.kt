@@ -42,6 +42,7 @@ fun DignityInfoDialog(
     planet: PlanetPosition,
     dignity: DignityType?,
     houses: List<HousePosition> = emptyList(),
+    sunLongitude: Double? = null,
     onDismiss: () -> Unit
 ) {
     // Get data
@@ -252,6 +253,7 @@ fun DignityInfoDialog(
                         traits = traits,
                         rulesHouses = rulesHouses,
                         houses = houses,
+                        sunLongitude = sunLongitude,
                         visible = visible
                     )
                 }
@@ -333,6 +335,7 @@ private fun PlacementContent(
     traits: List<String>,
     rulesHouses: List<Int>,
     houses: List<HousePosition>,
+    sunLongitude: Double? = null,
     visible: Boolean
 ) {
     var currentDelay = 0
@@ -438,6 +441,18 @@ private fun PlacementContent(
             house = planet.house,
             delay = currentDelay,
             straightEdgeOnLeft = false,
+            dialogVisible = visible
+        )
+        currentDelay += 100
+    }
+
+    // SECTION 4.6: Birth Moon Phase (Moon only)
+    if (planet.name.lowercase() == "moon" && sunLongitude != null) {
+        BirthMoonPhaseBubble(
+            sunLongitude = sunLongitude,
+            moonLongitude = planet.longitude,
+            delay = currentDelay,
+            straightEdgeOnLeft = true,
             dialogVisible = visible
         )
         currentDelay += 100

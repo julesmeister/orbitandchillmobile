@@ -50,52 +50,36 @@ fun calculatePlanetaryPositions(
         // TODO: Refactor celestial points to use Time directly
         val date = Date(((astroTime.ut + 10957.5) * 86400000).toLong())
 
+        // Pre-compute time offsets for retrograde detection (once, not per-planet)
+        val dayBefore = dateToTime(Date(date.time - 24 * 60 * 60 * 1000))
+        val dayAfter = dateToTime(Date(date.time + 24 * 60 * 60 * 1000))
+
         // Calculate planetary positions
         val planets = PLANETS.map { planetName ->
             val body = ASTRONOMY_BODIES[planetName]
                 ?: throw IllegalArgumentException("Unknown planet: $planetName")
 
             // Get ecliptic longitude and equatorial coordinates
-            val eclipticLon: Double
             val equatorial = equator(body, astroTime, observer, EquatorEpoch.OfDate, Aberration.Corrected)
             val rightAscension = equatorial.ra
             val declination = equatorial.dec
-            val distance: Double
 
-            if (planetName == "sun") {
-                // For the Sun, calculate ecliptic longitude
-                val geoVec = geoVector(body, astroTime, Aberration.Corrected)
-                val eclipticCoords = equatorialToEcliptic(geoVec)
-                eclipticLon = eclipticCoords.elon
-                distance = 1.0  // 1 AU for Sun
-            } else {
-                // For planets, use GeoVector and Ecliptic conversion
-                val geoVec = geoVector(body, astroTime, Aberration.Corrected)
-                val eclipticCoords = equatorialToEcliptic(geoVec)
-                eclipticLon = eclipticCoords.elon
-                distance = sqrt(geoVec.x * geoVec.x + geoVec.y * geoVec.y + geoVec.z * geoVec.z)
-            }
+            // Use GeoVector and Ecliptic conversion for all bodies
+            val geoVec = geoVector(body, astroTime, Aberration.Corrected)
+            val eclipticCoords = equatorialToEcliptic(geoVec)
+            val eclipticLon = eclipticCoords.elon
+            val distance = if (planetName == "sun") 1.0
+                else sqrt(geoVec.x * geoVec.x + geoVec.y * geoVec.y + geoVec.z * geoVec.z)
 
-            // Determine retrograde motion
-            val dayBefore = dateToTime(Date(date.time - 24 * 60 * 60 * 1000))
-            val dayAfter = dateToTime(Date(date.time + 24 * 60 * 60 * 1000))
-
-            val geoVecBefore = geoVector(body, dayBefore, Aberration.Corrected)
-            val eclipticBefore = equatorialToEcliptic(geoVecBefore)
-            val longitudeBefore = eclipticBefore.elon
-
-            val geoVecAfter = geoVector(body, dayAfter, Aberration.Corrected)
-            val eclipticAfter = equatorialToEcliptic(geoVecAfter)
-            val longitudeAfter = eclipticAfter.elon
-
-            // Check if retrograde (longitude is decreasing)
-            var retrograde = false
-            if (planetName != "sun" && planetName != "moon") {
-                var motion = longitudeAfter - longitudeBefore
+            // Determine retrograde motion (skip Sun and Moon)
+            val retrograde = if (planetName != "sun" && planetName != "moon") {
+                val lonBefore = equatorialToEcliptic(geoVector(body, dayBefore, Aberration.Corrected)).elon
+                val lonAfter = equatorialToEcliptic(geoVector(body, dayAfter, Aberration.Corrected)).elon
+                var motion = lonAfter - lonBefore
                 if (motion > 180) motion -= 360
                 if (motion < -180) motion += 360
-                retrograde = motion < 0
-            }
+                motion < 0
+            } else false
 
             // Determine zodiac sign
             val sign = SIGNS[floor(eclipticLon / 30).toInt()]
@@ -121,10 +105,10 @@ fun calculatePlanetaryPositions(
         val celestialPoints = mutableListOf<PlanetPosition>()
 
         // Add Lilith (Black Moon Lilith)
-        val lilith = calculateLilith(date).copy(
-            house = determineHouse(calculateLilith(date).longitude, housesData.houses)
-        )
-        celestialPoints.add(lilith)
+        val lilith = calculateLilith(date)
+        celestialPoints.add(lilith.copy(
+            house = determineHouse(lilith.longitude, housesData.houses)
+        ))
 
         // Add Chiron
         // COMMENTED OUT: Chiron calculation removed due to insufficient accuracy
@@ -160,20 +144,17 @@ fun calculatePlanetaryPositions(
                 moon.longitude,
                 housesData.ascendant,
                 isDayBirth
-            ).copy(
-                house = determineHouse(
-                    calculatePartOfFortune(sun.longitude, moon.longitude, housesData.ascendant, isDayBirth).longitude,
-                    housesData.houses
-                )
             )
-            celestialPoints.add(partOfFortune)
+            celestialPoints.add(partOfFortune.copy(
+                house = determineHouse(partOfFortune.longitude, housesData.houses)
+            ))
         }
 
         // Calculate Vertex
-        val vertex = calculateVertex(date, latitude, longitude).copy(
-            house = determineHouse(calculateVertex(date, latitude, longitude).longitude, housesData.houses)
-        )
-        celestialPoints.add(vertex)
+        val vertex = calculateVertex(date, latitude, longitude)
+        celestialPoints.add(vertex.copy(
+            house = determineHouse(vertex.longitude, housesData.houses)
+        ))
 
         // Combine regular planets with celestial points
         val allCelestialBodies = (planets + celestialPoints).map { body ->

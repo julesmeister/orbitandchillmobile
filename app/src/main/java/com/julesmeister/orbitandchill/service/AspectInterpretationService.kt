@@ -8,6 +8,20 @@ import com.julesmeister.orbitandchill.data.ChartAspect
  */
 object AspectInterpretationService {
 
+    // Cache scenario maps (lazy-initialized once, reused across all lookups)
+    private val scenariosByPlanet: Map<String, Map<String, Map<String, String>>> by lazy {
+        mapOf(
+            "moon" to MoonAspectScenarios.getMoonScenarios(),
+            "mercury" to MercuryAspectScenarios.getMercuryScenarios(),
+            "venus" to VenusAspectScenarios.getVenusScenarios(),
+            "mars" to MarsAspectScenarios.getMarsScenarios(),
+            "jupiter" to JupiterAspectScenarios.getJupiterScenarios(),
+            "saturn" to SaturnAspectScenarios.getSaturnScenarios(),
+            "uranus" to UranusAspectScenarios.getUranusScenarios(),
+            "neptune" to NeptuneAspectScenarios.getNeptuneScenarios()
+        )
+    }
+
     /**
      * Get interpretation for a given aspect
      */
@@ -26,26 +40,11 @@ object AspectInterpretationService {
             val interpretation = aspectData["interpretation"] ?: ""
             var scenario = aspectData["scenario"] ?: ""
 
-            // If no scenario in main data, check external scenario files
+            // If no scenario in main data, check cached scenario maps
             if (scenario.isEmpty()) {
-                when {
-                    p1 == "moon" -> scenario = MoonAspectScenarios.getMoonScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "moon" -> scenario = MoonAspectScenarios.getMoonScenarios()[p1]?.get(aspectType) ?: ""
-                    p1 == "mercury" -> scenario = MercuryAspectScenarios.getMercuryScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "mercury" -> scenario = MercuryAspectScenarios.getMercuryScenarios()[p1]?.get(aspectType) ?: ""
-                    p1 == "venus" -> scenario = VenusAspectScenarios.getVenusScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "venus" -> scenario = VenusAspectScenarios.getVenusScenarios()[p1]?.get(aspectType) ?: ""
-                    p1 == "mars" -> scenario = MarsAspectScenarios.getMarsScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "mars" -> scenario = MarsAspectScenarios.getMarsScenarios()[p1]?.get(aspectType) ?: ""
-                    p1 == "jupiter" -> scenario = JupiterAspectScenarios.getJupiterScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "jupiter" -> scenario = JupiterAspectScenarios.getJupiterScenarios()[p1]?.get(aspectType) ?: ""
-                    p1 == "saturn" -> scenario = SaturnAspectScenarios.getSaturnScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "saturn" -> scenario = SaturnAspectScenarios.getSaturnScenarios()[p1]?.get(aspectType) ?: ""
-                    p1 == "uranus" -> scenario = UranusAspectScenarios.getUranusScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "uranus" -> scenario = UranusAspectScenarios.getUranusScenarios()[p1]?.get(aspectType) ?: ""
-                    p1 == "neptune" -> scenario = NeptuneAspectScenarios.getNeptuneScenarios()[p2]?.get(aspectType) ?: ""
-                    p2 == "neptune" -> scenario = NeptuneAspectScenarios.getNeptuneScenarios()[p1]?.get(aspectType) ?: ""
-                }
+                scenario = scenariosByPlanet[p1]?.get(p2)?.get(aspectType)
+                    ?: scenariosByPlanet[p2]?.get(p1)?.get(aspectType)
+                    ?: ""
             }
 
             return if (scenario.isNotEmpty()) {

@@ -3,11 +3,6 @@ package com.julesmeister.orbitandchill.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,7 +12,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Upload
@@ -25,16 +19,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,6 +36,9 @@ import com.julesmeister.orbitandchill.ui.screens.persons.AlphabeticalFastScrolle
 import com.julesmeister.orbitandchill.ui.screens.persons.DeletePersonDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.EmptyPersonsState
 import com.julesmeister.orbitandchill.ui.screens.persons.SwipeablePersonItem
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 import kotlinx.coroutines.launch
 
@@ -84,95 +78,115 @@ fun PersonsScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("Persons") },
-                actions = {
-                    Box {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "More options")
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                            offset = DpOffset(x = 0.dp, y = 4.dp),
-                            modifier = Modifier
-                                .widthIn(min = 200.dp)
-                                .background(
-                                    color = Color(0xFF1C1B1F), // Deep, rich dark background
-                                    shape = RoundedCornerShape(20.dp)
-                                ),
-                            shape = RoundedCornerShape(20.dp)
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = "Export Persons",
-                                        fontWeight = FontWeight.Medium,
-                                        color = Color(0xFFE6E1E5)
-                                    )
-                                },
-                                onClick = {
-                                    showMenu = false
-                                    viewModel.exportPersons(context)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Upload,
-                                        contentDescription = null,
-                                        tint = Color(0xFF938F99),
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                },
-                                colors = MenuDefaults.itemColors(
-                                    textColor = Color(0xFFE6E1E5)
-                                ),
-                                modifier = Modifier
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    .clip(RoundedCornerShape(14.dp)),
-                                contentPadding = PaddingValues(
-                                    horizontal = 16.dp,
-                                    vertical = 14.dp
-                                )
+            OrbitAppBarZone {
+                TopAppBar(
+                    title = { OrbitAppBarTitle("Persons", "${persons.size} saved") },
+                    actions = {
+                        Box {
+                            OrbitAppBarAction(
+                                icon = Icons.Default.MoreVert,
+                                contentDescription = "More options",
+                                onClick = { showMenu = true }
                             )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = "Import Persons",
-                                        fontWeight = FontWeight.Medium,
-                                        color = Color(0xFFE6E1E5)
-                                    )
-                                },
-                                onClick = {
-                                    showMenu = false
-                                    importFileLauncher.launch("application/json")
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Download,
-                                        contentDescription = null,
-                                        tint = Color(0xFF938F99),
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                },
-                                colors = MenuDefaults.itemColors(
-                                    textColor = Color(0xFFE6E1E5)
-                                ),
+                            DropdownMenu(
+                                expanded = showMenu,
+                                onDismissRequest = { showMenu = false },
+                                offset = DpOffset(x = 0.dp, y = 4.dp),
                                 modifier = Modifier
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    .clip(RoundedCornerShape(14.dp)),
-                                contentPadding = PaddingValues(
-                                    horizontal = 16.dp,
-                                    vertical = 14.dp
+                                    .widthIn(min = 200.dp)
+                                    .background(
+                                        color = Color(0xFF1C1B1F),
+                                        shape = RoundedCornerShape(20.dp)
+                                    ),
+                                shape = RoundedCornerShape(20.dp)
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "Export Persons",
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color(0xFFE6E1E5)
+                                        )
+                                    },
+                                    onClick = {
+                                        showMenu = false
+                                        viewModel.exportPersons(context)
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Upload,
+                                            contentDescription = null,
+                                            tint = Color(0xFF938F99),
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    },
+                                    colors = MenuDefaults.itemColors(
+                                        textColor = Color(0xFFE6E1E5)
+                                    ),
+                                    modifier = Modifier
+                                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                                        .clip(RoundedCornerShape(14.dp)),
+                                    contentPadding = PaddingValues(
+                                        horizontal = 16.dp,
+                                        vertical = 14.dp
+                                    )
                                 )
-                            )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "Import Persons",
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color(0xFFE6E1E5)
+                                        )
+                                    },
+                                    onClick = {
+                                        showMenu = false
+                                        importFileLauncher.launch("application/json")
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Download,
+                                            contentDescription = null,
+                                            tint = Color(0xFF938F99),
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    },
+                                    colors = MenuDefaults.itemColors(
+                                        textColor = Color(0xFFE6E1E5)
+                                    ),
+                                    modifier = Modifier
+                                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                                        .clip(RoundedCornerShape(14.dp)),
+                                    contentPadding = PaddingValues(
+                                        horizontal = 16.dp,
+                                        vertical = 14.dp
+                                    )
+                                )
+                            }
                         }
-                    }
-                }
-            )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White,
+                    ),
+                    windowInsets = WindowInsets(0),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showAddDialog = true }
+                onClick = { showAddDialog = true },
+                modifier = Modifier.shadow(
+                    elevation = 3.dp,
+                    shape = RoundedCornerShape(16.dp),
+                    ambientColor = Color.Black.copy(alpha = 0.15f),
+                    spotColor = Color.Black.copy(alpha = 0.15f),
+                ),
+                shape = RoundedCornerShape(16.dp),
+                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Person")
             }
@@ -185,18 +199,14 @@ fun PersonsScreen(
             )
         } else {
             // Sort persons alphabetically and group by first letter
-            // Use derivedStateOf for expensive sorting operation
-            val sortedPersons = remember {
-                derivedStateOf {
-                    persons.sortedBy { it.name.lowercase() }
-                }
-            }.value
+            // Recompute when persons list changes (add/edit/delete)
+            val sortedPersons = remember(persons) {
+                persons.sortedBy { it.name.lowercase() }
+            }
 
-            val groupedPersons = remember {
-                derivedStateOf {
-                    sortedPersons.groupBy { it.name.first().uppercaseChar() }
-                }
-            }.value
+            val groupedPersons = remember(sortedPersons) {
+                sortedPersons.groupBy { it.name.first().uppercaseChar() }
+            }
 
             val listState = rememberLazyListState()
             val coroutineScope = rememberCoroutineScope()
@@ -234,9 +244,8 @@ fun PersonsScreen(
                     state = listState,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp)
-                        .padding(end = 40.dp), // Space for fast scroller
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(start = 12.dp, end = 44.dp), // Space for fast scroller
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     item { Spacer(modifier = Modifier.height(8.dp)) }
 
@@ -259,9 +268,8 @@ fun PersonsScreen(
                     item { Spacer(modifier = Modifier.height(8.dp)) }
                 }
 
-                // A-Z Fast Scroller - add key to prevent recomposition
-                // Use persons.size as key since list identity changes on every update
-                androidx.compose.runtime.key(persons.size) {
+                // A-Z Fast Scroller - recompose when persons list changes
+                androidx.compose.runtime.key(sortedPersons) {
                     AlphabeticalFastScroller(
                         persons = sortedPersons,
                         listState = listState,

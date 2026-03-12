@@ -16,7 +16,109 @@ import com.julesmeister.orbitandchill.data.MoonTransit
 import com.julesmeister.orbitandchill.ui.components.getZodiacGlyph
 import com.julesmeister.orbitandchill.ui.components.getZodiacPastelColor
 import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
+import com.julesmeister.orbitandchill.ui.components.OrbitListRow
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 import java.time.format.DateTimeFormatter
+
+// ── Row variants for grouped OrbitListCard ───────────────────────────────────
+
+/**
+ * Moon Transit Row - flat row for use inside OrbitListCard
+ */
+@Composable
+fun CompactMoonTransitRow(
+    transit: MoonTransit,
+    onClick: () -> Unit
+) {
+    val dateFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
+    val zodiacGlyph = getZodiacGlyph(transit.sign)
+    val zodiacColor = getZodiacPastelColor(transit.sign, false)
+    val zodiacTextColor = androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+
+    OrbitListRow(
+        icon = {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        color = zodiacColor,
+                        shape = RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = zodiacGlyph,
+                    fontFamily = zodiacFontFamily,
+                    fontSize = 20.sp,
+                    color = zodiacTextColor
+                )
+            }
+        },
+        label = "Moon in ${transit.sign.replaceFirstChar { it.uppercase() }}",
+        description = transit.startTime.format(dateFormatter),
+        onClick = onClick,
+        trailing = {
+            Text(
+                text = "→",
+                style = MaterialTheme.typography.titleMedium,
+                color = OrbitOnSurface.copy(alpha = 0.3f)
+            )
+        }
+    )
+}
+
+/**
+ * Moon Day Row - flat row for use inside OrbitListCard
+ */
+@Composable
+fun CompactMoonDayRow(
+    moonDay: MoonDay,
+    onClick: () -> Unit
+) {
+    val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d")
+    val zodiacGlyph = getZodiacGlyph(moonDay.sign)
+    val zodiacColor = getZodiacPastelColor(moonDay.sign, false)
+    val zodiacTextColor = androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+
+    OrbitListRow(
+        icon = {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        color = if (moonDay.isVoidOfCourse)
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        else
+                            zodiacColor,
+                        shape = RoundedCornerShape(12.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = zodiacGlyph,
+                    fontFamily = zodiacFontFamily,
+                    fontSize = 20.sp,
+                    color = zodiacTextColor
+                )
+            }
+        },
+        label = moonDay.date.format(dateFormatter),
+        description = "${moonDay.phase} • ${moonDay.sign.replaceFirstChar { it.uppercase() }}" +
+                if (moonDay.isVoidOfCourse) " • ⚠️ VOC" else "",
+        onClick = onClick,
+        trailing = {
+            Text(
+                text = "${(moonDay.illumination * 100).toInt()}%",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = OrbitOnSurfaceVariant
+            )
+        }
+    )
+}
+
+// ── Legacy card variants (standalone Surface-wrapped) ────────────────────────
 
 /**
  * Compact Moon Transit Card - shows minimal info, opens modal on click

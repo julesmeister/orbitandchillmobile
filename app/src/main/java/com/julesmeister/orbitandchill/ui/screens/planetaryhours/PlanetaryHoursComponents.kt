@@ -1,0 +1,403 @@
+package com.julesmeister.orbitandchill.ui.screens.planetaryhours
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.julesmeister.orbitandchill.service.PlanetaryHour
+import com.julesmeister.orbitandchill.service.PlanetaryHoursData
+import com.julesmeister.orbitandchill.service.PlanetaryHoursService
+import com.julesmeister.orbitandchill.ui.components.*
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+/**
+ * Location + date — inline content (no card wrapper, used inside dashboard card)
+ */
+@Composable
+fun LocationAndDateCard(data: PlanetaryHoursData) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OrbitIconBox(
+            icon = Icons.Default.Place,
+            tint = Color(0xFF6366F1),
+            size = 44.dp,
+            iconSize = 22.dp,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = data.locationName,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = OrbitOnSurface,
+            )
+            Text(
+                text = data.date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy")),
+                fontSize = 12.sp,
+                color = OrbitOnSurfaceVariant,
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(6.dp))
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OrbitTonalBadge(
+            text = "Lat: ${String.format("%.4f°", data.latitude)}",
+            icon = Icons.Default.MyLocation,
+            color = Color(0xFF64748B),
+        )
+        OrbitTonalBadge(
+            text = "Lon: ${String.format("%.4f°", data.longitude)}",
+            icon = Icons.Default.MyLocation,
+            color = Color(0xFF64748B),
+        )
+    }
+}
+
+/**
+ * Current hour — tonal card with countdown
+ */
+@Composable
+fun CurrentHourCard(data: PlanetaryHoursData) {
+    val currentHour = data.currentHour
+    val nextHour = data.nextHour
+
+    if (currentHour != null) {
+        val hourColor = parseColor(currentHour.color)
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(hourColor.copy(alpha = 0.10f))
+                .padding(14.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // Planet symbol in squircle
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(hourColor.copy(alpha = 0.18f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                currentHour.symbol,
+                                fontSize = 24.sp,
+                                color = hourColor,
+                            )
+                        }
+                        Column {
+                            Text(
+                                currentHour.planet,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OrbitOnSurface,
+                            )
+                            Text(
+                                currentHour.timeRange,
+                                fontSize = 12.sp,
+                                color = OrbitOnSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    // Live countdown
+                    var timeRemaining by remember { mutableStateOf("") }
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            timeRemaining = PlanetaryHoursService.getTimeUntilNextHour(
+                                currentHour, LocalDateTime.now()
+                            )
+                            kotlinx.coroutines.delay(1000)
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(hourColor.copy(alpha = 0.12f))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            timeRemaining,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = hourColor,
+                        )
+                    }
+                }
+
+                // Next hour
+                if (nextHour != null) {
+                    OrbitListDivider()
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Next:", fontSize = 12.sp, color = OrbitOnSurfaceVariant)
+                        Text(
+                            "${nextHour.symbol} ${nextHour.planet}",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OrbitOnSurface,
+                        )
+                        Text(
+                            "at ${nextHour.startTime.format(DateTimeFormatter.ofPattern("HH:mm"))}",
+                            fontSize = 12.sp,
+                            color = OrbitOnSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Sunrise/Sunset — tonal badges side by side
+ */
+@Composable
+fun SunInfoCard(data: PlanetaryHoursData) {
+    val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // Sunrise
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0xFFFEF3C7))
+                .padding(14.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OrbitIconBox(
+                    icon = Icons.Default.WbTwilight,
+                    tint = Color(0xFFF59E0B),
+                    size = 36.dp,
+                    iconSize = 18.dp,
+                )
+                Column {
+                    Text("Sunrise", fontSize = 11.sp, color = OrbitOnSurfaceVariant)
+                    Text(
+                        data.sunrise.format(timeFormatter),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OrbitOnSurface,
+                    )
+                }
+            }
+        }
+
+        // Sunset
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0xFFEDE9FE))
+                .padding(14.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OrbitIconBox(
+                    icon = Icons.Default.WbSunny,
+                    tint = Color(0xFF7C3AED),
+                    size = 36.dp,
+                    iconSize = 18.dp,
+                )
+                Column {
+                    Text("Sunset", fontSize = 11.sp, color = OrbitOnSurfaceVariant)
+                    Text(
+                        data.sunset.format(timeFormatter),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OrbitOnSurface,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Day Ruler + Current Hour — tonal squircles side by side
+ */
+@Composable
+fun DayRulerAndCurrentHourCard(data: PlanetaryHoursData) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // Current Hour
+        PlanetSquircleColumn(
+            label = "Current Hour",
+            name = data.currentHour?.planet ?: "None",
+            symbol = data.currentHour?.symbol ?: "—",
+            colorStr = data.currentHour?.color ?: "#808080",
+            modifier = Modifier.weight(1f),
+        )
+        // Day Ruler
+        val dayRulerData = PLANETARY_DATA_MAP[data.dayRuler]
+        PlanetSquircleColumn(
+            label = "Day Ruler",
+            name = data.dayRuler,
+            symbol = dayRulerData?.symbol ?: "—",
+            colorStr = dayRulerData?.color ?: "#808080",
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun PlanetSquircleColumn(
+    label: String,
+    name: String,
+    symbol: String,
+    colorStr: String,
+    modifier: Modifier = Modifier,
+) {
+    val color = parseColor(colorStr)
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(color.copy(alpha = 0.08f))
+            .padding(16.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(color.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(symbol, fontSize = 26.sp, color = color)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(label, fontSize = 11.sp, color = OrbitOnSurfaceVariant)
+            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OrbitOnSurface)
+        }
+    }
+}
+
+/**
+ * Planetary hour row — used inside dashboard card grouped list
+ */
+@Composable
+fun PlanetaryHourRow(hour: PlanetaryHour) {
+    val hourColor = parseColor(hour.color)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (hour.isCurrent) Modifier.background(hourColor.copy(alpha = 0.06f))
+                else Modifier
+            )
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f),
+        ) {
+            // Planet symbol squircle
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(hourColor.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(hour.symbol, fontSize = 20.sp, color = hourColor)
+            }
+            Column {
+                Text(
+                    hour.planet,
+                    fontSize = 15.sp,
+                    fontWeight = if (hour.isCurrent) FontWeight.Bold else FontWeight.Medium,
+                    color = OrbitOnSurface,
+                )
+                Text(
+                    hour.influence,
+                    fontSize = 11.sp,
+                    color = OrbitOnSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                "Hour ${hour.hour}",
+                fontSize = 11.sp,
+                color = OrbitOnSurfaceVariant,
+            )
+            Text(
+                hour.timeRange,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = OrbitOnSurface,
+            )
+        }
+    }
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+internal val PLANETARY_DATA_MAP = mapOf(
+    "Sun" to PlanetDisplayInfo("☉", "#FFD700"),
+    "Moon" to PlanetDisplayInfo("☽", "#C0C0C0"),
+    "Mars" to PlanetDisplayInfo("♂", "#FF4500"),
+    "Mercury" to PlanetDisplayInfo("☿", "#00CED1"),
+    "Jupiter" to PlanetDisplayInfo("♃", "#FF8C00"),
+    "Venus" to PlanetDisplayInfo("♀", "#FF69B4"),
+    "Saturn" to PlanetDisplayInfo("♄", "#8B4513")
+)
+
+internal data class PlanetDisplayInfo(val symbol: String, val color: String)
+
+internal fun parseColor(colorString: String): Color {
+    return try {
+        Color(android.graphics.Color.parseColor(colorString))
+    } catch (_: Exception) {
+        Color.Gray
+    }
+}

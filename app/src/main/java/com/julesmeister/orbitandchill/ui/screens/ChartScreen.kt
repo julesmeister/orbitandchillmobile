@@ -18,6 +18,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -28,6 +29,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.screens.chart.*
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
@@ -103,73 +106,95 @@ fun ChartScreen(
     }
 
     // Handle preselected person from navigation
+    // Also refresh when person data changes (e.g., edited birth time, location)
     LaunchedEffect(preselectedPersonId, persons) {
         if (preselectedPersonId != null && persons.isNotEmpty()) {
             val person = persons.find { it.id == preselectedPersonId }
-            if (person != null && selectedPerson?.id != preselectedPersonId) {
-                chartViewModel.selectPerson(person)
+            if (person != null) {
+                val current = selectedPerson
+                if (current == null || current.id != preselectedPersonId) {
+                    // Different person selected
+                    chartViewModel.selectPerson(person)
+                } else if (current.name != person.name ||
+                    current.birthDateTime != person.birthDateTime ||
+                    current.birthPlace != person.birthPlace ||
+                    current.latitude != person.latitude ||
+                    current.longitude != person.longitude ||
+                    current.timezone != person.timezone
+                ) {
+                    // Same person but data was edited — force recalculate
+                    chartViewModel.selectPerson(person)
+                }
             }
         }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Natal Chart") },
-                actions = {
-                    if (isTablet) {
-                        // Tablet: Show all buttons inline
-                        ChartAppBarActionsTablet(
-                            chartUiState = chartUiState,
-                            persons = persons,
-                            selectedPerson = selectedPerson,
-                            expanded = expanded,
-                            onExpandChange = { expanded = it },
-                            onPersonSelected = { person -> chartViewModel.selectPerson(person) },
-                            onRefreshChart = { chartViewModel.refreshChart() },
-                            onExportPdf = {
-                                if (hasStoragePermission) {
-                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
-                                    captureChartForPdf = true
-                                } else {
-                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                        permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                    } else {
+            OrbitAppBarZone {
+                TopAppBar(
+                    title = { OrbitAppBarTitle("Natal Chart", selectedPerson?.name ?: "Select a person") },
+                    actions = {
+                        if (isTablet) {
+                            ChartAppBarActionsTablet(
+                                chartUiState = chartUiState,
+                                persons = persons,
+                                selectedPerson = selectedPerson,
+                                expanded = expanded,
+                                onExpandChange = { expanded = it },
+                                onPersonSelected = { person -> chartViewModel.selectPerson(person) },
+                                onRefreshChart = { chartViewModel.refreshChart() },
+                                onExportPdf = {
+                                    if (hasStoragePermission) {
                                         pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
                                         captureChartForPdf = true
+                                    } else {
+                                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                            permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                        } else {
+                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                            captureChartForPdf = true
+                                        }
                                     }
                                 }
-                            }
-                        )
-                    } else {
-                        // Mobile: Show person selector + overflow menu
-                        ChartAppBarActionsMobile(
-                            chartUiState = chartUiState,
-                            persons = persons,
-                            selectedPerson = selectedPerson,
-                            personSelectorExpanded = expanded,
-                            onPersonSelectorExpandChange = { expanded = it },
-                            onPersonSelected = { person -> chartViewModel.selectPerson(person) },
-                            moreMenuExpanded = moreMenuExpanded,
-                            onMoreMenuExpandChange = { moreMenuExpanded = it },
-                            onRefreshChart = { chartViewModel.refreshChart() },
-                            onExportPdf = {
-                                if (hasStoragePermission) {
-                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
-                                    captureChartForPdf = true
-                                } else {
-                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                        permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                    } else {
+                            )
+                        } else {
+                            ChartAppBarActionsMobile(
+                                chartUiState = chartUiState,
+                                persons = persons,
+                                selectedPerson = selectedPerson,
+                                personSelectorExpanded = expanded,
+                                onPersonSelectorExpandChange = { expanded = it },
+                                onPersonSelected = { person -> chartViewModel.selectPerson(person) },
+                                moreMenuExpanded = moreMenuExpanded,
+                                onMoreMenuExpandChange = { moreMenuExpanded = it },
+                                onRefreshChart = { chartViewModel.refreshChart() },
+                                onExportPdf = {
+                                    if (hasStoragePermission) {
                                         pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
                                         captureChartForPdf = true
+                                    } else {
+                                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                            permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                        } else {
+                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                            captureChartForPdf = true
+                                        }
                                     }
                                 }
-                            }
-                        )
-                    }
-                }
-            )
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White,
+                    ),
+                    windowInsets = WindowInsets(0),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
         }
     ) { paddingValues ->
         when (val state = chartUiState) {
@@ -227,6 +252,7 @@ fun ChartScreen(
 
     // Health Forecast Screen overlay
     if (showHealthForecast && selectedPerson != null) {
+        androidx.activity.compose.BackHandler { showHealthForecast = false }
         HealthForecastScreen(
             person = selectedPerson,
             onBack = { showHealthForecast = false }

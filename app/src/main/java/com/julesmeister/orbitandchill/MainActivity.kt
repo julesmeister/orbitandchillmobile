@@ -1,7 +1,9 @@
 package com.julesmeister.orbitandchill
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,12 +39,18 @@ import com.julesmeister.orbitandchill.ui.screens.MoonScreen
 import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
 import com.julesmeister.orbitandchill.ui.screens.PlanetaryHoursScreen
 import com.julesmeister.orbitandchill.ui.screens.SynastryScreen
+import com.julesmeister.orbitandchill.ui.screens.TimeScreen
 import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                Color.WHITE,
+                Color.WHITE,
+            )
+        )
         setContent {
             OrbitAndChillTheme(
                 darkTheme = false  // Force light mode throughout the app
@@ -59,6 +68,7 @@ fun OrbitAndChillApp() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
     var showPlanetaryHours by rememberSaveable { mutableStateOf(false) }
+    var showElectional by rememberSaveable { mutableStateOf(false) }
 
     // Wrap entire app in login dialog overlay
     LoginDialog(
@@ -76,9 +86,18 @@ fun OrbitAndChillApp() {
             }
 
             if (showPlanetaryHours) {
-                // Show Planetary Hours screen as overlay
+                BackHandler { showPlanetaryHours = false }
                 PlanetaryHoursScreen(
                     onNavigateBack = { showPlanetaryHours = false }
+                )
+            } else if (showElectional) {
+                BackHandler { showElectional = false }
+                ElectionalScreen(
+                    onNavigateBack = { showElectional = false },
+                    onNavigateToPlanetaryHours = {
+                        showElectional = false
+                        showPlanetaryHours = true
+                    }
                 )
             } else {
                 NavigationSuiteScaffold(
@@ -123,8 +142,9 @@ fun OrbitAndChillApp() {
                                 SynastryScreen()
                             }
                             AppDestinations.TIME -> {
-                                ElectionalScreen(
-                                    onNavigateToPlanetaryHours = { showPlanetaryHours = true }
+                                TimeScreen(
+                                    onNavigateToPlanetaryHours = { showPlanetaryHours = true },
+                                    onNavigateToElectional = { showElectional = true }
                                 )
                             }
                         }

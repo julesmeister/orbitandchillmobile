@@ -1,40 +1,76 @@
 package com.julesmeister.orbitandchill.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.julesmeister.orbitandchill.ui.screens.moon.CurrentMoonPhaseCard
+import com.julesmeister.orbitandchill.ui.screens.moon.CompactMoonPhaseBar
 import com.julesmeister.orbitandchill.ui.screens.moon.MoonTransitsContent
 import com.julesmeister.orbitandchill.ui.screens.moon.MoonCorrespondencesContent
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
+import com.julesmeister.orbitandchill.ui.components.OrbitSegmentedSelector
+import com.julesmeister.orbitandchill.ui.components.rememberCollapsibleAppBarState
 import com.julesmeister.orbitandchill.viewmodel.MoonTransitUiState
 import com.julesmeister.orbitandchill.viewmodel.MoonTransitViewModel
 
 /**
- * Main Moon Screen with transits and magical correspondences
+ * Main Moon Screen with collapsible app bar containing moon phase + tab selector
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoonScreen(viewModel: MoonTransitViewModel = viewModel()) {
-    var selectedTabIndex by remember { mutableStateOf(0) }
+    val tabOptions = remember { listOf("Transits", "Correspondences") }
+    var selectedTab by remember { mutableStateOf("Transits") }
     val uiState by viewModel.uiState.collectAsState()
+    val appBarState = rememberCollapsibleAppBarState()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
-            TopAppBar(
-                title = { Text("Moon Magic") },
-                actions = {
-                    IconButton(onClick = { viewModel.refresh() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+            OrbitAppBarZone(
+                collapsibleState = appBarState,
+                pinnedContent = {
+                    TopAppBar(
+                        title = { OrbitAppBarTitle(title = "Moon Magic", subtitle = "Transits & Correspondences") },
+                        actions = {
+                            OrbitAppBarAction(
+                                icon = Icons.Default.Refresh,
+                                contentDescription = "Refresh",
+                                onClick = { viewModel.refresh() }
+                            )
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                        windowInsets = WindowInsets(0),
+                    )
+                },
+                collapsibleContent = {
+                    // Moon phase card + segmented selector collapse on scroll
+                    if (uiState is MoonTransitUiState.Success) {
+                        val successState = uiState as MoonTransitUiState.Success
+                        CompactMoonPhaseBar(
+                            phase = successState.currentPhase,
+                            sign = successState.currentSign
+                        )
                     }
-                }
+
+                    // Tab selector (white chips on indigo, matching lotel filter tabs)
+                    OrbitSegmentedSelector(
+                        options = tabOptions,
+                        selected = selectedTab,
+                        onSelect = { selectedTab = it },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        accentColor = Color(0xFF6366F1),
+                    )
+                },
             )
         }
     ) { paddingValues ->
@@ -74,106 +110,15 @@ fun MoonScreen(viewModel: MoonTransitViewModel = viewModel()) {
             }
             is MoonTransitUiState.Success -> {
                 val successState = uiState as MoonTransitUiState.Success
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                ) {
-                    // Current Moon Phase Card
-                    CurrentMoonPhaseCard(
-                        phase = successState.currentPhase,
-                        sign = successState.currentSign
+                when (selectedTab) {
+                    "Transits" -> MoonTransitsContent(
+                        transits = successState.transits,
+                        calendar = successState.calendar,
+                        modifier = Modifier.padding(paddingValues)
                     )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Split button tabs for Transits and Correspondences
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .height(48.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        // Transits tab
-                        Surface(
-                            onClick = { selectedTabIndex = 0 },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                            shape = RoundedCornerShape(
-                                topStart = 16.dp,
-                                bottomStart = 16.dp,
-                                topEnd = 4.dp,
-                                bottomEnd = 4.dp
-                            ),
-                            color = if (selectedTabIndex == 0)
-                                MaterialTheme.colorScheme.primaryContainer
-                            else
-                                MaterialTheme.colorScheme.surfaceContainerHigh,
-                            tonalElevation = if (selectedTabIndex == 0) 3.dp else 1.dp
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "Transits",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (selectedTabIndex == 0)
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    else
-                                        MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        // Correspondences tab
-                        Surface(
-                            onClick = { selectedTabIndex = 1 },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                            shape = RoundedCornerShape(
-                                topStart = 4.dp,
-                                bottomStart = 4.dp,
-                                topEnd = 16.dp,
-                                bottomEnd = 16.dp
-                            ),
-                            color = if (selectedTabIndex == 1)
-                                MaterialTheme.colorScheme.primaryContainer
-                            else
-                                MaterialTheme.colorScheme.surfaceContainerHigh,
-                            tonalElevation = if (selectedTabIndex == 1) 3.dp else 1.dp
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "Correspondences",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (selectedTabIndex == 1)
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    else
-                                        MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Tab content
-                    when (selectedTabIndex) {
-                        0 -> MoonTransitsContent(
-                            transits = successState.transits,
-                            calendar = successState.calendar
-                        )
-                        1 -> MoonCorrespondencesContent()
-                    }
+                    "Correspondences" -> MoonCorrespondencesContent(
+                        modifier = Modifier.padding(paddingValues)
+                    )
                 }
             }
         }

@@ -60,9 +60,19 @@ object AspectPatternService {
         aspects: List<ChartAspect>
     ): List<AspectPattern> {
         val patterns = mutableListOf<AspectPattern>()
+        val foundPatternKeys = mutableSetOf<List<String>>() // sorted planet lists for dedup
         val trines = aspects.filter { it.aspect.lowercase() == "trine" }
 
-        // For each pair of trines, check if they form a grand trine
+        // Pre-index: build a set of trine pairs for O(1) closing-trine lookup
+        val trinePairSet = mutableSetOf<Pair<String, String>>()
+        val trinePairMap = mutableMapOf<Pair<String, String>, ChartAspect>()
+        for (trine in trines) {
+            val key = if (trine.planet1 < trine.planet2) Pair(trine.planet1, trine.planet2)
+                      else Pair(trine.planet2, trine.planet1)
+            trinePairSet.add(key)
+            trinePairMap[key] = trine
+        }
+
         for (i in trines.indices) {
             for (j in i + 1 until trines.size) {
                 val trine1 = trines[i]
@@ -75,54 +85,38 @@ object AspectPatternService {
                     trine1.planet2 == trine2.planet1 -> trine1.planet2
                     trine1.planet2 == trine2.planet2 -> trine1.planet2
                     else -> null
-                }
+                } ?: continue
 
-                if (commonPlanet != null) {
-                    // Get the other two planets
-                    val planet2 = if (trine1.planet1 == commonPlanet) trine1.planet2 else trine1.planet1
-                    val planet3 = if (trine2.planet1 == commonPlanet) trine2.planet2 else trine2.planet1
+                val planet2 = if (trine1.planet1 == commonPlanet) trine1.planet2 else trine1.planet1
+                val planet3 = if (trine2.planet1 == commonPlanet) trine2.planet2 else trine2.planet1
 
-                    // Check if planet2 and planet3 are also trine to each other
-                    val closingTrine = aspects.find { aspect ->
-                        aspect.aspect.lowercase() == "trine" &&
-                        ((aspect.planet1 == planet2 && aspect.planet2 == planet3) ||
-                         (aspect.planet1 == planet3 && aspect.planet2 == planet2))
-                    }
+                // O(1) lookup for closing trine
+                val closingKey = if (planet2 < planet3) Pair(planet2, planet3) else Pair(planet3, planet2)
+                val closingTrine = trinePairMap[closingKey] ?: continue
 
-                    if (closingTrine != null) {
-                        // We have a Grand Trine!
-                        val involvedPlanets = listOf(commonPlanet, planet2, planet3)
-                        val involvedAspects = listOf(trine1, trine2, closingTrine)
+                // Dedup using sorted planet list
+                val sortedPlanets = listOf(commonPlanet, planet2, planet3).sorted()
+                if (!foundPatternKeys.add(sortedPlanets)) continue
 
-                        // Determine element (all should be same element for a true grand trine)
-                        val planetPositions = planets.filter { it.name in involvedPlanets }
-                        val elements = planetPositions.mapNotNull { ELEMENT_BY_SIGN[it.sign] }
-                        val element = elements.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+                // Determine element
+                val planetPositions = planets.filter { it.name in sortedPlanets }
+                val elements = planetPositions.mapNotNull { ELEMENT_BY_SIGN[it.sign] }
+                val element = elements.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
 
-                        // Calculate strength (based on average orb tightness)
-                        val avgOrb = involvedAspects.map { kotlin.math.abs(it.orb) }.average()
-                        val strength = 1.0 - (avgOrb / 8.0) // Assuming max orb for trine is 8°
+                val involvedAspects = listOf(trine1, trine2, closingTrine)
+                val avgOrb = involvedAspects.map { kotlin.math.abs(it.orb) }.average()
+                val strength = 1.0 - (avgOrb / 8.0)
 
-                        // Only add if not already detected (check for duplicate planets)
-                        val isDuplicate = patterns.any { existing ->
-                            existing.patternType == "grand_trine" &&
-                            existing.planets.toSet() == involvedPlanets.toSet()
-                        }
-
-                        if (!isDuplicate) {
-                            patterns.add(
-                                AspectPattern(
-                                    name = "Grand Trine",
-                                    patternType = "grand_trine",
-                                    element = element,
-                                    planets = involvedPlanets.sorted(),
-                                    strength = strength.coerceIn(0.0, 1.0),
-                                    aspects = involvedAspects
-                                )
-                            )
-                        }
-                    }
-                }
+                patterns.add(
+                    AspectPattern(
+                        name = "Grand Trine",
+                        patternType = "grand_trine",
+                        element = element,
+                        planets = sortedPlanets,
+                        strength = strength.coerceIn(0.0, 1.0),
+                        aspects = involvedAspects
+                    )
+                )
             }
         }
 
@@ -137,68 +131,64 @@ object AspectPatternService {
         aspects: List<ChartAspect>
     ): List<AspectPattern> {
         val patterns = mutableListOf<AspectPattern>()
+        val foundPatternKeys = mutableSetOf<List<String>>()
         val oppositions = aspects.filter { it.aspect.lowercase() == "opposition" }
         val squares = aspects.filter { it.aspect.lowercase() == "square" }
 
-        // For each opposition, find if both planets square a third planet
+        // Pre-index squares by planet for O(1) lookup
+        val squaresByPlanet = mutableMapOf<String, MutableList<ChartAspect>>()
+        for (sq in squares) {
+            squaresByPlanet.getOrPut(sq.planet1) { mutableListOf() }.add(sq)
+            squaresByPlanet.getOrPut(sq.planet2) { mutableListOf() }.add(sq)
+        }
+
+        // Pre-index square pairs for O(1) existence check
+        val squarePairMap = mutableMapOf<Pair<String, String>, ChartAspect>()
+        for (sq in squares) {
+            val key = if (sq.planet1 < sq.planet2) Pair(sq.planet1, sq.planet2)
+                      else Pair(sq.planet2, sq.planet1)
+            squarePairMap[key] = sq
+        }
+
         for (opposition in oppositions) {
             val planet1 = opposition.planet1
             val planet2 = opposition.planet2
 
-            // Find planets that are square to planet1
-            val planet1Squares = squares.filter {
-                it.planet1 == planet1 || it.planet2 == planet1
-            }
+            // Find apex candidates: planets that square planet1
+            val planet1Squares = squaresByPlanet[planet1] ?: continue
 
-            // Find planets that are square to planet2
-            val planet2Squares = squares.filter {
-                it.planet1 == planet2 || it.planet2 == planet2
-            }
-
-            // Find common apex planet (squared by both opposition planets)
             for (sq1 in planet1Squares) {
                 val apexCandidate = if (sq1.planet1 == planet1) sq1.planet2 else sq1.planet1
 
-                // Check if this planet also squares planet2
-                val sq2 = planet2Squares.find { square ->
-                    (square.planet1 == apexCandidate && square.planet2 == planet2) ||
-                    (square.planet2 == apexCandidate && square.planet1 == planet2)
-                }
+                // O(1) check if apex also squares planet2
+                val pairKey = if (apexCandidate < planet2) Pair(apexCandidate, planet2)
+                              else Pair(planet2, apexCandidate)
+                val sq2 = squarePairMap[pairKey] ?: continue
 
-                if (sq2 != null) {
-                    // We have a T-Square!
-                    val involvedPlanets = listOf(planet1, planet2, apexCandidate)
-                    val involvedAspects = listOf(opposition, sq1, sq2)
+                // Dedup using sorted planet list
+                val sortedPlanets = listOf(planet1, planet2, apexCandidate).sorted()
+                if (!foundPatternKeys.add(sortedPlanets)) continue
 
-                    // Determine quality (cardinal, fixed, mutable)
-                    val planetPositions = planets.filter { it.name in involvedPlanets }
-                    val qualities = planetPositions.mapNotNull { QUALITY_BY_SIGN[it.sign] }
-                    val quality = qualities.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+                // Determine quality (cardinal, fixed, mutable)
+                val planetPositions = planets.filter { it.name in sortedPlanets }
+                val qualities = planetPositions.mapNotNull { QUALITY_BY_SIGN[it.sign] }
+                val quality = qualities.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
 
-                    // Calculate strength (based on average orb tightness)
-                    val avgOrb = involvedAspects.map { kotlin.math.abs(it.orb) }.average()
-                    val strength = 1.0 - (avgOrb / 8.0) // Assuming max orb is 8°
+                val involvedAspects = listOf(opposition, sq1, sq2)
+                val avgOrb = involvedAspects.map { kotlin.math.abs(it.orb) }.average()
+                val strength = 1.0 - (avgOrb / 8.0)
 
-                    // Only add if not already detected
-                    val isDuplicate = patterns.any { existing ->
-                        existing.patternType == "t_square" &&
-                        existing.planets.toSet() == involvedPlanets.toSet()
-                    }
-
-                    if (!isDuplicate) {
-                        patterns.add(
-                            AspectPattern(
-                                name = "T-Square",
-                                patternType = "t_square",
-                                quality = quality,
-                                planets = involvedPlanets.sorted(),
-                                apexPlanet = apexCandidate,
-                                strength = strength.coerceIn(0.0, 1.0),
-                                aspects = involvedAspects
-                            )
-                        )
-                    }
-                }
+                patterns.add(
+                    AspectPattern(
+                        name = "T-Square",
+                        patternType = "t_square",
+                        quality = quality,
+                        planets = sortedPlanets,
+                        apexPlanet = apexCandidate,
+                        strength = strength.coerceIn(0.0, 1.0),
+                        aspects = involvedAspects
+                    )
+                )
             }
         }
 

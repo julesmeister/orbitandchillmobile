@@ -30,10 +30,15 @@ fun PlanetDignityDialog(
             selectedPlanet.name.lowercase(),
             selectedPlanet.sign.lowercase()
         )
+        val sunLongitude = if (selectedPlanet.name.lowercase() == "moon") {
+            chartData?.planets?.find { it.name.equals("Sun", ignoreCase = true) }?.longitude
+        } else null
+
         DignityInfoDialog(
             planet = selectedPlanet,
             dignity = dignity,
             houses = chartData?.houses ?: emptyList(),
+            sunLongitude = sunLongitude,
             onDismiss = onDismiss
         )
     }

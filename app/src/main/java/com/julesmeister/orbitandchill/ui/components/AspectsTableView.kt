@@ -45,46 +45,53 @@ fun AspectsTable(
     // Tone filter state - "all" by default
     var selectedTone by remember { mutableStateOf("all") }
 
-    // Filter out celestial points - only show major planet aspects
-    val celestialPoints = setOf(
-        "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
-    )
-
-    // First, get aspects without tone filter to calculate counts
-    val aspectsForCounting = chartData.aspects.filter { aspect ->
-        val planet1Lower = aspect.planet1.lowercase()
-        val planet2Lower = aspect.planet2.lowercase()
-        val planet1Capitalized = aspect.planet1.replaceFirstChar { it.uppercase() }
-        val planet2Capitalized = aspect.planet2.replaceFirstChar { it.uppercase() }
-
-        val notCelestialPoint = !celestialPoints.contains(planet1Lower) && !celestialPoints.contains(planet2Lower)
-        val matchesPlanetFilter = (planet1Capitalized in selectedPlanets || planet2Capitalized in selectedPlanets)
-        val matchesAspectType = aspect.aspect.lowercase() in selectedAspectTypes
-
-        notCelestialPoint && matchesPlanetFilter && matchesAspectType
-    }
-
-    // Calculate tone counts
-    val toneCounts = remember(aspectsForCounting) {
+    // Single-pass filter: compute tone counts and filtered list together
+    // Hoist celestial points set as a file-level constant would be ideal,
+    // but remember ensures it's only created once per composition
+    val filterResult = remember(chartData.aspects, selectedPlanets, selectedAspectTypes, selectedTone) {
+        val celestialPoints = setOf(
+            "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
+        )
         val counts = mutableMapOf(
-            "all" to aspectsForCounting.size,
+            "all" to 0,
             "harmonious" to 0,
             "challenging" to 0,
             "neutral" to 0
         )
-        aspectsForCounting.forEach { aspect ->
+        val filtered = mutableListOf<ChartAspect>()
+
+        for (aspect in chartData.aspects) {
+            val p1Lower = aspect.planet1.lowercase()
+            val p2Lower = aspect.planet2.lowercase()
+
+            // Skip celestial points
+            if (p1Lower in celestialPoints || p2Lower in celestialPoints) continue
+
+            // Check planet filter (capitalize first char for comparison)
+            val p1Cap = aspect.planet1.replaceFirstChar { it.uppercase() }
+            val p2Cap = aspect.planet2.replaceFirstChar { it.uppercase() }
+            if (p1Cap !in selectedPlanets && p2Cap !in selectedPlanets) continue
+
+            // Check aspect type filter
+            if (aspect.aspect.lowercase() !in selectedAspectTypes) continue
+
+            // Passed all base filters — compute tone once
             val tone = getAspectTone(aspect.aspect)
+            counts["all"] = (counts["all"] ?: 0) + 1
             counts[tone] = (counts[tone] ?: 0) + 1
+
+            // Apply tone filter for display
+            if (selectedTone == "all" || tone == selectedTone) {
+                filtered.add(aspect)
+            }
         }
-        counts
+        Pair(counts, filtered)
     }
 
-    // Now apply tone filter for display
-    val filteredAspects = aspectsForCounting.filter { aspect ->
-        selectedTone == "all" || getAspectTone(aspect.aspect) == selectedTone
-    }
+    val toneCounts = filterResult.first
+    val filteredAspects = filterResult.second
 
-    // Score all filtered aspects and sort by score
+    // Score and sort filtered aspects
     val allScoredAspects = remember(filteredAspects) {
         filteredAspects.map { aspect ->
             com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(aspect)
@@ -228,14 +235,6 @@ fun AspectsTable(
         // Display aspect patterns and scored aspects
         val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
         val hasAspects = scoredAspects.isNotEmpty()
-
-        // DEBUG: Show pattern status
-        Text(
-            text = "DEBUG: Patterns=${chartData.aspectPatterns.size}, hasPatterns=$hasPatterns, pageIndex=$pageIndex",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(vertical = 4.dp)
-        )
 
         if (!hasPatterns && !hasAspects) {
             Text(
@@ -397,20 +396,19 @@ fun AspectsTable(
     }
 }
 
+// Shared constant for celestial point filtering
+private val CELESTIAL_POINTS = setOf(
+    "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
+)
+
 /**
  * Calculate the number of pages needed for aspects in PDF export
  */
 fun calculateAspectPages(chartData: NatalChartData, aspectsPerPage: Int = 12): Int {
-    // Filter out celestial points - only count major planet aspects
-    val celestialPoints = setOf(
-        "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
-    )
-
-    val majorAspects = chartData.aspects.filter { aspect ->
-        val planet1Lower = aspect.planet1.lowercase()
-        val planet2Lower = aspect.planet2.lowercase()
-        !celestialPoints.contains(planet1Lower) && !celestialPoints.contains(planet2Lower)
+    val majorAspectCount = chartData.aspects.count { aspect ->
+        aspect.planet1.lowercase() !in CELESTIAL_POINTS &&
+        aspect.planet2.lowercase() !in CELESTIAL_POINTS
     }
 
-    return kotlin.math.max(1, (majorAspects.size + aspectsPerPage - 1) / aspectsPerPage)
+    return kotlin.math.max(1, (majorAspectCount + aspectsPerPage - 1) / aspectsPerPage)
 }

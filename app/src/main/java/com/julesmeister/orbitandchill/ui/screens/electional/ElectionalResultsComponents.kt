@@ -1,5 +1,9 @@
 package com.julesmeister.orbitandchill.ui.screens.electional
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -9,20 +13,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.*
-import com.julesmeister.orbitandchill.ui.components.SurfaceCard
+import com.julesmeister.orbitandchill.ui.components.*
 import java.time.format.DateTimeFormatter
 
 /**
- * Results Display with Windows - Transit-style Design
+ * Results Display — dashboard-style cards with labels
  */
 @Composable
 fun ElectionalResults(
@@ -37,291 +44,271 @@ fun ElectionalResults(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(if (isTablet) 16.dp else 12.dp)
+            .background(OrbitSurfaceBg)
+            .padding(horizontal = 12.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(if (isTablet) 12.dp else 8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Compact header
-        SurfaceCard(
-            backgroundColor = Color(0xFFD1C4E9), // Soft lavender
-            cornerRadius = 12.dp,
-            padding = if (isTablet) 16.dp else 12.dp
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Header card with label
+        OrbitDashboardCard(
+            label = goal.displayName,
+            labelColor = Color(0xFF6366F1),
+            animationDelay = 0,
         ) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
                     text = goal.icon,
-                    style = if (isTablet) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium
+                    fontSize = if (isTablet) 32.sp else 28.sp,
                 )
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = goal.displayName,
-                        style = if (isTablet) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1a1a1a)
+                        text = "${windows.size} Window${if (windows.size > 1) "s" else ""} Found",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = OrbitOnSurface,
                     )
                     Text(
                         text = person.name,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
+                        fontSize = 13.sp,
+                        color = OrbitOnSurfaceVariant,
                     )
                 }
+                OrbitIconBox(
+                    icon = Icons.Default.CalendarMonth,
+                    tint = Color(0xFF6366F1),
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                    modifier = Modifier.clickable(onClick = onShowCalendar),
+                )
             }
-        }
-
-        // Compact calendar button
-        Button(
-            onClick = onShowCalendar,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(if (isTablet) 48.dp else 40.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary
-            ),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.CalendarMonth,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("View Calendar", style = MaterialTheme.typography.bodyMedium)
         }
 
         // Results
         if (windows.isEmpty()) {
-            NoResultsCard(goal)
+            NoResultsCard()
         } else {
-            // Count header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            // Windows — dashboard cards with staggered entry
+            OrbitDashboardCard(
+                label = "Best Windows",
+                labelColor = Color(0xFF10B981),
+                animationDelay = 80,
             ) {
-                Text(
-                    text = "${windows.size} Window${if (windows.size > 1) "s" else ""} Found",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "Showing ${windows.take(10).size}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                )
-            }
-
-            // Windows list
-            windows.take(10).forEachIndexed { index, window ->
-                WindowCard(window = window, rank = index + 1, isTablet = isTablet)
+                Column(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                ) {
+                    windows.take(10).forEachIndexed { index, window ->
+                        if (index > 0) {
+                            OrbitListDivider()
+                        }
+                        WindowRow(
+                            window = window,
+                            rank = index + 1,
+                            isTablet = isTablet,
+                            animationDelay = index * 50,
+                        )
+                    }
+                }
             }
 
             if (windows.size > 10) {
                 Text(
-                    text = "+${windows.size - 10} more windows in calendar view",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    text = "+${windows.size - 10} more in calendar view",
+                    fontSize = 12.sp,
+                    color = Color(0xFF6366F1),
+                    modifier = Modifier.padding(horizontal = 8.dp),
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
 /**
- * Transit-style window card - clean and modern
+ * Window row — list-style inside dashboard card, tappable
  */
 @Composable
-fun WindowCard(window: ElectionWindow, rank: Int, isTablet: Boolean = false) {
+private fun WindowRow(
+    window: ElectionWindow,
+    rank: Int,
+    isTablet: Boolean = false,
+    animationDelay: Int = 0,
+) {
     var showDialog by remember { mutableStateOf(false) }
 
-    // Unique color for each rank position (cycles through palette)
-    val colorPalette = listOf(
-        Color(0xFF9C27B0),  // Rich purple
-        Color(0xFF66BB6A),  // Vibrant green
-        Color(0xFF42A5F5),  // Bright blue
-        Color(0xFFEF5350),  // Coral red
-        Color(0xFFFF7043),  // Deep orange
-        Color(0xFF26A69A),  // Teal
-        Color(0xFFAB47BC),  // Deep purple
-        Color(0xFF5C6BC0),  // Indigo
-        Color(0xFF29B6F6),  // Light blue
-        Color(0xFF66BB6A)   // Green
-    )
+    val alpha = remember { Animatable(0f) }
+    val translationX = remember { Animatable(-12f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(animationDelay.toLong())
+        alpha.animateTo(1f, tween(250))
+    }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(animationDelay.toLong())
+        translationX.animateTo(
+            0f,
+            spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMedium)
+        )
+    }
 
-    val backgroundColor = colorPalette[(rank - 1) % colorPalette.size]
+    val accentColor = remember(rank) {
+        val palette = listOf(
+            Color(0xFF8B5CF6), Color(0xFF10B981), Color(0xFF3B82F6),
+            Color(0xFFF59E0B), Color(0xFFEC4899), Color(0xFF06B6D4),
+            Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF0EA5E9),
+            Color(0xFF059669),
+        )
+        palette[(rank - 1) % palette.size]
+    }
 
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { showDialog = true },
-        shape = RoundedCornerShape(12.dp),
-        color = backgroundColor,
-        tonalElevation = 0.dp
+            .graphicsLayer {
+                this.alpha = alpha.value
+                this.translationX = translationX.value
+            }
+            .clickable { showDialog = true }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(if (isTablet) 16.dp else 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        // Top row: rank badge + rating + date
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Header: Rank + Rating Bar
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            // Rank — tonal squircle
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(accentColor.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
             ) {
-                // Rank badge
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.White.copy(alpha = 0.9f))
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = "#$rank",
-                        style = if (isTablet) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = backgroundColor
-                    )
-                }
+                Text(
+                    text = "#$rank",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor,
+                )
+            }
 
-                // Segmented rating bar
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    repeat(5) { index ->
-                        Box(
-                            modifier = Modifier
-                                .width(if (isTablet) 28.dp else 24.dp)
-                                .height(if (isTablet) 8.dp else 6.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(
-                                    if (index < window.rating) {
-                                        Color.White.copy(alpha = 0.95f)
-                                    } else {
-                                        Color.White.copy(alpha = 0.25f)
-                                    }
-                                )
-                        )
-                    }
+            // Date
+            val dateFormatter = remember { DateTimeFormatter.ofPattern("MMM dd, yyyy") }
+            val isSingleDay = window.startDate == window.endDate
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (isSingleDay) {
+                        window.startDate.format(dateFormatter)
+                    } else {
+                        "${window.startDate.format(dateFormatter)} – ${window.endDate.format(dateFormatter)}"
+                    },
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = OrbitOnSurface,
+                )
+                // Best moment inline
+                window.bestMoment?.let { moment ->
+                    val timeFormatter = remember { DateTimeFormatter.ofPattern("h:mm a") }
+                    Text(
+                        text = "Best: ${moment.format(timeFormatter)}",
+                        fontSize = 12.sp,
+                        color = OrbitOnSurfaceVariant,
+                    )
                 }
             }
 
-            // Date range - white text
-            val dateFormatter = DateTimeFormatter.ofPattern("MMM dd, yyyy")
-            val isSingleDay = window.startDate == window.endDate
+            // Rating segments
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                repeat(5) { index ->
+                    Box(
+                        modifier = Modifier
+                            .width(16.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(
+                                if (index < window.rating) accentColor
+                                else accentColor.copy(alpha = 0.12f)
+                            ),
+                    )
+                }
+            }
+        }
 
-            Text(
-                text = if (isSingleDay) {
-                    window.startDate.format(dateFormatter)
-                } else {
-                    "${window.startDate.format(dateFormatter)} - ${window.endDate.format(dateFormatter)}"
-                },
-                style = if (isTablet) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            // Best moment
-            window.bestMoment?.let { moment ->
-                val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
+        // Strategy tips — compact
+        if (window.strategyTips.isNotEmpty()) {
+            window.strategyTips.take(2).forEach { tip ->
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Top,
                 ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color.White.copy(alpha = 0.25f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "BEST TIME",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                    Text(
-                        text = "${moment.format(dateFormatter)} at ${moment.format(timeFormatter)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.95f)
+                            .padding(top = 6.dp)
+                            .size(4.dp)
+                            .clip(CircleShape)
+                            .background(accentColor.copy(alpha = 0.4f)),
                     )
-                }
-            }
-
-            // Strategy tips with improved bullets (no divider)
-            if (window.strategyTips.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    window.strategyTips.take(3).forEach { tip ->
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            // Circle bullet
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 6.dp)
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.9f))
-                            )
-                            Text(
-                                text = tip,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.95f),
-                                modifier = Modifier.weight(1f),
-                                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-                            )
-                        }
-                    }
+                    Text(
+                        text = tip,
+                        fontSize = 12.sp,
+                        color = OrbitOnSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                        lineHeight = 16.sp,
+                        maxLines = 2,
+                    )
                 }
             }
         }
     }
 
-    // Show dialog with transit details
     if (showDialog) {
         WindowDetailsDialog(
             window = window,
             rank = rank,
-            backgroundColor = backgroundColor,
-            onDismiss = { showDialog = false }
+            backgroundColor = accentColor,
+            onDismiss = { showDialog = false },
         )
     }
 }
 
 /**
- * No results message
+ * No results — empty state in dashboard card
  */
 @Composable
-private fun NoResultsCard(goal: ElectionGoalType) {
-    SurfaceCard(
-        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        cornerRadius = 12.dp,
-        padding = 20.dp
+private fun NoResultsCard() {
+    OrbitDashboardCard(
+        label = "Results",
+        labelColor = Color(0xFF64748B),
     ) {
         Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
                 text = "No Strong Windows Found",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = OrbitOnSurface,
             )
             Text(
                 text = "Try a longer time range or view the calendar to see all days",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                fontSize = 13.sp,
+                color = OrbitOnSurfaceVariant,
             )
         }
     }

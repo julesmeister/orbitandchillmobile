@@ -1,5 +1,7 @@
 package com.julesmeister.orbitandchill.ui.screens.electional
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,19 +22,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.DayColor
 import com.julesmeister.orbitandchill.data.DayRating
 import com.julesmeister.orbitandchill.data.ElectionGoalType
 import com.julesmeister.orbitandchill.data.Person
-import com.julesmeister.orbitandchill.ui.components.SurfaceCard
+import com.julesmeister.orbitandchill.ui.components.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * Calendar view with color-coded days - Modern pastel design
+ * Calendar view — dashboard style with labeled cards
  */
 @Composable
 fun CalendarView(
@@ -52,239 +56,212 @@ fun CalendarView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(if (isTablet) 24.dp else 12.dp)
+            .background(OrbitSurfaceBg)
+            .padding(horizontal = 12.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(if (isTablet) 16.dp else 12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Compact header with pastel background
-        SurfaceCard(
-            backgroundColor = Color(0xFFD1C4E9), // Soft lavender
-            cornerRadius = 12.dp,
-            padding = 12.dp
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Header card
+        OrbitDashboardCard(
+            label = goal.displayName,
+            labelColor = Color(0xFF6366F1),
+            animationDelay = 0,
         ) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(
-                    text = goal.icon,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Column {
+                Text(text = goal.icon, fontSize = 28.sp)
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = goal.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1a1a1a)
+                        text = "Calendar View",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = OrbitOnSurface,
                     )
                     Text(
                         text = person.name,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
+                        fontSize = 13.sp,
+                        color = OrbitOnSurfaceVariant,
                     )
+                }
+                OrbitIconBox(
+                    icon = Icons.Default.List,
+                    tint = Color(0xFF6366F1),
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                    modifier = Modifier.clickable(onClick = onBackToResults),
+                )
+            }
+        }
+
+        // Calendar card
+        OrbitDashboardCard(
+            label = month.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
+            labelColor = Color(0xFF0EA5E9),
+            animationDelay = 80,
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Month navigation
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = onPreviousMonth,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Previous",
+                            tint = Color(0xFF6366F1),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Text(
+                        text = month.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = OrbitOnSurface,
+                    )
+                    IconButton(
+                        onClick = onNextMonth,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowForward,
+                            contentDescription = "Next",
+                            tint = Color(0xFF6366F1),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+
+                // Day headers
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    listOf("S", "M", "T", "W", "T", "F", "S").forEach { day ->
+                        Text(
+                            text = day,
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OrbitOnSurfaceVariant,
+                        )
+                    }
+                }
+
+                // Calendar grid
+                val firstDay = dayRatings.first().date
+                val startDayOffset = (firstDay.dayOfWeek.value % 7)
+
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(7),
+                    modifier = Modifier.height(if (isTablet) 360.dp else 260.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    items(startDayOffset) {
+                        Box(modifier = Modifier.aspectRatio(1f))
+                    }
+                    items(dayRatings) { dayRating ->
+                        DayCell(
+                            dayRating = dayRating,
+                            onClick = { selectedDay = dayRating },
+                        )
+                    }
                 }
             }
         }
 
-        // Back to list button
-        Button(
-            onClick = onBackToResults,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary
-            ),
-            shape = RoundedCornerShape(12.dp)
+        // Legend card
+        OrbitDashboardCard(
+            label = "Legend",
+            labelColor = Color(0xFF64748B),
+            animationDelay = 160,
         ) {
-            Icon(
-                imageVector = Icons.Default.List,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("Back to Windows", style = MaterialTheme.typography.bodyMedium)
-        }
-
-        // Month navigation
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onPreviousMonth) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBack,
-                    contentDescription = "Previous month",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Text(
-                text = month.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
-                style = if (isTablet) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            IconButton(onClick = onNextMonth) {
-                Icon(
-                    imageVector = Icons.Default.ArrowForward,
-                    contentDescription = "Next month",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    LegendDot("Power", Color(0xFFD8B4FE))
+                    LegendDot("Great", Color(0xFFBBF7D0))
+                    LegendDot("Good", Color(0xFFBAE6FD))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    LegendDot("Neutral", Color(0xFFE5E7EB))
+                    LegendDot("Caution", Color(0xFFFEF08A))
+                    LegendDot("Avoid", Color(0xFFFECDD3))
+                }
             }
         }
-
-        // Compact legend
-        CalendarLegend(isTablet)
-
-        // Calendar grid
-        CalendarGrid(
-            dayRatings = dayRatings,
-            onDayClick = { selectedDay = it },
-            isTablet = isTablet
-        )
 
         // Selected day details
         selectedDay?.let { day ->
             DayDetailsCard(
                 dayRating = day,
                 onDismiss = { selectedDay = null },
-                isTablet = isTablet
             )
         }
-    }
-}
 
-/**
- * Compact legend with pastel colors
- */
-@Composable
-private fun CalendarLegend(isTablet: Boolean) {
-    SurfaceCard(
-        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        cornerRadius = 12.dp,
-        padding = 10.dp
-    ) {
-        Text(
-            text = "Legend",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 6.dp)
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                LegendItem("Power", Color(0xFFE1BEE7))
-                LegendItem("Great", Color(0xFFC5E1A5))
-                LegendItem("Good", Color(0xFFB3E5FC))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                LegendItem("Neutral", Color(0xFFEEEEEE))
-                LegendItem("Caution", Color(0xFFFFF59D))
-                LegendItem("Avoid", Color(0xFFFFCCBC))
-            }
-        }
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun LegendItem(label: String, color: Color) {
+private fun LegendDot(label: String, color: Color) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(
             modifier = Modifier
                 .size(10.dp)
-                .clip(CircleShape)
-                .background(color)
+                .clip(RoundedCornerShape(3.dp))
+                .background(color),
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+            fontSize = 11.sp,
+            color = OrbitOnSurfaceVariant,
         )
     }
 }
 
 /**
- * Calendar grid - no borders, soft pastel backgrounds
- */
-@Composable
-private fun CalendarGrid(
-    dayRatings: List<DayRating>,
-    onDayClick: (DayRating) -> Unit,
-    isTablet: Boolean
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // Day headers
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            listOf("S", "M", "T", "W", "T", "F", "S").forEach { day ->
-                Text(
-                    text = day,
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-
-        // Calendar days
-        val firstDay = dayRatings.first().date
-        val startDayOffset = (firstDay.dayOfWeek.value % 7) // Sunday = 0
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(7),
-            modifier = Modifier.height(if (isTablet) 400.dp else 300.dp),
-            horizontalArrangement = Arrangement.spacedBy(if (isTablet) 6.dp else 4.dp),
-            verticalArrangement = Arrangement.spacedBy(if (isTablet) 6.dp else 4.dp)
-        ) {
-            // Empty cells before first day
-            items(startDayOffset) {
-                Box(modifier = Modifier.aspectRatio(1f))
-            }
-
-            // Actual days
-            items(dayRatings) { dayRating ->
-                DayCell(
-                    dayRating = dayRating,
-                    onClick = { onDayClick(dayRating) },
-                    isTablet = isTablet
-                )
-            }
-        }
-    }
-}
-
-/**
- * Individual day cell - soft pastel backgrounds, no borders
+ * Day cell — soft tonal background
  */
 @Composable
 private fun DayCell(
     dayRating: DayRating,
     onClick: () -> Unit,
-    isTablet: Boolean
 ) {
-    // Soft pastel backgrounds
     val backgroundColor = when (dayRating.color) {
-        DayColor.POWER_DAY -> Color(0xFFE1BEE7)  // Soft purple
-        DayColor.GREAT -> Color(0xFFC5E1A5)      // Soft green
-        DayColor.GOOD -> Color(0xFFB3E5FC)       // Soft blue
-        DayColor.NEUTRAL -> Color(0xFFEEEEEE)    // Very light gray
-        DayColor.CAUTION -> Color(0xFFFFF59D)    // Soft yellow
-        DayColor.AVOID -> Color(0xFFFFCCBC)      // Soft coral
+        DayColor.POWER_DAY -> Color(0xFFD8B4FE)
+        DayColor.GREAT -> Color(0xFFBBF7D0)
+        DayColor.GOOD -> Color(0xFFBAE6FD)
+        DayColor.NEUTRAL -> Color(0xFFE5E7EB)
+        DayColor.CAUTION -> Color(0xFFFEF08A)
+        DayColor.AVOID -> Color(0xFFFECDD3)
     }
 
     Box(
@@ -293,137 +270,150 @@ private fun DayCell(
             .clip(RoundedCornerShape(8.dp))
             .background(backgroundColor)
             .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = dayRating.date.dayOfMonth.toString(),
-            style = if (isTablet) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1a1a1a)
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = OrbitOnSurface,
         )
     }
 }
 
 /**
- * Day details card - clean design, no shadows
+ * Day details — dashboard card with accent
  */
 @Composable
 private fun DayDetailsCard(
     dayRating: DayRating,
     onDismiss: () -> Unit,
-    isTablet: Boolean
 ) {
-    val cardColor = when (dayRating.color) {
-        DayColor.POWER_DAY -> Color(0xFFE1BEE7)
-        DayColor.GREAT -> Color(0xFFC5E1A5)
-        DayColor.GOOD -> Color(0xFFB3E5FC)
-        DayColor.NEUTRAL -> Color(0xFFEEEEEE)
-        DayColor.CAUTION -> Color(0xFFFFF59D)
-        DayColor.AVOID -> Color(0xFFFFCCBC)
+    val accentColor = when (dayRating.color) {
+        DayColor.POWER_DAY -> Color(0xFF8B5CF6)
+        DayColor.GREAT -> Color(0xFF10B981)
+        DayColor.GOOD -> Color(0xFF3B82F6)
+        DayColor.NEUTRAL -> Color(0xFF6B7280)
+        DayColor.CAUTION -> Color(0xFFF59E0B)
+        DayColor.AVOID -> Color(0xFFEF4444)
     }
 
-    SurfaceCard(
-        backgroundColor = cardColor,
-        cornerRadius = 12.dp,
-        padding = if (isTablet) 20.dp else 16.dp
+    val colorLabel = when (dayRating.color) {
+        DayColor.POWER_DAY -> "Power Day"
+        DayColor.GREAT -> "Great"
+        DayColor.GOOD -> "Good"
+        DayColor.NEUTRAL -> "Neutral"
+        DayColor.CAUTION -> "Caution"
+        DayColor.AVOID -> "Avoid"
+    }
+
+    val alpha = remember { Animatable(0f) }
+    LaunchedEffect(dayRating) {
+        alpha.snapTo(0f)
+        alpha.animateTo(1f, tween(250))
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { this.alpha = alpha.value },
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        OrbitDashboardCard(
+            label = colorLabel,
+            labelColor = accentColor,
         ) {
-            Text(
-                text = dayRating.date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy")),
-                style = if (isTablet) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1a1a1a)
-            )
-            TextButton(onClick = onDismiss) {
-                Text("Close", color = MaterialTheme.colorScheme.primary)
-            }
-        }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Header
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = dayRating.date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy")),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = OrbitOnSurface,
+                    )
+                    TextButton(onClick = onDismiss) {
+                        Text("Close", fontSize = 13.sp, color = Color(0xFF6366F1))
+                    }
+                }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Score with pastel progress bar
-        LinearProgressIndicator(
-            progress = { dayRating.score / 100f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
-            color = when (dayRating.color) {
-                DayColor.POWER_DAY -> Color(0xFF9C27B0)
-                DayColor.GREAT -> Color(0xFF4CAF50)
-                DayColor.GOOD -> Color(0xFF2196F3)
-                DayColor.NEUTRAL -> Color(0xFF9E9E9E)
-                DayColor.CAUTION -> Color(0xFFFFEB3B)
-                DayColor.AVOID -> Color(0xFFF44336)
-            },
-            trackColor = Color.White.copy(alpha = 0.3f)
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = "Score: ${dayRating.score}/100",
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1a1a1a)
-        )
-
-        // Main factors
-        if (dayRating.mainFactors.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(12.dp))
-
-            HorizontalDivider(color = Color.White.copy(alpha = 0.4f))
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Key Factors:",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF1a1a1a)
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            dayRating.mainFactors.forEach { factor ->
-                Text(
-                    text = "• $factor",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF1a1a1a).copy(alpha = 0.8f),
-                    modifier = Modifier.padding(start = 8.dp, top = 2.dp)
+                // Score
+                LinearProgressIndicator(
+                    progress = { dayRating.score / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = accentColor,
+                    trackColor = accentColor.copy(alpha = 0.12f),
                 )
+
+                Text(
+                    text = "Score: ${dayRating.score}/100",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accentColor,
+                )
+
+                // Factors
+                if (dayRating.mainFactors.isNotEmpty()) {
+                    OrbitListDivider()
+
+                    dayRating.mainFactors.forEach { factor ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 6.dp)
+                                    .size(4.dp)
+                                    .clip(CircleShape)
+                                    .background(accentColor.copy(alpha = 0.5f)),
+                            )
+                            Text(
+                                text = factor,
+                                fontSize = 13.sp,
+                                color = OrbitOnSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+
+                // Recommendation
+                val recommendation = when (dayRating.color) {
+                    DayColor.POWER_DAY -> "POWER DAY! Multiple strong transits make this exceptional."
+                    DayColor.GREAT -> "Highly favorable — great day to proceed!"
+                    DayColor.GOOD -> "Good energy — proceed with confidence."
+                    DayColor.NEUTRAL -> "Neutral — no strong influences either way."
+                    DayColor.CAUTION -> "Proceed with care — some challenging aspects."
+                    DayColor.AVOID -> "Consider avoiding — unfavorable transits."
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(accentColor.copy(alpha = 0.08f))
+                        .padding(14.dp),
+                ) {
+                    Text(
+                        text = recommendation,
+                        fontSize = 13.sp,
+                        color = accentColor,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
-        }
-
-        // Recommendation in lighter card
-        Spacer(modifier = Modifier.height(12.dp))
-
-        val recommendation = when (dayRating.color) {
-            DayColor.POWER_DAY -> "POWER DAY! Multiple strong transits make this exceptional."
-            DayColor.GREAT -> "Highly favorable - great day to proceed!"
-            DayColor.GOOD -> "Good energy - proceed with confidence."
-            DayColor.NEUTRAL -> "Neutral - no strong influences either way."
-            DayColor.CAUTION -> "Proceed with care - some challenging aspects."
-            DayColor.AVOID -> "Consider avoiding - unfavorable transits."
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.White.copy(alpha = 0.5f))
-                .padding(12.dp)
-        ) {
-            Text(
-                text = recommendation,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF1a1a1a),
-                fontWeight = FontWeight.Medium
-            )
         }
     }
 }

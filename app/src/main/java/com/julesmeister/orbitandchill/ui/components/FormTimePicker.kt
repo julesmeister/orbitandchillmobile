@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -10,8 +11,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -36,74 +41,60 @@ fun FormTimePicker(
         // Label
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = OrbitOnSurfaceVariant,
         )
+        Spacer(modifier = Modifier.height(6.dp))
 
-        // Input field (clickable) with pastel filled background (no border)
-        Surface(
+        // Clickable field with Lotel-style background
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { showDialog = true },
-            shape = RoundedCornerShape(12.dp),
-            color = when {
-                isError -> androidx.compose.ui.graphics.Color(0xFFFFEBEE) // Light red
-                else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f) // Slightly transparent white
-            },
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = 16.dp,
-                        end = 48.dp,
-                        top = 14.dp,
-                        bottom = 14.dp
+                .clip(RoundedCornerShape(14.dp))
+                .background(OrbitFormFieldBg)
+                .then(
+                    if (isError) Modifier.border(
+                        1.5.dp,
+                        Color(0xFFEF4444),
+                        RoundedCornerShape(14.dp)
                     )
-            ) {
-                Text(
-                    text = value?.format(formatter) ?: placeholder,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (value != null) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    }
+                    else Modifier
                 )
-
-                // Icon
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .offset(x = 32.dp)
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    )
-                }
-            }
+                .clickable { showDialog = true }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = value?.format(formatter) ?: placeholder,
+                fontSize = 16.sp,
+                color = if (value != null) OrbitOnSurface
+                else OrbitOnSurfaceVariant.copy(alpha = 0.5f),
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = OrbitOnSurfaceVariant,
+            )
         }
 
         // Helper or error text
         if (isError && errorText != null) {
             Text(
                 text = errorText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+                fontSize = 12.sp,
+                color = Color(0xFFEF4444),
+                modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         } else if (helperText != null) {
             Text(
                 text = helperText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp)
+                fontSize = 12.sp,
+                color = OrbitOnSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         }
     }

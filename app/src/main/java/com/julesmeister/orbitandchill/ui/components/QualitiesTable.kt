@@ -211,10 +211,15 @@ fun QualitiesTable(chartData: NatalChartData) {
 
     // Dialogs remain outside
     selectedQuality?.let { (planet, dignity) ->
+        val sunLongitude = if (planet.name.lowercase() == "moon") {
+            chartData.planets.find { it.name.equals("Sun", ignoreCase = true) }?.longitude
+        } else null
+
         DignityInfoDialog(
             planet = planet,
             dignity = dignity,
             houses = allHouses,
+            sunLongitude = sunLongitude,
             onDismiss = { selectedQuality = null }
         )
     }

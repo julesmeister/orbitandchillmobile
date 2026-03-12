@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.service.MoonTransitService
 import com.julesmeister.orbitandchill.service.PlanetDominanceService
 import com.julesmeister.orbitandchill.service.calculateElementalBalance
 import com.julesmeister.orbitandchill.service.getElementEmoji
@@ -27,6 +28,9 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boolean = false) {
     val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
+    val birthMoonPhase = remember(person) {
+        MoonTransitService.getBirthMoonPhase(person.birthDateTime, person.timezone)
+    }
     val dateFormatter = DateTimeFormatter.ofPattern(if (isCompact) "MMM d, yyyy" else "MMMM d, yyyy")
     val timeFormatter = DateTimeFormatter.ofPattern("EEEE, h:mm a")
     val date = person.birthDateTime.format(dateFormatter)
@@ -97,6 +101,23 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boo
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = sunSign,
+                    style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+
+            // Birth Moon Phase
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = birthMoonPhase.emoji,
+                    style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = birthMoonPhase.phaseName,
                     style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
@@ -222,6 +243,9 @@ fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
     val date = person.birthDateTime.format(dateFormatter)
     val time = person.birthDateTime.format(timeFormatter)
     val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
+    val birthMoonPhase = remember(person) {
+        MoonTransitService.getBirthMoonPhase(person.birthDateTime, person.timezone)
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -239,23 +263,41 @@ fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
                 color = Color.White
             )
 
-            // Sun Sign with icon
+            // Sun Sign and Moon Phase
             Row(
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.WbSunny,
-                    contentDescription = null,
-                    tint = Color(0xFFFFD700),
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = sunSign,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
+                // Sun Sign
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.WbSunny,
+                        contentDescription = null,
+                        tint = Color(0xFFFFD700),
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = sunSign,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                }
+                // Moon Phase
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = birthMoonPhase.emoji,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = birthMoonPhase.phaseName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                }
             }
         }
 

@@ -22,6 +22,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.screens.synastry.*
+import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 import com.julesmeister.orbitandchill.viewmodel.RelationshipViewModel
 import com.julesmeister.orbitandchill.viewmodel.SynastryUiState
@@ -111,24 +112,7 @@ fun SynastryScreen() {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Favorite,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text("Synastry & Compatibility")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            )
+            OrbitTopAppBar(title = "Synastry", subtitle = "Compatibility Analysis")
         }
     ) { paddingValues ->
         if (persons.isEmpty()) {

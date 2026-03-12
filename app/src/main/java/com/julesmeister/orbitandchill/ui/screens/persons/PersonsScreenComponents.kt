@@ -10,16 +10,36 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.ui.components.OrbitListCard
+import com.julesmeister.orbitandchill.ui.components.OrbitListRowInitial
 import java.time.format.DateTimeFormatter
+
+// Hue palette for person initials — warm, vibrant pastels
+private val INITIAL_HUES = floatArrayOf(
+    0f, 25f, 45f, 70f, 120f, 160f, 195f, 220f, 260f, 290f, 320f, 345f,
+    15f, 35f, 55f, 90f, 140f, 180f, 210f, 240f, 275f, 305f, 335f, 355f,
+    10f, 50f
+)
+
+private fun letterColor(letter: Char): Pair<Color, Color> {
+    val idx = (letter.uppercaseChar() - 'A').coerceIn(0, 25)
+    val hue = INITIAL_HUES[idx]
+    return Pair(
+        Color.hsv(hue, 0.65f, 0.55f), // text color (deeper)
+        Color.hsv(hue, 0.20f, 0.95f)  // background (light pastel)
+    )
+}
 
 /**
  * Empty state shown when no persons are added yet
@@ -78,7 +98,7 @@ fun EmptyPersonsState(
 }
 
 /**
- * Swipeable person item with edit/delete actions
+ * Swipeable person item with edit/delete actions — now uses M3 animated card style
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,11 +113,11 @@ fun SwipeablePersonItem(
             when (dismissValue) {
                 SwipeToDismissBoxValue.StartToEnd -> {
                     onEdit()
-                    false // Don't actually dismiss
+                    false
                 }
                 SwipeToDismissBoxValue.EndToStart -> {
                     onDelete()
-                    false // Don't actually dismiss
+                    false
                 }
                 SwipeToDismissBoxValue.Settled -> false
             }
@@ -108,8 +128,8 @@ fun SwipeablePersonItem(
         state = dismissState,
         backgroundContent = {
             val color = when (dismissState.dismissDirection) {
-                SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primaryContainer
-                SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
+                SwipeToDismissBoxValue.StartToEnd -> Color(0xFFE0E7FF) // indigo container
+                SwipeToDismissBoxValue.EndToStart -> Color(0xFFFEE2E2) // red container
                 SwipeToDismissBoxValue.Settled -> Color.Transparent
             }
 
@@ -128,17 +148,17 @@ fun SwipeablePersonItem(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(color, shape = MaterialTheme.shapes.medium)
-                    .padding(horizontal = 20.dp),
+                    .background(color, shape = RoundedCornerShape(20.dp))
+                    .padding(horizontal = 24.dp),
                 contentAlignment = alignment
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(28.dp),
                     tint = when (dismissState.dismissDirection) {
-                        SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.onPrimaryContainer
-                        SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.onErrorContainer
+                        SwipeToDismissBoxValue.StartToEnd -> Color(0xFF6366F1)
+                        SwipeToDismissBoxValue.EndToStart -> Color(0xFFEF4444)
                         SwipeToDismissBoxValue.Settled -> Color.Transparent
                     }
                 )
@@ -150,91 +170,53 @@ fun SwipeablePersonItem(
 }
 
 /**
- * Person item content card
+ * Person item content — M3 animated card with initial, badges, and clean typography
  */
 @Composable
 fun PersonItemContent(
     person: Person,
     onClick: () -> Unit
 ) {
-    // Generate pastel color based on first letter of name
-    // Use person.id as key to prevent recalculation when list changes
-    val cardColor = androidx.compose.runtime.remember(person.id) {
-        val firstLetter = person.name.firstOrNull()?.uppercaseChar() ?: 'A'
-        val letterIndex = firstLetter.minus('A').coerceIn(0, 25)
-        val hue = (letterIndex * 14f) % 360f
-        Color.hsv(hue, 0.5f, 0.9f) // Vibrant pastel matching scroller
+    val firstLetter = person.name.firstOrNull()?.uppercaseChar() ?: 'A'
+    val (initialColor, initialBg) = remember(firstLetter) { letterColor(firstLetter) }
+
+    val dateTimeFormatter = remember { DateTimeFormatter.ofPattern("MMM dd, yyyy • h:mm a") }
+    val formattedDateTime = remember(person.birthDateTime) {
+        person.birthDateTime.format(dateTimeFormatter)
     }
 
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = cardColor,
-        tonalElevation = 2.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = null,
-                modifier = Modifier.size(40.dp),
-                tint = Color(0xFF1A1A1A) // Dark icon for better contrast
-            )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = person.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A1A1A) // Dark text for better contrast
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Birth date and time
-                val dateTimeFormatter = DateTimeFormatter.ofPattern("MMM dd, yyyy • h:mm a")
-                Text(
-                    text = person.birthDateTime.format(dateTimeFormatter),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF1A1A1A).copy(alpha = 0.8f)
-                )
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                // Birth place
-                Text(
-                    text = person.birthPlace,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF1A1A1A).copy(alpha = 0.7f) // Slightly transparent dark text
-                )
-            }
-        }
+    OrbitListCard {
+        OrbitListRowInitial(
+            initial = firstLetter.toString(),
+            initialColor = initialColor,
+            initialBg = initialBg,
+            label = person.name,
+            description = formattedDateTime,
+            onClick = onClick,
+        )
     }
 }
 
 /**
- * Sticky header showing the first letter of person names
+ * Sticky header showing the first letter of person names — clean M3 style
  */
 @Composable
 fun AlphabetHeader(letter: Char) {
-    Box(
+    val (textColor, _) = remember(letter) { letterColor(letter) }
+
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
+            .padding(horizontal = 20.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = letter.toString(),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = textColor,
+            letterSpacing = 0.5.sp,
         )
     }
 }
@@ -244,7 +226,6 @@ fun AlphabetHeader(letter: Char) {
  */
 @Composable
 fun ScrollingBubble(letter: Char) {
-    // Material 3 slider-style indicator with rounded rectangle
     Box(
         modifier = Modifier
             .width(72.dp)

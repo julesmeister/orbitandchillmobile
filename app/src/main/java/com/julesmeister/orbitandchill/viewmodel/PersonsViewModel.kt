@@ -137,27 +137,27 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
                 val type = object : TypeToken<List<Person>>() {}.type
                 val importedPersons: List<Person> = gson.fromJson(json, type)
 
-                // Insert all persons (skip duplicates based on name+birthDateTime)
-                var imported = 0
-                var skipped = 0
-                importedPersons.forEach { person ->
-                    val exists = persons.value.any {
-                        it.name == person.name && it.birthDateTime == person.birthDateTime
-                    }
-                    if (!exists) {
-                        // Generate new UUID for imported person
-                        val newId = java.util.UUID.randomUUID().toString()
-                        repository.insertPerson(person.copy(id = newId))
-                        imported++
-                    } else {
-                        skipped++
-                    }
+                // Build HashSet of existing keys for O(1) duplicate detection
+                val existingKeys = persons.value
+                    .map { "${it.name}|${it.birthDateTime}" }
+                    .toHashSet()
+
+                // Batch: collect non-duplicate persons first
+                val toInsert = importedPersons.filter { person ->
+                    "${person.name}|${person.birthDateTime}" !in existingKeys
+                }
+                val skipped = importedPersons.size - toInsert.size
+
+                // Insert all at once
+                toInsert.forEach { person ->
+                    val newId = java.util.UUID.randomUUID().toString()
+                    repository.insertPerson(person.copy(id = newId))
                 }
 
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        "Imported $imported persons (skipped $skipped duplicates)",
+                        "Imported ${toInsert.size} persons (skipped $skipped duplicates)",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -215,27 +215,25 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
                 val type = object : TypeToken<List<Person>>() {}.type
                 val importedPersons: List<Person> = gson.fromJson(json, type)
 
-                // Insert all persons (skip duplicates based on name+birthDateTime)
-                var imported = 0
-                var skipped = 0
-                importedPersons.forEach { person ->
-                    val exists = persons.value.any {
-                        it.name == person.name && it.birthDateTime == person.birthDateTime
-                    }
-                    if (!exists) {
-                        // Generate new UUID for imported person
-                        val newId = java.util.UUID.randomUUID().toString()
-                        repository.insertPerson(person.copy(id = newId))
-                        imported++
-                    } else {
-                        skipped++
-                    }
+                // Build HashSet of existing keys for O(1) duplicate detection
+                val existingKeys = persons.value
+                    .map { "${it.name}|${it.birthDateTime}" }
+                    .toHashSet()
+
+                val toInsert = importedPersons.filter { person ->
+                    "${person.name}|${person.birthDateTime}" !in existingKeys
+                }
+                val skipped = importedPersons.size - toInsert.size
+
+                toInsert.forEach { person ->
+                    val newId = java.util.UUID.randomUUID().toString()
+                    repository.insertPerson(person.copy(id = newId))
                 }
 
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        "Imported $imported persons (skipped $skipped duplicates) from ${file.name}",
+                        "Imported ${toInsert.size} persons (skipped $skipped duplicates) from ${file.name}",
                         Toast.LENGTH_LONG
                     ).show()
                 }

@@ -1,164 +1,303 @@
 package com.julesmeister.orbitandchill.ui.screens.moon
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.getMoonSignCorrespondences
+import com.julesmeister.orbitandchill.ui.components.OrbitListCard
+import com.julesmeister.orbitandchill.ui.components.OrbitListDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitListRow
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
+import com.julesmeister.orbitandchill.ui.components.OrbitSectionLabel
 
 /**
  * Components for moon magical correspondences
  */
 @Composable
-fun MoonCorrespondencesContent() {
+fun MoonCorrespondencesContent(modifier: Modifier = Modifier) {
     var expandedPhases by remember { mutableStateOf(true) }
     var expandedSigns by remember { mutableStateOf(false) }
     var expandedMonday by remember { mutableStateOf(false) }
     var expandedTools by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = "Magical Correspondences",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        // Moon Phase Magic - Purple/Violet theme
-        CollapsibleSection(
-            title = "🌙 Moon Phase Magic",
+        // Moon Phase Magic
+        CollapsibleGroupedSection(
+            icon = Icons.Default.DarkMode,
+            title = "Moon Phase Magic",
             isExpanded = expandedPhases,
             onToggle = { expandedPhases = !expandedPhases },
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            animationDelay = 0,
         ) {
-            MiniCorrespondenceBox("🌑 New Moon", "New beginnings, setting intentions, planting seeds", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌒 Waxing Crescent", "Building energy, taking action, attracting desires", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌓 First Quarter", "Overcoming obstacles, making decisions, taking action", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌔 Waxing Gibbous", "Refining plans, adjusting course, preparation", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌕 Full Moon", "Peak power, manifestation, celebration, releasing", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌖 Waning Gibbous", "Gratitude, sharing wisdom, teaching", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌗 Last Quarter", "Letting go, breaking habits, clearing space", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌘 Waning Crescent", "Rest, reflection, meditation, preparing for new cycle", MaterialTheme.colorScheme.surface)
-        }
-
-        // Moon Sign Correspondences - Secondary color theme
-        // Pre-calculate correspondences to avoid repeated function calls during recomposition
-        val zodiacCorrespondences = remember {
-            listOf(
-                Triple("♈︎", "Aries", getMoonSignCorrespondences("aries")),
-                Triple("♉︎", "Taurus", getMoonSignCorrespondences("taurus")),
-                Triple("♊︎", "Gemini", getMoonSignCorrespondences("gemini")),
-                Triple("♋︎", "Cancer", getMoonSignCorrespondences("cancer")),
-                Triple("♌︎", "Leo", getMoonSignCorrespondences("leo")),
-                Triple("♍︎", "Virgo", getMoonSignCorrespondences("virgo")),
-                Triple("♎︎", "Libra", getMoonSignCorrespondences("libra")),
-                Triple("♏︎", "Scorpio", getMoonSignCorrespondences("scorpio")),
-                Triple("♐︎", "Sagittarius", getMoonSignCorrespondences("sagittarius")),
-                Triple("♑︎", "Capricorn", getMoonSignCorrespondences("capricorn")),
-                Triple("♒︎", "Aquarius", getMoonSignCorrespondences("aquarius")),
-                Triple("♓︎", "Pisces", getMoonSignCorrespondences("pisces"))
+            val phases = listOf(
+                "🌑 New Moon" to "New beginnings, setting intentions, planting seeds",
+                "🌒 Waxing Crescent" to "Building energy, taking action, attracting desires",
+                "🌓 First Quarter" to "Overcoming obstacles, making decisions, taking action",
+                "🌔 Waxing Gibbous" to "Refining plans, adjusting course, preparation",
+                "🌕 Full Moon" to "Peak power, manifestation, celebration, releasing",
+                "🌖 Waning Gibbous" to "Gratitude, sharing wisdom, teaching",
+                "🌗 Last Quarter" to "Letting go, breaking habits, clearing space",
+                "🌘 Waning Crescent" to "Rest, reflection, meditation, preparing for new cycle",
             )
-        }
-
-        CollapsibleSection(
-            title = "✦ Moon Sign Correspondences",
-            isExpanded = expandedSigns,
-            onToggle = { expandedSigns = !expandedSigns },
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ) {
-            zodiacCorrespondences.forEach { (symbol, name, correspondences) ->
-                ZodiacSignSection(symbol, name, correspondences)
+            phases.forEachIndexed { index, (label, desc) ->
+                CorrespondenceRow(label = label, description = desc)
+                if (index < phases.lastIndex) OrbitListDivider()
             }
         }
 
-        // Monday Correspondences - Tertiary color theme
-        CollapsibleSection(
-            title = "📅 Lunar Day (Monday)",
-            isExpanded = expandedMonday,
-            onToggle = { expandedMonday = !expandedMonday },
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-        ) {
-            MiniCorrespondenceBox("🔮 Divination", "Psychic work and future sight", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("💭 Dream Magic", "Lucid dreaming and dream interpretation", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("💙 Emotional Healing", "Processing feelings and inner work", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌊 Water Magic", "Cleansing, purification, flow", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌸 Feminine Mysteries", "Goddess work and divine feminine", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌱 Fertility Rituals", "Growth, abundance, creation", MaterialTheme.colorScheme.surface)
+        // Moon Sign Correspondences
+        val zodiacCorrespondences = remember {
+            listOf(
+                "Aries" to getMoonSignCorrespondences("aries"),
+                "Taurus" to getMoonSignCorrespondences("taurus"),
+                "Gemini" to getMoonSignCorrespondences("gemini"),
+                "Cancer" to getMoonSignCorrespondences("cancer"),
+                "Leo" to getMoonSignCorrespondences("leo"),
+                "Virgo" to getMoonSignCorrespondences("virgo"),
+                "Libra" to getMoonSignCorrespondences("libra"),
+                "Scorpio" to getMoonSignCorrespondences("scorpio"),
+                "Sagittarius" to getMoonSignCorrespondences("sagittarius"),
+                "Capricorn" to getMoonSignCorrespondences("capricorn"),
+                "Aquarius" to getMoonSignCorrespondences("aquarius"),
+                "Pisces" to getMoonSignCorrespondences("pisces"),
+            )
         }
 
-        // Lunar Tools - Error/accent color theme
-        CollapsibleSection(
-            title = "🔮 Lunar Herbs & Crystals",
+        CollapsibleGroupedSection(
+            icon = Icons.Default.AutoAwesome,
+            title = "Moon Sign Correspondences",
+            isExpanded = expandedSigns,
+            onToggle = { expandedSigns = !expandedSigns },
+            animationDelay = 50,
+        ) {
+            zodiacCorrespondences.forEachIndexed { index, (name, correspondences) ->
+                ZodiacSignRow(signName = name, correspondences = correspondences)
+                if (index < zodiacCorrespondences.lastIndex) OrbitListDivider()
+            }
+        }
+
+        // Monday Correspondences
+        CollapsibleGroupedSection(
+            icon = Icons.Default.DateRange,
+            title = "Lunar Day (Monday)",
+            isExpanded = expandedMonday,
+            onToggle = { expandedMonday = !expandedMonday },
+            animationDelay = 100,
+        ) {
+            val mondayItems = listOf(
+                "🔮 Divination" to "Psychic work and future sight",
+                "💭 Dream Magic" to "Lucid dreaming and dream interpretation",
+                "💙 Emotional Healing" to "Processing feelings and inner work",
+                "🌊 Water Magic" to "Cleansing, purification, flow",
+                "🌸 Feminine Mysteries" to "Goddess work and divine feminine",
+                "🌱 Fertility Rituals" to "Growth, abundance, creation",
+            )
+            mondayItems.forEachIndexed { index, (label, desc) ->
+                CorrespondenceRow(label = label, description = desc)
+                if (index < mondayItems.lastIndex) OrbitListDivider()
+            }
+        }
+
+        // Lunar Herbs & Crystals
+        CollapsibleGroupedSection(
+            icon = Icons.Default.Spa,
+            title = "Lunar Herbs & Crystals",
             isExpanded = expandedTools,
             onToggle = { expandedTools = !expandedTools },
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer
+            animationDelay = 150,
         ) {
-            Text(
-                text = "Herbs",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.padding(vertical = 4.dp)
+            // Herbs subsection
+            SubsectionLabel("Herbs")
+            val herbs = listOf(
+                "🌸 Jasmine" to "Moon magic, love, dreams",
+                "🌼 Moonflower" to "Lunar energy, night magic",
+                "🌿 Mugwort" to "Psychic visions, protection",
+                "🌹 White Rose" to "Purity, lunar blessings",
+                "🌳 Willow" to "Moon magic, wishes, healing",
             )
-            MiniCorrespondenceBox("🌸 Jasmine", "Moon magic, love, dreams", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌼 Moonflower", "Lunar energy, night magic", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌿 Mugwort", "Psychic visions, protection", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌹 White Rose", "Purity, lunar blessings", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌳 Willow", "Moon magic, wishes, healing", MaterialTheme.colorScheme.surface)
+            herbs.forEachIndexed { index, (label, desc) ->
+                CorrespondenceRow(label = label, description = desc)
+                if (index < herbs.lastIndex) OrbitListDivider()
+            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            OrbitListDivider()
 
-            Text(
-                text = "Crystals",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.padding(vertical = 4.dp)
+            // Crystals subsection
+            SubsectionLabel("Crystals")
+            val crystals = listOf(
+                "🤍 Moonstone" to "Intuition, emotional balance",
+                "⚪ Selenite" to "Cleansing, moon connection",
+                "🦪 Pearl" to "Wisdom, purity, lunar power",
+                "💎 Clear Quartz" to "Amplification, clarity",
+                "🔮 Labradorite" to "Magic, transformation, moon energy",
             )
-            MiniCorrespondenceBox("🤍 Moonstone", "Intuition, emotional balance", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("⚪ Selenite", "Cleansing, moon connection", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🦪 Pearl", "Wisdom, purity, lunar power", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("💎 Clear Quartz", "Amplification, clarity", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🔮 Labradorite", "Magic, transformation, moon energy", MaterialTheme.colorScheme.surface)
+            crystals.forEachIndexed { index, (label, desc) ->
+                CorrespondenceRow(label = label, description = desc)
+                if (index < crystals.lastIndex) OrbitListDivider()
+            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            OrbitListDivider()
 
-            Text(
-                text = "Colors & Elements",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.padding(vertical = 4.dp)
+            // Colors & Elements subsection
+            SubsectionLabel("Colors & Elements")
+            val colors = listOf(
+                "🤍 Silver" to "Lunar energy, feminine power",
+                "⚪ White" to "Purity, new beginnings",
+                "💙 Light Blue" to "Intuition, peace, dreams",
+                "💜 Lavender" to "Spiritual connection, calm",
+                "🌊 Water" to "Emotions, intuition, cleansing",
             )
-            MiniCorrespondenceBox("🤍 Silver", "Lunar energy, feminine power", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("⚪ White", "Purity, new beginnings", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("💙 Light Blue", "Intuition, peace, dreams", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("💜 Lavender", "Spiritual connection, calm", MaterialTheme.colorScheme.surface)
-            MiniCorrespondenceBox("🌊 Water", "Emotions, intuition, cleansing", MaterialTheme.colorScheme.surface)
+            colors.forEachIndexed { index, (label, desc) ->
+                CorrespondenceRow(label = label, description = desc)
+                if (index < colors.lastIndex) OrbitListDivider()
+            }
         }
     }
 }
 
+/**
+ * Collapsible section that wraps content in OrbitListCard
+ */
+@Composable
+fun CollapsibleGroupedSection(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    isExpanded: Boolean,
+    onToggle: () -> Unit,
+    animationDelay: Int = 0,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column {
+        // Section header as clickable label
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle)
+                .padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OrbitSectionLabel(icon = icon, title = title)
+            Icon(
+                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = if (isExpanded) "Collapse" else "Expand",
+                tint = OrbitOnSurfaceVariant,
+                modifier = Modifier.padding(end = 16.dp)
+            )
+        }
+
+        // Animated grouped card
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            OrbitListCard(animationDelay = animationDelay) {
+                content()
+            }
+        }
+    }
+}
+
+/**
+ * Simple row for correspondence items inside OrbitListCard
+ */
+@Composable
+fun CorrespondenceRow(label: String, description: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = label,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            color = OrbitOnSurface
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = description,
+            fontSize = 13.sp,
+            color = OrbitOnSurfaceVariant
+        )
+    }
+}
+
+/**
+ * Zodiac sign row with correspondences list
+ */
+@Composable
+fun ZodiacSignRow(signName: String, correspondences: List<String>) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = signName,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = OrbitOnSurface
+        )
+        correspondences.forEach { correspondence ->
+            Text(
+                text = correspondence,
+                fontSize = 13.sp,
+                color = OrbitOnSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+}
+
+/**
+ * Small subsection label inside a grouped card
+ */
+@Composable
+fun SubsectionLabel(title: String) {
+    Text(
+        text = title,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        color = OrbitOnSurfaceVariant,
+        letterSpacing = 0.8.sp,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+}
+
+/**
+ * Legacy CollapsibleSection - kept for backward compatibility
+ */
 @Composable
 fun CollapsibleSection(
     title: String,
@@ -263,15 +402,12 @@ fun ZodiacSignSection(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header with sign name only (no symbol due to emoji background issues)
             Text(
                 text = signName,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
-
-            // List of correspondences
             Column(
                 modifier = Modifier.padding(start = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -307,9 +443,7 @@ fun InfoCard(title: String, description: String) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-
             Spacer(modifier = Modifier.height(8.dp))
-
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,

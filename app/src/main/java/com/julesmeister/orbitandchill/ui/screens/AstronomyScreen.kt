@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.AstronomyInfo
+import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
+import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.viewmodel.AstronomyViewModel
 import java.time.format.DateTimeFormatter
 
@@ -26,12 +28,15 @@ fun AstronomyScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Orbit & Chill") },
+            OrbitTopAppBar(
+                title = "Orbit & Chill",
+                subtitle = "Live Sky Data",
                 actions = {
-                    IconButton(onClick = { viewModel.loadAstronomyData() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
-                    }
+                    OrbitAppBarAction(
+                        icon = Icons.Default.Refresh,
+                        contentDescription = "Refresh",
+                        onClick = { viewModel.loadAstronomyData() }
+                    )
                 }
             )
         }
