@@ -1,7 +1,6 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -121,7 +120,7 @@ fun SynastryAspectsView(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Column {
             Text(
                 text = "Synastry Aspects",
                 style = MaterialTheme.typography.titleMedium,
@@ -228,41 +227,34 @@ private fun SynastryChartCard(
     onPlanetClick: (String) -> Unit,
     onSynastryPlanetClick: (String) -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Synastry Chart",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(16.dp)
-            )
+        Text(
+            text = "Synastry Chart",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
 
-            // Aspect filter buttons
-            com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
-                selectedAspects = selectedAspects,
-                onAspectsChanged = onAspectsChanged
-            )
+        // Aspect filter buttons
+        com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
+            selectedAspects = selectedAspects,
+            onAspectsChanged = onAspectsChanged,
+            horizontalPadding = 0.dp
+        )
 
-            // Canvas-based synastry chart
-            com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView(
-                chartData = chart1,  // Person 1 (inner ring)
-                synastryChartData = chart2,  // Person 2 (outer ring)
-                isSynastryView = true,
-                selectedAspects = selectedAspects,
-                onPlanetClick = onPlanetClick,  // Person 1's planet clicked
-                onSynastryPlanetClick = onSynastryPlanetClick,  // Person 2's planet clicked
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-            )
-        }
+        // Canvas-based synastry chart
+        com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView(
+            chartData = chart1,  // Person 1 (inner ring)
+            synastryChartData = chart2,  // Person 2 (outer ring)
+            isSynastryView = true,
+            selectedAspects = selectedAspects,
+            onPlanetClick = onPlanetClick,  // Person 1's planet clicked
+            onSynastryPlanetClick = onSynastryPlanetClick,  // Person 2's planet clicked
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+        )
     }
 }

@@ -79,15 +79,30 @@ object NatalInsightsService {
     /**
      * Generate complete natal insights from chart data
      */
+    private val SIGNS = listOf(
+        "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+        "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"
+    )
+
+    private fun longitudeToSign(longitude: Double): String {
+        val index = (longitude / 30.0).toInt().coerceIn(0, 11)
+        return SIGNS[index]
+    }
+
     fun generateInsights(chartData: NatalChartData): NatalInsights {
         val planets = chartData.planets.filter { it.name.lowercase() in majorPlanets }
+
+        // Include Ascendant and Midheaven as chart points for element/modality balance
+        val ascSign = longitudeToSign(chartData.ascendant)
+        val mcSign = longitudeToSign(chartData.midheaven)
+        val chartPointSigns = listOf(ascSign, mcSign)
 
         return NatalInsights(
             chartRuler = ChartRulerService.getChartRuler(chartData),
             stelliums = detectStelliums(planets),
             parentalWounds = findParentalWounds(chartData),
-            elementBalance = analyzeElements(planets),
-            modalityBalance = analyzeModalities(planets),
+            elementBalance = analyzeElements(planets, chartPointSigns),
+            modalityBalance = analyzeModalities(planets, chartPointSigns),
             unaspectedPlanets = findUnaspectedPlanets(chartData),
             chironWound = getChironInsight(chartData),
             nodePurpose = getNodeInsight(chartData)
@@ -162,10 +177,11 @@ object NatalInsightsService {
 
     // ── Element/Modality Analysis ───────────────────────────────────────
 
-    private fun analyzeElements(planets: List<PlanetPosition>): ElementSummary {
+    private fun analyzeElements(planets: List<PlanetPosition>, chartPointSigns: List<String> = emptyList()): ElementSummary {
         var fire = 0; var earth = 0; var air = 0; var water = 0
-        for (p in planets) {
-            when (p.sign.lowercase()) {
+        val allSigns = planets.map { it.sign.lowercase() } + chartPointSigns
+        for (sign in allSigns) {
+            when (sign) {
                 "aries", "leo", "sagittarius" -> fire++
                 "taurus", "virgo", "capricorn" -> earth++
                 "gemini", "libra", "aquarius" -> air++
@@ -194,10 +210,11 @@ object NatalInsightsService {
         return ElementSummary(fire, earth, air, water, dominant, lacking, narrative)
     }
 
-    private fun analyzeModalities(planets: List<PlanetPosition>): ModalitySummary {
+    private fun analyzeModalities(planets: List<PlanetPosition>, chartPointSigns: List<String> = emptyList()): ModalitySummary {
         var cardinal = 0; var fixed = 0; var mutable = 0
-        for (p in planets) {
-            when (p.sign.lowercase()) {
+        val allSigns = planets.map { it.sign.lowercase() } + chartPointSigns
+        for (sign in allSigns) {
+            when (sign) {
                 "aries", "cancer", "libra", "capricorn" -> cardinal++
                 "taurus", "leo", "scorpio", "aquarius" -> fixed++
                 "gemini", "virgo", "sagittarius", "pisces" -> mutable++

@@ -29,9 +29,7 @@ fun ChartStrengthsComponent(chartData: NatalChartData) {
     val balanceInterpretation = ChartScoringService.getChartBalanceInterpretation(chartScore)
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
+        modifier = Modifier.fillMaxWidth()
     ) {
         // Overall Balance Card with adaptive layout (header removed to save space)
         if (isTablet) {

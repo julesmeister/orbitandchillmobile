@@ -20,7 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val TAB_LABELS = listOf("Qualities", "Houses", "Aspects", "Transits", "Profections")
+private val TAB_LABELS = listOf("Qualities", "Houses", "Aspects", "Transits", "Profections", "Life Story", "Matrix")
 
 /**
  * Pill-shaped scrollable tab selector for chart tabs.

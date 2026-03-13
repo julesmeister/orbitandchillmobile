@@ -40,29 +40,28 @@ internal fun LuckyCorrespondencesCard(profection: ProfectionResult) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CorrespondenceChip(label = "Day", value = profection.luckyDay, modifier = Modifier.weight(1f))
-                CorrespondenceChip(label = "Color", value = profection.luckyColor, modifier = Modifier.weight(1f))
-                CorrespondenceChip(label = "Number", value = profection.luckyNumber, modifier = Modifier.weight(1f))
+                CorrespondenceChip(label = "Day", value = profection.luckyDay, chipColor = signColor, modifier = Modifier.weight(1f))
+                CorrespondenceChip(label = "Color", value = profection.luckyColor, chipColor = signColor, modifier = Modifier.weight(1f))
+                CorrespondenceChip(label = "Number", value = profection.luckyNumber, chipColor = signColor, modifier = Modifier.weight(1f))
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CorrespondenceChip(label = "Element", value = profection.element, modifier = Modifier.weight(1f))
-                CorrespondenceChip(label = "Modality", value = profection.modality, modifier = Modifier.weight(1f))
+                CorrespondenceChip(label = "Element", value = profection.element, chipColor = signColor, modifier = Modifier.weight(1f))
+                CorrespondenceChip(label = "Modality", value = profection.modality, chipColor = signColor, modifier = Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun CorrespondenceChip(label: String, value: String, modifier: Modifier = Modifier) {
+private fun CorrespondenceChip(label: String, value: String, chipColor: Color, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp
+        color = chipColor.copy(alpha = 0.18f)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -89,10 +88,62 @@ private fun CorrespondenceChip(label: String, value: String, modifier: Modifier 
 
 @Composable
 internal fun AdviceCard(profection: ProfectionResult) {
+    val accentColor = Color(0xFF2E7D32)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF2E7D32).copy(alpha = 0.08f)
+            containerColor = accentColor.copy(alpha = 0.08f)
+        ),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = accentColor.copy(alpha = 0.15f),
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("✓", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accentColor)
+                    }
+                }
+                Text("What to Do This Year", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = accentColor)
+            }
+
+            profection.adviceItems.forEachIndexed { index, item ->
+                BulletItem(number = index + 1, text = item, accentColor = accentColor)
+            }
+
+            if (profection.adviceFooter.isNotBlank()) {
+                Text(
+                    text = profection.adviceFooter,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = accentColor.copy(alpha = 0.8f),
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+// ── Alignment Effects Card ───────────────────────────────────────────────
+
+@Composable
+internal fun AlignmentEffectsCard(profection: ProfectionResult) {
+    val signColor = getSignColor(profection.profectedSign)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = signColor.copy(alpha = 0.06f)
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -106,27 +157,17 @@ internal fun AdviceCard(profection: ProfectionResult) {
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = Color(0xFF2E7D32).copy(alpha = 0.15f),
+                    color = signColor.copy(alpha = 0.15f),
                     modifier = Modifier.size(28.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "✓",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF2E7D32)
-                        )
+                        Text("✦", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = signColor)
                     }
                 }
-                Text(
-                    text = "What to Do This Year",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF2E7D32)
-                )
+                Text("When You Align", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = signColor)
             }
             Text(
-                text = profection.advice,
+                text = profection.alignmentEffects,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
@@ -139,16 +180,18 @@ internal fun AdviceCard(profection: ProfectionResult) {
 
 @Composable
 internal fun AvoidanceCard(profection: ProfectionResult) {
+    val accentColor = Color(0xFFC62828)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFC62828).copy(alpha = 0.06f)
+            containerColor = accentColor.copy(alpha = 0.06f)
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -156,31 +199,51 @@ internal fun AvoidanceCard(profection: ProfectionResult) {
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = Color(0xFFC62828).copy(alpha = 0.12f),
+                    color = accentColor.copy(alpha = 0.12f),
                     modifier = Modifier.size(28.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "✗",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFC62828)
-                        )
+                        Text("✗", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accentColor)
                     }
                 }
+                Text("What to Avoid", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = accentColor)
+            }
+
+            profection.avoidanceItems.forEachIndexed { index, item ->
+                BulletItem(number = index + 1, text = item, accentColor = accentColor)
+            }
+        }
+    }
+}
+
+// ── Shared Bullet Item ──────────────────────────────────────────────────
+
+@Composable
+private fun BulletItem(number: Int, text: String, accentColor: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = accentColor.copy(alpha = 0.12f),
+            modifier = Modifier.size(22.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
                 Text(
-                    text = "What to Avoid",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFFC62828)
+                    text = "$number",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor
                 )
             }
-            Text(
-                text = profection.avoidance,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-            )
         }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
     }
 }

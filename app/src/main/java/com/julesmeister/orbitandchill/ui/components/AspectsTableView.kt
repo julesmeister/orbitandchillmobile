@@ -64,17 +64,17 @@ fun AspectsTable(
         paginateAspects(allScoredAspects, showFilters, pageIndex, aspectsPerPage)
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(if (isTablet) 16.dp else 12.dp)
+    ) {
         // Chart Strengths Summary (only on first page)
         if (pageIndex == 0) {
             ChartStrengthsComponent(chartData = chartData)
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(if (isTablet) 16.dp else 12.dp)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             // Filters (hidden for PDF export)
             if (showFilters) {
                 AspectsFilterSection(

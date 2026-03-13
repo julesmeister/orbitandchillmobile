@@ -31,12 +31,13 @@ fun AspectFilterButtons(
     aspectCounts: Map<String, Int> = emptyMap(),
     hideNonMatrixFilters: Boolean = false,
     selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"),
-    onPlanetsChanged: (Set<String>) -> Unit = {}
+    onPlanetsChanged: (Set<String>) -> Unit = {},
+    horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp
 ) {
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = horizontalPadding, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
         verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {

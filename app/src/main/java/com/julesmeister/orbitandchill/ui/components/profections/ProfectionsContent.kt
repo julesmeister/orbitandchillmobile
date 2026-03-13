@@ -42,6 +42,7 @@ fun ProfectionsContent(
         InterpretationCard(profection)
         LuckyCorrespondencesCard(profection)
         AdviceCard(profection)
+        AlignmentEffectsCard(profection)
         AvoidanceCard(profection)
 
         Spacer(modifier = Modifier.height(8.dp))

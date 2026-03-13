@@ -80,7 +80,6 @@ fun ChartScreen(
     var expanded by remember { mutableStateOf(false) }
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
-    var showLifeStory by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
     var hasStoragePermission by remember {
@@ -173,7 +172,6 @@ fun ChartScreen(
                                 moreMenuExpanded = moreMenuExpanded,
                                 onMoreMenuExpandChange = { moreMenuExpanded = it },
                                 onRefreshChart = { chartViewModel.refreshChart() },
-                                onLifeStory = { showLifeStory = true },
                                 onDisabledMenuTap = {
                                     coroutineScope.launch {
                                         snackbarHostState.showSnackbar("Select a person first to view chart options")
@@ -266,20 +264,6 @@ fun ChartScreen(
         HealthForecastScreen(
             person = selectedPerson,
             onBack = { showHealthForecast = false }
-        )
-    }
-
-    // Life Story Dialog
-    if (showLifeStory && chartUiState is ChartUiState.Success) {
-        val insights = remember(chartUiState) {
-            com.julesmeister.orbitandchill.service.NatalInsightsService.generateInsights(
-                (chartUiState as ChartUiState.Success).chartData
-            )
-        }
-        NatalInsightsDialog(
-            insights = insights,
-            personName = selectedPerson?.name ?: "",
-            onDismiss = { showLifeStory = false }
         )
     }
 

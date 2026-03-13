@@ -1,5 +1,10 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,6 +23,11 @@ import com.julesmeister.orbitandchill.ui.components.chart.*
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 import java.time.LocalDateTime
 import kotlinx.coroutines.launch
+
+// Pre-allocated constant sets — avoids creating new Sets on every recomposition frame
+private val TABS_HIDING_NAVIGATOR = setOf(3, 5, 6) // Transits, Life Story, Matrix
+private val TABS_HIDING_FILTERS = setOf(5, 6)       // Life Story, Matrix
+private val TABS_HIDING_CHART = setOf(5, 6)          // Life Story, Matrix
 
 /**
  * Main chart content view with tabbed interface
@@ -82,19 +92,23 @@ fun ChartContentView(
         mutableStateOf(setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"))
     }
 
-    // UI states
-    var showTabContent by remember { mutableStateOf(true) }
+    // Clear dialog state when switching tabs to prevent dialog conflicts
     LaunchedEffect(selectedTabIndex) {
-        showTabContent = false
-        kotlinx.coroutines.delay(30)
-        showTabContent = true
-
-        // Clear all chart dialog state when switching tabs to prevent dialog conflicts
-        // This ensures QualitiesTable/HousesTable/AspectsTable dialogs work independently
         selectedPlanetName = null
         selectedGroupedTransit = null
         selectedTransitAspectInfo = null
         selectedNatalAspect = null
+    }
+
+    // Pre-compute visibility flags with derivedStateOf to avoid recomposition churn
+    val showBirthNavigator by remember {
+        derivedStateOf { chartData != null && selectedTabIndex !in TABS_HIDING_NAVIGATOR }
+    }
+    val showAspectFilters by remember {
+        derivedStateOf { chartData != null && selectedTabIndex !in TABS_HIDING_FILTERS }
+    }
+    val showChartView by remember {
+        derivedStateOf { selectedTabIndex !in TABS_HIDING_CHART }
     }
 
     val scrollState = rememberScrollState()
@@ -145,82 +159,100 @@ fun ChartContentView(
                 ChartHeader(person = person, chartData = chartData)
             }
 
-            // Birth time navigator (shown on all tabs except Transits which has its own navigator)
-            if (chartData != null && selectedTabIndex != 3) {
-                Spacer(modifier = Modifier.height(8.dp))
-                NatalTimeNavigator(
-                    selectedDateTime = overrideBirthDateTime ?: person.birthDateTime,
-                    originalBirthDateTime = person.birthDateTime,
-                    onDateTimeChange = { newDateTime ->
-                        overrideBirthDateTime = newDateTime
-                        viewModel.calculateChartWithDateTime(newDateTime)
-                    },
-                    onReset = {
-                        overrideBirthDateTime = null
-                        viewModel.resetChart()
-                    },
-                    onSave = {
-                        val dateTimeToSave = overrideBirthDateTime ?: return@NatalTimeNavigator
-                        viewModel.updateBirthDateTime(dateTimeToSave)
-                        overrideBirthDateTime = null
-                    },
-                    selectedTimeSpan = natalTimeSpan,
-                    onTimeSpanChange = { natalTimeSpan = it }
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            // Aspect filter buttons - pulled closer to header with negative margin
-            if (chartData != null) {
-                val aspectCounts = calculateAspectCounts(
-                    chartData = chartData,
-                    selectedTabIndex = selectedTabIndex,
-                    selectedTransitDateTime = selectedTransitDateTime,
-                    showCelestialAspects = showCelestialAspects,
-                    showNatalAspects = showNatalAspects
-                )
-
-                Box(modifier = Modifier.padding(top = 4.dp)) {
-                    AspectFilterButtons(
-                        selectedAspects = selectedAspects,
-                        onAspectsChanged = { selectedAspects = it },
-                        showNatalAspects = showNatalAspects,
-                        onNatalAspectsChanged = { showNatalAspects = it },
-                        showCelestialAspects = showCelestialAspects,
-                        onCelestialAspectsChanged = { showCelestialAspects = it },
-                        showMatrixView = showMatrixView,
-                        onMatrixViewChanged = { showMatrixView = it },
-                        isTransitView = selectedTabIndex == 3,
-                        aspectCounts = aspectCounts,
-                        hideNonMatrixFilters = showMatrixView,
-                        selectedPlanets = selectedPlanets,
-                        onPlanetsChanged = { selectedPlanets = it }
+            // Birth time navigator (animated slide in/out)
+            AnimatedVisibility(
+                visible = showBirthNavigator,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    NatalTimeNavigator(
+                        selectedDateTime = overrideBirthDateTime ?: person.birthDateTime,
+                        originalBirthDateTime = person.birthDateTime,
+                        onDateTimeChange = { newDateTime ->
+                            overrideBirthDateTime = newDateTime
+                            viewModel.calculateChartWithDateTime(newDateTime)
+                        },
+                        onReset = {
+                            overrideBirthDateTime = null
+                            viewModel.resetChart()
+                        },
+                        onSave = {
+                            val dateTimeToSave = overrideBirthDateTime ?: return@NatalTimeNavigator
+                            viewModel.updateBirthDateTime(dateTimeToSave)
+                            overrideBirthDateTime = null
+                        },
+                        selectedTimeSpan = natalTimeSpan,
+                        onTimeSpanChange = { natalTimeSpan = it }
                     )
+                    Spacer(modifier = Modifier.height(12.dp))
                 }
             }
 
-            // Matrix or Natal Chart view
-            renderChartView(
-                showMatrixView = showMatrixView,
-                person = person,
-                scrollState = scrollState,
-                coroutineScope = coroutineScope,
-                matrixGraphicsLayer = graphicsLayers.matrixGraphicsLayer,
-                chartGraphicsLayer = graphicsLayers.chartGraphicsLayer,
-                chartData = chartData,
-                selectedTransitDateTime = selectedTransitDateTime,
-                selectedTabIndex = selectedTabIndex,
-                selectedAspects = selectedAspects,
-                showNatalAspects = showNatalAspects,
-                showCelestialAspects = showCelestialAspects,
-                selectedPlanets = selectedPlanets,
-                onPlanetClick = { selectedPlanetName = it },
-                onTransitPlanetClick = { selectedGroupedTransit = it },
-                onTransitAspectClick = { t, n, a ->
-                    selectedTransitAspectInfo = Triple(t, n, a)
-                },
-                onNatalAspectClick = { selectedNatalAspect = it }
-            )
+            // Aspect filter buttons (animated slide in/out)
+            AnimatedVisibility(
+                visible = showAspectFilters,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                if (chartData != null) {
+                    val aspectCounts = calculateAspectCounts(
+                        chartData = chartData,
+                        selectedTabIndex = selectedTabIndex,
+                        selectedTransitDateTime = selectedTransitDateTime,
+                        showCelestialAspects = showCelestialAspects,
+                        showNatalAspects = showNatalAspects
+                    )
+
+                    Box(modifier = Modifier.padding(top = 4.dp)) {
+                        AspectFilterButtons(
+                            selectedAspects = selectedAspects,
+                            onAspectsChanged = { selectedAspects = it },
+                            showNatalAspects = showNatalAspects,
+                            onNatalAspectsChanged = { showNatalAspects = it },
+                            showCelestialAspects = showCelestialAspects,
+                            onCelestialAspectsChanged = { showCelestialAspects = it },
+                            showMatrixView = showMatrixView,
+                            onMatrixViewChanged = { showMatrixView = it },
+                            isTransitView = selectedTabIndex == 3,
+                            aspectCounts = aspectCounts,
+                            hideNonMatrixFilters = showMatrixView,
+                            selectedPlanets = selectedPlanets,
+                            onPlanetsChanged = { selectedPlanets = it }
+                        )
+                    }
+                }
+            }
+
+            // Chart view (animated slide in/out)
+            AnimatedVisibility(
+                visible = showChartView,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                renderChartView(
+                    showMatrixView = showMatrixView,
+                    person = person,
+                    scrollState = scrollState,
+                    coroutineScope = coroutineScope,
+                    matrixGraphicsLayer = graphicsLayers.matrixGraphicsLayer,
+                    chartGraphicsLayer = graphicsLayers.chartGraphicsLayer,
+                    chartData = chartData,
+                    selectedTransitDateTime = selectedTransitDateTime,
+                    selectedTabIndex = selectedTabIndex,
+                    selectedAspects = selectedAspects,
+                    showNatalAspects = showNatalAspects,
+                    showCelestialAspects = showCelestialAspects,
+                    selectedPlanets = selectedPlanets,
+                    onPlanetClick = { selectedPlanetName = it },
+                    onTransitPlanetClick = { selectedGroupedTransit = it },
+                    onTransitAspectClick = { t, n, a ->
+                        selectedTransitAspectInfo = Triple(t, n, a)
+                    },
+                    onNatalAspectClick = { selectedNatalAspect = it }
+                )
+            }
 
             // Tabs and tab content (hidden when Matrix view active)
             if (chartData != null && !showMatrixView) {
@@ -233,7 +265,6 @@ fun ChartContentView(
 
                 renderTabContent(
                     selectedTabIndex = selectedTabIndex,
-                    showTabContent = showTabContent,
                     captureChartForPdf = captureChartForPdf,
                     chartData = chartData,
                     person = person,
@@ -253,7 +284,9 @@ fun ChartContentView(
                         selectedTimeSpan = newSpan
                         viewModel.updateTransitPreferences(selectedTransitDateTime, newSpan.name)
                     },
-                    onHealthForecastClick = onHealthForecastClick
+                    onHealthForecastClick = onHealthForecastClick,
+                    scrollState = scrollState,
+                    coroutineScope = coroutineScope
                 )
             }
         }

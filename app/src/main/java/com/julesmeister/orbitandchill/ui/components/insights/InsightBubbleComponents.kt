@@ -128,7 +128,7 @@ fun ElementChip(label: String, count: Int, color: Color) {
             modifier = Modifier
                 .size(32.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(color.copy(alpha = 0.3f)),
+                .background(color.copy(alpha = 0.7f)),
             contentAlignment = Alignment.Center
         ) {
             Text(

@@ -112,7 +112,7 @@ fun CompositeAspectsView(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Column {
             // Sub-tab selector (Aspects / Qualities)
             CompositeSubTabSelector(
                 selectedSubTab = selectedSubTab,
@@ -440,48 +440,39 @@ private fun CompositeChartCard(
         )
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Composite Chart",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(16.dp)
-            )
+        Text(
+            text = "Composite Chart",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
 
-            Text(
-                text = "$person1Name + $person2Name",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 0.dp)
-            )
+        Text(
+            text = "$person1Name + $person2Name",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        // Aspect filter buttons
+        com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
+            selectedAspects = selectedAspects,
+            onAspectsChanged = onAspectsChanged,
+            horizontalPadding = 0.dp
+        )
 
-            // Aspect filter buttons
-            com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
-                selectedAspects = selectedAspects,
-                onAspectsChanged = onAspectsChanged
-            )
-
-            // Canvas-based composite chart
-            com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView(
-                chartData = compositeNatalData,
-                isSynastryView = false,
-                selectedAspects = selectedAspects,
-                onPlanetClick = onPlanetClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-            )
-        }
+        // Canvas-based composite chart
+        com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView(
+            chartData = compositeNatalData,
+            isSynastryView = false,
+            selectedAspects = selectedAspects,
+            onPlanetClick = onPlanetClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+        )
     }
 }

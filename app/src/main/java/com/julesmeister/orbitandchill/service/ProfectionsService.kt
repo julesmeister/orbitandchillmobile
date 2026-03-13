@@ -25,8 +25,10 @@ data class ProfectionResult(
     val luckyNumber: String,
     val element: String,
     val modality: String,
-    val advice: String,
-    val avoidance: String
+    val adviceItems: List<String>,
+    val adviceFooter: String,
+    val avoidanceItems: List<String>,
+    val alignmentEffects: String
 )
 
 /**
@@ -206,8 +208,10 @@ object ProfectionsService {
             luckyNumber = SIGN_LUCKY_NUMBERS[profectedSign] ?: "7",
             element = SIGN_ELEMENTS[profectedSign] ?: "Fire",
             modality = SIGN_MODALITIES[profectedSign] ?: "Cardinal",
-            advice = buildAdvice(profectedHouse, profectedSign, timeLord),
-            avoidance = buildAvoidance(profectedHouse)
+            adviceItems = getAdviceItems(profectedHouse, profectedSign),
+            adviceFooter = "Honor $timeLord by dedicating ${PLANET_DAYS[timeLord] ?: "your lucky day"} to ${timeLord}-ruled activities.",
+            avoidanceItems = getAvoidanceItems(profectedHouse),
+            alignmentEffects = getAlignmentEffects(profectedHouse, timeLord)
         )
     }
 
@@ -242,8 +246,7 @@ object ProfectionsService {
         return houseDesc + rulerNote
     }
 
-    private fun buildAdvice(house: Int, sign: String, timeLord: String): String {
-        val activities = when (house) {
+    private fun getAdviceItems(house: Int, sign: String): List<String> = when (house) {
             1 -> listOf(
                 "Start a new personal project or rebrand yourself",
                 "Initiate bold changes in how you present to the world",
@@ -331,12 +334,7 @@ object ProfectionsService {
             else -> emptyList()
         }
 
-        val numbered = activities.mapIndexed { i, text -> "${i + 1}. $text" }.joinToString("\n")
-        return "$numbered\n\nHonor $timeLord by dedicating ${PLANET_DAYS[timeLord] ?: "your lucky day"} to ${timeLord}-ruled activities."
-    }
-
-    private fun buildAvoidance(house: Int): String {
-        val items = when (house) {
+    private fun getAvoidanceItems(house: Int): List<String> = when (house) {
             1 -> listOf(
                 "People-pleasing at the expense of your identity",
                 "Letting others define your direction or goals",
@@ -399,6 +397,20 @@ object ProfectionsService {
             )
             else -> emptyList()
         }
-        return items.mapIndexed { i, text -> "${i + 1}. $text" }.joinToString("\n")
+
+    private fun getAlignmentEffects(house: Int, timeLord: String): String = when (house) {
+        1 -> "When you honor the 1st house themes, you'll notice a surge of confidence and magnetic presence. Opportunities arise that match the new version of yourself you're stepping into. People treat you differently — with more respect and curiosity. $timeLord rewards boldness with doors opening in unexpected places."
+        2 -> "Aligning with 2nd house energy stabilizes your finances and deepens your sense of security. You attract resources more easily and feel less anxious about money. Your relationship with self-worth improves, making it easier to ask for what you deserve. $timeLord brings material comfort when you invest wisely."
+        3 -> "Following 3rd house activities sharpens your mind and expands your local network. Ideas flow more easily, conversations lead to opportunities, and you become a hub of useful information. $timeLord enhances your communication skills, making your words carry more weight and influence."
+        4 -> "Honoring 4th house themes creates emotional stability that ripples through every area of life. Family relationships heal, your home becomes a true refuge, and you feel more grounded. $timeLord rewards inner work with a deep sense of belonging and unshakeable peace."
+        5 -> "When you lean into 5th house energy, joy becomes magnetic — attracting romance, creative breakthroughs, and playful connections. You feel more alive and inspired. $timeLord rewards self-expression with recognition, admiration, and authentic connections that feed your soul."
+        6 -> "Aligning with 6th house themes transforms your daily life. Health improves noticeably, productivity soars, and you develop routines that actually stick. $timeLord rewards discipline with vitality — you'll have more energy, clearer thinking, and a sense of mastery over your day."
+        7 -> "Following 7th house activities deepens your most important relationships. Partnerships become more balanced and fulfilling. Conflicts resolve more easily. $timeLord rewards commitment with loyalty, deeper intimacy, and partnerships that genuinely support your growth."
+        8 -> "Honoring 8th house themes brings profound inner transformation. You shed what's heavy and emerge lighter. Financial entanglements untangle, and shared resources grow. $timeLord rewards courage with emotional liberation, unexpected inheritances, and a deeper understanding of life's mysteries."
+        9 -> "Aligning with 9th house energy expands your world dramatically. Travel enriches your perspective, education opens new paths, and your beliefs become more aligned with your authentic self. $timeLord rewards exploration with wisdom, mentorship, and a renewed sense of purpose and meaning."
+        10 -> "Following 10th house activities accelerates your career trajectory. Your reputation grows, authority figures notice your efforts, and promotions or recognition become likely. $timeLord rewards ambition with tangible achievements, public respect, and a clearer sense of your life's direction."
+        11 -> "Honoring 11th house themes builds a powerful support network around you. Friendships deepen, community involvement brings fulfillment, and long-held dreams start taking shape. $timeLord rewards social engagement with serendipitous connections and collective support for your visions."
+        12 -> "Aligning with 12th house energy brings spiritual breakthroughs and deep healing. Anxiety dissolves, intuition sharpens, and you develop a peaceful relationship with solitude. $timeLord rewards surrender with creative downloads, synchronicities, and a profound sense of being guided by something greater."
+        else -> ""
     }
 }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
@@ -41,7 +40,6 @@ fun AppBarSplitButton(
     onMoreMenuExpandChange: (Boolean) -> Unit,
     onExportPdf: () -> Unit,
     onRefreshChart: () -> Unit,
-    onLifeStory: () -> Unit = {},
     showMoreMenu: Boolean = true,
     moreMenuEnabled: Boolean = true,
     onDisabledMenuTap: () -> Unit = {},
@@ -92,8 +90,7 @@ fun AppBarSplitButton(
                         expanded = moreMenuExpanded,
                         onExpandChange = onMoreMenuExpandChange,
                         onExportPdf = onExportPdf,
-                        onRefreshChart = onRefreshChart,
-                        onLifeStory = onLifeStory
+                        onRefreshChart = onRefreshChart
                     )
                 } else {
                     IconButton(
@@ -130,20 +127,20 @@ private fun SplitButtonPersonSelector(
     onExpandChange: (Boolean) -> Unit,
     onPersonSelected: (Person) -> Unit
 ) {
-    if (persons.isNotEmpty()) {
-        Box {
-            TextButton(
-                onClick = { onExpandChange(true) },
-                modifier = Modifier.height(40.dp),
-                colors = ButtonDefaults.textButtonColors(
-                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ),
-                contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
-            ) {
-                PersonSelectorLabel(selectedPerson)
-            }
+    Box {
+        TextButton(
+            onClick = { if (persons.isNotEmpty()) onExpandChange(true) },
+            modifier = Modifier.height(40.dp),
+            colors = ButtonDefaults.textButtonColors(
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ),
+            contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+        ) {
+            PersonSelectorLabel(selectedPerson)
+        }
 
+        if (persons.isNotEmpty()) {
             PersonDropdownMenu(
                 persons = persons,
                 selectedPerson = selectedPerson,
@@ -163,8 +160,7 @@ private fun SplitButtonOverflowMenu(
     expanded: Boolean,
     onExpandChange: (Boolean) -> Unit,
     onExportPdf: () -> Unit,
-    onRefreshChart: () -> Unit,
-    onLifeStory: () -> Unit = {}
+    onRefreshChart: () -> Unit
 ) {
     Box {
         // Transparent icon button - background provided by parent Surface
@@ -264,38 +260,6 @@ private fun SplitButtonOverflowMenu(
                 )
             )
 
-            // Life Story option
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = "Life Story",
-                        fontWeight = FontWeight.Medium,
-                        color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.AutoStories,
-                        contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color(0xFF938F99),
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                onClick = {
-                    onExpandChange(false)
-                    onLifeStory()
-                },
-                colors = MenuDefaults.itemColors(
-                    textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                ),
-                modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(14.dp)),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 14.dp
-                )
-            )
         }
     }
 }

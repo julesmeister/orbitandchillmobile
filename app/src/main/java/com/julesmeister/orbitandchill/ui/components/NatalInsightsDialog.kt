@@ -51,7 +51,7 @@ fun NatalInsightsDialog(
 }
 
 @Composable
-private fun ColumnScope.NatalInsightsContent(
+fun ColumnScope.NatalInsightsContent(
     insights: NatalInsightsService.NatalInsights
 ) {
     var delay = 0L

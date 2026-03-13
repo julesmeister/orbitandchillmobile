@@ -22,6 +22,7 @@ import com.julesmeister.orbitandchill.ui.components.transit.NowButton
 import com.julesmeister.orbitandchill.ui.components.transit.TimeNavigatorSlider
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpanButtons
+import com.julesmeister.orbitandchill.ui.utils.ScreenSpacing
 import java.time.LocalDateTime
 
 private val BirthPurple = Color(0xFF6A1B9A)
@@ -51,7 +52,7 @@ fun NatalTimeNavigator(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = if (isTablet) 16.dp else 8.dp),
+            .padding(horizontal = ScreenSpacing.horizontal()),
         shape = RoundedCornerShape(if (isTablet) 16.dp else 12.dp),
         color = Color(0xFFF3E5F5),
         tonalElevation = 2.dp
