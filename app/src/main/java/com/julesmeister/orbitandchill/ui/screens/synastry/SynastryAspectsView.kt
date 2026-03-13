@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.ui.components.aspects.AspectsFilterSection
 
 /**
  * Synastry Aspects View - displays synastry chart and cross-chart aspects with filters
@@ -100,9 +101,7 @@ fun SynastryAspectsView(
     var selectedAspect by remember { mutableStateOf<SynastryAspect?>(null) }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
+        modifier = Modifier.fillMaxWidth()
     ) {
         // Synastry Chart Card at the top
         SynastryChartCard(
@@ -122,83 +121,52 @@ fun SynastryAspectsView(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = "Synastry Aspects",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 4.dp)
-        )
-
-        Text(
-            text = "${person1.name} ↔ ${person2.name}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
-
-        // Planet filter
-        Text(
-            text = "Filter by Planet",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        com.julesmeister.orbitandchill.ui.components.PlanetFilterButtons(
-            selectedPlanets = selectedPlanets,
-            onPlanetsChanged = { selectedPlanets = it },
-            showGlyphs = false
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Aspect type filter
-        Text(
-            text = "Filter by Aspect Type",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        com.julesmeister.orbitandchill.ui.components.AspectTypeFilterButtons(
-            selectedAspects = selectedAspectTypes,
-            onAspectsChanged = { selectedAspectTypes = it }
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tone filter
-        Text(
-            text = "Filter by Tone",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        com.julesmeister.orbitandchill.ui.components.ToneFilterButtons(
-            selectedTone = selectedTone,
-            onToneChanged = { selectedTone = it },
-            toneCounts = toneCounts
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Display scored aspects ordered by importance
-        if (scoredAspects.isEmpty()) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(
-                text = "No synastry aspects found",
+                text = "Synastry Aspects",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+
+            Text(
+                text = "${person1.name} ↔ ${person2.name}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 16.dp)
+                modifier = Modifier.padding(bottom = 12.dp)
             )
-        } else {
-            scoredAspects.forEach { (aspect, score) ->
-                SynastryAspectRow(
-                    person1Name = person1.name,
-                    person2Name = person2.name,
-                    aspect = aspect,
-                    score = score,
-                    onClick = { selectedAspect = aspect }
+
+            AspectsFilterSection(
+                isTablet = false,
+                selectedPlanets = selectedPlanets,
+                onPlanetsChanged = { selectedPlanets = it },
+                selectedAspectTypes = selectedAspectTypes,
+                onAspectTypesChanged = { selectedAspectTypes = it },
+                selectedTone = selectedTone,
+                onToneChanged = { selectedTone = it },
+                toneCounts = toneCounts
+            )
+
+            // Display scored aspects ordered by importance
+            if (scoredAspects.isEmpty()) {
+                Text(
+                    text = "No synastry aspects found",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 16.dp)
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+            } else {
+                scoredAspects.forEach { (aspect, score) ->
+                    SynastryAspectRow(
+                        person1Name = person1.name,
+                        person2Name = person2.name,
+                        aspect = aspect,
+                        score = score,
+                        onClick = { selectedAspect = aspect }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
         }
     }

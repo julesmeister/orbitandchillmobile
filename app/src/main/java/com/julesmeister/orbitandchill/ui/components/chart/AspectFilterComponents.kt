@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.FilterSpacing
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
@@ -36,8 +37,8 @@ fun AspectFilterButtons(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+        verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
         // Only show non-Matrix filters when Matrix view is not active
         if (!hideNonMatrixFilters) {

@@ -11,8 +11,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.julesmeister.orbitandchill.ui.components.chart.AspectShapeIcon
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
+
+/**
+ * Standard spacing values for filter chip layouts.
+ * Based on the chart hero filter row spacing.
+ */
+object FilterSpacing {
+    /** Horizontal gap between chips in a FlowRow */
+    val chipHorizontalGap: Dp = 8.dp
+    /** Vertical gap between wrapped rows of chips in a FlowRow */
+    val chipVerticalGap: Dp = 6.dp
+    /** Space between filter groups (e.g., planet filters → aspect filters) */
+    val betweenGroups: Dp = 12.dp
+    /** Bottom padding on filter section labels */
+    val labelBottom: Dp = 8.dp
+    /** Space after the last filter group before content */
+    val afterFilters: Dp = 16.dp
+    /** Standard chip height to keep rows compact */
+    val chipHeight: Dp = 28.dp
+}
 
 /**
  * Planet filter buttons component
@@ -42,8 +62,8 @@ fun PlanetFilterButtons(
     androidx.compose.foundation.layout.FlowRow(
         modifier = Modifier
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+        verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
         // Clear All button with pastel background
         FilterChip(
@@ -51,6 +71,7 @@ fun PlanetFilterButtons(
             onClick = {
                 onPlanetsChanged(emptySet())
             },
+            modifier = Modifier.height(FilterSpacing.chipHeight),
             label = {
                 Text(
                     text = "Clear All",
@@ -82,6 +103,7 @@ fun PlanetFilterButtons(
                     }
                     onPlanetsChanged(newSelection)
                 },
+                modifier = Modifier.height(FilterSpacing.chipHeight),
                 label = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -133,8 +155,8 @@ fun AspectTypeFilterButtons(
 
     androidx.compose.foundation.layout.FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+        verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
         // Clear All button
         FilterChip(
@@ -142,6 +164,7 @@ fun AspectTypeFilterButtons(
             onClick = {
                 onAspectsChanged(emptySet())
             },
+            modifier = Modifier.height(FilterSpacing.chipHeight),
             label = {
                 Text(
                     text = "Clear All",
@@ -173,6 +196,7 @@ fun AspectTypeFilterButtons(
                     }
                     onAspectsChanged(newSelection)
                 },
+                modifier = Modifier.height(FilterSpacing.chipHeight),
                 label = {
                     Text(
                         text = aspectName.capitalizedFirst(),
@@ -230,6 +254,7 @@ fun ToneFilterButtons(
             FilterChip(
                 selected = selectedTone == toneValue,
                 onClick = { onToneChanged(toneValue) },
+                modifier = Modifier.height(FilterSpacing.chipHeight),
                 label = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),

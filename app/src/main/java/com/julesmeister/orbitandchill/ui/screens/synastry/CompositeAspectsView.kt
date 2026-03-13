@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.CompositeChartService
+import com.julesmeister.orbitandchill.ui.components.aspects.AspectsFilterSection
 import com.julesmeister.orbitandchill.ui.screens.synastry.composite.CompositePlanetInfoDialog
 import com.julesmeister.orbitandchill.ui.screens.synastry.composite.CompositeQualitiesView
 
@@ -95,9 +96,7 @@ fun CompositeAspectsView(
     val isTablet = screenWidthDp >= 600 || windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
+        modifier = Modifier.fillMaxWidth()
     ) {
         // Composite Chart Card at the top
         CompositeChartCard(
@@ -113,39 +112,41 @@ fun CompositeAspectsView(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Sub-tab selector (Aspects / Qualities)
-        CompositeSubTabSelector(
-            selectedSubTab = selectedSubTab,
-            onSubTabSelected = { selectedSubTab = it }
-        )
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            // Sub-tab selector (Aspects / Qualities)
+            CompositeSubTabSelector(
+                selectedSubTab = selectedSubTab,
+                onSubTabSelected = { selectedSubTab = it }
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        // Content based on selected sub-tab
-        when (selectedSubTab) {
-            0 -> {
-                // Aspects tab
-                CompositeAspectsContent(
-                    person1 = person1,
-                    person2 = person2,
-                    compositeChart = compositeChart,
-                    selectedPlanets = selectedPlanets,
-                    onPlanetsChanged = { selectedPlanets = it },
-                    selectedAspectTypes = selectedAspectTypes,
-                    onAspectTypesChanged = { selectedAspectTypes = it },
-                    selectedTone = selectedTone,
-                    onToneChanged = { selectedTone = it },
-                    isTablet = isTablet,
-                    onAspectClick = { selectedAspect = it }
-                )
-            }
-            1 -> {
-                // Qualities tab
-                CompositeQualitiesView(
-                    compositeChart = compositeChart,
-                    person1Name = person1.name,
-                    person2Name = person2.name
-                )
+            // Content based on selected sub-tab
+            when (selectedSubTab) {
+                0 -> {
+                    // Aspects tab
+                    CompositeAspectsContent(
+                        person1 = person1,
+                        person2 = person2,
+                        compositeChart = compositeChart,
+                        selectedPlanets = selectedPlanets,
+                        onPlanetsChanged = { selectedPlanets = it },
+                        selectedAspectTypes = selectedAspectTypes,
+                        onAspectTypesChanged = { selectedAspectTypes = it },
+                        selectedTone = selectedTone,
+                        onToneChanged = { selectedTone = it },
+                        isTablet = isTablet,
+                        onAspectClick = { selectedAspect = it }
+                    )
+                }
+                1 -> {
+                    // Qualities tab
+                    CompositeQualitiesView(
+                        compositeChart = compositeChart,
+                        person1Name = person1.name,
+                        person2Name = person2.name
+                    )
+                }
             }
         }
     }
@@ -379,49 +380,16 @@ private fun CompositeAspectsContent(
             }
         }
 
-        // Planet filter
-        Text(
-            text = "Filter by Planet",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        com.julesmeister.orbitandchill.ui.components.PlanetFilterButtons(
+        AspectsFilterSection(
+            isTablet = false,
             selectedPlanets = selectedPlanets,
             onPlanetsChanged = onPlanetsChanged,
-            showGlyphs = false
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Aspect type filter
-        Text(
-            text = "Filter by Aspect Type",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        com.julesmeister.orbitandchill.ui.components.AspectTypeFilterButtons(
-            selectedAspects = selectedAspectTypes,
-            onAspectsChanged = onAspectTypesChanged
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Tone filter
-        Text(
-            text = "Filter by Tone",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        com.julesmeister.orbitandchill.ui.components.ToneFilterButtons(
+            selectedAspectTypes = selectedAspectTypes,
+            onAspectTypesChanged = onAspectTypesChanged,
             selectedTone = selectedTone,
             onToneChanged = onToneChanged,
             toneCounts = toneCounts
         )
-        Spacer(modifier = Modifier.height(16.dp))
 
         // Display scored aspects ordered by importance - single column
         if (scoredAspects.isEmpty()) {

@@ -11,7 +11,8 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDateTime
 
 /**
- * Time span selector buttons for transit navigation
+ * Time span selector buttons for transit navigation.
+ * Responsive: smaller on phone, larger on tablet.
  */
 @Composable
 internal fun TimeSpanButtons(
@@ -19,13 +20,16 @@ internal fun TimeSpanButtons(
     onTimeSpanChange: (TimeSpan) -> Unit,
     isCompact: Boolean
 ) {
+    val buttonHeight = if (isCompact) 26.dp else 32.dp
+    val hPad = if (isCompact) 6.dp else 12.dp
+    val vPad = if (isCompact) 2.dp else 6.dp
+    val textStyle = if (isCompact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
+    val cornerSize = if (isCompact) 6.dp else 8.dp
+
     TimeSpan.values().forEach { span ->
         FilledTonalButton(
             onClick = { onTimeSpanChange(span) },
-            contentPadding = PaddingValues(
-                horizontal = if (isCompact) 8.dp else 12.dp,
-                vertical = 6.dp
-            ),
+            contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = if (selectedTimeSpan == span)
                     MaterialTheme.colorScheme.primary
@@ -36,12 +40,12 @@ internal fun TimeSpanButtons(
                 else
                     MaterialTheme.colorScheme.onPrimaryContainer
             ),
-            modifier = Modifier.height(32.dp),
-            shape = RoundedCornerShape(8.dp)
+            modifier = Modifier.height(buttonHeight),
+            shape = RoundedCornerShape(cornerSize)
         ) {
             Text(
                 text = span.label,
-                style = MaterialTheme.typography.labelSmall,
+                style = textStyle,
                 fontWeight = if (selectedTimeSpan == span) FontWeight.Bold else FontWeight.Medium
             )
         }
@@ -49,116 +53,117 @@ internal fun TimeSpanButtons(
 }
 
 /**
- * "Now" button to jump to current date/time
+ * "Now" button to jump to current date/time.
+ * Responsive: compact on phone.
  */
 @Composable
-internal fun NowButton(onDateTimeChange: (LocalDateTime) -> Unit) {
+internal fun NowButton(
+    onDateTimeChange: (LocalDateTime) -> Unit,
+    isCompact: Boolean = false
+) {
+    val buttonHeight = if (isCompact) 26.dp else 32.dp
+    val hPad = if (isCompact) 10.dp else 16.dp
+    val vPad = if (isCompact) 2.dp else 6.dp
+    val textStyle = if (isCompact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
+
     FilledTonalButton(
         onClick = { onDateTimeChange(LocalDateTime.now()) },
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer
         ),
-        modifier = Modifier.height(32.dp),
-        shape = RoundedCornerShape(8.dp)
+        modifier = Modifier.height(buttonHeight),
+        shape = RoundedCornerShape(if (isCompact) 6.dp else 8.dp)
     ) {
         Text(
             text = "Now",
-            style = MaterialTheme.typography.labelMedium,
+            style = textStyle,
             fontWeight = FontWeight.Bold
         )
     }
 }
 
 /**
- * Solar Return navigation buttons (Previous/Current/Next birthday)
+ * Solar Return navigation buttons (Previous/Current/Next birthday).
+ * Responsive: compact on phone.
  */
 @Composable
 internal fun SolarReturnButtons(
     birthDateTime: LocalDateTime,
     selectedDateTime: LocalDateTime,
-    onDateTimeChange: (LocalDateTime) -> Unit
+    onDateTimeChange: (LocalDateTime) -> Unit,
+    isCompact: Boolean = false,
+    fillWidth: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
-    // Calculate closest birthday to current selected date
     val closestBirthday = remember(selectedDateTime, birthDateTime) {
         getClosestBirthday(birthDateTime, selectedDateTime)
     }
 
+    val buttonHeight = if (isCompact) 26.dp else 32.dp
+    val hPad = if (isCompact) 6.dp else 8.dp
+    val centerHPad = if (isCompact) 8.dp else 12.dp
+    val vPad = if (isCompact) 2.dp else 6.dp
+    val textStyle = if (isCompact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
+    val outerCorner = if (isCompact) 6.dp else 8.dp
+    val innerCorner = if (isCompact) 3.dp else 4.dp
+
     Row(
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Previous Birthday Button
         FilledTonalButton(
-            onClick = {
-                val previousBirthday = closestBirthday.minusYears(1)
-                onDateTimeChange(previousBirthday)
-            },
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            onClick = { onDateTimeChange(closestBirthday.minusYears(1)) },
+            contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             ),
-            modifier = Modifier.height(32.dp),
+            modifier = Modifier.height(buttonHeight),
             shape = RoundedCornerShape(
-                topStart = 8.dp,
-                bottomStart = 8.dp,
-                topEnd = 4.dp,
-                bottomEnd = 4.dp
+                topStart = outerCorner, bottomStart = outerCorner,
+                topEnd = innerCorner, bottomEnd = innerCorner
             )
         ) {
-            Text(
-                text = "◀",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Text(text = "◀", style = textStyle, fontWeight = FontWeight.Bold)
         }
 
-        // Solar Return Button (center)
+        // Solar Return Button (center) - fills remaining width
         FilledTonalButton(
-            onClick = {
-                onDateTimeChange(closestBirthday)
-            },
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            onClick = { onDateTimeChange(closestBirthday) },
+            contentPadding = PaddingValues(horizontal = centerHPad, vertical = vPad),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             ),
-            modifier = Modifier.height(32.dp),
-            shape = RoundedCornerShape(4.dp)
+            modifier = Modifier.height(buttonHeight).then(if (fillWidth) Modifier.weight(1f) else Modifier),
+            shape = RoundedCornerShape(innerCorner)
         ) {
             Text(
-                text = "Solar Return",
-                style = MaterialTheme.typography.labelMedium,
+                text = if (isCompact && !fillWidth) "SR" else "Solar Return",
+                style = textStyle,
                 fontWeight = FontWeight.Bold
             )
         }
 
         // Next Birthday Button
         FilledTonalButton(
-            onClick = {
-                val nextBirthday = closestBirthday.plusYears(1)
-                onDateTimeChange(nextBirthday)
-            },
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            onClick = { onDateTimeChange(closestBirthday.plusYears(1)) },
+            contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             ),
-            modifier = Modifier.height(32.dp),
+            modifier = Modifier.height(buttonHeight),
             shape = RoundedCornerShape(
-                topStart = 4.dp,
-                bottomStart = 4.dp,
-                topEnd = 8.dp,
-                bottomEnd = 8.dp
+                topStart = innerCorner, bottomStart = innerCorner,
+                topEnd = outerCorner, bottomEnd = outerCorner
             )
         ) {
-            Text(
-                text = "▶",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Text(text = "▶", style = textStyle, fontWeight = FontWeight.Bold)
         }
     }
 }

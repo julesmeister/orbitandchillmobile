@@ -14,50 +14,60 @@ import java.time.LocalDateTime
 import kotlin.math.abs
 
 /**
- * Save button for birth time navigator
+ * Save button for birth time navigator. Responsive sizing.
  */
 @Composable
-internal fun SaveButton(onSave: () -> Unit, isAtOriginal: Boolean) {
+internal fun SaveButton(
+    onSave: () -> Unit,
+    isAtOriginal: Boolean,
+    isCompact: Boolean = false
+) {
+    val buttonHeight = if (isCompact) 26.dp else 32.dp
+    val hPad = if (isCompact) 10.dp else 16.dp
+    val vPad = if (isCompact) 2.dp else 6.dp
+    val textStyle = if (isCompact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
+
     FilledTonalButton(
         onClick = onSave,
         enabled = !isAtOriginal,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = Color(0xFF6A1B9A).copy(alpha = 0.8f),
             contentColor = Color.White
         ),
-        modifier = Modifier.height(32.dp),
-        shape = RoundedCornerShape(8.dp)
+        modifier = Modifier.height(buttonHeight),
+        shape = RoundedCornerShape(if (isCompact) 6.dp else 8.dp)
     ) {
-        Text(
-            text = "Save",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
+        Text(text = "Save", style = textStyle, fontWeight = FontWeight.Bold)
     }
 }
 
 /**
- * Reset button for birth time navigator
+ * Reset button for birth time navigator. Responsive sizing.
  */
 @Composable
-internal fun ResetButton(onReset: () -> Unit, isAtOriginal: Boolean) {
+internal fun ResetButton(
+    onReset: () -> Unit,
+    isAtOriginal: Boolean,
+    isCompact: Boolean = false
+) {
+    val buttonHeight = if (isCompact) 26.dp else 32.dp
+    val hPad = if (isCompact) 10.dp else 16.dp
+    val vPad = if (isCompact) 2.dp else 6.dp
+    val textStyle = if (isCompact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
+
     FilledTonalButton(
         onClick = onReset,
         enabled = !isAtOriginal,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer
         ),
-        modifier = Modifier.height(32.dp),
-        shape = RoundedCornerShape(8.dp)
+        modifier = Modifier.height(buttonHeight),
+        shape = RoundedCornerShape(if (isCompact) 6.dp else 8.dp)
     ) {
-        Text(
-            text = "Reset",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
+        Text(text = "Reset", style = textStyle, fontWeight = FontWeight.Bold)
     }
 }
 

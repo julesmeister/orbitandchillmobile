@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.AspectTypeFilterButtons
+import com.julesmeister.orbitandchill.ui.components.FilterSpacing
 import com.julesmeister.orbitandchill.ui.components.PlanetFilterButtons
 import com.julesmeister.orbitandchill.ui.components.ToneFilterButtons
 
@@ -47,7 +48,7 @@ fun AspectsFilterSection(
             toneCounts = toneCounts
         )
     }
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(FilterSpacing.afterFilters))
 }
 
 @Composable
@@ -112,7 +113,7 @@ private fun PhoneFilterLayout(
         onPlanetsChanged = onPlanetsChanged,
         showGlyphs = false
     )
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(FilterSpacing.betweenGroups))
 
     // Aspect type filter
     FilterLabel("Filter by Aspect Type")
@@ -120,7 +121,7 @@ private fun PhoneFilterLayout(
         selectedAspects = selectedAspectTypes,
         onAspectsChanged = onAspectTypesChanged
     )
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(FilterSpacing.betweenGroups))
 
     // Tone filter
     FilterLabel("Filter by Tone")
@@ -138,6 +139,6 @@ private fun FilterLabel(text: String) {
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(bottom = FilterSpacing.labelBottom)
     )
 }

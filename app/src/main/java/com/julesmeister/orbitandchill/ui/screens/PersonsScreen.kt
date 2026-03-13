@@ -70,6 +70,7 @@ fun PersonsScreen(
     }
 
     Scaffold(
+        containerColor = com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             OrbitAppBarZone {
