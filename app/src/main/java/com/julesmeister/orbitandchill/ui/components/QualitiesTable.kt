@@ -256,11 +256,12 @@ private fun TraditionalQualitiesView(
     val windowAdaptiveInfo = androidx.compose.material3.adaptive.currentWindowAdaptiveInfo()
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == androidx.window.core.layout.WindowWidthSizeClass.EXPANDED
 
+    val dims = com.julesmeister.orbitandchill.ui.components.qualities.getRowDimensions(isTablet)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(dims.horizontalPadding),
+        verticalArrangement = Arrangement.spacedBy(dims.rowSpacing)
     ) {
         // Planetary Qualities List (header removed to save space)
         if (allPlanets.isEmpty()) {

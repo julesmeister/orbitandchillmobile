@@ -1,6 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.transit
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -10,14 +10,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.Transit
+import androidx.compose.ui.graphics.Color
+import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
+import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 
 /**
  * Collapsible section showing current planetary positions
- * Persists collapse state in SharedPreferences
+ * Uses OrbitDashboardCard with tonal planet rows
  */
 @Composable
 fun TransitPositionsSection(
@@ -28,58 +33,72 @@ fun TransitPositionsSection(
         mutableStateOf(sharedPrefs.getBoolean("show_planetary_positions", true))
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = Color(0xFFE3F2FD),  // Light blue - consistent on all devices
-        tonalElevation = 2.dp
+    OrbitDashboardCard(
+        label = "Positions",
+        labelColor = Color(0xFF6366F1),
+        animationDelay = 0,
+        actions = {
+            OrbitTonalActionButton(
+                icon = if (showPositions) Icons.Filled.KeyboardArrowUp
+                       else Icons.Filled.KeyboardArrowDown,
+                onClick = {
+                    showPositions = !showPositions
+                    sharedPrefs.edit().putBoolean("show_planetary_positions", showPositions).apply()
+                },
+                tint = Color(0xFF6366F1),
+            )
+        },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                    ) {
-                        showPositions = !showPositions
-                        sharedPrefs.edit().putBoolean("show_planetary_positions", showPositions).apply()
-                    },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Current Planetary Positions",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1565C0)  // Dark blue for light background
-                )
-                Icon(
-                    imageVector = if (showPositions)
-                        Icons.Filled.KeyboardArrowUp
-                    else
-                        Icons.Filled.KeyboardArrowDown,
-                    contentDescription = if (showPositions) "Collapse" else "Expand",
-                    tint = Color(0xFF1565C0).copy(alpha = 0.6f),
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            if (showPositions) {
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    currentTransits.forEach { transit ->
-                        TransitPositionCard(transit = transit)
+        if (showPositions) {
+            Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                currentTransits.forEachIndexed { index, transit ->
+                    if (index > 0) {
+                        OrbitListDivider()
                     }
+                    TransitPositionRow(transit = transit)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun TransitPositionRow(transit: Transit) {
+    val planetColor = getPlanetColor(transit.planetName)
+    val planetGlyph = getPlanetGlyph(transit.planetName)
+
+    OrbitListRow(
+        icon = {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(planetColor.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    planetGlyph,
+                    fontSize = 20.sp,
+                    color = planetColor,
+                )
+            }
+        },
+        label = transit.planetName,
+        description = if (transit.retrograde) "Retrograde ℞" else "",
+        trailing = {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    transit.sign.replaceFirstChar { it.uppercase() },
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = planetColor,
+                )
+                Text(
+                    "${String.format("%.1f", transit.degree)}°",
+                    fontSize = 12.sp,
+                    color = OrbitOnSurfaceVariant,
+                )
+            }
+        },
+    )
 }

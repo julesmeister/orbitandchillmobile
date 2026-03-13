@@ -16,6 +16,7 @@ import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
+import com.julesmeister.orbitandchill.ui.components.qualities.getRowDimensions
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.window.core.layout.WindowWidthSizeClass
 
@@ -45,13 +46,16 @@ fun AspectRow(
         else -> androidx.compose.ui.graphics.Color(0xFF666666)
     }
 
+    // Responsive sizing from shared dimensions
+    val dims = getRowDimensions(isTablet)
+
     // M3 Split Button style with soft outer edges, sharper connecting edges
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp),
-        shape = RoundedCornerShape(16.dp)
+            .height(dims.rowHeight),
+        shape = RoundedCornerShape(dims.outerCorner)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -63,10 +67,10 @@ fun AspectRow(
                 .weight(0.6f)
                 .fillMaxHeight(),
             shape = RoundedCornerShape(
-                topStart = 16.dp,
-                bottomStart = 16.dp,
-                topEnd = 4.dp,      // Slightly sharp on connecting side
-                bottomEnd = 4.dp    // Slightly sharp on connecting side
+                topStart = dims.outerCorner,
+                bottomStart = dims.outerCorner,
+                topEnd = dims.innerCorner,
+                bottomEnd = dims.innerCorner
             ),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 1.dp
@@ -129,12 +133,7 @@ fun AspectRow(
             modifier = Modifier
                 .weight(0.4f)
                 .fillMaxHeight(),
-            shape = RoundedCornerShape(
-                topStart = 4.dp,    // Slightly sharp on connecting sides
-                bottomStart = 4.dp,
-                topEnd = 4.dp,
-                bottomEnd = 4.dp
-            ),
+            shape = RoundedCornerShape(dims.innerCorner),
             color = aspectColors.first
         ) {
             Box(
@@ -143,7 +142,7 @@ fun AspectRow(
             ) {
                 Text(
                     text = aspect.aspect.replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.labelMedium,
+                    style = if (isTablet) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = aspectColors.second
                 )
@@ -155,12 +154,7 @@ fun AspectRow(
             modifier = Modifier
                 .weight(0.2f)
                 .fillMaxHeight(),
-            shape = RoundedCornerShape(
-                topStart = 4.dp,
-                bottomStart = 4.dp,
-                topEnd = 4.dp,
-                bottomEnd = 4.dp
-            ),
+            shape = RoundedCornerShape(dims.innerCorner),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 1.dp
         ) {
@@ -183,10 +177,10 @@ fun AspectRow(
                 .weight(0.2f)
                 .fillMaxHeight(),
             shape = RoundedCornerShape(
-                topStart = 4.dp,
-                bottomStart = 4.dp,
-                topEnd = 16.dp,
-                bottomEnd = 16.dp
+                topStart = dims.innerCorner,
+                bottomStart = dims.innerCorner,
+                topEnd = dims.outerCorner,
+                bottomEnd = dims.outerCorner
             ),
             color = when {
                 score > 0 -> androidx.compose.ui.graphics.Color(0xFF15803D).copy(alpha = 0.15f)
@@ -313,13 +307,16 @@ fun AspectPatternRow(
         else -> MaterialTheme.colorScheme.primary
     }
 
+    // Responsive sizing from shared dimensions
+    val dims = getRowDimensions(isTablet)
+
     // M3 Split Button style with soft outer edges, sharper connecting edges
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp),
-        shape = RoundedCornerShape(16.dp)
+            .height(dims.rowHeight),
+        shape = RoundedCornerShape(dims.outerCorner)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -331,10 +328,10 @@ fun AspectPatternRow(
                     .weight(0.6f)
                     .fillMaxHeight(),
                 shape = RoundedCornerShape(
-                    topStart = 16.dp,
-                    bottomStart = 16.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
+                    topStart = dims.outerCorner,
+                    bottomStart = dims.outerCorner,
+                    topEnd = dims.innerCorner,
+                    bottomEnd = dims.innerCorner
                 ),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 1.dp
@@ -360,12 +357,7 @@ fun AspectPatternRow(
                 modifier = Modifier
                     .weight(0.25f)
                     .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
-                ),
+                shape = RoundedCornerShape(dims.innerCorner),
                 color = badgeColor.copy(alpha = 0.2f)
             ) {
                 Box(
@@ -386,12 +378,7 @@ fun AspectPatternRow(
                 modifier = Modifier
                     .weight(0.15f)
                     .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
-                ),
+                shape = RoundedCornerShape(dims.innerCorner),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 1.dp
             ) {
@@ -414,10 +401,10 @@ fun AspectPatternRow(
                     .weight(0.2f)
                     .fillMaxHeight(),
                 shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 16.dp,
-                    bottomEnd = 16.dp
+                    topStart = dims.innerCorner,
+                    bottomStart = dims.innerCorner,
+                    topEnd = dims.outerCorner,
+                    bottomEnd = dims.outerCorner
                 ),
                 color = androidx.compose.ui.graphics.Color(0xFF7C3AED).copy(alpha = 0.15f),
                 tonalElevation = 1.dp

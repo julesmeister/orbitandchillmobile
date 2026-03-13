@@ -1,11 +1,46 @@
 package com.julesmeister.orbitandchill.ui.components.qualities
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.DignityType
 
 /**
  * Helper functions for quality table components
  */
+
+/**
+ * Shared responsive dimensions for all split-button row components.
+ * Centralizes tablet vs phone sizing so changes propagate everywhere.
+ */
+data class RowDimensions(
+    val rowHeight: Dp,
+    val outerCorner: Dp,
+    val innerCorner: Dp = 4.dp,
+    val horizontalPadding: Dp,
+    val verticalPadding: Dp,
+    val rowSpacing: Dp
+)
+
+fun getRowDimensions(isTablet: Boolean): RowDimensions {
+    return if (isTablet) {
+        RowDimensions(
+            rowHeight = 56.dp,
+            outerCorner = 16.dp,
+            horizontalPadding = 12.dp,
+            verticalPadding = 8.dp,
+            rowSpacing = 8.dp
+        )
+    } else {
+        RowDimensions(
+            rowHeight = 44.dp,
+            outerCorner = 12.dp,
+            horizontalPadding = 8.dp,
+            verticalPadding = 4.dp,
+            rowSpacing = 6.dp
+        )
+    }
+}
 
 // Helper function to get zodiac sign from longitude
 fun getZodiacSign(longitude: Double): String {

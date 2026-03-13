@@ -1,8 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.qualities
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,7 +30,7 @@ fun AnglePointRow(
     val zodiacTextColor = if (isDarkMode)
         MaterialTheme.colorScheme.onSurface
     else
-        androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+        Color(0xFF1a1a1a)
 
     val degreeText = formatDegree(point.longitude)
 
@@ -52,68 +50,42 @@ fun AnglePointRow(
         else -> MaterialTheme.colorScheme.onSurface
     }
 
-    Surface(
+    val dims = getRowDimensions(isTablet)
+
+    SplitButtonRow(
+        dims = dims,
         onClick = { onClick(point) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Surface(
-                modifier = Modifier
-                    .weight(0.35f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 16.dp,
-                    bottomStart = 16.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
-                ),
-                color = angleColor,
-                tonalElevation = 1.dp
+        sections = listOf(
+            // Left section: Angle name (35%)
+            SplitSection(
+                weight = 0.35f,
+                color = angleColor
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = dims.horizontalPadding, vertical = dims.verticalPadding),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = if (isTablet) {
-                            point.name.uppercase()
-                        } else {
-                            getShortPlanetName(point.name)
-                        },
-                        style = MaterialTheme.typography.labelLarge,
+                        text = if (isTablet) point.name.uppercase() else getShortPlanetName(point.name),
+                        style = if (isTablet) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = angleTextColor
                     )
                 }
-            }
+            },
 
-            Surface(
-                modifier = Modifier
-                    .weight(0.65f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 16.dp,
-                    bottomEnd = 16.dp
-                ),
-                color = zodiacColor,
-                tonalElevation = 1.dp
+            // Right section: Sign + glyph + degree (65%)
+            SplitSection(
+                weight = 0.65f,
+                color = zodiacColor
             ) {
                 if (isTablet) {
-                    // Tablet: Horizontal layout - sign, glyph, degree all in a row
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = dims.horizontalPadding, vertical = dims.verticalPadding),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -124,7 +96,6 @@ fun AnglePointRow(
                             color = zodiacTextColor,
                             modifier = Modifier.padding(end = 8.dp)
                         )
-
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -136,7 +107,6 @@ fun AnglePointRow(
                                 fontSize = 20.sp,
                                 color = zodiacTextColor
                             )
-
                             Text(
                                 text = degreeText,
                                 style = MaterialTheme.typography.labelMedium,
@@ -146,36 +116,29 @@ fun AnglePointRow(
                         }
                     }
                 } else {
-                    // Phone: Compact layout - just glyph and degree (no sign name)
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                            .padding(horizontal = dims.horizontalPadding, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = zodiacGlyph,
-                                fontFamily = zodiacFontFamily,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontSize = 20.sp,
-                                color = zodiacTextColor
-                            )
-
-                            Text(
-                                text = degreeText,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = zodiacTextColor,
-                                fontSize = 12.sp
-                            )
-                        }
+                        Text(
+                            text = zodiacGlyph,
+                            fontFamily = zodiacFontFamily,
+                            fontSize = 15.sp,
+                            color = zodiacTextColor
+                        )
+                        Text(
+                            text = degreeText,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = zodiacTextColor,
+                            fontSize = 10.sp
+                        )
                     }
                 }
             }
-        }
-    }
+        )
+    )
 }

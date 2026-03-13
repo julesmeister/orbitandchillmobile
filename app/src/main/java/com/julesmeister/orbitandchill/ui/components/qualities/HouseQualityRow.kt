@@ -1,8 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.qualities
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,9 +16,9 @@ import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
 @Composable
 fun HouseQualityRow(
     house: HousePosition,
+    isTablet: Boolean = false,
     onClick: (HousePosition) -> Unit = { }
 ) {
-    // Get zodiac glyph and color
     val zodiacGlyph = getZodiacGlyph(house.sign)
     val isDarkMode = false  // Force light mode
     val zodiacColor = getZodiacPastelColor(house.sign, isDarkMode)
@@ -29,103 +27,107 @@ fun HouseQualityRow(
     else
         androidx.compose.ui.graphics.Color(0xFF1a1a1a)
 
-    // Format degree display
     val degreeText = formatDegree(house.cusp)
+    val dims = getRowDimensions(isTablet)
 
-    // M3 Split Button style
-    Surface(
+    SplitButtonRow(
+        dims = dims,
         onClick = { onClick(house) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
+        sections = listOf(
             // Left section: House number (35%)
-            Surface(
-                modifier = Modifier
-                    .weight(0.35f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 16.dp,
-                    bottomStart = 16.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
-                ),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 1.dp
+            SplitSection(
+                weight = 0.35f,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = dims.horizontalPadding, vertical = dims.verticalPadding),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "${getOrdinalHouse(house.number)} House",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = if (isTablet) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-            }
+            },
 
             // Right section: Sign label + glyph + degree (65%)
-            Surface(
-                modifier = Modifier
-                    .weight(0.65f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 16.dp,
-                    bottomEnd = 16.dp
-                ),
-                color = zodiacColor,
-                tonalElevation = 1.dp
+            SplitSection(
+                weight = 0.65f,
+                color = zodiacColor
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Sign name
-                    Text(
-                        text = house.sign.replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = zodiacTextColor,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-
+                if (isTablet) {
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = dims.horizontalPadding, vertical = dims.verticalPadding),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Zodiac glyph with custom font
                         Text(
-                            text = zodiacGlyph,
-                            fontFamily = zodiacFontFamily,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontSize = 20.sp,
-                            color = zodiacTextColor
-                        )
-
-                        // Degree
-                        Text(
-                            text = degreeText,
+                            text = house.sign.replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = zodiacTextColor,
+                            modifier = Modifier.padding(end = 8.dp)
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = zodiacGlyph,
+                                fontFamily = zodiacFontFamily,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 20.sp,
+                                color = zodiacTextColor
+                            )
+                            Text(
+                                text = degreeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = zodiacTextColor
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = dims.horizontalPadding, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = house.sign.replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = zodiacTextColor
                         )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = zodiacGlyph,
+                                fontFamily = zodiacFontFamily,
+                                fontSize = 15.sp,
+                                color = zodiacTextColor
+                            )
+                            Text(
+                                text = degreeText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Medium,
+                                color = zodiacTextColor,
+                                fontSize = 10.sp
+                            )
+                        }
                     }
                 }
             }
-        }
-    }
+        )
+    )
 }

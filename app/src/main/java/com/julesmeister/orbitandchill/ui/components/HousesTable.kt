@@ -49,20 +49,24 @@ fun HousesTable(chartData: NatalChartData) {
         )
     )
 
+    // Detect tablet mode for responsive sizing
+    val windowAdaptiveInfo = androidx.compose.material3.adaptive.currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == androidx.window.core.layout.WindowWidthSizeClass.EXPANDED
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(if (isTablet) 16.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (isTablet) 8.dp else 6.dp)
     ) {
         // Angular Points Section
         if (angularPoints.isNotEmpty()) {
             Text(
                 text = "Angular Points",
-                style = MaterialTheme.typography.titleMedium,
+                style = if (isTablet) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = if (isTablet) 4.dp else 2.dp)
             )
 
             angularPoints.forEach { point ->
@@ -75,18 +79,19 @@ fun HousesTable(chartData: NatalChartData) {
 
         // House Cusps Section
         if (chartData.houses.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(if (isTablet) 8.dp else 4.dp))
             Text(
                 text = "House Cusps",
-                style = MaterialTheme.typography.titleMedium,
+                style = if (isTablet) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = if (isTablet) 4.dp else 2.dp)
             )
 
             chartData.houses.forEach { house ->
                 HouseQualityRow(
                     house = house,
+                    isTablet = isTablet,
                     onClick = { selectedHouse = it }
                 )
             }

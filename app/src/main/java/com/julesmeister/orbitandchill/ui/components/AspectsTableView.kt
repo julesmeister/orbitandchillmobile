@@ -127,7 +127,7 @@ fun AspectsTable(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(if (isTablet) 16.dp else 12.dp)
         ) {
         // Filters layout - horizontal on tablet, vertical on phone (hidden for PDF export)
         if (showFilters) {
@@ -326,7 +326,7 @@ fun AspectsTable(
                 // Phone: Single column layout - uses parent scroll
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     // Add aspect patterns at the top (first page only)
                     if (hasPatterns) {
