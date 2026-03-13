@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.ChartAspect
@@ -145,72 +146,72 @@ fun AspectRow(
 
 // Get colors for different aspect types with improved contrast in both modes
 @Composable
-fun getAspectColors(aspectType: String): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
+fun getAspectColors(aspectType: String): Pair<Color, Color> {
     val isDarkMode = AppColors.FORCE_LIGHT_MODE
 
     return when (aspectType.lowercase()) {
         "conjunction" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF8B4513),
-            androidx.compose.ui.graphics.Color(0xFFFFD4B8)
+            Color(0xFF8B4513),
+            Color(0xFFFFD4B8)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFFFFAB6B),
-            androidx.compose.ui.graphics.Color(0xFF5C2E0A)
+            Color(0xFFFFAB6B),
+            Color(0xFF5C2E0A)
         )
         "opposition" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF991B1B),
-            androidx.compose.ui.graphics.Color(0xFFFFB3BA)
+            Color(0xFF991B1B),
+            Color(0xFFFFB3BA)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFFFF8A95),
-            androidx.compose.ui.graphics.Color(0xFF7F1D1D)
+            Color(0xFFFF8A95),
+            Color(0xFF7F1D1D)
         )
         "trine" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF166534),
-            androidx.compose.ui.graphics.Color(0xFFBBF7D0)
+            Color(0xFF166534),
+            Color(0xFFBBF7D0)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFF86EFAC),
-            androidx.compose.ui.graphics.Color(0xFF14532D)
+            Color(0xFF86EFAC),
+            Color(0xFF14532D)
         )
         "square" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFFB91C1C),
-            androidx.compose.ui.graphics.Color(0xFFFFC9C9)
+            Color(0xFFB91C1C),
+            Color(0xFFFFC9C9)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFFFF9999),
-            androidx.compose.ui.graphics.Color(0xFF991B1B)
+            Color(0xFFFF9999),
+            Color(0xFF991B1B)
         )
         "sextile" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF1E3A8A),
-            androidx.compose.ui.graphics.Color(0xFFBFDBFE)
+            Color(0xFF1E3A8A),
+            Color(0xFFBFDBFE)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFF93C5FD),
-            androidx.compose.ui.graphics.Color(0xFF1E3A8A)
+            Color(0xFF93C5FD),
+            Color(0xFF1E3A8A)
         )
         "quincunx" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF6B21A8),
-            androidx.compose.ui.graphics.Color(0xFFE9D5FF)
+            Color(0xFF6B21A8),
+            Color(0xFFE9D5FF)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFFD8B4FE),
-            androidx.compose.ui.graphics.Color(0xFF581C87)
+            Color(0xFFD8B4FE),
+            Color(0xFF581C87)
         )
         "semisextile" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF155E75),
-            androidx.compose.ui.graphics.Color(0xFFCFFAFE)
+            Color(0xFF155E75),
+            Color(0xFFCFFAFE)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFF67E8F9),
-            androidx.compose.ui.graphics.Color(0xFF164E63)
+            Color(0xFF67E8F9),
+            Color(0xFF164E63)
         )
         "semisquare" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF92400E),
-            androidx.compose.ui.graphics.Color(0xFFFFE4B5)
+            Color(0xFF92400E),
+            Color(0xFFFFE4B5)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFFFFC966),
-            androidx.compose.ui.graphics.Color(0xFF78350F)
+            Color(0xFFFFC966),
+            Color(0xFF78350F)
         )
         "sesquisquare" -> if (isDarkMode) Pair(
-            androidx.compose.ui.graphics.Color(0xFF854D0E),
-            androidx.compose.ui.graphics.Color(0xFFFEF3C7)
+            Color(0xFF854D0E),
+            Color(0xFFFEF3C7)
         ) else Pair(
-            androidx.compose.ui.graphics.Color(0xFFFDE68A),
-            androidx.compose.ui.graphics.Color(0xFF713F12)
+            Color(0xFFFDE68A),
+            Color(0xFF713F12)
         )
         else -> Pair(
             MaterialTheme.colorScheme.secondaryContainer,
@@ -229,16 +230,8 @@ fun AspectPatternRow(
     isTablet: Boolean = false,
     onClick: () -> Unit = {}
 ) {
-    val badgeColor = when (pattern.element ?: pattern.quality) {
-        "Fire" -> androidx.compose.ui.graphics.Color(0xFFE74C3C)
-        "Earth" -> androidx.compose.ui.graphics.Color(0xFF27AE60)
-        "Air" -> androidx.compose.ui.graphics.Color(0xFF3498DB)
-        "Water" -> androidx.compose.ui.graphics.Color(0xFF9B59B6)
-        "Cardinal" -> androidx.compose.ui.graphics.Color(0xFFE67E22)
-        "Fixed" -> androidx.compose.ui.graphics.Color(0xFF16A085)
-        "Mutable" -> androidx.compose.ui.graphics.Color(0xFFF39C12)
-        else -> MaterialTheme.colorScheme.primary
-    }
+    val badgeColor = AppColors.getElementOrQualityColor(pattern.element ?: pattern.quality)
+        ?: MaterialTheme.colorScheme.primary
 
     val dims = getRowDimensions(isTablet)
 
@@ -307,7 +300,7 @@ fun AspectPatternRow(
             // Fourth section: Strength percentage
             SplitSection(
                 weight = 0.2f,
-                color = androidx.compose.ui.graphics.Color(0xFF7C3AED).copy(alpha = 0.15f)
+                color = Color(0xFF7C3AED).copy(alpha = 0.15f)
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -317,7 +310,7 @@ fun AspectPatternRow(
                         text = "${(pattern.strength * 100).toInt()}%",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = androidx.compose.ui.graphics.Color(0xFF7C3AED)
+                        color = Color(0xFF7C3AED)
                     )
                 }
             }

@@ -31,7 +31,20 @@
       "Bash(export JAVA_HOME=\"C:/Program Files/Oracle/Java\")",
       "Read(//c/Users/User/Documents/orbitandchillmobile/**)",
       "Read(//c/Program Files/Java/**)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(find \"C:/Users/User/Documents/orbitandchillmobile/app/src/main/java/com/julesmeister/orbitandchill/ui/components\" -type f -name \"*.kt\" -exec wc -l {} + | sort -rn)",
+      "Bash(find \"C:/Users/User/Documents/orbitandchillmobile/app/src/main/java/com/julesmeister/orbitandchill/service\" -type f -name \"*.kt\" -exec wc -l {} + | sort -rn | head -50)",
+      "Bash(find \"C:/Users/User/Documents/orbitandchillmobile/app/src/main/java/com/julesmeister/orbitandchill/ui/screens\" -type f -name \"*.kt\" -exec wc -l {} + | sort -rn)",
+      "Bash(find \"C:/Users/User/Documents/orbitandchillmobile/app/src/main/java/com/julesmeister/orbitandchill/service/synastry\" -name \"*.kt\" -exec wc -l {} + | sort -rn | head -20)",
+      "Bash(find /c/Users/User/Documents/orbitandchillmobile/app/src/main/java -name \"*.kt\" -not -path \"*/suitability/*\" -exec wc -l {} +)",
+      "Bash(find /c/Users/User/Documents/orbitandchillmobile/app/src/main/java -name \"*.kt\" -not -path \"*/suitability/*\" -not -path \"*/service/*\" -exec wc -l {} +)",
+      "Bash(ls -la C:\\\\\\\\Users\\\\\\\\User\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\claude\\\\\\\\C--Users-User-Documents-orbitandchillmobile\\\\\\\\1a25322b-fabd-4f82-8b03-efd9f9a882e7\\\\\\\\tasks/*.output 2>/dev/null | wc -l)",
+      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Microsoft/jdk-17.0.12.7-hotspot\" bash gradlew compileDebugKotlin 2>&1 | tail -40)",
+      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | tail -50)",
+      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | grep \"^e:\" | head -30)",
+      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | tail -5)",
+      "Bash(git checkout:*)",
+      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | tail -10)"
     ],
     "deny": [],
     "ask": []

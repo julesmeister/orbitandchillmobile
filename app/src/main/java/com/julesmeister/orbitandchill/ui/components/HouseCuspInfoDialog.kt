@@ -1,25 +1,13 @@
 package com.julesmeister.orbitandchill.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.service.HouseInterpretationService
 import com.julesmeister.orbitandchill.service.HouseActivationService
@@ -37,183 +25,100 @@ fun HouseCuspInfoDialog(
         house.sign.lowercase()
     )
 
-    // Animation state for dialog
-    var visible by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        visible = true
-    }
-
-    // Handle dismissal with animation
-    fun dismissWithAnimation() {
-        visible = false
-    }
-
-    // Wait for animation to complete before actually dismissing
-    LaunchedEffect(visible) {
-        if (!visible) {
-            kotlinx.coroutines.delay(300)
-            onDismiss()
-        }
-    }
-
     // House-specific colors
     val houseColor = getHouseColor(house.number)
 
-    Dialog(
-        onDismissRequest = { dismissWithAnimation() },
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.9f)
-        ) {
-            // Blurred animated background
-            DialogBlurredBackground(color = houseColor)
-
-            Column(
-                modifier = Modifier.fillMaxSize()
+    BaseAnimatedDialog(
+        onDismiss = onDismiss,
+        backgroundColor = houseColor,
+        headerContent = { onClose, closeButtonTint ->
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${getOrdinalHouse(house.number)} House in ${house.sign.capitalizedFirst()}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = getHouseArea(house.number),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White.copy(alpha = 0.9f)
+                )
+            }
+            DialogCloseButton(onClick = onClose, tint = closeButtonTint)
+        },
+        content = { visible ->
+            // Interpretation bubble
+            AnimatedBubble(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFF8F9FA),
+                delay = 100,
+                straightEdgeOnLeft = false,
+                dialogVisible = visible
             ) {
-                // Floating header bubble - fully rounded
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .background(
-                            brush = Brush.radialGradient(
-                                colors = listOf(
-                                    houseColor.copy(alpha = 0.95f),
-                                    houseColor.copy(alpha = 0.85f)
-                                )
-                            ),
-                            shape = RoundedCornerShape(32.dp)
-                        )
-                        .padding(24.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "${getOrdinalHouse(house.number)} House in ${house.sign.capitalizedFirst()}",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = getHouseArea(house.number),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Color.White.copy(alpha = 0.9f)
-                            )
-                        }
-                        Surface(
-                            onClick = { dismissWithAnimation() },
-                            shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.2f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Close",
-                                tint = Color.White,
-                                modifier = Modifier.padding(10.dp)
-                            )
-                        }
-                    }
+                Text(
+                    text = interpretation,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = AppColors.ZodiacText,
+                    lineHeight = 24.sp
+                )
+            }
+
+            // Additional info bubble with house meaning
+            AnimatedBubble(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFDBEAFE),
+                delay = 200,
+                straightEdgeOnLeft = true,
+                dialogVisible = visible
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "About the ${getOrdinalHouse(house.number)} House",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1E3A8A)
+                    )
+                    Text(
+                        text = getHouseMeaning(house.number),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFF1E3A8A),
+                        lineHeight = 22.sp
+                    )
                 }
+            }
 
-                // Scrollable content with bubbles
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Interpretation bubble
-                    AnimatedBubble(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFF8F9FA),
-                        delay = 100,
-                        straightEdgeOnLeft = false,
-                        dialogVisible = visible
-                    ) {
-                        Text(
-                            text = interpretation,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = AppColors.ZodiacText,
-                            lineHeight = 24.sp
-                        )
-                    }
-
-                    // Additional info bubble with house meaning
-                    AnimatedBubble(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFDBEAFE),
-                        delay = 200,
-                        straightEdgeOnLeft = true,
-                        dialogVisible = visible
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = "🏠 About the ${getOrdinalHouse(house.number)} House",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1E3A8A)
-                            )
-                            Text(
-                                text = getHouseMeaning(house.number),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFF1E3A8A),
-                                lineHeight = 22.sp
-                            )
-                        }
-                    }
-
-                    // How to activate this house
-                    AnimatedBubble(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFD4F4DD),
-                        delay = 300,
-                        straightEdgeOnLeft = false,
-                        dialogVisible = visible
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
-                                text = "✨ How to Activate This House",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0A5D2E)
-                            )
-                            Text(
-                                text = HouseActivationService.getHouseActivation(house.number, house.sign.lowercase()),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFF0F4C2A),
-                                lineHeight = 22.sp
-                            )
-                        }
-                    }
-
-                    // Bottom spacing
-                    Spacer(modifier = Modifier.height(16.dp))
+            // How to activate this house
+            AnimatedBubble(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFFD4F4DD),
+                delay = 300,
+                straightEdgeOnLeft = false,
+                dialogVisible = visible
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "How to Activate This House",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF0A5D2E)
+                    )
+                    Text(
+                        text = HouseActivationService.getHouseActivation(house.number, house.sign.lowercase()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFF0F4C2A),
+                        lineHeight = 22.sp
+                    )
                 }
             }
         }
-    }
+    )
 }
 
 // Helper function to get house color
 fun getHouseColor(houseNumber: Int): Color {
-    return when ((houseNumber - 1) % 4) {
-        0 -> Color(0xFF991B1B)  // Angular houses (1, 5, 9) - Red
-        1 -> Color(0xFF15803D)  // Succedent houses (2, 6, 10) - Green
-        2 -> Color(0xFF1E40AF)  // Cadent houses (3, 7, 11) - Blue
-        3 -> Color(0xFFB45309)  // Angular houses (4, 8, 12) - Orange
-        else -> Color(0xFF6B21A8)  // Default purple
-    }
+    return AppColors.Houses.fromHouseNumber(houseNumber)
 }
 
 // Helper function to get house life area
@@ -253,4 +158,3 @@ fun getHouseMeaning(houseNumber: Int): String {
         else -> "This house represents a specific area of life experience."
     }
 }
-

@@ -1,8 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,101 +14,91 @@ import com.julesmeister.orbitandchill.ui.components.dignity.PersonalityTraitsChi
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
- * Scrollable content area for the TransitAspectDialog, containing
+ * Content area for the TransitAspectDialog, containing
  * interpretation, score, characteristics, and personality traits bubbles.
+ * Called inside BaseAnimatedDialog's content lambda (already scrollable).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TransitAspectDialogContent(
+fun ColumnScope.TransitAspectDialogContent(
     transitAspect: com.julesmeister.orbitandchill.data.TransitAspect,
     interpretation: String,
     score: Int,
     traits: List<String>,
     visible: Boolean
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // Main interpretation bubble
-        if (interpretation.isNotEmpty()) {
-            AnimatedBubble(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFF8F9FA),
-                delay = 100,
-                straightEdgeOnLeft = false,
-                dialogVisible = visible
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "🌟 Transit Meaning",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = AppColors.ZodiacText
-                    )
-                    Text(
-                        text = interpretation,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = AppColors.ZodiacText,
-                        lineHeight = 24.sp
-                    )
-                }
+    // Main interpretation bubble
+    if (interpretation.isNotEmpty()) {
+        AnimatedBubble(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFFF8F9FA),
+            delay = 100,
+            straightEdgeOnLeft = false,
+            dialogVisible = visible
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "🌟 Transit Meaning",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = AppColors.ZodiacText
+                )
+                Text(
+                    text = interpretation,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = AppColors.ZodiacText,
+                    lineHeight = 24.sp
+                )
             }
         }
+    }
 
-        // Score explanation bubble
-        if (score != 0) {
-            TransitScoreBubble(
-                transitAspect = transitAspect,
-                score = score,
-                visible = visible
-            )
-        }
-
-        // Transit characteristics bubble
-        TransitCharacteristicsBubble(
+    // Score explanation bubble
+    if (score != 0) {
+        TransitScoreBubble(
             transitAspect = transitAspect,
             score = score,
             visible = visible
         )
+    }
 
-        // Personality traits influenced by transit bubble
-        if (traits.isNotEmpty()) {
-            val isHarmoniousAspect = score > 0 || transitAspect.aspectType.lowercase() in listOf("trine", "sextile")
+    // Transit characteristics bubble
+    TransitCharacteristicsBubble(
+        transitAspect = transitAspect,
+        score = score,
+        visible = visible
+    )
 
-            AnimatedBubble(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFE8F5E9),
-                delay = if (score != 0) 400 else 300,
-                straightEdgeOnLeft = if (score != 0) true else false,
-                dialogVisible = visible
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "💫 Traits Influenced by This Transit",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1B5E20)
-                    )
-                    Text(
-                        text = "This transit temporarily activates or challenges these aspects of your personality:",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF2E7D32),
-                        lineHeight = 20.sp
-                    )
-                    PersonalityTraitsChips(
-                        traits = traits,
-                        isDignified = isHarmoniousAspect
-                    )
-                }
+    // Personality traits influenced by transit bubble
+    if (traits.isNotEmpty()) {
+        val isHarmoniousAspect = score > 0 || transitAspect.aspectType.lowercase() in listOf("trine", "sextile")
+
+        AnimatedBubble(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFFE8F5E9),
+            delay = if (score != 0) 400 else 300,
+            straightEdgeOnLeft = if (score != 0) true else false,
+            dialogVisible = visible
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "💫 Traits Influenced by This Transit",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1B5E20)
+                )
+                Text(
+                    text = "This transit temporarily activates or challenges these aspects of your personality:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color(0xFF2E7D32),
+                    lineHeight = 20.sp
+                )
+                PersonalityTraitsChips(
+                    traits = traits,
+                    isDignified = isHarmoniousAspect
+                )
             }
         }
-
-        // Bottom spacing
-        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

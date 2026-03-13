@@ -1,18 +1,30 @@
 package com.julesmeister.orbitandchill.ui.components.chart
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+private val TAB_LABELS = listOf("Qualities", "Houses", "Aspects", "Transits", "Profections")
+
 /**
- * Split button-style tab selector for chart tabs
+ * Pill-shaped scrollable tab selector for chart tabs.
+ * Animated color transitions on selection, horizontally scrollable for overflow.
  */
 @Composable
 fun ChartTabSelector(
@@ -22,142 +34,44 @@ fun ChartTabSelector(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(48.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Qualities tab
-        Surface(
-            onClick = { onTabSelected(0) },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(
-                topStart = 16.dp,
-                bottomStart = 16.dp,
-                topEnd = 4.dp,
-                bottomEnd = 4.dp
-            ),
-            color = if (selectedTabIndex == 0)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = if (selectedTabIndex == 0) 3.dp else 1.dp
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Qualities",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (selectedTabIndex == 0)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else
-                        MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
+        TAB_LABELS.forEachIndexed { index, label ->
+            val selected = selectedTabIndex == index
+            val bgColor by animateColorAsState(
+                targetValue = if (selected)
+                    MaterialTheme.colorScheme.primaryContainer
+                else
+                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "tabBg"
+            )
+            val textColor by animateColorAsState(
+                targetValue = if (selected)
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                else
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "tabText"
+            )
 
-        // Houses tab
-        Surface(
-            onClick = { onTabSelected(1) },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(
-                topStart = 4.dp,
-                bottomStart = 4.dp,
-                topEnd = 4.dp,
-                bottomEnd = 4.dp
-            ),
-            color = if (selectedTabIndex == 1)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = if (selectedTabIndex == 1) 3.dp else 1.dp
-        ) {
             Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(bgColor)
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { onTabSelected(index) }
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
                 Text(
-                    text = "Houses",
+                    text = label,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (selectedTabIndex == 1)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else
-                        MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-
-        // Aspects tab
-        Surface(
-            onClick = { onTabSelected(2) },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(
-                topStart = 4.dp,
-                bottomStart = 4.dp,
-                topEnd = 4.dp,
-                bottomEnd = 4.dp
-            ),
-            color = if (selectedTabIndex == 2)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = if (selectedTabIndex == 2) 3.dp else 1.dp
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Aspects",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (selectedTabIndex == 2)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else
-                        MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-
-        // Transits tab
-        Surface(
-            onClick = { onTabSelected(3) },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(
-                topStart = 4.dp,
-                bottomStart = 4.dp,
-                topEnd = 16.dp,
-                bottomEnd = 16.dp
-            ),
-            color = if (selectedTabIndex == 3)
-                MaterialTheme.colorScheme.primaryContainer
-            else
-                MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = if (selectedTabIndex == 3) 3.dp else 1.dp
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Transits",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (selectedTabIndex == 3)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else
-                        MaterialTheme.colorScheme.onSurface
+                    fontWeight = FontWeight.SemiBold,
+                    color = textColor
                 )
             }
         }

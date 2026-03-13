@@ -8,6 +8,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.ui.components.profections.ProfectionsContent
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 
 /**
@@ -132,6 +133,11 @@ fun renderTabContent(
                 showCelestialAspects = showCelestialAspects,
                 onHealthForecastClick = onHealthForecastClick
             )
+        }
+
+        // Profections tab (index 4)
+        if (selectedTabIndex == 4 && showTabContent) {
+            ProfectionsContent(person = person, chartData = chartData)
         }
     }
 }

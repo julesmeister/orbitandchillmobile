@@ -184,16 +184,8 @@ fun AspectPatternRow(
  */
 @Composable
 fun getBadgeColor(pattern: AspectPattern): androidx.compose.ui.graphics.Color {
-    return when (pattern.element ?: pattern.quality) {
-        "Fire" -> androidx.compose.ui.graphics.Color(0xFFE74C3C) // Red
-        "Earth" -> androidx.compose.ui.graphics.Color(0xFF27AE60) // Green
-        "Air" -> androidx.compose.ui.graphics.Color(0xFF3498DB) // Blue
-        "Water" -> androidx.compose.ui.graphics.Color(0xFF9B59B6) // Purple
-        "Cardinal" -> androidx.compose.ui.graphics.Color(0xFFE67E22) // Orange
-        "Fixed" -> androidx.compose.ui.graphics.Color(0xFF16A085) // Teal
-        "Mutable" -> androidx.compose.ui.graphics.Color(0xFFF39C12) // Yellow-Orange
-        else -> MaterialTheme.colorScheme.primary
-    }
+    return AppColors.getElementOrQualityColor(pattern.element ?: pattern.quality)
+        ?: MaterialTheme.colorScheme.primary
 }
 
 /**

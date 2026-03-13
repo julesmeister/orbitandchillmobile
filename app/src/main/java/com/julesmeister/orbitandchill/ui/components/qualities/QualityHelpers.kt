@@ -28,7 +28,7 @@ fun getRowDimensions(isTablet: Boolean): RowDimensions {
         RowDimensions(
             rowHeight = 56.dp,
             outerCorner = 16.dp,
-            horizontalPadding = 12.dp,
+            horizontalPadding = 16.dp,
             verticalPadding = 8.dp,
             rowSpacing = 8.dp
         )
@@ -36,7 +36,7 @@ fun getRowDimensions(isTablet: Boolean): RowDimensions {
         RowDimensions(
             rowHeight = 44.dp,
             outerCorner = 12.dp,
-            horizontalPadding = 8.dp,
+            horizontalPadding = 12.dp,
             verticalPadding = 4.dp,
             rowSpacing = 6.dp
         )
@@ -63,27 +63,9 @@ fun getOrdinalHouse(house: Int): String {
     }
 }
 
-// Get planet color from ChartConstants
+// Get planet color from AppColors
 fun getPlanetColor(planetName: String): Color {
-    return when (planetName.lowercase()) {
-        "sun" -> Color(0xFFFF8C00)
-        "moon" -> Color(0xFFC0C0C0)
-        "mercury" -> Color(0xFFFFA500)
-        "venus" -> Color(0xFFFF69B4)
-        "mars" -> Color(0xFFFF4500)
-        "jupiter" -> Color(0xFF9932CC)
-        "saturn" -> Color(0xFF8B4513)
-        "uranus" -> Color(0xFF4169E1)
-        "neptune" -> Color(0xFF4682B4)
-        "pluto" -> Color(0xFF8B0000)
-        "lilith" -> Color(0xFF800080)
-        "chiron" -> Color(0xFF228B22)
-        "northnode" -> Color(0xFF4682B4)
-        "southnode" -> Color(0xFF708090)
-        "partoffortune" -> Color(0xFFDAA520)
-        "vertex" -> Color(0xFFDC143C)
-        else -> Color(0xFF333333)
-    }
+    return com.julesmeister.orbitandchill.ui.components.AppColors.Planets.fromName(planetName)
 }
 
 // Format degree display
