@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.ElectionWindow
+import com.julesmeister.orbitandchill.data.ElectionFactor
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
 import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 
@@ -267,9 +268,96 @@ fun WindowDetailsDialog(
                         }
                     }
 
+                    // Supportive Factors section
+                    if (window.supportiveFactors.isNotEmpty()) {
+                        val sfBaseDelay = ((transits.size + strategies.size) * 50L) + 250L
+                        AnimatedBubble(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFF4CAF50).copy(alpha = 0.7f),
+                            delay = sfBaseDelay,
+                            straightEdgeOnLeft = false
+                        ) {
+                            Text(
+                                text = "✅ Supportive Factors",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+
+                        window.supportiveFactors.forEachIndexed { index, factor ->
+                            AnimatedBubble(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFF4CAF50),
+                                delay = sfBaseDelay + 50L + (index * 50L),
+                                straightEdgeOnLeft = index % 2 == 1
+                            ) {
+                                FactorBubbleContent(factor)
+                            }
+                        }
+                    }
+
+                    // Challenges section
+                    if (window.challenges.isNotEmpty()) {
+                        val chBaseDelay = ((transits.size + strategies.size + window.supportiveFactors.size) * 50L) + 300L
+                        AnimatedBubble(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFFEF4444).copy(alpha = 0.7f),
+                            delay = chBaseDelay,
+                            straightEdgeOnLeft = false
+                        ) {
+                            Text(
+                                text = "⚠️ Challenges",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+
+                        window.challenges.forEachIndexed { index, factor ->
+                            AnimatedBubble(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFFEF4444),
+                                delay = chBaseDelay + 50L + (index * 50L),
+                                straightEdgeOnLeft = index % 2 == 1
+                            ) {
+                                FactorBubbleContent(factor)
+                            }
+                        }
+                    }
+
+                    // Avoid Dates section
+                    if (window.avoidDates.isNotEmpty()) {
+                        val avBaseDelay = ((transits.size + strategies.size + window.supportiveFactors.size + window.challenges.size) * 50L) + 350L
+                        AnimatedBubble(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFFF59E0B).copy(alpha = 0.7f),
+                            delay = avBaseDelay,
+                            straightEdgeOnLeft = false
+                        ) {
+                            Column {
+                                Text(
+                                    text = "🚫 Dates to Avoid",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                val fmt = java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy")
+                                window.avoidDates.forEach { date ->
+                                    Text(
+                                        text = "• ${date.format(fmt)}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color.White.copy(alpha = 0.9f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // Best Moment bubble
                     window.bestMoment?.let { moment ->
-                        val totalDelay = ((transits.size + strategies.size) * 50L) + 250L
+                        val totalDelay = ((transits.size + strategies.size + window.supportiveFactors.size + window.challenges.size) * 50L) + 400L
                         AnimatedBubble(
                             modifier = Modifier.fillMaxWidth(),
                             color = Color(0xFFFF6B6B),
@@ -297,5 +385,38 @@ fun WindowDetailsDialog(
                 }
             }
         }
+    }
+}
+
+/**
+ * Displays an ElectionFactor inside a bubble — strength dots + description
+ */
+@Composable
+private fun FactorBubbleContent(factor: ElectionFactor) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Strength dots
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            repeat(5) { i ->
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(
+                            if (i < factor.strength) Color.White.copy(alpha = 0.9f)
+                            else Color.White.copy(alpha = 0.25f)
+                        )
+                )
+            }
+        }
+        Text(
+            text = factor.description,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = Color.White,
+            modifier = Modifier.weight(1f)
+        )
     }
 }

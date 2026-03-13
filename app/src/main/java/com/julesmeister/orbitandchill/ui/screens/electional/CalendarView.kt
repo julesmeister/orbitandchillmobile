@@ -30,9 +30,18 @@ import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.DayColor
 import com.julesmeister.orbitandchill.data.DayRating
 import com.julesmeister.orbitandchill.data.ElectionGoalType
+import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView
+import io.github.cosinekitty.astronomy.Time
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /**
@@ -52,6 +61,17 @@ fun CalendarView(
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == androidx.window.core.layout.WindowWidthSizeClass.EXPANDED
 
     var selectedDay by remember { mutableStateOf<DayRating?>(null) }
+
+    // Compute natal chart data once for the person
+    var natalChartData by remember { mutableStateOf<NatalChartData?>(null) }
+    LaunchedEffect(person) {
+        withContext(Dispatchers.Default) {
+            val tz = ZoneId.of(person.timezone)
+            val utc = person.birthDateTime.atZone(tz).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
+            val astroTime = Time(utc.year, utc.monthValue, utc.dayOfMonth, utc.hour, utc.minute, utc.second.toDouble())
+            natalChartData = calculatePlanetaryPositions(astroTime, person.latitude, person.longitude)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -219,6 +239,8 @@ fun CalendarView(
         selectedDay?.let { day ->
             DayDetailsCard(
                 dayRating = day,
+                natalChartData = natalChartData,
+                person = person,
                 onDismiss = { selectedDay = null },
             )
         }
@@ -287,6 +309,8 @@ private fun DayCell(
 @Composable
 private fun DayDetailsCard(
     dayRating: DayRating,
+    natalChartData: NatalChartData? = null,
+    person: Person? = null,
     onDismiss: () -> Unit,
 ) {
     val accentColor = when (dayRating.color) {
@@ -411,6 +435,30 @@ private fun DayDetailsCard(
                         fontSize = 13.sp,
                         color = accentColor,
                         fontWeight = FontWeight.Medium,
+                    )
+                }
+
+                // Transit chart for the selected day
+                if (natalChartData != null) {
+                    OrbitListDivider()
+
+                    Text(
+                        text = "Transit Chart",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = OrbitOnSurface,
+                    )
+
+                    val transitDateTime = dayRating.date.atTime(12, 0) // Noon on selected day
+                    ChartCanvasView(
+                        chartData = natalChartData,
+                        selectedTransitDateTime = transitDateTime,
+                        isTransitView = true,
+                        person = person,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(16.dp)),
                     )
                 }
             }
