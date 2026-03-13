@@ -15,6 +15,7 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.DignityType
 import com.julesmeister.orbitandchill.ui.components.qualities.*
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Main qualities table component
@@ -67,7 +68,7 @@ fun QualitiesTable(chartData: NatalChartData) {
             !planet.name.equals("Sun", ignoreCase = true) &&
             !planet.name.equals("Moon", ignoreCase = true)
         }.sortedBy { planet ->
-            planetOrder.indexOf(planet.name.replaceFirstChar { it.uppercase() }).takeIf { it >= 0 } ?: Int.MAX_VALUE
+            planetOrder.indexOf(planet.name.capitalizedFirst()).takeIf { it >= 0 } ?: Int.MAX_VALUE
         }.forEach { add(it) }
     }
 

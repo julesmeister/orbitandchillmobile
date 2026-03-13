@@ -23,6 +23,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.TransitAspect
 import com.julesmeister.orbitandchill.service.HouseThemesService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 
 /**
  * Theme Detail Dialog
@@ -179,7 +180,7 @@ fun ThemeDetailDialog(
                         Text(
                             text = HouseThemesService.getThemeSummary(activation),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color(0xFF1a1a1a),
+                            color = AppColors.ZodiacText,
                             lineHeight = 24.sp
                         )
                     }
@@ -197,7 +198,7 @@ fun ThemeDetailDialog(
                                 text = "About This Theme",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1a1a1a)
+                                color = AppColors.ZodiacText
                             )
                             Text(
                                 text = activation.theme.description,
@@ -227,7 +228,7 @@ fun ThemeDetailDialog(
                                     text = "Actionable Insights",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1a1a1a)
+                                    color = AppColors.ZodiacText
                                 )
                                 insights.forEach { insight ->
                                     Row(
@@ -266,7 +267,7 @@ fun ThemeDetailDialog(
                                     text = "Active Transit Aspects (${relevantAspects.size})",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1a1a1a)
+                                    color = AppColors.ZodiacText
                                 )
                                 relevantAspects.forEach { aspect ->
                                     val aspectColor = when (aspect.aspectType.lowercase()) {
@@ -291,7 +292,7 @@ fun ThemeDetailDialog(
                                                     text = "${aspect.transitingPlanet} ${aspect.aspectType} Natal ${aspect.natalPlanet}",
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = Color(0xFF1a1a1a)
+                                                    color = AppColors.ZodiacText
                                                 )
                                                 Text(
                                                     text = "House ${planetHouses[aspect.natalPlanet.lowercase()]}",

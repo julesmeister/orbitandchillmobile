@@ -22,6 +22,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -36,7 +39,7 @@ fun AnglePointInfoDialog(
         com.julesmeister.orbitandchill.service.AngularPointInterpretationService.AngularPointInterpretation(
             point = "Ascendant",
             sign = point.sign,
-            title = "${point.sign.replaceFirstChar { it.uppercase() }} Rising",
+            title = "${point.sign.capitalizedFirst()} Rising",
             interpretation = risingInterp,
             keywords = emptyList()
         )
@@ -90,19 +93,7 @@ fun AnglePointInfoDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                angleColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = angleColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -130,7 +121,7 @@ fun AnglePointInfoDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = interpretation?.title ?: "${point.name.uppercase()} in ${point.sign.replaceFirstChar { it.uppercase() }}",
+                                text = interpretation?.title ?: "${point.name.uppercase()} in ${point.sign.capitalizedFirst()}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -184,7 +175,7 @@ fun AnglePointInfoDialog(
                                 Text(
                                     text = interpretation.interpretation,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = Color(0xFF1a1a1a),
+                                    color = AppColors.ZodiacText,
                                     lineHeight = 24.sp
                                 )
                             }
@@ -208,7 +199,7 @@ fun AnglePointInfoDialog(
                                 Text(
                                     text = houseInterpretation,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = Color(0xFF1a1a1a),
+                                    color = AppColors.ZodiacText,
                                     lineHeight = 24.sp
                                 )
                             }

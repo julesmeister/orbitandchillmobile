@@ -27,7 +27,7 @@ data class TransitInterpretation(
         val sections = mutableListOf<String>()
 
         // Title
-        sections.add("**${transitPlanet.capitalize()} ${aspectType.capitalize()} Natal ${natalPlanet.capitalize()}**")
+        sections.add("**${transitPlanet.replaceFirstChar { it.uppercase() }} ${aspectType.replaceFirstChar { it.uppercase() }} Natal ${natalPlanet.replaceFirstChar { it.uppercase() }}**")
 
         // Timing if available
         timing?.let { sections.add("\n$it\n") }

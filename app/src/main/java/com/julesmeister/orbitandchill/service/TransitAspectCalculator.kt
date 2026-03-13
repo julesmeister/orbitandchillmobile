@@ -29,7 +29,7 @@ object TransitAspectCalculator {
     /**
      * Calculate angular distance between two longitudes
      */
-    private inline fun calculateAngularDistance(lon1: Double, lon2: Double): Double {
+    private fun calculateAngularDistance(lon1: Double, lon2: Double): Double {
         var distance = abs(lon1 - lon2)
         if (distance > 180) distance = 360 - distance
         return distance
@@ -38,7 +38,7 @@ object TransitAspectCalculator {
     /**
      * Find aspects between two ecliptic positions
      */
-    private inline fun findAspects(
+    private fun findAspects(
         lon1: Double,
         lon2: Double,
         aspectDefinitions: Map<String, Pair<Double, Double>> = ASPECT_DEFINITIONS

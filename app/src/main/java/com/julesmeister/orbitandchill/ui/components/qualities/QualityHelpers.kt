@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.DignityType
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Helper functions for quality table components
@@ -99,7 +100,7 @@ fun getShortPlanetName(planetName: String): String {
         "northnode" -> "N Node"
         "southnode" -> "S Node"
         "partoffortune" -> "Part of ☿"
-        else -> planetName.replaceFirstChar { it.uppercase() }
+        else -> planetName.capitalizedFirst()
     }
 }
 

@@ -1,23 +1,29 @@
 package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.ui.components.aspects.AspectsFilterSection
+import com.julesmeister.orbitandchill.ui.components.aspects.AspectsListLayout
+import com.julesmeister.orbitandchill.ui.components.aspects.filterAspects
+import com.julesmeister.orbitandchill.ui.components.aspects.paginateAspects
+import com.julesmeister.orbitandchill.ui.components.aspects.scoreAndSortAspects
+
+// Re-export calculateAspectPages so existing callers don't break
+@Suppress("unused")
+public fun calculateAspectPages(chartData: NatalChartData, aspectsPerPage: Int = 12): Int =
+    com.julesmeister.orbitandchill.ui.components.aspects.calculateAspectPages(chartData, aspectsPerPage)
 
 /**
- * Main aspects table component with adaptive layout
- * Displays filtered aspects with responsive design for tablets
+ * Main aspects table component with adaptive layout.
+ * Displays filtered aspects with responsive design for tablets.
  * @param showFilters Whether to show filter buttons (false for PDF export)
  * @param pageIndex For PDF export pagination (0 = first page, 1 = second page, etc.)
  * @param aspectsPerPage Number of aspects per page for PDF export (default 12)
@@ -36,89 +42,29 @@ fun AspectsTable(
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
-    // Planet filter state - all major planets selected by default
-    var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")) }
-
-    // Aspect type filter state - all major aspects selected by default
-    var selectedAspectTypes by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
-
-    // Tone filter state - "all" by default
+    // Filter state
+    var selectedPlanets by remember {
+        mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"))
+    }
+    var selectedAspectTypes by remember {
+        mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile"))
+    }
     var selectedTone by remember { mutableStateOf("all") }
 
-    // Single-pass filter: compute tone counts and filtered list together
-    // Hoist celestial points set as a file-level constant would be ideal,
-    // but remember ensures it's only created once per composition
+    // Filter, score, and paginate aspects
     val filterResult = remember(chartData.aspects, selectedPlanets, selectedAspectTypes, selectedTone) {
-        val celestialPoints = setOf(
-            "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
-        )
-        val counts = mutableMapOf(
-            "all" to 0,
-            "harmonious" to 0,
-            "challenging" to 0,
-            "neutral" to 0
-        )
-        val filtered = mutableListOf<ChartAspect>()
-
-        for (aspect in chartData.aspects) {
-            val p1Lower = aspect.planet1.lowercase()
-            val p2Lower = aspect.planet2.lowercase()
-
-            // Skip celestial points
-            if (p1Lower in celestialPoints || p2Lower in celestialPoints) continue
-
-            // Check planet filter (capitalize first char for comparison)
-            val p1Cap = aspect.planet1.replaceFirstChar { it.uppercase() }
-            val p2Cap = aspect.planet2.replaceFirstChar { it.uppercase() }
-            if (p1Cap !in selectedPlanets && p2Cap !in selectedPlanets) continue
-
-            // Check aspect type filter
-            if (aspect.aspect.lowercase() !in selectedAspectTypes) continue
-
-            // Passed all base filters — compute tone once
-            val tone = getAspectTone(aspect.aspect)
-            counts["all"] = (counts["all"] ?: 0) + 1
-            counts[tone] = (counts[tone] ?: 0) + 1
-
-            // Apply tone filter for display
-            if (selectedTone == "all" || tone == selectedTone) {
-                filtered.add(aspect)
-            }
-        }
-        Pair(counts, filtered)
+        filterAspects(chartData.aspects, selectedPlanets, selectedAspectTypes, selectedTone)
     }
 
-    val toneCounts = filterResult.first
-    val filteredAspects = filterResult.second
-
-    // Score and sort filtered aspects
-    val allScoredAspects = remember(filteredAspects) {
-        filteredAspects.map { aspect ->
-            com.julesmeister.orbitandchill.service.ChartScoringService.calculateAspectScore(aspect)
-        }.sortedByDescending { kotlin.math.abs(it.score) }
+    val allScoredAspects = remember(filterResult.filteredAspects) {
+        scoreAndSortAspects(filterResult.filteredAspects)
     }
 
-    // For PDF export, paginate aspects; otherwise show all
     val scoredAspects = remember(allScoredAspects, pageIndex, aspectsPerPage, showFilters) {
-        if (!showFilters && pageIndex >= 0) {
-            // PDF mode: show only aspects for this page
-            val startIndex = pageIndex * aspectsPerPage
-            val endIndex = startIndex + aspectsPerPage
-            allScoredAspects.drop(startIndex).take(aspectsPerPage)
-        } else {
-            // Normal mode: show all aspects
-            allScoredAspects
-        }
+        paginateAspects(allScoredAspects, showFilters, pageIndex, aspectsPerPage)
     }
 
-    // Calculate total pages for PDF
-    val totalPages = remember(allScoredAspects, aspectsPerPage) {
-        (allScoredAspects.size + aspectsPerPage - 1) / aspectsPerPage
-    }
-
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         // Chart Strengths Summary (only on first page)
         if (pageIndex == 0) {
             ChartStrengthsComponent(chartData = chartData)
@@ -129,257 +75,36 @@ fun AspectsTable(
                 .fillMaxWidth()
                 .padding(if (isTablet) 16.dp else 12.dp)
         ) {
-        // Filters layout - horizontal on tablet, vertical on phone (hidden for PDF export)
-        if (showFilters) {
-            if (isTablet) {
-                // Tablet: Row layout with three filter columns
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // Planet filter column
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Filter by Planet",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                        PlanetFilterButtons(
-                            selectedPlanets = selectedPlanets,
-                            onPlanetsChanged = { selectedPlanets = it },
-                            showGlyphs = false
-                        )
-                    }
-
-                    // Aspect type filter column
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Filter by Aspect Type",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                        AspectTypeFilterButtons(
-                            selectedAspects = selectedAspectTypes,
-                            onAspectsChanged = { selectedAspectTypes = it }
-                        )
-                    }
-
-                    // Tone filter column
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Filter by Tone",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                        ToneFilterButtons(
-                            selectedTone = selectedTone,
-                            onToneChanged = { selectedTone = it },
-                            toneCounts = toneCounts
-                        )
-                    }
-                }
-            } else {
-                // Phone: Column layout (original)
-                // Planet filter
-                Text(
-                    text = "Filter by Planet",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                PlanetFilterButtons(
+            // Filters (hidden for PDF export)
+            if (showFilters) {
+                AspectsFilterSection(
+                    isTablet = isTablet,
                     selectedPlanets = selectedPlanets,
                     onPlanetsChanged = { selectedPlanets = it },
-                    showGlyphs = false
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Aspect type filter
-                Text(
-                    text = "Filter by Aspect Type",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                AspectTypeFilterButtons(
-                    selectedAspects = selectedAspectTypes,
-                    onAspectsChanged = { selectedAspectTypes = it }
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Tone filter
-                Text(
-                    text = "Filter by Tone",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                ToneFilterButtons(
+                    selectedAspectTypes = selectedAspectTypes,
+                    onAspectTypesChanged = { selectedAspectTypes = it },
                     selectedTone = selectedTone,
                     onToneChanged = { selectedTone = it },
-                    toneCounts = toneCounts
+                    toneCounts = filterResult.toneCounts
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
 
-        // Display aspect patterns and scored aspects
-        val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
-        val hasAspects = scoredAspects.isNotEmpty()
-
-        if (!hasPatterns && !hasAspects) {
-            Text(
-                text = "No planetary aspects found",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 16.dp)
+            // Aspect patterns and scored aspects list
+            val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
+            AspectsListLayout(
+                isTablet = isTablet,
+                hasPatterns = hasPatterns,
+                aspectPatterns = chartData.aspectPatterns,
+                scoredAspects = scoredAspects,
+                onAspectClick = { selectedAspect = it },
+                onPatternClick = { selectedPattern = it }
             )
-        } else {
-            if (isTablet) {
-                // Tablet: Two-column grid layout - uses parent scroll
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Add aspect patterns at the top (first page only)
-                    if (hasPatterns) {
-                        // Section header for patterns
-                        Text(
-                            text = "Major Aspect Patterns (${chartData.aspectPatterns.size})",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-
-                        val chunkedPatterns = remember(chartData.aspectPatterns) {
-                            chartData.aspectPatterns.chunked(2)
-                        }
-                        chunkedPatterns.forEach { rowPatterns ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                rowPatterns.forEach { pattern ->
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        AspectPatternRow(
-                                            pattern = pattern,
-                                            isTablet = isTablet,
-                                            onClick = { selectedPattern = pattern }
-                                        )
-                                    }
-                                }
-                                // Add empty box to fill space if odd number
-                                if (rowPatterns.size == 1) {
-                                    Spacer(modifier = Modifier.weight(1f))
-                                }
-                            }
-                        }
-
-                        // Spacer between patterns and aspects
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Section header for aspects
-                        Text(
-                            text = "Planetary Aspects",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-
-                    // Add regular aspects
-                    val chunkedAspects = remember(scoredAspects) { scoredAspects.chunked(2) }
-                    chunkedAspects.forEach { rowAspects ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            rowAspects.forEach { scoredAspect ->
-                                Box(modifier = Modifier.weight(1f)) {
-                                    AspectRow(
-                                        aspect = scoredAspect.aspect,
-                                        score = scoredAspect.score,
-                                        isTablet = isTablet,
-                                        onClick = { selectedAspect = scoredAspect.aspect }
-                                    )
-                                }
-                            }
-                            // Add empty box to fill space if odd number
-                            if (rowAspects.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            } else {
-                // Phone: Single column layout - uses parent scroll
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    // Add aspect patterns at the top (first page only)
-                    if (hasPatterns) {
-                        // Section header for patterns
-                        Text(
-                            text = "Major Aspect Patterns (${chartData.aspectPatterns.size})",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-
-                        chartData.aspectPatterns.forEach { pattern ->
-                            AspectPatternRow(
-                                pattern = pattern,
-                                isTablet = isTablet,
-                                onClick = { selectedPattern = pattern }
-                            )
-                        }
-
-                        // Spacer between patterns and aspects
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Section header for aspects
-                        Text(
-                            text = "Planetary Aspects",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-
-                    // Add regular aspects
-                    scoredAspects.forEach { scoredAspect ->
-                        AspectRow(
-                            aspect = scoredAspect.aspect,
-                            score = scoredAspect.score,
-                            isTablet = isTablet,
-                            onClick = { selectedAspect = scoredAspect.aspect }
-                        )
-                    }
-                }
-            }
-        }
         }
     }
 
     // Show dialog when an aspect is selected
     selectedAspect?.let { aspect ->
-        // Find the score for this aspect
         val score = scoredAspects.find { it.aspect == aspect }?.score ?: 0
-
         AspectInfoDialog(
             aspect = aspect,
             score = score,
@@ -394,21 +119,4 @@ fun AspectsTable(
             onDismiss = { selectedPattern = null }
         )
     }
-}
-
-// Shared constant for celestial point filtering
-private val CELESTIAL_POINTS = setOf(
-    "vertex", "chiron", "partoffortune", "southnode", "northnode", "lilith"
-)
-
-/**
- * Calculate the number of pages needed for aspects in PDF export
- */
-fun calculateAspectPages(chartData: NatalChartData, aspectsPerPage: Int = 12): Int {
-    val majorAspectCount = chartData.aspects.count { aspect ->
-        aspect.planet1.lowercase() !in CELESTIAL_POINTS &&
-        aspect.planet2.lowercase() !in CELESTIAL_POINTS
-    }
-
-    return kotlin.math.max(1, (majorAspectCount + aspectsPerPage - 1) / aspectsPerPage)
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
 import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Collapsible section showing current planetary positions
@@ -88,7 +89,7 @@ private fun TransitPositionRow(transit: Transit) {
         trailing = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    transit.sign.replaceFirstChar { it.uppercase() },
+                    transit.sign.capitalizedFirst(),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = planetColor,

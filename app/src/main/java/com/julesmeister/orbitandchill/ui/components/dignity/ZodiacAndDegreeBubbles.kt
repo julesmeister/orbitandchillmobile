@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.service.DegreeInterpretationService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 
 /**
  * Bubble showing degree position interpretation
@@ -79,7 +80,7 @@ fun DegreePositionBubble(
             Text(
                 text = degreeInfo.interpretation,
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xFF1a1a1a),
+                color = AppColors.ZodiacText,
                 lineHeight = 24.sp
             )
 

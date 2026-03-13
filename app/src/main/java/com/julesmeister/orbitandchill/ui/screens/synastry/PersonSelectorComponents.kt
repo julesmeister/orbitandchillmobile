@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -173,12 +174,12 @@ private fun ExpandedPersonSelector(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1a1a1a)
+                        color = AppColors.ZodiacText
                     )
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
+                        color = AppColors.ZodiacText.copy(alpha = 0.7f)
                     )
                 }
             }

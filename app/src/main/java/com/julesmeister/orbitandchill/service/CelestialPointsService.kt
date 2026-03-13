@@ -39,7 +39,7 @@ fun calculateLilith(date: Date): PlanetPosition {
         val searchStartTime = astroTime.addDays(-30.0)
         val apsisEvent = searchLunarApsis(searchStartTime)
 
-        if (apsisEvent != null) {
+        run {
             var apogeeEvent = apsisEvent
 
             // If we found perigee, get the next apogee

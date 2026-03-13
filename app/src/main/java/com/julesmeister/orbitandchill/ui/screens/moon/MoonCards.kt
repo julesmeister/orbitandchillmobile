@@ -16,9 +16,11 @@ import com.julesmeister.orbitandchill.data.MoonTransit
 import com.julesmeister.orbitandchill.ui.components.getZodiacGlyph
 import com.julesmeister.orbitandchill.ui.components.getZodiacPastelColor
 import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
+import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.ui.components.OrbitListRow
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 import java.time.format.DateTimeFormatter
 
 // ── Row variants for grouped OrbitListCard ───────────────────────────────────
@@ -34,7 +36,7 @@ fun CompactMoonTransitRow(
     val dateFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
     val zodiacGlyph = getZodiacGlyph(transit.sign)
     val zodiacColor = getZodiacPastelColor(transit.sign, false)
-    val zodiacTextColor = androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+    val zodiacTextColor = AppColors.ZodiacText
 
     OrbitListRow(
         icon = {
@@ -55,7 +57,7 @@ fun CompactMoonTransitRow(
                 )
             }
         },
-        label = "Moon in ${transit.sign.replaceFirstChar { it.uppercase() }}",
+        label = "Moon in ${transit.sign.capitalizedFirst()}",
         description = transit.startTime.format(dateFormatter),
         onClick = onClick,
         trailing = {
@@ -79,7 +81,7 @@ fun CompactMoonDayRow(
     val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d")
     val zodiacGlyph = getZodiacGlyph(moonDay.sign)
     val zodiacColor = getZodiacPastelColor(moonDay.sign, false)
-    val zodiacTextColor = androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+    val zodiacTextColor = AppColors.ZodiacText
 
     OrbitListRow(
         icon = {
@@ -104,7 +106,7 @@ fun CompactMoonDayRow(
             }
         },
         label = moonDay.date.format(dateFormatter),
-        description = "${moonDay.phase} • ${moonDay.sign.replaceFirstChar { it.uppercase() }}" +
+        description = "${moonDay.phase} • ${moonDay.sign.capitalizedFirst()}" +
                 if (moonDay.isVoidOfCourse) " • ⚠️ VOC" else "",
         onClick = onClick,
         trailing = {
@@ -130,12 +132,12 @@ fun CompactMoonTransitCard(
 ) {
     val dateFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm a")
     val zodiacGlyph = getZodiacGlyph(transit.sign)
-    val isDarkMode = false  // Force light mode
+    val isDarkMode = AppColors.FORCE_LIGHT_MODE
     val zodiacColor = getZodiacPastelColor(transit.sign, isDarkMode)
     val zodiacTextColor = if (isDarkMode)
         MaterialTheme.colorScheme.onSurface
     else
-        androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+        AppColors.ZodiacText
 
     Surface(
         onClick = onClick,
@@ -155,7 +157,7 @@ fun CompactMoonTransitCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Moon in ${transit.sign.replaceFirstChar { it.uppercase() }}",
+                    text = "Moon in ${transit.sign.capitalizedFirst()}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -233,7 +235,7 @@ fun CompactMoonDayCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${moonDay.phase} • ${moonDay.sign.replaceFirstChar { it.uppercase() }}",
+                        text = "${moonDay.phase} • ${moonDay.sign.capitalizedFirst()}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

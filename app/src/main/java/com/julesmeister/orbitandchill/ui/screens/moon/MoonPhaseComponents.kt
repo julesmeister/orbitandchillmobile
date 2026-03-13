@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.MoonPhase
 import java.time.LocalDateTime
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 import java.time.format.DateTimeFormatter
 
 /**
@@ -48,7 +49,7 @@ fun CompactMoonPhaseBar(phase: MoonPhase, sign: String) {
                 color = Color.White,
             )
             Text(
-                text = "Moon in ${sign.replaceFirstChar { it.uppercase() }}",
+                text = "Moon in ${sign.capitalizedFirst()}",
                 fontSize = 13.sp,
                 color = Color.White.copy(alpha = 0.8f),
             )
@@ -106,7 +107,7 @@ fun CurrentMoonPhaseCard(phase: MoonPhase, sign: String) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Moon in ${sign.replaceFirstChar { it.uppercase() }}",
+                text = "Moon in ${sign.capitalizedFirst()}",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
             )
@@ -122,7 +123,7 @@ fun CurrentMoonPhaseCard(phase: MoonPhase, sign: String) {
             Spacer(modifier = Modifier.height(12.dp))
 
             LinearProgressIndicator(
-                progress = phase.illumination.toFloat(),
+                progress = { phase.illumination.toFloat() },
                 modifier = Modifier.fillMaxWidth(0.7f),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f)

@@ -3,7 +3,7 @@ package com.julesmeister.orbitandchill.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.FormatListBulleted
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -48,7 +48,7 @@ fun MoonScreen(viewModel: MoonTransitViewModel = viewModel()) {
                         actions = {
                             if (selectedTab == "Transits") {
                                 OrbitAppBarAction(
-                                    icon = if (isCalendarView) Icons.Default.FormatListBulleted
+                                    icon = if (isCalendarView) Icons.AutoMirrored.Filled.FormatListBulleted
                                     else Icons.Default.CalendarMonth,
                                     contentDescription = if (isCalendarView) "List view" else "Calendar view",
                                     onClick = { isCalendarView = !isCalendarView }

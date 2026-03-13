@@ -17,6 +17,7 @@ import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
 import com.julesmeister.orbitandchill.ui.components.chart.AspectShapeIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Reusable planet glyph display with dashed circle border
@@ -75,7 +76,7 @@ fun AspectGlyphDisplay(
             Spacer(modifier = Modifier.height(2.dp))
 
             Text(
-                text = planetName.replaceFirstChar { it.uppercase() },
+                text = planetName.capitalizedFirst(),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,

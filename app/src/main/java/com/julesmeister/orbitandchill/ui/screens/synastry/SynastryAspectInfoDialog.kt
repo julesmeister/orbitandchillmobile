@@ -22,6 +22,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.service.SynastryInterpretationService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 
@@ -71,19 +73,7 @@ fun SynastryAspectInfoDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                aspectColors.first.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = aspectColors.first)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -180,12 +170,12 @@ fun SynastryAspectInfoDialog(
                                     text = "💫 Relationship Dynamic",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1a1a1a)
+                                    color = AppColors.ZodiacText
                                 )
                                 Text(
                                     text = parseMarkdownBold(synastryInterpretation.interpretation),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = Color(0xFF1a1a1a),
+                                    color = AppColors.ZodiacText,
                                     lineHeight = 24.sp
                                 )
                             }
@@ -280,7 +270,7 @@ fun SynastryAspectInfoDialog(
                                     text = "🔮 Aspect Information",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1a1a1a)
+                                    color = AppColors.ZodiacText
                                 )
                                 Text(
                                     text = "This is a ${aspect.aspect} aspect between ${aspect.person1Planet} and ${aspect.person2Planet}. The interpretation for this specific synastry aspect will be added soon.",

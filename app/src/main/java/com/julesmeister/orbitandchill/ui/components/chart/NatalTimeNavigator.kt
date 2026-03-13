@@ -22,9 +22,7 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.ui.components.transit.NowButton
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpanButtons
-import java.time.Duration
 import java.time.LocalDateTime
-import kotlin.math.abs
 
 /**
  * Birth time navigator for temporarily adjusting the natal chart date/time.
@@ -263,73 +261,6 @@ fun NatalTimeNavigator(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SaveButton(onSave: () -> Unit, isAtOriginal: Boolean) {
-    FilledTonalButton(
-        onClick = onSave,
-        enabled = !isAtOriginal,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = Color(0xFF6A1B9A).copy(alpha = 0.8f),
-            contentColor = Color.White
-        ),
-        modifier = Modifier.height(32.dp),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Text(
-            text = "Save",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
-
-@Composable
-private fun ResetButton(onReset: () -> Unit, isAtOriginal: Boolean) {
-    FilledTonalButton(
-        onClick = onReset,
-        enabled = !isAtOriginal,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-        ),
-        modifier = Modifier.height(32.dp),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Text(
-            text = "Reset",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
-
-private fun formatBirthTimeOffset(current: LocalDateTime, original: LocalDateTime): String {
-    val duration = Duration.between(original, current)
-    val totalMinutes = abs(duration.toMinutes())
-    val sign = if (duration.isNegative) "-" else "+"
-
-    return when {
-        totalMinutes == 0L -> "original"
-        totalMinutes < 60 -> "${sign}${totalMinutes}m"
-        totalMinutes < 1440 -> {
-            val hours = totalMinutes / 60
-            val mins = totalMinutes % 60
-            if (mins > 0) "${sign}${hours}h ${mins}m" else "${sign}${hours}h"
-        }
-        totalMinutes < 43200 -> "${sign}${totalMinutes / 1440}d"
-        totalMinutes < 525600 -> {
-            val months = totalMinutes / 43200
-            "${sign}${months}mo"
-        }
-        else -> {
-            val years = totalMinutes / 525600
-            "${sign}${years}y"
         }
     }
 }

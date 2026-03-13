@@ -21,16 +21,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.data.PlanetPosition
-import com.julesmeister.orbitandchill.service.DignityInterpretationService
 import com.julesmeister.orbitandchill.service.DignityInterpretations
-import com.julesmeister.orbitandchill.service.SignInterpretationService
-import com.julesmeister.orbitandchill.service.CelestialPointSignInterpretationService
 import com.julesmeister.orbitandchill.service.HouseRulershipService
 import com.julesmeister.orbitandchill.service.DignityType
-import com.julesmeister.orbitandchill.service.DignityInterpretation
 import com.julesmeister.orbitandchill.service.ZodiacRulerService
-import com.julesmeister.orbitandchill.service.DegreeInterpretationService
 import com.julesmeister.orbitandchill.ui.components.dignity.*
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Dignity Info Dialog - Modular version
@@ -87,24 +83,14 @@ fun DignityInfoDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                when (dignity) {
-                                    DignityType.DOMICILE -> Color(0xFF15803D)
-                                    DignityType.EXALTATION -> Color(0xFF1E40AF)
-                                    DignityType.DETRIMENT -> Color(0xFFB45309)
-                                    DignityType.FALL -> Color(0xFF991B1B)
-                                    null -> Color(0xFF6B21A8)
-                                }.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
+            DialogBlurredBackground(
+                color = when (dignity) {
+                    DignityType.DOMICILE -> Color(0xFF15803D)
+                    DignityType.EXALTATION -> Color(0xFF1E40AF)
+                    DignityType.DETRIMENT -> Color(0xFFB45309)
+                    DignityType.FALL -> Color(0xFF991B1B)
+                    null -> Color(0xFF6B21A8)
+                }
             )
 
             Column(
@@ -159,7 +145,7 @@ fun DignityInfoDialog(
                             }
 
                             Text(
-                                text = "${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
+                                text = "${planet.name.capitalizedFirst()} in ${planet.sign.capitalizedFirst()}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -262,211 +248,3 @@ fun DignityInfoDialog(
     }
 }
 
-@Composable
-private fun DialogHeader(
-    planet: PlanetPosition,
-    dignity: DignityType?,
-    onClose: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(80.dp)
-            .background(
-                brush = Brush.horizontalGradient(
-                    colors = when (dignity) {
-                        DignityType.DOMICILE -> listOf(Color(0xFF10B981), Color(0xFF059669))
-                        DignityType.EXALTATION -> listOf(Color(0xFF3B82F6), Color(0xFF2563EB))
-                        DignityType.DETRIMENT -> listOf(Color(0xFFF59E0B), Color(0xFFD97706))
-                        DignityType.FALL -> listOf(Color(0xFFEF4444), Color(0xFFDC2626))
-                        null -> listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED))
-                    }
-                )
-            )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = "${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-                if (dignity != null) {
-                    Text(
-                        text = dignity.name.lowercase().replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.9f)
-                    )
-                }
-            }
-
-            IconButton(
-                onClick = onClose,
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(Color.White.copy(alpha = 0.2f), CircleShape)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Close",
-                    tint = Color.White
-                )
-            }
-        }
-    }
-}
-
-/**
- * Unified content function for all planet placements
- * Handles both dignified (with dignity interpretations) and neutral placements
- */
-@Composable
-private fun PlacementContent(
-    planet: PlanetPosition,
-    dignity: DignityType?,
-    interpretation: DignityInterpretation?,
-    traits: List<String>,
-    rulesHouses: List<Int>,
-    houses: List<HousePosition>,
-    sunLongitude: Double? = null,
-    visible: Boolean
-) {
-    var currentDelay = 0
-
-    // SECTION 1: Main Interpretation (Dignity or Sign)
-    if (interpretation != null) {
-        // Has dignity interpretation (Domicile, Exaltation, Detriment, Fall)
-        val isStrongDignity = dignity == DignityType.DOMICILE || dignity == DignityType.EXALTATION
-
-        OverviewBubble(interpretation.overview, visible)
-        currentDelay = 100
-
-        if (isStrongDignity) {
-            StrengthsBubble(interpretation.strengths, visible)
-            currentDelay = 200
-            interpretation.howToUse?.let {
-                HowToUseBubble(it, visible)
-                currentDelay = 300
-            }
-        } else {
-            ChallengesBubble(interpretation.challenges ?: emptyList(), visible)
-            currentDelay = 200
-            interpretation.howToWorkAround?.let {
-                HowToWorkAroundBubble(it, visible)
-                currentDelay = 300
-            }
-            PotentialStrengthsBubble(interpretation.strengths, visible)
-            currentDelay = 400
-        }
-
-        ExamplesBubble(interpretation.examples ?: emptyList(), delay = currentDelay, visible)
-        currentDelay += 100
-    } else {
-        // No dignity - show sign interpretation
-        val isAscendant = planet.name.uppercase() == "ASCENDANT" || planet.name.uppercase() == "AC"
-        val isCelestialPoint = CelestialPointSignInterpretationService.isCelestialPoint(planet.name)
-
-        val signInterpretation = when {
-            isAscendant -> {
-                com.julesmeister.orbitandchill.service.RisingSignInterpretationService.getRisingSignInterpretation(planet.sign.lowercase())
-            }
-            isCelestialPoint -> {
-                CelestialPointSignInterpretationService.getInterpretation(
-                    planet.name.lowercase(),
-                    planet.sign.lowercase()
-                )
-            }
-            else -> {
-                SignInterpretationService.getInterpretation(
-                    planet.name.lowercase(),
-                    planet.sign.lowercase()
-                )
-            }
-        }
-        val hasInterpretation = !signInterpretation.startsWith("Interpretation not available") &&
-                               !signInterpretation.contains("coming soon")
-
-        SignInterpretationBubble(
-            planet.name.replaceFirstChar { it.uppercase() },
-            planet.sign.replaceFirstChar { it.uppercase() },
-            planet.longitude,
-            planet.house,
-            signInterpretation,
-            hasInterpretation,
-            visible
-        )
-        currentDelay = 100
-    }
-
-    // SECTION 2: Degree Position (universal)
-    DegreePositionBubble(
-        degreeInSign = (planet.longitude % 30).toInt(),
-        sign = planet.sign,
-        delay = currentDelay,
-        straightEdgeOnLeft = true,
-        visible
-    )
-    currentDelay += 100
-
-    // SECTION 3: House Placement (universal)
-    HousePlacementBubble(
-        planet.name,
-        planet.house,
-        delay = currentDelay,
-        straightEdgeOnLeft = false,
-        visible
-    )
-    currentDelay += 100
-
-    // SECTION 4: Personality Traits (universal)
-    PersonalityTraitsBubble(
-        traits,
-        delay = currentDelay,
-        straightEdgeOnLeft = true,
-        visible,
-        isDignified = interpretation != null
-    )
-    currentDelay += 100
-
-    // SECTION 4.5: Vedic Moon Health (Moon only)
-    if (planet.name.lowercase() == "moon" && planet.house in 1..12) {
-        VedicMoonHealthBubble(
-            house = planet.house,
-            delay = currentDelay,
-            straightEdgeOnLeft = false,
-            dialogVisible = visible
-        )
-        currentDelay += 100
-    }
-
-    // SECTION 4.6: Birth Moon Phase (Moon only)
-    if (planet.name.lowercase() == "moon" && sunLongitude != null) {
-        BirthMoonPhaseBubble(
-            sunLongitude = sunLongitude,
-            moonLongitude = planet.longitude,
-            delay = currentDelay,
-            straightEdgeOnLeft = true,
-            dialogVisible = visible
-        )
-        currentDelay += 100
-    }
-
-    // SECTION 5: House Rulership (universal)
-    HouseRulershipBubble(
-        planet.name,
-        rulesHouses,
-        houses,
-        delay = currentDelay,
-        straightEdgeOnLeft = false,
-        visible
-    )
-
-    Spacer(modifier = Modifier.height(16.dp))
-}

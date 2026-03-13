@@ -199,7 +199,7 @@ object TransitInterpretationService {
         }
 
         return """
-**Transit ${transitPlanet.capitalize()} ${aspectType.capitalize()} Natal ${natalPlanet.capitalize()}**
+**Transit ${transitPlanet.replaceFirstChar { it.uppercase() }} ${aspectType.replaceFirstChar { it.uppercase() }} Natal ${natalPlanet.replaceFirstChar { it.uppercase() }}**
 
 Duration: $duration
 

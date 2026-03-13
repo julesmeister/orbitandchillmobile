@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.chart.AspectShapeIcon
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Planet filter buttons component
@@ -174,7 +175,7 @@ fun AspectTypeFilterButtons(
                 },
                 label = {
                     Text(
-                        text = aspectName.replaceFirstChar { it.uppercase() },
+                        text = aspectName.capitalizedFirst(),
                         style = MaterialTheme.typography.labelMedium
                     )
                 },

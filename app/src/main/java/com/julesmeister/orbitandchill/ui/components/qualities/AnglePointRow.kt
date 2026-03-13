@@ -8,13 +8,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.PlanetPosition
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.components.ZodiacGlyphWithDegree
 import com.julesmeister.orbitandchill.ui.components.getZodiacGlyph
 import com.julesmeister.orbitandchill.ui.components.getZodiacPastelColor
-import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 @Composable
 fun AnglePointRow(
@@ -25,12 +26,12 @@ fun AnglePointRow(
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
     val zodiacGlyph = getZodiacGlyph(point.sign)
-    val isDarkMode = false  // Force light mode
+    val isDarkMode = AppColors.FORCE_LIGHT_MODE
     val zodiacColor = getZodiacPastelColor(point.sign, isDarkMode)
     val zodiacTextColor = if (isDarkMode)
         MaterialTheme.colorScheme.onSurface
     else
-        Color(0xFF1a1a1a)
+        AppColors.ZodiacText
 
     val degreeText = formatDegree(point.longitude)
 
@@ -81,62 +82,22 @@ fun AnglePointRow(
                 weight = 0.65f,
                 color = zodiacColor
             ) {
-                if (isTablet) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = dims.horizontalPadding, vertical = dims.verticalPadding),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = point.sign.replaceFirstChar { it.uppercase() },
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = zodiacTextColor,
-                            modifier = Modifier.padding(end = 8.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            horizontal = dims.horizontalPadding,
+                            vertical = if (isTablet) dims.verticalPadding else 2.dp
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = zodiacGlyph,
-                                fontFamily = zodiacFontFamily,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontSize = 20.sp,
-                                color = zodiacTextColor
-                            )
-                            Text(
-                                text = degreeText,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = zodiacTextColor
-                            )
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = dims.horizontalPadding, vertical = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = zodiacGlyph,
-                            fontFamily = zodiacFontFamily,
-                            fontSize = 15.sp,
-                            color = zodiacTextColor
-                        )
-                        Text(
-                            text = degreeText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = zodiacTextColor,
-                            fontSize = 10.sp
-                        )
-                    }
+                ) {
+                    ZodiacGlyphWithDegree(
+                        zodiacGlyph = zodiacGlyph,
+                        degreeText = degreeText,
+                        isTablet = isTablet,
+                        zodiacTextColor = zodiacTextColor,
+                        showSignName = isTablet,
+                        signName = point.sign.capitalizedFirst()
+                    )
                 }
             }
         )

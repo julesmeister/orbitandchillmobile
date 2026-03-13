@@ -3,12 +3,8 @@ package com.julesmeister.orbitandchill.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -17,13 +13,14 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -31,18 +28,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.dialogs.AddPersonDialog
-import com.julesmeister.orbitandchill.ui.screens.persons.AlphabetHeader
-import com.julesmeister.orbitandchill.ui.screens.persons.AlphabeticalFastScroller
 import com.julesmeister.orbitandchill.ui.screens.persons.DeletePersonDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.EmptyPersonsState
-import com.julesmeister.orbitandchill.ui.screens.persons.SwipeablePersonItem
+import com.julesmeister.orbitandchill.ui.screens.persons.PersonsListView
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
-import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PersonsScreen(
     onPersonClick: (Person) -> Unit = {}
@@ -198,102 +192,13 @@ fun PersonsScreen(
                 modifier = Modifier.padding(paddingValues)
             )
         } else {
-            // Sort persons alphabetically and group by first letter
-            // Recompute when persons list changes (add/edit/delete)
-            val sortedPersons = remember(persons) {
-                persons.sortedBy { it.name.lowercase() }
-            }
-
-            val groupedPersons = remember(sortedPersons) {
-                sortedPersons.groupBy { it.name.first().uppercaseChar() }
-            }
-
-            val listState = rememberLazyListState()
-            val coroutineScope = rememberCoroutineScope()
-
-            // Track which letter is currently visible for scrolling bubble
-            val currentLetter = remember {
-                derivedStateOf {
-                    val firstVisibleIndex = listState.firstVisibleItemIndex
-                    // Calculate which letter section we're in
-                    var itemCount = 1 // Start with spacer
-                    for ((letter, personsInSection) in groupedPersons) {
-                        itemCount++ // header
-                        if (firstVisibleIndex < itemCount + personsInSection.size) {
-                            return@derivedStateOf letter
-                        }
-                        itemCount += personsInSection.size
-                    }
-                    null
-                }
-            }
-
-            // Show bubble when scrolling
-            val isScrolling by remember {
-                derivedStateOf {
-                    listState.isScrollInProgress
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            ) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = 12.dp, end = 44.dp), // Space for fast scroller
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    item { Spacer(modifier = Modifier.height(8.dp)) }
-
-                    // Group persons by letter with sticky headers
-                    groupedPersons.forEach { (letter, personsInSection) ->
-                        stickyHeader {
-                            AlphabetHeader(letter = letter)
-                        }
-
-                        items(personsInSection, key = { it.id }) { person ->
-                            SwipeablePersonItem(
-                                person = person,
-                                onClick = { onPersonClick(person) },
-                                onEdit = { personToEdit = person },
-                                onDelete = { personToDelete = person }
-                            )
-                        }
-                    }
-
-                    item { Spacer(modifier = Modifier.height(8.dp)) }
-                }
-
-                // A-Z Fast Scroller - recompose when persons list changes
-                androidx.compose.runtime.key(sortedPersons) {
-                    AlphabeticalFastScroller(
-                        persons = sortedPersons,
-                        listState = listState,
-                        onLetterSelected = { letter ->
-                        // Find the index of the first person with this letter
-                        var targetIndex = 1 // Start after initial spacer
-                        for ((groupLetter, personsInSection) in groupedPersons) {
-                            if (groupLetter == letter) {
-                                coroutineScope.launch {
-                                    listState.animateScrollToItem(targetIndex)
-                                }
-                                break
-                            }
-                            targetIndex += 1 + personsInSection.size // header + items
-                        }
-                        },
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 4.dp)
-                    )
-                }
-
-                // Removed redundant ScrollingBubble - magnifying bubble in scroller is sufficient
-            }
+            PersonsListView(
+                persons = persons,
+                onPersonClick = { onPersonClick(it) },
+                onPersonEdit = { personToEdit = it },
+                onPersonDelete = { personToDelete = it },
+                modifier = Modifier.padding(paddingValues),
+            )
         }
     }
 

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -129,17 +130,35 @@ fun ElectionalGoalSelection(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    val timeRangeOptions = remember { TimeRange.values().map { it.displayName } }
-                    OrbitSegmentedSelector(
-                        options = timeRangeOptions,
-                        selected = selectedTimeRange.displayName,
-                        onSelect = { name ->
-                            TimeRange.values().find { it.displayName == name }?.let {
-                                onTimeRangeSelected(it)
+                    val accentColor = Color(0xFF6366F1)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        TimeRange.values().forEach { range ->
+                            val isSelected = range == selectedTimeRange
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (isSelected) accentColor
+                                        else accentColor.copy(alpha = 0.08f)
+                                    )
+                                    .clickable { onTimeRangeSelected(range) }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    range.displayName,
+                                    fontSize = 14.sp,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = if (isSelected) Color.White else accentColor,
+                                )
                             }
-                        },
-                        accentColor = Color(0xFF6366F1),
-                    )
+                        }
+                    }
 
                     Button(
                         onClick = onFindTiming,

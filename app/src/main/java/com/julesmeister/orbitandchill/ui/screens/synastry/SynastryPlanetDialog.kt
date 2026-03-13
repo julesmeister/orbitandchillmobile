@@ -23,7 +23,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 import com.julesmeister.orbitandchill.ui.utils.getPlanetGradientColors
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Dialog showing Person 2's planet and its aspects to Person 1's chart in synastry
@@ -88,19 +91,7 @@ fun SynastryPlanetDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                headerColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = headerColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -128,7 +119,7 @@ fun SynastryPlanetDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "$person2Name's ${person2PlanetName.replaceFirstChar { it.uppercase() }}",
+                                text = "$person2Name's ${person2PlanetName.capitalizedFirst()}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = textColor
@@ -187,7 +178,7 @@ fun SynastryPlanetDialog(
                             dialogVisible = visible
                         ) {
                             Text(
-                                text = "No major aspects found between ${person2Name}'s ${person2PlanetName.replaceFirstChar { it.uppercase() }} and ${person1Name}'s chart.",
+                                text = "No major aspects found between ${person2Name}'s ${person2PlanetName.capitalizedFirst()} and ${person1Name}'s chart.",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = Color(0xFF666666),
                                 lineHeight = 24.sp
@@ -229,10 +220,10 @@ fun SynastryPlanetDialog(
                                     ) {
                                         // Show: "Moon Square Sun" format
                                         Text(
-                                            text = "${person2PlanetName.replaceFirstChar { it.uppercase() }} ${aspect.aspect.replaceFirstChar { it.uppercase() }} ${person1Name}'s ${aspect.person1Planet.replaceFirstChar { it.uppercase() }}",
+                                            text = "${person2PlanetName.capitalizedFirst()} ${aspect.aspect.capitalizedFirst()} ${person1Name}'s ${aspect.person1Planet.capitalizedFirst()}",
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1a1a1a)
+                                            color = AppColors.ZodiacText
                                         )
                                         Text(
                                             text = "${String.format("%.1f", aspect.orb)}°",

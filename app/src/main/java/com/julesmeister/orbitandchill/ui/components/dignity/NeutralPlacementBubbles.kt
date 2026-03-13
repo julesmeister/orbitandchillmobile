@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 
 /**
  * Bubble components for neutral placements (no dignity)
@@ -49,7 +50,7 @@ fun SignInterpretationBubble(
                     "$planetName is in $signName at ${String.format("%.2f", longitude % 30)}° in house $house. This placement combines $planetName's energy with $signName's characteristics.\n\nDetailed interpretation coming soon! For now, check the personality traits below to understand this placement."
                 },
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (hasInterpretation) Color(0xFF1a1a1a) else Color(0xFF78350F),
+                color = if (hasInterpretation) AppColors.ZodiacText else Color(0xFF78350F),
                 lineHeight = 24.sp
             )
         }

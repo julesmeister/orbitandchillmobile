@@ -21,9 +21,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.MoonDay
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 import com.julesmeister.orbitandchill.data.MoonTransit
 import com.julesmeister.orbitandchill.data.getMoonSignCorrespondences
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 import java.time.format.DateTimeFormatter
 
 /**
@@ -68,19 +71,7 @@ fun MoonTransitDetailModal(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                headerColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = headerColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -108,7 +99,7 @@ fun MoonTransitDetailModal(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Moon in ${transit.sign.replaceFirstChar { it.uppercase() }}",
+                                text = "Moon in ${transit.sign.capitalizedFirst()}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = textColor
@@ -160,7 +151,7 @@ fun MoonTransitDetailModal(
                                 text = "⏰ Transit Duration",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1a1a1a)
+                                color = AppColors.ZodiacText
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -176,7 +167,7 @@ fun MoonTransitDetailModal(
                                     Text(
                                         text = transit.startTime.format(dateFormatter),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color(0xFF1a1a1a),
+                                        color = AppColors.ZodiacText,
                                         lineHeight = 22.sp
                                     )
                                 }
@@ -190,7 +181,7 @@ fun MoonTransitDetailModal(
                                     Text(
                                         text = transit.endTime.format(dateFormatter),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color(0xFF1a1a1a),
+                                        color = AppColors.ZodiacText,
                                         lineHeight = 22.sp
                                     )
                                 }
@@ -285,19 +276,7 @@ fun MoonDayDetailModal(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                headerColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = headerColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -332,7 +311,7 @@ fun MoonDayDetailModal(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${moonDay.phase} in ${moonDay.sign.replaceFirstChar { it.uppercase() }}",
+                                text = "${moonDay.phase} in ${moonDay.sign.capitalizedFirst()}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = textColor.copy(alpha = 0.9f)
                             )
@@ -373,10 +352,10 @@ fun MoonDayDetailModal(
                                 text = "🌙 Moon Details",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1a1a1a)
+                                color = AppColors.ZodiacText
                             )
                             DetailRow(label = "Phase", value = moonDay.phase)
-                            DetailRow(label = "Sign", value = moonDay.sign.replaceFirstChar { it.uppercase() })
+                            DetailRow(label = "Sign", value = moonDay.sign.capitalizedFirst())
                             DetailRow(label = "Illumination", value = "${(moonDay.illumination * 100).toInt()}%")
                         }
                     }
@@ -483,7 +462,7 @@ private fun DetailRow(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = Color(0xFF1a1a1a),
+            color = AppColors.ZodiacText,
             lineHeight = 22.sp
         )
     }

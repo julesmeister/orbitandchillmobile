@@ -22,6 +22,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.ElectionWindow
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 
 /**
  * Dialog showing all transits and details in this election window
@@ -62,19 +63,7 @@ fun WindowDetailsDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                backgroundColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = backgroundColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()

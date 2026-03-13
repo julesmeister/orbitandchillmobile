@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.MoonTransitService
-import com.julesmeister.orbitandchill.service.PlanetDominanceService
 import com.julesmeister.orbitandchill.service.calculateElementalBalance
 import com.julesmeister.orbitandchill.service.getElementEmoji
 import java.time.format.DateTimeFormatter
@@ -75,7 +74,7 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boo
             )
 
             Text(
-                text = "${String.format("%.2f", person.latitude)}°, ${String.format("%.2f", person.longitude)}°",
+                text = "${String.format("%.2f", person.latitude)}\u00B0, ${String.format("%.2f", person.longitude)}\u00B0",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.7f)
             )
@@ -195,14 +194,14 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boo
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            ElementCount("🔥", balance.fire)
-                            ElementCount("🌍", balance.earth)
+                            ElementCount("\uD83D\uDD25", balance.fire)
+                            ElementCount("\uD83C\uDF0D", balance.earth)
                         }
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            ElementCount("💨", balance.air)
-                            ElementCount("💧", balance.water)
+                            ElementCount("\uD83D\uDCA8", balance.air)
+                            ElementCount("\uD83D\uDCA7", balance.water)
                         }
                     }
                 }
@@ -215,7 +214,7 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boo
  * Small element count display
  */
 @Composable
-private fun ElementCount(emoji: String, count: Int) {
+internal fun ElementCount(emoji: String, count: Int) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -230,198 +229,5 @@ private fun ElementCount(emoji: String, count: Int) {
             fontWeight = FontWeight.SemiBold,
             color = Color.White.copy(alpha = 0.9f)
         )
-    }
-}
-
-/**
- * Phone chart header layout with compact information
- */
-@Composable
-fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
-    val dateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
-    val timeFormatter = DateTimeFormatter.ofPattern("EEE, h:mm a")
-    val date = person.birthDateTime.format(dateFormatter)
-    val time = person.birthDateTime.format(timeFormatter)
-    val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
-    val birthMoonPhase = remember(person) {
-        MoonTransitService.getBirthMoonPhase(person.birthDateTime, person.timezone)
-    }
-
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        // Compact top row: Name and Sun Sign
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = person.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-
-            // Sun Sign and Moon Phase
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Sun Sign
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.WbSunny,
-                        contentDescription = null,
-                        tint = Color(0xFFFFD700),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = sunSign,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-                // Moon Phase
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = birthMoonPhase.emoji,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = birthMoonPhase.phaseName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Date and time in one compact row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = date,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.9f)
-            )
-            Text(
-                text = "•",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.5f)
-            )
-            Text(
-                text = time,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.9f)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        // Location only (coordinates hidden for minimalism)
-        Text(
-            text = person.birthPlace,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Normal,
-            color = Color.White.copy(alpha = 0.7f)
-        )
-
-        // Elemental Balance (compact) - if chart data available
-        chartData?.let {
-            val balance = remember(chartData) { calculateElementalBalance(chartData) }
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Single compact row with dominant/lacking and counts
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Dominant and lacking in compact format
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Dominant
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Text(
-                            text = getElementEmoji(balance.dominant),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Text(
-                            text = balance.dominant,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-
-                    // Lacking (if any)
-                    balance.lacking?.let { lacking ->
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.5f)
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text(
-                                text = getElementEmoji(lacking),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Text(
-                                text = "lacks $lacking",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Normal,
-                                color = Color.White.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                }
-
-                // Element counts (compact)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "🔥${balance.fire}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "🌍${balance.earth}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "💨${balance.air}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "💧${balance.water}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                }
-            }
-        }
     }
 }

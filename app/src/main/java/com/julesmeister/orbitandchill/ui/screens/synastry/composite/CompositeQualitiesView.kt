@@ -14,6 +14,7 @@ import com.julesmeister.orbitandchill.ui.components.qualities.getZodiacSign
 import com.julesmeister.orbitandchill.ui.components.qualities.QualityRow
 import com.julesmeister.orbitandchill.ui.components.qualities.AnglePointRow
 import com.julesmeister.orbitandchill.ui.components.qualities.HouseQualityRow
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Composite Qualities View - displays planetary qualities for composite chart
@@ -101,7 +102,7 @@ fun CompositeQualitiesView(
             !planet.name.equals("Sun", ignoreCase = true) &&
             !planet.name.equals("Moon", ignoreCase = true)
         }.sortedBy { planet ->
-            planetOrder.indexOf(planet.name.replaceFirstChar { it.uppercase() }).takeIf { it >= 0 } ?: Int.MAX_VALUE
+            planetOrder.indexOf(planet.name.capitalizedFirst()).takeIf { it >= 0 } ?: Int.MAX_VALUE
         }.forEach { planet ->
             add(planet.copy(house = calculateHouseForPlanet(planet.longitude, compositeChart.compositeHouses)))
         }

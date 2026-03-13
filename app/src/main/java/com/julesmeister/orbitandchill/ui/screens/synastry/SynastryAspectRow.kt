@@ -1,24 +1,23 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetGlyph
-import com.julesmeister.orbitandchill.ui.components.qualities.getPlanetColor
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.ui.components.AspectGlyphDisplay
 import com.julesmeister.orbitandchill.ui.components.CenteredAspectShapeIcon
+import com.julesmeister.orbitandchill.ui.components.qualities.SplitButtonRow
+import com.julesmeister.orbitandchill.ui.components.qualities.SplitSection
+import com.julesmeister.orbitandchill.ui.components.qualities.getRowDimensions
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Row displaying a single synastry aspect with planet glyphs and aspect info
@@ -34,64 +33,30 @@ fun SynastryAspectRow(
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
-    // Get color for aspect type
     val aspectColors = com.julesmeister.orbitandchill.ui.components.getAspectColors(aspect.aspect)
+    val dims = getRowDimensions(isTablet)
 
-    // Get aspect shape color
-    val aspectShapeColor = when (aspect.aspect.lowercase()) {
-        "conjunction" -> Color(0xFFFFD700)  // Gold
-        "opposition" -> Color(0xFFFF6B6B)   // Red
-        "trine" -> Color(0xFF4ECDC4)        // Teal
-        "square" -> Color(0xFFFF8C00)       // Orange
-        "sextile" -> Color(0xFF9B59B6)      // Purple
-        else -> Color(0xFF666666)
-    }
-
-    // M3 Split Button style
-    Surface(
+    SplitButtonRow(
+        dims = dims,
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            // Left section: Planet pair with person names (reduced to make room for score)
-            Surface(
-                modifier = Modifier
-                    .weight(0.55f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 16.dp,
-                    bottomStart = 16.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
-                ),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 1.dp
+        sections = listOf(
+            // Left section: Planet pair with person names (55%)
+            SplitSection(
+                weight = 0.55f,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = if (isTablet) 12.dp else 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (isTablet) {
-                        Arrangement.spacedBy(6.dp)
-                    } else {
-                        Arrangement.SpaceEvenly  // Center glyphs on phone
-                    }
+                    horizontalArrangement = if (isTablet) Arrangement.spacedBy(6.dp) else Arrangement.SpaceEvenly
                 ) {
-                    // Person 1 planet - use reusable component
                     AspectGlyphDisplay(
                         planetName = aspect.person1Planet,
                         size = if (isTablet) 24.dp else 20.dp,
                         showLabel = false
                     )
-
-                    // Planet 1 name with person label - ONLY on tablet
                     if (isTablet) {
                         Column(horizontalAlignment = Alignment.Start) {
                             Text(
@@ -108,14 +73,10 @@ fun SynastryAspectRow(
                             )
                         }
                     }
-
-                    // Aspect shape icon - centered
                     CenteredAspectShapeIcon(
                         aspectType = aspect.aspect,
                         size = if (isTablet) 16.dp else 14.dp
                     )
-
-                    // Planet 2 name with person label - ONLY on tablet
                     if (isTablet) {
                         Column(horizontalAlignment = Alignment.Start) {
                             Text(
@@ -132,55 +93,37 @@ fun SynastryAspectRow(
                             )
                         }
                     }
-
-                    // Person 2 planet - use reusable component
                     AspectGlyphDisplay(
                         planetName = aspect.person2Planet,
                         size = if (isTablet) 24.dp else 20.dp,
                         showLabel = false
                     )
                 }
-            }
+            },
 
             // Middle section: Aspect type
-            Surface(
-                modifier = Modifier
-                    .weight(0.4f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
-                ),
-                color = aspectColors.first
+            SplitSection(
+                weight = 0.4f,
+                color = aspectColors.first,
+                tonalElevation = 0.dp
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = aspect.aspect.replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelMedium,
+                        text = aspect.aspect.capitalizedFirst(),
+                        style = if (isTablet) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = aspectColors.second
                     )
                 }
-            }
+            },
 
             // Third section: Orb
-            Surface(
-                modifier = Modifier
-                    .weight(0.2f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 4.dp,
-                    bottomEnd = 4.dp
-                ),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 1.dp
+            SplitSection(
+                weight = 0.2f,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -193,25 +136,16 @@ fun SynastryAspectRow(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-            }
+            },
 
             // Fourth section: Score
-            Surface(
-                modifier = Modifier
-                    .weight(0.2f)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(
-                    topStart = 4.dp,
-                    bottomStart = 4.dp,
-                    topEnd = 16.dp,
-                    bottomEnd = 16.dp
-                ),
+            SplitSection(
+                weight = 0.2f,
                 color = when {
-                    score > 0 -> Color(0xFF15803D).copy(alpha = 0.15f)
-                    score < 0 -> Color(0xFF991B1B).copy(alpha = 0.15f)
+                    score > 0 -> AppColors.PositiveScore.copy(alpha = 0.15f)
+                    score < 0 -> AppColors.NegativeScore.copy(alpha = 0.15f)
                     else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                },
-                tonalElevation = 1.dp
+                }
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -222,13 +156,13 @@ fun SynastryAspectRow(
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = when {
-                            score > 0 -> Color(0xFF15803D)
-                            score < 0 -> Color(0xFF991B1B)
+                            score > 0 -> AppColors.PositiveScore
+                            score < 0 -> AppColors.NegativeScore
                             else -> MaterialTheme.colorScheme.onSurface
                         }
                     )
                 }
             }
-        }
-    }
+        )
+    )
 }

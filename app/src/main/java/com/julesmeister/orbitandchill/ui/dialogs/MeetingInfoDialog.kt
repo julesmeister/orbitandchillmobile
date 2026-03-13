@@ -20,6 +20,7 @@ import com.julesmeister.orbitandchill.ui.components.FormDatePicker
 import com.julesmeister.orbitandchill.ui.components.FormTextField
 import com.julesmeister.orbitandchill.ui.components.FormTimePicker
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -28,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.julesmeister.orbitandchill.ui.components.AppColors
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.blur
@@ -80,19 +82,7 @@ fun MeetingInfoDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = MaterialTheme.colorScheme.tertiary)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -181,7 +171,7 @@ fun MeetingInfoDialog(
                                 text = "When did you meet?",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1a1a1a),
+                                color = AppColors.ZodiacText,
                                 modifier = Modifier.padding(bottom = 12.dp)
                             )
 
@@ -212,7 +202,7 @@ fun MeetingInfoDialog(
                             Text(
                                 text = "Optional - adds electional astrology insights",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF1a1a1a).copy(alpha = 0.7f),
+                                color = AppColors.ZodiacText.copy(alpha = 0.7f),
                                 modifier = Modifier.padding(top = 8.dp)
                             )
                         }
@@ -231,7 +221,7 @@ fun MeetingInfoDialog(
                                 text = "Where did you meet?",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1a1a1a),
+                                color = AppColors.ZodiacText,
                                 modifier = Modifier.padding(bottom = 12.dp)
                             )
 
@@ -252,9 +242,9 @@ fun MeetingInfoDialog(
                                         text = meetingPlace.ifEmpty { "Select location (optional)" },
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = if (meetingPlace.isNotEmpty()) {
-                                            Color(0xFF1a1a1a)
+                                            AppColors.ZodiacText
                                         } else {
-                                            Color(0xFF1a1a1a).copy(alpha = 0.5f)
+                                            AppColors.ZodiacText.copy(alpha = 0.5f)
                                         },
                                         modifier = Modifier.weight(1f)
                                     )
@@ -270,7 +260,7 @@ fun MeetingInfoDialog(
                             Text(
                                 text = "Optional - tap to select location",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF1a1a1a).copy(alpha = 0.7f),
+                                color = AppColors.ZodiacText.copy(alpha = 0.7f),
                                 modifier = Modifier.padding(top = 8.dp)
                             )
 
@@ -286,26 +276,26 @@ fun MeetingInfoDialog(
                                         Text(
                                             text = "Latitude",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
+                                            color = AppColors.ZodiacText.copy(alpha = 0.7f)
                                         )
                                         Text(
                                             text = String.format("%.4f", latitude),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
-                                            color = Color(0xFF1a1a1a)
+                                            color = AppColors.ZodiacText
                                         )
                                     }
                                     Column {
                                         Text(
                                             text = "Longitude",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
+                                            color = AppColors.ZodiacText.copy(alpha = 0.7f)
                                         )
                                         Text(
                                             text = String.format("%.4f", longitude),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
-                                            color = Color(0xFF1a1a1a)
+                                            color = AppColors.ZodiacText
                                         )
                                     }
                                 }

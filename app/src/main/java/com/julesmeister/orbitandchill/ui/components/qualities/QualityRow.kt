@@ -15,9 +15,11 @@ import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.DignityInterpretationService
 import com.julesmeister.orbitandchill.service.DignityType
+import com.julesmeister.orbitandchill.ui.components.ZodiacGlyphWithDegree
 import com.julesmeister.orbitandchill.ui.components.getZodiacGlyph
 import com.julesmeister.orbitandchill.ui.components.getZodiacPastelColor
-import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 @Composable
 fun QualityRow(
@@ -36,7 +38,7 @@ fun QualityRow(
     val isRetrograde = planet.retrograde && planet.name.lowercase() != "sun" && planet.name.lowercase() != "moon"
 
     // Determine quality text and colors
-    val isDarkMode = false  // Force light mode
+    val isDarkMode = AppColors.FORCE_LIGHT_MODE
     val (qualityText, qualityColors) = getQualityInfo(dignity, isRetrograde, isDarkMode)
 
     // Get zodiac glyph and color
@@ -45,7 +47,7 @@ fun QualityRow(
     val zodiacTextColor = if (isDarkMode)
         MaterialTheme.colorScheme.onSurface
     else
-        androidx.compose.ui.graphics.Color(0xFF1a1a1a)
+        AppColors.ZodiacText
 
     // Format degree display
     val degreeText = formatDegree(planet.longitude)
@@ -77,7 +79,7 @@ fun QualityRow(
                 ) {
                     Text(
                         text = if (isTablet) {
-                            planet.name.replaceFirstChar { it.uppercase() }
+                            planet.name.capitalizedFirst()
                         } else {
                             getShortPlanetName(planet.name)
                         },
@@ -127,63 +129,22 @@ fun QualityRow(
                 weight = 0.35f,
                 color = zodiacColor
             ) {
-                if (isTablet) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = planet.sign.replaceFirstChar { it.uppercase() },
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = zodiacTextColor,
-                            modifier = Modifier.padding(end = 6.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            horizontal = if (isTablet) 10.dp else dims.horizontalPadding,
+                            vertical = if (isTablet) 8.dp else 2.dp
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = zodiacGlyph,
-                                fontFamily = zodiacFontFamily,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontSize = 20.sp,
-                                color = zodiacTextColor
-                            )
-                            Text(
-                                text = degreeText,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = zodiacTextColor
-                            )
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = dims.horizontalPadding, vertical = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = zodiacGlyph,
-                            fontFamily = zodiacFontFamily,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontSize = 15.sp,
-                            color = zodiacTextColor
-                        )
-                        Text(
-                            text = degreeText,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = zodiacTextColor,
-                            fontSize = 10.sp
-                        )
-                    }
+                ) {
+                    ZodiacGlyphWithDegree(
+                        zodiacGlyph = zodiacGlyph,
+                        degreeText = degreeText,
+                        isTablet = isTablet,
+                        zodiacTextColor = zodiacTextColor,
+                        showSignName = isTablet,
+                        signName = planet.sign.capitalizedFirst()
+                    )
                 }
             },
 

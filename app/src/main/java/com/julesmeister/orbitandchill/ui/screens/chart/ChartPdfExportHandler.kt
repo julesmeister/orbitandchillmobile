@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import androidx.compose.runtime.*
 import androidx.core.content.FileProvider
 import com.julesmeister.orbitandchill.ui.components.PdfExportModal
-import com.julesmeister.orbitandchill.ui.components.PdfExportState
+import com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState
 import java.io.File
 
 /**

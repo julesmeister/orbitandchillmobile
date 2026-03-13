@@ -1,8 +1,20 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.R
 
 /**
@@ -83,5 +95,90 @@ fun getZodiacPastelColor(sign: String, isDarkMode: Boolean): Color {
         )
     } else {
         color
+    }
+}
+
+/**
+ * Shared composable for displaying a zodiac glyph + degree text.
+ * Used across QualityRow, HouseQualityRow, and AnglePointRow.
+ *
+ * @param zodiacGlyph The glyph character for the zodiac sign
+ * @param degreeText The formatted degree string (e.g., "15° 23'")
+ * @param isTablet Whether the device is in tablet mode
+ * @param zodiacTextColor The text color for glyph and degree
+ * @param showSignName Whether to show the sign name label
+ * @param signName The sign name to display when showSignName is true
+ */
+@Composable
+fun ZodiacGlyphWithDegree(
+    zodiacGlyph: String,
+    degreeText: String,
+    isTablet: Boolean,
+    zodiacTextColor: Color,
+    showSignName: Boolean = false,
+    signName: String = ""
+) {
+    if (isTablet) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (showSignName) {
+                Text(
+                    text = signName,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = zodiacTextColor,
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = zodiacGlyph,
+                    fontFamily = zodiacFontFamily,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = 20.sp,
+                    color = zodiacTextColor
+                )
+                Text(
+                    text = degreeText,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = zodiacTextColor
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (showSignName) {
+                Text(
+                    text = signName,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = zodiacTextColor
+                )
+            }
+            Text(
+                text = zodiacGlyph,
+                fontFamily = zodiacFontFamily,
+                fontSize = 15.sp,
+                color = zodiacTextColor
+            )
+            Text(
+                text = degreeText,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = zodiacTextColor,
+                fontSize = 10.sp
+            )
+        }
     }
 }

@@ -33,7 +33,7 @@ data class DignityInterpretation(
             DignityType.DETRIMENT -> "Detriment"
             DignityType.FALL -> "Fall"
         }
-        sections.add("**${planet.capitalize()} in ${sign.capitalize()} - $dignityName**\n")
+        sections.add("**${planet.replaceFirstChar { it.uppercase() }} in ${sign.replaceFirstChar { it.uppercase() }} - $dignityName**\n")
 
         // Overview
         sections.add(overview)

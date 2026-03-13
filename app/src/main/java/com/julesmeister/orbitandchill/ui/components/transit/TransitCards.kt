@@ -8,13 +8,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Card displaying current position of a transiting planet
  */
 @Composable
 fun TransitPositionCard(transit: com.julesmeister.orbitandchill.data.Transit) {
-    val isDarkMode = false  // Force light mode
+    val isDarkMode = AppColors.FORCE_LIGHT_MODE
 
     Surface(
         modifier = Modifier
@@ -69,7 +71,7 @@ fun TransitPositionCard(transit: com.julesmeister.orbitandchill.data.Transit) {
                 horizontalAlignment = Alignment.End
             ) {
                 Text(
-                    text = transit.sign.replaceFirstChar { it.uppercase() },
+                    text = transit.sign.capitalizedFirst(),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary

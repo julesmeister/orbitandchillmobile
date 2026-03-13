@@ -3,7 +3,6 @@ package com.julesmeister.orbitandchill.ui.screens
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material3.*
@@ -17,11 +16,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.ui.components.OrbitBackButton
-import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.ui.screens.electional.*
 import com.julesmeister.orbitandchill.viewmodel.ElectionalUiState
 import com.julesmeister.orbitandchill.viewmodel.ElectionalViewModel
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
@@ -129,9 +126,8 @@ fun ElectionalScreen(
 }
 
 /**
- * Person selection view - exactly like Persons tab
+ * Person selection view - reuses shared PersonsListView
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun PersonSelectionView(
     persons: List<Person>,
@@ -144,66 +140,10 @@ private fun PersonSelectionView(
             subtitle = "Add a person in the Persons tab to start finding optimal timing for important life events"
         )
     } else {
-        // Sort persons alphabetically and group by first letter
-        val sortedPersons = remember(persons) { persons.sortedBy { it.name.lowercase() } }
-        val groupedPersons = remember(sortedPersons) {
-            sortedPersons.groupBy { it.name.first().uppercaseChar() }
-        }
-        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-        val coroutineScope = rememberCoroutineScope()
-
-        Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            androidx.compose.foundation.lazy.LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = 12.dp, end = 44.dp), // Space for fast scroller
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                item { Spacer(modifier = Modifier.height(8.dp)) }
-
-                // Group persons by letter with sticky headers
-                groupedPersons.forEach { (letter, personsInSection) ->
-                    stickyHeader {
-                        com.julesmeister.orbitandchill.ui.screens.persons.AlphabetHeader(letter = letter)
-                    }
-
-                    items(personsInSection, key = { it.id }) { person ->
-                        com.julesmeister.orbitandchill.ui.screens.persons.SwipeablePersonItem(
-                            person = person,
-                            onClick = { onPersonSelected(person) },
-                            onEdit = {},
-                            onDelete = {}
-                        )
-                    }
-                }
-
-                item { Spacer(modifier = Modifier.height(8.dp)) }
-            }
-
-            // A-Z Fast Scroller
-            com.julesmeister.orbitandchill.ui.screens.persons.AlphabeticalFastScroller(
-                persons = sortedPersons,
-                listState = listState,
-                onLetterSelected = { letter ->
-                    // Find the index of the first person with this letter
-                    var targetIndex = 1 // Start after initial spacer
-                    for ((groupLetter, personsInSection) in groupedPersons) {
-                        if (groupLetter == letter) {
-                            coroutineScope.launch {
-                                listState.animateScrollToItem(targetIndex)
-                            }
-                            break
-                        }
-                        targetIndex++ // header
-                        targetIndex += personsInSection.size // persons in this section
-                    }
-                },
-                modifier = Modifier.align(Alignment.CenterEnd)
-            )
-        }
+        com.julesmeister.orbitandchill.ui.screens.persons.PersonsListView(
+            persons = persons,
+            onPersonClick = onPersonSelected,
+        )
     }
 }
 

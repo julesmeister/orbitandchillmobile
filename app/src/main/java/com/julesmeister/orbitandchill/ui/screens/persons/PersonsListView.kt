@@ -1,0 +1,85 @@
+package com.julesmeister.orbitandchill.ui.screens.persons
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.data.Person
+import kotlinx.coroutines.launch
+
+/**
+ * Shared alphabetical person list with sticky headers and fast scroller.
+ * Used by PersonsScreen and ElectionalScreen's person selection.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun PersonsListView(
+    persons: List<Person>,
+    onPersonClick: (Person) -> Unit,
+    onPersonEdit: ((Person) -> Unit)? = null,
+    onPersonDelete: ((Person) -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val sortedPersons = remember(persons) { persons.sortedBy { it.name.lowercase() } }
+    val groupedPersons = remember(sortedPersons) {
+        sortedPersons.groupBy { it.name.first().uppercaseChar() }
+    }
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 12.dp, end = 44.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            item { Spacer(modifier = Modifier.height(8.dp)) }
+
+            groupedPersons.forEach { (letter, personsInSection) ->
+                stickyHeader {
+                    AlphabetHeader(letter = letter)
+                }
+
+                items(personsInSection, key = { it.id }) { person ->
+                    SwipeablePersonItem(
+                        person = person,
+                        onClick = { onPersonClick(person) },
+                        onEdit = { onPersonEdit?.invoke(person) },
+                        onDelete = { onPersonDelete?.invoke(person) },
+                    )
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(8.dp)) }
+        }
+
+        key(sortedPersons) {
+            AlphabeticalFastScroller(
+                persons = sortedPersons,
+                listState = listState,
+                onLetterSelected = { letter ->
+                    var targetIndex = 1
+                    for ((groupLetter, personsInSection) in groupedPersons) {
+                        if (groupLetter == letter) {
+                            coroutineScope.launch {
+                                listState.animateScrollToItem(targetIndex)
+                            }
+                            break
+                        }
+                        targetIndex += 1 + personsInSection.size
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 4.dp),
+            )
+        }
+    }
+}

@@ -24,6 +24,7 @@ import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.service.HouseInterpretationService
 import com.julesmeister.orbitandchill.service.HouseActivationService
 import com.julesmeister.orbitandchill.ui.components.qualities.getOrdinalHouse
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 @Composable
 fun HouseCuspInfoDialog(
@@ -69,19 +70,7 @@ fun HouseCuspInfoDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                houseColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = houseColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -109,7 +98,7 @@ fun HouseCuspInfoDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${getOrdinalHouse(house.number)} House in ${house.sign.replaceFirstChar { it.uppercase() }}",
+                                text = "${getOrdinalHouse(house.number)} House in ${house.sign.capitalizedFirst()}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -155,7 +144,7 @@ fun HouseCuspInfoDialog(
                         Text(
                             text = interpretation,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color(0xFF1a1a1a),
+                            color = AppColors.ZodiacText,
                             lineHeight = 24.sp
                         )
                     }

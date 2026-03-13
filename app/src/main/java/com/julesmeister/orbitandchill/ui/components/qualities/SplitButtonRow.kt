@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
  * @param tonalElevation Tonal elevation (default 1.dp)
  * @param content Composable content rendered inside the section (receives BoxScope)
  */
-data class SplitSection(
+class SplitSection(
     val weight: Float,
     val color: Color,
     val tonalElevation: Dp = 1.dp,

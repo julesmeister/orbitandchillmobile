@@ -21,10 +21,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.HousePosition
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.CompositeInterpretationService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.ui.components.qualities.formatDegree
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Dialog showing composite planet quality interpretation with bubble format
@@ -77,19 +80,7 @@ fun CompositePlanetQualityDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                compositeColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = compositeColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -117,14 +108,14 @@ fun CompositePlanetQualityDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Composite ${planet.name.replaceFirstChar { it.uppercase() }}",
+                                text = "Composite ${planet.name.capitalizedFirst()}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${planet.sign.replaceFirstChar { it.uppercase() }} • House ${planet.house}",
+                                text = "${planet.sign.capitalizedFirst()} • House ${planet.house}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.9f)
                             )
@@ -177,7 +168,7 @@ fun CompositePlanetQualityDialog(
                             Text(
                                 text = signInterpretation,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFF1a1a1a),
+                                color = AppColors.ZodiacText,
                                 lineHeight = 24.sp
                             )
                         }
@@ -201,7 +192,7 @@ fun CompositePlanetQualityDialog(
                             Text(
                                 text = houseInterpretation,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFF1a1a1a),
+                                color = AppColors.ZodiacText,
                                 lineHeight = 24.sp
                             )
                         }
@@ -257,19 +248,7 @@ fun CompositeHouseCuspDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                houseColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = houseColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -304,7 +283,7 @@ fun CompositeHouseCuspDialog(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${house.sign.replaceFirstChar { it.uppercase() }} ${formatDegree(house.cusp)}",
+                                text = "${house.sign.capitalizedFirst()} ${formatDegree(house.cusp)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.9f)
                             )
@@ -356,7 +335,7 @@ fun CompositeHouseCuspDialog(
                             Text(
                                 text = interpretation,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFF1a1a1a),
+                                color = AppColors.ZodiacText,
                                 lineHeight = 24.sp
                             )
                         }
@@ -437,19 +416,7 @@ fun CompositeAnglePointDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                angleColor.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = angleColor)
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -484,7 +451,7 @@ fun CompositeAnglePointDialog(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${point.sign.replaceFirstChar { it.uppercase() }} ${formatDegree(point.longitude)}",
+                                text = "${point.sign.capitalizedFirst()} ${formatDegree(point.longitude)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.9f)
                             )
@@ -536,7 +503,7 @@ fun CompositeAnglePointDialog(
                             Text(
                                 text = interpretation,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFF1a1a1a),
+                                color = AppColors.ZodiacText,
                                 lineHeight = 24.sp
                             )
                         }

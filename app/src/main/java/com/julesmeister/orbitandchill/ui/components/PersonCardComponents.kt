@@ -84,7 +84,7 @@ fun DetailedPersonCard(
             text = person.name,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF1a1a1a)
+            color = AppColors.ZodiacText
         )
 
         Spacer(modifier = Modifier.height(8.dp))

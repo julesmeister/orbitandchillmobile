@@ -17,6 +17,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 import kotlinx.coroutines.delay
 
 /**
@@ -61,18 +63,9 @@ fun DeletePersonDialog(
                 .wrapContentHeight()
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.error.copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
+            DialogBlurredBackground(
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.matchParentSize()
             )
 
             Column(
@@ -130,17 +123,17 @@ fun DeletePersonDialog(
                             text = person.name,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1a1a1a)
+                            color = AppColors.ZodiacText
                         )
                         Text(
                             text = person.birthPlace,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF1a1a1a).copy(alpha = 0.8f)
+                            color = AppColors.ZodiacText.copy(alpha = 0.8f)
                         )
                         Text(
                             text = "${person.birthDateTime.toLocalDate()} at ${person.birthDateTime.toLocalTime()}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF1a1a1a).copy(alpha = 0.7f)
+                            color = AppColors.ZodiacText.copy(alpha = 0.7f)
                         )
                     }
                 }

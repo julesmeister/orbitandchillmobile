@@ -131,7 +131,7 @@ fun getPlanetInfo(planetName: String): PlanetInfoData {
         )
         else -> PlanetInfoData(
             symbol = "?",
-            displayName = planetName.replaceFirstChar { it.uppercase() },
+            displayName = planetName.capitalizedFirst(),
             description = "Information not available for this celestial point.",
             keywords = listOf()
         )

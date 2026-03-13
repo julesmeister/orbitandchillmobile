@@ -1,0 +1,180 @@
+package com.julesmeister.orbitandchill.ui.components.aspects
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.data.AspectPattern
+import com.julesmeister.orbitandchill.data.ChartAspect
+import com.julesmeister.orbitandchill.service.ChartScoringService
+import com.julesmeister.orbitandchill.ui.components.AspectPatternRow
+import com.julesmeister.orbitandchill.ui.components.AspectRow
+
+/**
+ * Displays aspect patterns and scored aspects in adaptive layout.
+ * Uses two-column grid on tablet, single column on phone.
+ */
+@Composable
+fun AspectsListLayout(
+    isTablet: Boolean,
+    hasPatterns: Boolean,
+    aspectPatterns: List<AspectPattern>,
+    scoredAspects: List<ChartScoringService.ScoredAspect>,
+    onAspectClick: (ChartAspect) -> Unit,
+    onPatternClick: (AspectPattern) -> Unit
+) {
+    if (!hasPatterns && scoredAspects.isEmpty()) {
+        Text(
+            text = "No planetary aspects found",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 16.dp)
+        )
+        return
+    }
+
+    if (isTablet) {
+        TabletAspectsLayout(
+            hasPatterns = hasPatterns,
+            aspectPatterns = aspectPatterns,
+            scoredAspects = scoredAspects,
+            onAspectClick = onAspectClick,
+            onPatternClick = onPatternClick
+        )
+    } else {
+        PhoneAspectsLayout(
+            hasPatterns = hasPatterns,
+            aspectPatterns = aspectPatterns,
+            scoredAspects = scoredAspects,
+            onAspectClick = onAspectClick,
+            onPatternClick = onPatternClick
+        )
+    }
+}
+
+@Composable
+private fun TabletAspectsLayout(
+    hasPatterns: Boolean,
+    aspectPatterns: List<AspectPattern>,
+    scoredAspects: List<ChartScoringService.ScoredAspect>,
+    onAspectClick: (ChartAspect) -> Unit,
+    onPatternClick: (AspectPattern) -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (hasPatterns) {
+            PatternsHeader(aspectPatterns.size)
+
+            val chunkedPatterns = remember(aspectPatterns) {
+                aspectPatterns.chunked(2)
+            }
+            chunkedPatterns.forEach { rowPatterns ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    rowPatterns.forEach { pattern ->
+                        Box(modifier = Modifier.weight(1f)) {
+                            AspectPatternRow(
+                                pattern = pattern,
+                                isTablet = true,
+                                onClick = { onPatternClick(pattern) }
+                            )
+                        }
+                    }
+                    if (rowPatterns.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+
+            PatternAspectDivider()
+        }
+
+        val chunkedAspects = remember(scoredAspects) { scoredAspects.chunked(2) }
+        chunkedAspects.forEach { rowAspects ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                rowAspects.forEach { scoredAspect ->
+                    Box(modifier = Modifier.weight(1f)) {
+                        AspectRow(
+                            aspect = scoredAspect.aspect,
+                            score = scoredAspect.score,
+                            isTablet = true,
+                            onClick = { onAspectClick(scoredAspect.aspect) }
+                        )
+                    }
+                }
+                if (rowAspects.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhoneAspectsLayout(
+    hasPatterns: Boolean,
+    aspectPatterns: List<AspectPattern>,
+    scoredAspects: List<ChartScoringService.ScoredAspect>,
+    onAspectClick: (ChartAspect) -> Unit,
+    onPatternClick: (AspectPattern) -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        if (hasPatterns) {
+            PatternsHeader(aspectPatterns.size)
+
+            aspectPatterns.forEach { pattern ->
+                AspectPatternRow(
+                    pattern = pattern,
+                    isTablet = false,
+                    onClick = { onPatternClick(pattern) }
+                )
+            }
+
+            PatternAspectDivider()
+        }
+
+        scoredAspects.forEach { scoredAspect ->
+            AspectRow(
+                aspect = scoredAspect.aspect,
+                score = scoredAspect.score,
+                isTablet = false,
+                onClick = { onAspectClick(scoredAspect.aspect) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PatternsHeader(count: Int) {
+    Text(
+        text = "Major Aspect Patterns ($count)",
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(vertical = 8.dp)
+    )
+}
+
+@Composable
+private fun PatternAspectDivider() {
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(
+        text = "Planetary Aspects",
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(vertical = 8.dp)
+    )
+}

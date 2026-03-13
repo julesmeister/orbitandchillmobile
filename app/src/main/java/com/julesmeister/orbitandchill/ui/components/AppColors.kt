@@ -25,4 +25,14 @@ object AppColors {
     val GreenBubble = Color(0xFF388E3C)
     val OrangeBubble = Color(0xFFFF9800)
     val TealBubble = Color(0xFF00897B)
+
+    // Zodiac text color (used on colored zodiac backgrounds)
+    val ZodiacText = Color(0xFF1a1a1a)
+
+    // Score colors (positive/negative indicators)
+    val PositiveScore = Color(0xFF15803D)
+    val NegativeScore = Color(0xFF991B1B)
+
+    // Force light mode constant
+    const val FORCE_LIGHT_MODE = false
 }

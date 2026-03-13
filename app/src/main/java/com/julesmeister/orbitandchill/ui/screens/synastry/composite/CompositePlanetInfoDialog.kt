@@ -20,8 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.ChartAspect
+import com.julesmeister.orbitandchill.ui.components.DialogBlurredBackground
 import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.service.CompositeChartService
+import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
  * Dialog showing composite planet info - bubble format matching Chart tab
@@ -73,19 +75,7 @@ fun CompositePlanetInfoDialog(
                 .fillMaxHeight(0.9f)
         ) {
             // Blurred animated background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(100.dp)
-                    .background(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                Color(0xFF6B21A8).copy(alpha = 0.4f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
+            DialogBlurredBackground(color = Color(0xFF6B21A8))
 
             Column(
                 modifier = Modifier.fillMaxSize()
@@ -116,7 +106,7 @@ fun CompositePlanetInfoDialog(
                             val minuteInSign = (((planet.longitude % 30) - degreeInSign) * 60).toInt()
 
                             Text(
-                                text = "Composite ${planet.name.replaceFirstChar { it.uppercase() }} in ${planet.sign.replaceFirstChar { it.uppercase() }}",
+                                text = "Composite ${planet.name.capitalizedFirst()} in ${planet.sign.capitalizedFirst()}",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White

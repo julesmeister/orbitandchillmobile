@@ -81,7 +81,7 @@ fun ChartScreen(
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
-    var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.PdfExportState>(com.julesmeister.orbitandchill.ui.components.PdfExportState.Hidden) }
+    var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
     var hasStoragePermission by remember {
         mutableStateOf(
             // Android 13+ doesn't need WRITE_EXTERNAL_STORAGE for public Documents directory
@@ -100,10 +100,10 @@ fun ChartScreen(
         hasStoragePermission = isGranted
         if (isGranted && chartUiState is ChartUiState.Success) {
             // Permission granted, show exporting state and trigger chart capture
-            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
             captureChartForPdf = true
         } else if (!isGranted) {
-            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Error("Storage permission denied. Cannot export PDF.")
+            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Error("Storage permission denied. Cannot export PDF.")
         }
     }
 
@@ -149,13 +149,13 @@ fun ChartScreen(
                                 onRefreshChart = { chartViewModel.refreshChart() },
                                 onExportPdf = {
                                     if (hasStoragePermission) {
-                                        pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                        pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
                                         captureChartForPdf = true
                                     } else {
                                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                                             permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                                         } else {
-                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
                                             captureChartForPdf = true
                                         }
                                     }
@@ -179,13 +179,13 @@ fun ChartScreen(
                                 },
                                 onExportPdf = {
                                     if (hasStoragePermission) {
-                                        pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                        pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
                                         captureChartForPdf = true
                                     } else {
                                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                                             permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                                         } else {
-                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting
+                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
                                             captureChartForPdf = true
                                         }
                                     }
@@ -240,10 +240,10 @@ fun ChartScreen(
                             aspectsBitmaps = aspectsBitmaps,
                             matrixBitmap = matrixBitmap,
                             onSuccess = { path ->
-                                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Success(path)
+                                pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Success(path)
                             },
                             onError = { error ->
-                                pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Error(error)
+                                pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Error(error)
                             }
                         )
                     }
@@ -272,7 +272,7 @@ fun ChartScreen(
         pdfExportState = pdfExportState,
         context = context,
         onDismiss = {
-            pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Hidden
+            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden
         }
     )
 }
