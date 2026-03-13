@@ -75,6 +75,8 @@ fun ChartScreen(
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
+    val snackbarHostState = remember { SnackbarHostState() }
+
     var expanded by remember { mutableStateOf(false) }
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
@@ -130,6 +132,7 @@ fun ChartScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             OrbitAppBarZone {
                 TopAppBar(
@@ -169,6 +172,11 @@ fun ChartScreen(
                                 moreMenuExpanded = moreMenuExpanded,
                                 onMoreMenuExpandChange = { moreMenuExpanded = it },
                                 onRefreshChart = { chartViewModel.refreshChart() },
+                                onDisabledMenuTap = {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Select a person first to view chart options")
+                                    }
+                                },
                                 onExportPdf = {
                                     if (hasStoragePermission) {
                                         pdfExportState = com.julesmeister.orbitandchill.ui.components.PdfExportState.Exporting

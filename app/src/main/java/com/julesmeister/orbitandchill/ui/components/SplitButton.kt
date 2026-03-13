@@ -43,6 +43,8 @@ fun AppBarSplitButton(
     onExportPdf: () -> Unit,
     onRefreshChart: () -> Unit,
     showMoreMenu: Boolean = true,
+    moreMenuEnabled: Boolean = true,
+    onDisabledMenuTap: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -79,15 +81,37 @@ fun AppBarSplitButton(
                     bottomEnd = 20.dp,
                     bottomStart = 5.dp
                 ),
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = if (moreMenuEnabled)
+                    MaterialTheme.colorScheme.primaryContainer
+                else
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 tonalElevation = 2.dp
             ) {
-                SplitButtonOverflowMenu(
-                    expanded = moreMenuExpanded,
-                    onExpandChange = onMoreMenuExpandChange,
-                    onExportPdf = onExportPdf,
-                    onRefreshChart = onRefreshChart
-                )
+                if (moreMenuEnabled) {
+                    SplitButtonOverflowMenu(
+                        expanded = moreMenuExpanded,
+                        onExpandChange = onMoreMenuExpandChange,
+                        onExportPdf = onExportPdf,
+                        onRefreshChart = onRefreshChart
+                    )
+                } else {
+                    IconButton(
+                        onClick = onDisabledMenuTap,
+                        modifier = Modifier
+                            .height(40.dp)
+                            .width(44.dp),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f)
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "More options",
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
         }
     }
