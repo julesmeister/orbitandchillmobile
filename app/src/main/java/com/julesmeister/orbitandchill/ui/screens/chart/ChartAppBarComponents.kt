@@ -87,6 +87,7 @@ fun ChartAppBarActionsMobile(
     onMoreMenuExpandChange: (Boolean) -> Unit,
     onRefreshChart: () -> Unit,
     onExportPdf: () -> Unit,
+    onLifeStory: () -> Unit = {},
     onDisabledMenuTap: () -> Unit = {},
 ) {
     AppBarSplitButton(
@@ -99,6 +100,7 @@ fun ChartAppBarActionsMobile(
         onMoreMenuExpandChange = onMoreMenuExpandChange,
         onExportPdf = onExportPdf,
         onRefreshChart = onRefreshChart,
+        onLifeStory = onLifeStory,
         showMoreMenu = true,
         moreMenuEnabled = chartUiState is ChartUiState.Success,
         onDisabledMenuTap = onDisabledMenuTap,
