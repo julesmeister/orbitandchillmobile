@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignInterpretations
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
@@ -173,25 +174,49 @@ private fun buildInterpretationItems(chart: HumanDesignChart): List<InterpItem> 
 
     // Planetary Imprint
     items += InterpItem("Your Planetary Imprint", color = Color(0xFF8B5CF6), isHeader = true)
+    items += InterpItem("How to read this",
+        subtitle = "Each planet activates a Gate — a specific theme in your life",
+        body = "Personality gates (conscious) come from your birth moment — traits you recognize in yourself. " +
+            "Design gates (unconscious) come from ~88 days before birth — what others see in you. " +
+            "When two gates complete a Channel, that energy is always active in your life.",
+        color = Color(0xFF64748B))
+
+    data class PlanetMeta(val name: String, val meaning: String, val color: Color)
     val planetLabels = linkedMapOf(
-        "sun" to ("Sun" to "Your core identity"), "earth" to ("Earth" to "Your grounding"),
-        "northnode" to ("North Node" to "Your destiny"), "southnode" to ("South Node" to "Your comfort zone"),
-        "moon" to ("Moon" to "Your emotional drive"), "mercury" to ("Mercury" to "How you communicate"),
-        "venus" to ("Venus" to "What you love"), "mars" to ("Mars" to "How you act"),
-        "jupiter" to ("Jupiter" to "Where you grow"), "saturn" to ("Saturn" to "Your lessons"),
-        "uranus" to ("Uranus" to "Where you innovate"), "neptune" to ("Neptune" to "Your imagination"),
-        "pluto" to ("Pluto" to "Where you transform"))
+        "sun" to PlanetMeta("Sun", "Your core identity and life force", Color(0xFFD97706)),
+        "earth" to PlanetMeta("Earth", "Your grounding and physical purpose", Color(0xFF059669)),
+        "northnode" to PlanetMeta("North Node", "Your life direction and destiny", Color(0xFF7C3AED)),
+        "southnode" to PlanetMeta("South Node", "Your past patterns and comfort zone", Color(0xFF6D28D9)),
+        "moon" to PlanetMeta("Moon", "What drives you emotionally", Color(0xFF6366F1)),
+        "mercury" to PlanetMeta("Mercury", "How you think and communicate", Color(0xFF0891B2)),
+        "venus" to PlanetMeta("Venus", "Your values and what you love", Color(0xFFDB2777)),
+        "mars" to PlanetMeta("Mars", "Your energy and how you take action", Color(0xFFDC2626)),
+        "jupiter" to PlanetMeta("Jupiter", "Where you grow and find abundance", Color(0xFF2563EB)),
+        "saturn" to PlanetMeta("Saturn", "Your discipline and life lessons", Color(0xFF4B5563)),
+        "uranus" to PlanetMeta("Uranus", "Where you break from convention", Color(0xFF0EA5E9)),
+        "neptune" to PlanetMeta("Neptune", "Your spiritual and imaginative gifts", Color(0xFF8B5CF6)),
+        "pluto" to PlanetMeta("Pluto", "Where you transform deeply", Color(0xFF991B1B)))
     val pMap = chart.personalityGates.associateBy { it.planet }
     val dMap = chart.designGates.associateBy { it.planet }
-    planetLabels.forEach { (key, lbl) ->
+    planetLabels.forEach { (key, meta) ->
         val p = pMap[key]; val d = dMap[key]
         if (p != null || d != null) {
-            val parts = mutableListOf<String>()
-            if (p != null) parts += "Personality: Gate ${p.gate}.${p.line}"
-            if (d != null) parts += "Design: Gate ${d.gate}.${d.line}"
-            val c = if (d != null && p != null) Color(0xFF6D28D9)
-                else if (d != null) Color(0xFFB03030) else Color(0xFF4A4A5A)
-            items += InterpItem(lbl.first, lbl.second, parts.joinToString("\n"), c)
+            val body = buildString {
+                if (p != null) {
+                    val gi = GateInterpretations.getGateInfo(p.gate)
+                    append("Conscious: Gate ${p.gate} — ${gi.name}\n")
+                    append(gi.theme)
+                    append("\n\n${gi.advice}")
+                }
+                if (p != null && d != null) append("\n\n---\n\n")
+                if (d != null) {
+                    val gi = GateInterpretations.getGateInfo(d.gate)
+                    append("Unconscious: Gate ${d.gate} — ${gi.name}\n")
+                    append(gi.theme)
+                    append("\n\n${gi.advice}")
+                }
+            }
+            items += InterpItem(meta.name, meta.meaning, body, meta.color)
         }
     }
     return items
