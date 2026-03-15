@@ -1,0 +1,1 @@
+- [feedback_build.md](feedback_build.md) - Use bash ./gradlew to build, not gradlew.bat or cmd.exe

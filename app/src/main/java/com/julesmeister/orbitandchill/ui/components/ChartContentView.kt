@@ -25,9 +25,9 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.launch
 
 // Pre-allocated constant sets — avoids creating new Sets on every recomposition frame
-private val TABS_HIDING_NAVIGATOR = setOf(3, 5, 6) // Transits, Life Story, Matrix
-private val TABS_HIDING_FILTERS = setOf(5, 6)       // Life Story, Matrix
-private val TABS_HIDING_CHART = setOf(5, 6)          // Life Story, Matrix
+private val TABS_HIDING_NAVIGATOR = setOf(3, 5, 6, 7) // Transits, Life Story, Matrix, Human Design
+private val TABS_HIDING_FILTERS = setOf(5, 6, 7)       // Life Story, Matrix, Human Design
+private val TABS_HIDING_CHART = setOf(5, 6, 7)          // Life Story, Matrix, Human Design
 
 /**
  * Main chart content view with tabbed interface

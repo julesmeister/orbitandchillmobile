@@ -138,60 +138,35 @@ fun ChartScreen(
                 TopAppBar(
                     title = { OrbitAppBarTitle("Natal Chart", selectedPerson?.name ?: "Select a person") },
                     actions = {
-                        if (isTablet) {
-                            ChartAppBarActionsTablet(
-                                chartUiState = chartUiState,
-                                persons = persons,
-                                selectedPerson = selectedPerson,
-                                expanded = expanded,
-                                onExpandChange = { expanded = it },
-                                onPersonSelected = { person -> chartViewModel.selectPerson(person) },
-                                onRefreshChart = { chartViewModel.refreshChart() },
-                                onExportPdf = {
-                                    if (hasStoragePermission) {
+                        ChartAppBarActionsMobile(
+                            chartUiState = chartUiState,
+                            persons = persons,
+                            selectedPerson = selectedPerson,
+                            personSelectorExpanded = expanded,
+                            onPersonSelectorExpandChange = { expanded = it },
+                            onPersonSelected = { person -> chartViewModel.selectPerson(person) },
+                            moreMenuExpanded = moreMenuExpanded,
+                            onMoreMenuExpandChange = { moreMenuExpanded = it },
+                            onRefreshChart = { chartViewModel.refreshChart() },
+                            onDisabledMenuTap = {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Select a person first to view chart options")
+                                }
+                            },
+                            onExportPdf = {
+                                if (hasStoragePermission) {
+                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
+                                    captureChartForPdf = true
+                                } else {
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                        permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                    } else {
                                         pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
                                         captureChartForPdf = true
-                                    } else {
-                                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                            permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                        } else {
-                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
-                                            captureChartForPdf = true
-                                        }
                                     }
                                 }
-                            )
-                        } else {
-                            ChartAppBarActionsMobile(
-                                chartUiState = chartUiState,
-                                persons = persons,
-                                selectedPerson = selectedPerson,
-                                personSelectorExpanded = expanded,
-                                onPersonSelectorExpandChange = { expanded = it },
-                                onPersonSelected = { person -> chartViewModel.selectPerson(person) },
-                                moreMenuExpanded = moreMenuExpanded,
-                                onMoreMenuExpandChange = { moreMenuExpanded = it },
-                                onRefreshChart = { chartViewModel.refreshChart() },
-                                onDisabledMenuTap = {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar("Select a person first to view chart options")
-                                    }
-                                },
-                                onExportPdf = {
-                                    if (hasStoragePermission) {
-                                        pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
-                                        captureChartForPdf = true
-                                    } else {
-                                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                            permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                                        } else {
-                                            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
-                                            captureChartForPdf = true
-                                        }
-                                    }
-                                }
-                            )
-                        }
+                            }
+                        )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,

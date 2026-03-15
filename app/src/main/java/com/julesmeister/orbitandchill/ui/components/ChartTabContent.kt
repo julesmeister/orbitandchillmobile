@@ -17,6 +17,9 @@ import com.julesmeister.orbitandchill.ui.components.MatrixOfDestinyCanvas
 import com.julesmeister.orbitandchill.ui.components.profections.ProfectionsContent
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 import com.julesmeister.orbitandchill.service.NatalInsightsService
+import com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService
+import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
+import com.julesmeister.orbitandchill.ui.components.humandesign.HumanDesignContent
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -209,6 +212,20 @@ fun renderTabContent(
                                 onScrollComplete = { scrollToPosition = null }
                             )
                         }
+                    }
+                }
+
+                7 -> {
+                    val hdChart = remember(chartData, person.id) {
+                        HumanDesignCalculationService.calculateChart(person, chartData)
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        HumanDesignContent(hdChart)
                     }
                 }
             }
