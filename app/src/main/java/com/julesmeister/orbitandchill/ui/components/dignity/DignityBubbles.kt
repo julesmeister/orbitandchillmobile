@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.service.DignityInterpretationService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 
 /**
  * Bubble components for dignified placements (Domicile, Exaltation, Detriment, Fall)
@@ -25,7 +26,7 @@ fun OverviewBubble(
 ) {
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFF5F5F5),
+        color = AppColors.Bubbles.OffWhite,
         delay = 100,
         straightEdgeOnLeft = true,
         dialogVisible = dialogVisible
@@ -59,7 +60,7 @@ fun StrengthsBubble(
 
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFDCFCE7),
+        color = AppColors.Bubbles.MintGreen,
         delay = 200,
         straightEdgeOnLeft = false,
         dialogVisible = dialogVisible

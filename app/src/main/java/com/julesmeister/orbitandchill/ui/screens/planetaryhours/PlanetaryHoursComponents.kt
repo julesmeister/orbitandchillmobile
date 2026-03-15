@@ -42,12 +42,14 @@ fun LocationAndDateCard(data: PlanetaryHoursData) {
             Text(
                 text = data.locationName,
                 fontSize = 16.sp,
+                lineHeight = OrbitLineHeight16,
                 fontWeight = FontWeight.SemiBold,
                 color = OrbitOnSurface,
             )
             Text(
                 text = data.date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy")),
                 fontSize = 12.sp,
+                lineHeight = OrbitLineHeight12,
                 color = OrbitOnSurfaceVariant,
             )
         }
@@ -117,12 +119,14 @@ fun CurrentHourCard(data: PlanetaryHoursData) {
                             Text(
                                 currentHour.planet,
                                 fontSize = 18.sp,
+                                lineHeight = OrbitLineHeight18,
                                 fontWeight = FontWeight.Bold,
                                 color = OrbitOnSurface,
                             )
                             Text(
                                 currentHour.timeRange,
                                 fontSize = 12.sp,
+                                lineHeight = OrbitLineHeight12,
                                 color = OrbitOnSurfaceVariant,
                             )
                         }
@@ -210,7 +214,7 @@ fun SunInfoCard(data: PlanetaryHoursData) {
                     iconSize = 18.dp,
                 )
                 Column {
-                    Text("Sunrise", fontSize = 11.sp, color = OrbitOnSurfaceVariant)
+                    Text("Sunrise", fontSize = 11.sp, lineHeight = OrbitLineHeight11, color = OrbitOnSurfaceVariant)
                     Text(
                         data.sunrise.format(timeFormatter),
                         fontSize = 15.sp,
@@ -240,7 +244,7 @@ fun SunInfoCard(data: PlanetaryHoursData) {
                     iconSize = 18.dp,
                 )
                 Column {
-                    Text("Sunset", fontSize = 11.sp, color = OrbitOnSurfaceVariant)
+                    Text("Sunset", fontSize = 11.sp, lineHeight = OrbitLineHeight11, color = OrbitOnSurfaceVariant)
                     Text(
                         data.sunset.format(timeFormatter),
                         fontSize = 15.sp,
@@ -311,8 +315,8 @@ private fun PlanetSquircleColumn(
                 Text(symbol, fontSize = 26.sp, color = color)
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(label, fontSize = 11.sp, color = OrbitOnSurfaceVariant)
-            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OrbitOnSurface)
+            Text(label, fontSize = 11.sp, lineHeight = OrbitLineHeight11, color = OrbitOnSurfaceVariant)
+            Text(name, fontSize = 15.sp, lineHeight = OrbitLineHeight15, fontWeight = FontWeight.Bold, color = OrbitOnSurface)
         }
     }
 }
@@ -359,12 +363,14 @@ fun PlanetaryHourRow(
                 Text(
                     hour.planet,
                     fontSize = 15.sp,
+                    lineHeight = OrbitLineHeight15,
                     fontWeight = if (hour.isCurrent) FontWeight.Bold else FontWeight.Medium,
                     color = OrbitOnSurface,
                 )
                 Text(
                     hour.influence,
                     fontSize = 11.sp,
+                    lineHeight = OrbitLineHeight11,
                     color = OrbitOnSurfaceVariant,
                     maxLines = 1,
                 )
@@ -374,11 +380,13 @@ fun PlanetaryHourRow(
             Text(
                 "Hour ${hour.hour}",
                 fontSize = 11.sp,
+                lineHeight = OrbitLineHeight11,
                 color = OrbitOnSurfaceVariant,
             )
             Text(
                 hour.timeRange,
                 fontSize = 13.sp,
+                lineHeight = OrbitLineHeight13,
                 fontWeight = FontWeight.Medium,
                 color = OrbitOnSurface,
             )

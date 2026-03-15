@@ -11,7 +11,7 @@ import com.julesmeister.orbitandchill.ui.utils.getPlanetGradientColors
 /**
  * Zodiac sign names by index (0-11)
  */
-internal val SIGN_NAMES = listOf(
+val SIGN_NAMES = listOf(
     "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
     "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"
 )
@@ -19,14 +19,14 @@ internal val SIGN_NAMES = listOf(
 /**
  * Calculate sign index from longitude
  */
-internal fun getSignIndex(longitude: Double): Int {
+fun getSignIndex(longitude: Double): Int {
     return ((longitude / 30).toInt() % 12).coerceIn(0, 11)
 }
 
 /**
  * Get zodiac sign name from longitude
  */
-internal fun getSignName(longitude: Double): String {
+fun getSignName(longitude: Double): String {
     val index = getSignIndex(longitude)
     return SIGN_NAMES.getOrElse(index) { "Unknown" }
 }
@@ -34,14 +34,14 @@ internal fun getSignName(longitude: Double): String {
 /**
  * Calculate degree within sign (0-29)
  */
-internal fun getDegreeInSign(longitude: Double): Int {
+fun getDegreeInSign(longitude: Double): Int {
     return (longitude % 30).toInt()
 }
 
 /**
  * Calculate minute within degree (0-59)
  */
-internal fun getMinuteInSign(longitude: Double): Int {
+fun getMinuteInSign(longitude: Double): Int {
     val degreeInSign = getDegreeInSign(longitude)
     return (((longitude % 30) - degreeInSign) * 60).toInt()
 }

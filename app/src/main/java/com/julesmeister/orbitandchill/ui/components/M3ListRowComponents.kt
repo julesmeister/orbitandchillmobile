@@ -83,16 +83,17 @@ fun OrbitListRow(
                 Text(
                     label,
                     fontSize = 16.sp,
+                    lineHeight = OrbitLineHeight16,
                     fontWeight = FontWeight.Medium,
                     color = OrbitOnSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (description.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         description,
                         fontSize = 13.sp,
+                        lineHeight = OrbitLineHeight13,
                         color = OrbitOnSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -177,16 +178,17 @@ fun OrbitListRowInitial(
                 Text(
                     label,
                     fontSize = 16.sp,
+                    lineHeight = OrbitLineHeight16,
                     fontWeight = FontWeight.Medium,
                     color = OrbitOnSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (description.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         description,
                         fontSize = 13.sp,
+                        lineHeight = OrbitLineHeight13,
                         color = OrbitOnSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

@@ -119,67 +119,38 @@ fun getQualityInfo(
     isRetrograde: Boolean,
     isDarkMode: Boolean
 ): Pair<String, Pair<Color, Color>> {
+    val colors = com.julesmeister.orbitandchill.ui.components.AppColors.Dignities
     // Priority: Dignity > Retrograde
     return when {
         dignity == DignityType.DOMICILE -> Pair(
             "Domicile",
-            if (isDarkMode) Pair(
-                Color(0xFF15803D), // Dark green
-                Color(0xFFBBF7D0)  // Light green text
-            ) else Pair(
-                Color(0xFF86EFAC), // Light green
-                Color(0xFF14532D)  // Dark green text
-            )
+            if (isDarkMode) Pair(colors.DomicileDark, colors.DomicileDarkText)
+            else Pair(colors.DomicileBg, colors.DomicileText)
         )
         dignity == DignityType.EXALTATION -> Pair(
             "Exalted",
-            if (isDarkMode) Pair(
-                Color(0xFF1E40AF), // Dark blue
-                Color(0xFFBFDBFE)  // Light blue text
-            ) else Pair(
-                Color(0xFF93C5FD), // Light blue
-                Color(0xFF1E3A8A)  // Dark blue text
-            )
+            if (isDarkMode) Pair(colors.ExaltationDark, colors.ExaltationDarkText)
+            else Pair(colors.ExaltationBg, colors.ExaltationText)
         )
         dignity == DignityType.DETRIMENT -> Pair(
             "Detriment",
-            if (isDarkMode) Pair(
-                Color(0xFFB45309), // Dark orange
-                Color(0xFFFFE4B5)  // Light orange text
-            ) else Pair(
-                Color(0xFFFFC966), // Light orange
-                Color(0xFF78350F)  // Dark orange text
-            )
+            if (isDarkMode) Pair(colors.DetrimentDark, colors.DetrimentDarkText)
+            else Pair(colors.DetrimentBg, colors.DetrimentText)
         )
         dignity == DignityType.FALL -> Pair(
             "Fall",
-            if (isDarkMode) Pair(
-                Color(0xFF991B1B), // Dark red
-                Color(0xFFFFB3BA)  // Light red text
-            ) else Pair(
-                Color(0xFFFF9999), // Light red
-                Color(0xFF7F1D1D)  // Dark red text
-            )
+            if (isDarkMode) Pair(colors.FallDark, colors.FallDarkText)
+            else Pair(colors.FallBg, colors.FallText)
         )
         isRetrograde -> Pair(
             "Retrograde",
-            if (isDarkMode) Pair(
-                Color(0xFF6B21A8), // Dark purple
-                Color(0xFFE9D5FF)  // Light purple text
-            ) else Pair(
-                Color(0xFFD8B4FE), // Light purple
-                Color(0xFF581C87)  // Dark purple text
-            )
+            if (isDarkMode) Pair(colors.RetrogradeDark, colors.RetrogradeDarkText)
+            else Pair(colors.RetrogradeBg, colors.RetrogradeText)
         )
         else -> Pair(
             "—",
-            if (isDarkMode) Pair(
-                Color(0xFF374151), // Dark gray background
-                Color(0xFF9CA3AF)  // Light gray text
-            ) else Pair(
-                Color(0xFFE5E7EB), // Light gray background
-                Color(0xFF6B7280)  // Dark gray text
-            )
+            if (isDarkMode) Pair(colors.NeutralDark, colors.NeutralDarkText)
+            else Pair(colors.NeutralBg, colors.NeutralText)
         )
     }
 }

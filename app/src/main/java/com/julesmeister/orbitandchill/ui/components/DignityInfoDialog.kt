@@ -17,6 +17,8 @@ import com.julesmeister.orbitandchill.service.HouseRulershipService
 import com.julesmeister.orbitandchill.service.DignityType
 import com.julesmeister.orbitandchill.service.ZodiacRulerService
 import com.julesmeister.orbitandchill.ui.components.dignity.*
+import com.julesmeister.orbitandchill.ui.components.planetdialog.getDegreeInSign
+import com.julesmeister.orbitandchill.ui.components.planetdialog.getMinuteInSign
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
@@ -64,8 +66,8 @@ fun DignityInfoDialog(
         headerContent = { onClose, closeButtonTint ->
             Column(modifier = Modifier.weight(1f)) {
                 // Calculate degree and minute
-                val degreeInSign = (planet.longitude % 30).toInt()
-                val minuteInSign = (((planet.longitude % 30) - degreeInSign) * 60).toInt()
+                val degreeInSign = getDegreeInSign(planet.longitude)
+                val minuteInSign = getMinuteInSign(planet.longitude)
 
                 // Get zodiac ruler info
                 val rulerInfo = ZodiacRulerService.getRulerInfo(planet.sign)

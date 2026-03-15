@@ -33,7 +33,7 @@ internal fun GroupedTransitDialogContent(
         // Summary bubble
         AnimatedBubble(
             modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFFF8F9FA),
+            color = AppColors.Bubbles.LightGray,
             delay = 100,
             straightEdgeOnLeft = false,
             dialogVisible = visible

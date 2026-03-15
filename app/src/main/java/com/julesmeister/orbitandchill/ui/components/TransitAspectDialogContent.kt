@@ -31,7 +31,7 @@ fun ColumnScope.TransitAspectDialogContent(
     if (interpretation.isNotEmpty()) {
         AnimatedBubble(
             modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFFF8F9FA),
+            color = AppColors.Bubbles.LightGray,
             delay = 100,
             straightEdgeOnLeft = false,
             dialogVisible = visible
@@ -75,7 +75,7 @@ fun ColumnScope.TransitAspectDialogContent(
 
         AnimatedBubble(
             modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFFE8F5E9),
+            color = AppColors.Bubbles.PaleGreen,
             delay = if (score != 0) 400 else 300,
             straightEdgeOnLeft = if (score != 0) true else false,
             dialogVisible = visible
@@ -156,7 +156,7 @@ fun TransitScoreBubble(
 
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = if (isHarmonious) Color(0xFFD4F4DD) else Color(0xFFFFE4D6),
+        color = if (isHarmonious) AppColors.Bubbles.LightGreen else AppColors.Bubbles.LightOrange,
         delay = 200,
         straightEdgeOnLeft = true,
         dialogVisible = visible

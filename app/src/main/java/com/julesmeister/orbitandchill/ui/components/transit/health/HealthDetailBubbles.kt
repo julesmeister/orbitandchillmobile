@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.service.HealthAstrologyService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 
@@ -61,7 +62,7 @@ internal fun CorrelationsBubble(
 ) {
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFE9D5FF),
+        color = AppColors.Bubbles.LightLavender,
         delay = 200,
         straightEdgeOnLeft = true,
         dialogVisible = visible

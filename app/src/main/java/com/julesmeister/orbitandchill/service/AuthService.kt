@@ -16,7 +16,7 @@ object AuthService {
     private const val PREFS_NAME = "auth_prefs"
     private const val KEY_AUTHENTICATED = "is_authenticated"
     private const val KEY_AUTH_TIMESTAMP = "auth_timestamp"
-    private const val AUTH_VALIDITY_DAYS = 30 // Session lasts 1 month (30 days)
+    private const val AUTH_VALIDITY_DAYS = 30 // Session lasts 1 month
 
     /**
      * TOTP configuration matching Google Authenticator defaults:
@@ -58,8 +58,8 @@ object AuthService {
     }
 
     /**
-     * Verify a 6-digit code against the shared secret
-     * Returns true if code matches
+     * Verify a 6-digit code against the shared secret.
+     * Accepts current, previous, and next time steps to handle clock drift.
      */
     fun verifyCode(code: String): Boolean {
         if (code.length != 6 || !code.all { it.isDigit() }) {
@@ -70,9 +70,12 @@ object AuthService {
             val currentTime = System.currentTimeMillis()
             val secretBytes = decodeBase32(AuthConfig.SHARED_SECRET)
             val generator = TimeBasedOneTimePasswordGenerator(secretBytes, config)
-            val expectedCode = generator.generate(currentTime)
 
-            expectedCode == code
+            // Check current, previous (-30s), and next (+30s) time steps
+            // This handles clock drift between device and authenticator app
+            val timeStepMs = 30_000L
+            listOf(currentTime - timeStepMs, currentTime, currentTime + timeStepMs)
+                .any { generator.generate(it) == code }
         } catch (e: Exception) {
             false
         }

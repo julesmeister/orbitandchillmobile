@@ -29,6 +29,9 @@ object AppColors {
     // Zodiac text color (used on colored zodiac backgrounds)
     val ZodiacText = Color(0xFF1a1a1a)
 
+    // Sun gold accent
+    val SunGold = Color(0xFFFFD700)
+
     // Score colors (positive/negative indicators)
     val PositiveScore = Color(0xFF15803D)
     val NegativeScore = Color(0xFF991B1B)
@@ -113,12 +116,56 @@ object AppColors {
         }
     }
 
+    // ── Bubble Background Colors ──────────────────────────────────────
+    object Bubbles {
+        val LightGray = Color(0xFFF8F9FA)
+        val LightBlue = Color(0xFFDBEAFE)
+        val LightGreen = Color(0xFFD4F4DD)
+        val LightTeal = Color(0xFFD1FAE5)
+        val MintGreen = Color(0xFFDCFCE7)
+        val PaleGreen = Color(0xFFE8F5E9)
+        val LightPink = Color(0xFFFCE7F3)
+        val LightPurple = Color(0xFFF3E8FF)
+        val PalePurple = Color(0xFFF5F3FF)
+        val LightLavender = Color(0xFFE9D5FF)
+        val LightOrange = Color(0xFFFFE4D6)
+        val LightYellow = Color(0xFFFFF9E6)
+        val WarmWhite = Color(0xFFFFFBF5)
+        val OffWhite = Color(0xFFF5F5F5)
+    }
+
     // ── Dignity Colors (background, text pairs) ─────────────────────
     object Dignities {
         val Domicile = Color(0xFF15803D)
+        val DomicileBg = Color(0xFF86EFAC)
+        val DomicileText = Color(0xFF14532D)
         val Exaltation = Color(0xFF1E40AF)
+        val ExaltationBg = Color(0xFF93C5FD)
+        val ExaltationText = Color(0xFF1E3A8A)
         val Detriment = Color(0xFFB45309)
+        val DetrimentBg = Color(0xFFFFC966)
+        val DetrimentText = Color(0xFF78350F)
         val Fall = Color(0xFF991B1B)
+        val FallBg = Color(0xFFFF9999)
+        val FallText = Color(0xFF7F1D1D)
         val NoDignity = Color(0xFF6B21A8)
+        val RetrogradeBg = Color(0xFFD8B4FE)
+        val RetrogradeText = Color(0xFF581C87)
+        val NeutralBg = Color(0xFFE5E7EB)
+        val NeutralText = Color(0xFF6B7280)
+
+        // Dark mode variants
+        val DomicileDark = Color(0xFF15803D)
+        val DomicileDarkText = Color(0xFFBBF7D0)
+        val ExaltationDark = Color(0xFF1E40AF)
+        val ExaltationDarkText = Color(0xFFBFDBFE)
+        val DetrimentDark = Color(0xFFB45309)
+        val DetrimentDarkText = Color(0xFFFFE4B5)
+        val FallDark = Color(0xFF991B1B)
+        val FallDarkText = Color(0xFFFFB3BA)
+        val RetrogradeDark = Color(0xFF6B21A8)
+        val RetrogradeDarkText = Color(0xFFE9D5FF)
+        val NeutralDark = Color(0xFF374151)
+        val NeutralDarkText = Color(0xFF9CA3AF)
     }
 }

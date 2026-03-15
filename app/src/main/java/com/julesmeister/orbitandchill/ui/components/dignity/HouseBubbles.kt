@@ -12,6 +12,7 @@ import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.service.HouseRulershipService
 import com.julesmeister.orbitandchill.service.HouseInterpretationService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
@@ -35,7 +36,7 @@ fun HouseRulershipBubble(
 
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFD1FAE5), // Light teal/emerald
+        color = AppColors.Bubbles.LightTeal, // Light teal/emerald
         delay = delay.toLong(),
         straightEdgeOnLeft = straightEdgeOnLeft,
         dialogVisible = dialogVisible
@@ -97,7 +98,7 @@ fun HousePlacementBubble(
 
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFFCE7F3), // Light pink
+        color = AppColors.Bubbles.LightPink, // Light pink
         delay = delay.toLong(),
         straightEdgeOnLeft = straightEdgeOnLeft,
         dialogVisible = dialogVisible

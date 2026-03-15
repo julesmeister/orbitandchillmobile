@@ -72,7 +72,7 @@ fun CompositePlanetQualityDialog(
         content = { visible ->
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFF5F3FF),
+                color = AppColors.Bubbles.PalePurple,
                 delay = 100,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible
@@ -95,7 +95,7 @@ fun CompositePlanetQualityDialog(
 
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFFFF9E6),
+                color = AppColors.Bubbles.LightYellow,
                 delay = 150,
                 straightEdgeOnLeft = true,
                 dialogVisible = visible
@@ -166,7 +166,7 @@ fun CompositeHouseCuspDialog(
         content = { visible ->
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFFCE7F3),
+                color = AppColors.Bubbles.LightPink,
                 delay = 100,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible
@@ -262,7 +262,7 @@ fun CompositeAnglePointDialog(
         content = { visible ->
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFF8F9FA),
+                color = AppColors.Bubbles.LightGray,
                 delay = 100,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible

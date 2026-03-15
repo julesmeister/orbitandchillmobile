@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.AspectPattern
@@ -196,10 +197,13 @@ fun AspectPatternDialog(
     pattern: AspectPattern,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Column {
+    val patternColor = getBadgeColor(pattern)
+
+    BaseAnimatedDialog(
+        onDismiss = onDismiss,
+        backgroundColor = patternColor,
+        headerContent = { onClose, closeButtonTint ->
+            Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -207,34 +211,34 @@ fun AspectPatternDialog(
                     Text(
                         text = pattern.name,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
 
                     val badgeText = pattern.element ?: pattern.quality
                     if (badgeText != null) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = getBadgeColor(pattern)
+                            color = Color.White.copy(alpha = 0.2f)
                         ) {
                             Text(
                                 text = badgeText,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = Color.White,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 // Planets involved
                 Text(
                     text = pattern.planets.joinToString(" • "),
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color.White.copy(alpha = 0.9f)
                 )
 
                 // Apex planet for T-Square
@@ -243,38 +247,38 @@ fun AspectPatternDialog(
                         text = "Focal Point: ${pattern.apexPlanet}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = Color.White.copy(alpha = 0.8f)
                     )
                 }
             }
+            DialogCloseButton(onClick = onClose, tint = closeButtonTint)
         },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
+        content = { visible ->
+            AnimatedBubble(
+                color = Color(0xFFF8F9FA),
+                delay = 100,
+                straightEdgeOnLeft = false,
+                dialogVisible = visible
             ) {
-                // Interpretation
                 Text(
                     text = AspectPatternInterpretationService.getPatternInterpretation(pattern),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = Color(0xFF1A1A2E)
                 )
+            }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Strength indicator
+            AnimatedBubble(
+                color = Color(0xFFDBEAFE),
+                delay = 200,
+                straightEdgeOnLeft = true,
+                dialogVisible = visible
+            ) {
                 Text(
                     text = "Pattern Strength: ${(pattern.strength * 100).toInt()}%",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color(0xFF1A1A2E)
                 )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
             }
         }
     )

@@ -52,7 +52,7 @@ fun HouseCuspInfoDialog(
             // Interpretation bubble
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFF8F9FA),
+                color = AppColors.Bubbles.LightGray,
                 delay = 100,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible
@@ -68,7 +68,7 @@ fun HouseCuspInfoDialog(
             // Additional info bubble with house meaning
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFDBEAFE),
+                color = AppColors.Bubbles.LightBlue,
                 delay = 200,
                 straightEdgeOnLeft = true,
                 dialogVisible = visible
@@ -92,7 +92,7 @@ fun HouseCuspInfoDialog(
             // How to activate this house
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFD4F4DD),
+                color = AppColors.Bubbles.LightGreen,
                 delay = 300,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible

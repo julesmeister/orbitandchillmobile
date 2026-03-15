@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.AppColors
 
 /**
  * Personality trait bubble components used across dignity and neutral placements
@@ -31,7 +32,7 @@ fun PersonalityTraitsBubble(
 
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFE8F5E9),
+        color = AppColors.Bubbles.PaleGreen,
         delay = delay.toLong(),
         straightEdgeOnLeft = straightEdgeOnLeft,
         dialogVisible = dialogVisible
@@ -73,7 +74,7 @@ fun PersonalityTraitsChips(
                 color = if (isDignified) {
                     Color(0xFFB8E6C0) // Pastel mint green
                 } else {
-                    Color(0xFFD1FAE5) // Light teal/emerald green (lighter shade)
+                    AppColors.Bubbles.LightTeal // Light teal/emerald green (lighter shade)
                 },
                 tonalElevation = 2.dp
             ) {

@@ -31,7 +31,7 @@ fun SignInterpretationBubble(
 ) {
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = if (hasInterpretation) Color(0xFFF3E8FF) else Color(0xFFFFE4D6),
+        color = if (hasInterpretation) AppColors.Bubbles.LightPurple else AppColors.Bubbles.LightOrange,
         delay = 100,
         straightEdgeOnLeft = true,
         dialogVisible = dialogVisible

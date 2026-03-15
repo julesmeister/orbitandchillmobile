@@ -92,7 +92,7 @@ fun AspectInfoDialog(
         if (interpretation.isNotEmpty()) {
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFF8F9FA),
+                color = AppColors.Bubbles.LightGray,
                 delay = 100,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible
@@ -149,7 +149,7 @@ fun AspectInfoDialog(
 
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFE8F5E9),
+                color = AppColors.Bubbles.PaleGreen,
                 delay = if (example.isNotEmpty()) 300 else if (interpretation.isNotEmpty()) 200 else 100,
                 straightEdgeOnLeft = if (example.isNotEmpty()) false else if (interpretation.isNotEmpty()) true else false,
                 dialogVisible = visible
