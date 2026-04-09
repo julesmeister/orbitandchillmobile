@@ -53,11 +53,12 @@ internal fun WidgetContent(hoursData: PlanetaryHoursData?) {
         WIDE_MEDIUM_SIZE -> WidgetSizeMode.WIDE  // 3 layers
         WIDE_TALL_SIZE -> WidgetSizeMode.LARGE   // 4 layers
         EXTRA_WIDE_SIZE -> WidgetSizeMode.LARGE
-        // Fallback based on dimensions
+        // Fallback based on dimensions - more flexible ranges
         else -> when {
-            width <= 180.dp && height <= 130.dp -> WidgetSizeMode.COMPACT
-            width >= 240.dp && height <= 140.dp -> WidgetSizeMode.WIDE
-            width >= 240.dp && height <= 190.dp -> WidgetSizeMode.WIDE  // 3 layers
+            width < 140.dp && height <= 130.dp -> WidgetSizeMode.COMPACT  // 2x2-ish
+            width < 220.dp && height <= 140.dp -> WidgetSizeMode.WIDE    // 3-4 columns
+            width >= 220.dp && height <= 140.dp -> WidgetSizeMode.WIDE   // 4+ columns
+            width >= 220.dp && height <= 200.dp -> WidgetSizeMode.WIDE   // 3-4 layers
             else -> WidgetSizeMode.LARGE
         }
     }
