@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,44 +21,114 @@ import com.julesmeister.orbitandchill.service.PlanetaryHour
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
 import com.julesmeister.orbitandchill.service.PlanetaryHoursService
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.ui.screens.time.CountdownText
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Location + date — inline content (no card wrapper, used inside dashboard card)
+ * Location + date with navigation — inline content (no card wrapper, used inside dashboard card)
  */
 @Composable
-fun LocationAndDateCard(data: PlanetaryHoursData) {
+fun LocationAndDateCard(
+    data: PlanetaryHoursData,
+    selectedDate: LocalDate,
+    onPreviousDay: () -> Unit,
+    onNextDay: () -> Unit,
+    onResetToToday: () -> Unit,
+) {
+    // Date navigation row with location
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OrbitIconBox(
-            icon = Icons.Default.Place,
+        // Previous day button
+        OrbitTonalActionButton(
+            icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            onClick = onPreviousDay,
             tint = Color(0xFF6366F1),
-            size = 44.dp,
-            iconSize = 22.dp,
+            size = 36.dp,
+            iconSize = 20.dp,
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = data.locationName,
-                fontSize = 16.sp,
-                lineHeight = OrbitLineHeight16,
-                fontWeight = FontWeight.SemiBold,
-                color = OrbitOnSurface,
+
+        // Location and date info (center, takes available space)
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OrbitIconBox(
+                icon = Icons.Default.Place,
+                tint = Color(0xFF6366F1),
+                size = 40.dp,
+                iconSize = 20.dp,
             )
-            Text(
-                text = data.date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy")),
-                fontSize = 12.sp,
-                lineHeight = OrbitLineHeight12,
-                color = OrbitOnSurfaceVariant,
-            )
+            Column {
+                Text(
+                    text = data.locationName,
+                    fontSize = 15.sp,
+                    lineHeight = OrbitLineHeight15,
+                    fontWeight = FontWeight.SemiBold,
+                    color = OrbitOnSurface,
+                )
+                Text(
+                    text = data.date.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy")),
+                    fontSize = 12.sp,
+                    lineHeight = OrbitLineHeight12,
+                    color = OrbitOnSurfaceVariant,
+                )
+            }
         }
+
+        // Next day button
+        OrbitTonalActionButton(
+            icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            onClick = onNextDay,
+            tint = Color(0xFF6366F1),
+            size = 36.dp,
+            iconSize = 20.dp,
+        )
     }
 
-    Spacer(modifier = Modifier.height(6.dp))
+    Spacer(modifier = Modifier.height(8.dp))
 
+    // Today button (only show if not on current date)
+    val isToday = selectedDate == LocalDate.now()
+    if (!isToday) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Surface(
+                onClick = onResetToToday,
+                shape = RoundedCornerShape(8.dp),
+                color = Color(0xFF6366F1).copy(alpha = 0.12f),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Default.Today,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = Color(0xFF6366F1),
+                    )
+                    Text(
+                        "Go to Today",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF6366F1),
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+
+    // Coordinates row
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -132,27 +204,15 @@ fun CurrentHourCard(data: PlanetaryHoursData) {
                         }
                     }
 
-                    // Live countdown
-                    var timeRemaining by remember { mutableStateOf("") }
-                    LaunchedEffect(Unit) {
-                        while (true) {
-                            timeRemaining = PlanetaryHoursService.getTimeUntilNextHour(
-                                currentHour, LocalDateTime.now()
-                            )
-                            kotlinx.coroutines.delay(1000)
-                        }
-                    }
-
+                    // Live countdown (isolated to prevent parent recompositions)
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
                             .background(hourColor.copy(alpha = 0.12f))
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                     ) {
-                        Text(
-                            timeRemaining,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
+                        CountdownText(
+                            endTime = currentHour.endTime,
                             color = hourColor,
                         )
                     }

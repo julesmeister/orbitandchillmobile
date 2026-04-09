@@ -86,6 +86,13 @@ dependencies {
     // iText for PDF generation
     implementation("com.itextpdf:itext7-core:7.2.5")
 
+    // Glance for home screen widgets (Compose-based)
+    implementation("androidx.glance:glance:1.1.1")
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+
+    // WorkManager for widget periodic updates
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

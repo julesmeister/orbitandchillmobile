@@ -42,8 +42,8 @@ fun PlanetaryHoursScreen(
                 actions = {
                     OrbitAppBarAction(
                         icon = Icons.Default.Refresh,
-                        contentDescription = "Refresh",
-                        onClick = { viewModel.loadPlanetaryHours() }
+                        contentDescription = "Refresh to Today",
+                        onClick = { viewModel.resetToToday() }
                     )
                 }
             )
@@ -74,7 +74,13 @@ fun PlanetaryHoursScreen(
                     CenteredErrorState(message = uiState.error ?: "Unknown error")
                 }
                 uiState.planetaryHoursData != null -> {
-                    PlanetaryHoursContent(data = uiState.planetaryHoursData!!)
+                    PlanetaryHoursContent(
+                        data = uiState.planetaryHoursData!!,
+                        selectedDate = uiState.selectedDate,
+                        onPreviousDay = { viewModel.goToPreviousDay() },
+                        onNextDay = { viewModel.goToNextDay() },
+                        onResetToToday = { viewModel.resetToToday() }
+                    )
                 }
             }
         }
@@ -82,7 +88,13 @@ fun PlanetaryHoursScreen(
 }
 
 @Composable
-private fun PlanetaryHoursContent(data: PlanetaryHoursData) {
+private fun PlanetaryHoursContent(
+    data: PlanetaryHoursData,
+    selectedDate: java.time.LocalDate,
+    onPreviousDay: () -> Unit,
+    onNextDay: () -> Unit,
+    onResetToToday: () -> Unit,
+) {
     val context = LocalContext.current
     val dayHours = remember(data) { data.hours.filter { it.isDayHour } }
     val nightHours = remember(data) { data.hours.filter { !it.isDayHour } }
@@ -117,7 +129,13 @@ private fun PlanetaryHoursContent(data: PlanetaryHoursData) {
                 animationDelay = 0,
             ) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                    LocationAndDateCard(data)
+                    LocationAndDateCard(
+                        data = data,
+                        selectedDate = selectedDate,
+                        onPreviousDay = onPreviousDay,
+                        onNextDay = onNextDay,
+                        onResetToToday = onResetToToday,
+                    )
                     Spacer(Modifier.height(10.dp))
                     CurrentHourCard(data)
                     Spacer(Modifier.height(10.dp))

@@ -132,28 +132,17 @@ private fun CurrentHourPreview(hoursData: PlanetaryHoursData) {
                         }
                     }
 
-                    // Live countdown
-                    var timeRemaining by remember { mutableStateOf("") }
-                    LaunchedEffect(Unit) {
-                        while (true) {
-                            timeRemaining = PlanetaryHoursService.getTimeUntilNextHour(
-                                currentHour, LocalDateTime.now()
-                            )
-                            kotlinx.coroutines.delay(1000)
-                        }
-                    }
-
+                    // Live countdown (isolated to prevent parent recompositions)
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
                             .background(hourColor.copy(alpha = 0.12f))
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                     ) {
-                        Text(
-                            timeRemaining,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
+                        CountdownText(
+                            endTime = currentHour.endTime,
                             color = hourColor,
+                            fontSize = 15.sp,
                         )
                     }
                 }
@@ -194,4 +183,45 @@ private fun parseWidgetColor(colorString: String): Color {
     } catch (_: Exception) {
         Color.Gray
     }
+}
+
+/**
+ * Isolated countdown text that only recomposes itself every second.
+ * Prevents parent composables from recomposing on every tick.
+ */
+@Composable
+fun CountdownText(
+    endTime: LocalDateTime,
+    color: Color,
+    fontSize: androidx.compose.ui.unit.TextUnit = 16.sp,
+) {
+    var timeRemaining by remember { mutableStateOf("") }
+
+    LaunchedEffect(endTime) {
+        while (true) {
+            timeRemaining = PlanetaryHoursService.getTimeUntilNextHour(
+                com.julesmeister.orbitandchill.service.PlanetaryHour(
+                    hour = 0,
+                    planet = "",
+                    symbol = "",
+                    color = "#000000",
+                    influence = "",
+                    timeRange = "",
+                    isCurrent = true,
+                    startTime = LocalDateTime.now(),
+                    endTime = endTime,
+                    isDayHour = true
+                ),
+                LocalDateTime.now()
+            )
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+
+    Text(
+        text = timeRemaining,
+        fontSize = fontSize,
+        fontWeight = FontWeight.Bold,
+        color = color,
+    )
 }

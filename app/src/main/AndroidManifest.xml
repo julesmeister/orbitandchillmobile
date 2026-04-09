@@ -5,6 +5,11 @@
     <!-- Alarm permission for planetary hours -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
+    <!-- Widget permissions -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
     <!-- Storage permissions for export/import -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -43,6 +48,31 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Planetary Hours Widget -->
+        <receiver
+            android:name=".widget.PlanetaryHoursWidgetReceiver"
+            android:exported="true"
+            android:label="Planetary Hours">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/planetary_hours_widget_info" />
+        </receiver>
+
+        <!-- Widget Scheduler - uses AlarmManager for battery-efficient exact updates -->
+        <receiver
+            android:name=".widget.PlanetaryHoursWidgetScheduler"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="com.julesmeister.orbitandchill.UPDATE_PLANETARY_HOURS_WIDGET" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

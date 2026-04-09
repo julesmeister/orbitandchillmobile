@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Orbit and Chill</string>
+    <string name="planetary_hours_widget_description">Current planetary hour with countdown and next hour preview</string>
 </resources>

@@ -37,6 +37,16 @@ data class PlanetaryHoursData(
 )
 
 /**
+ * Cache key for planetary hours calculation
+ */
+private data class PlanetaryHoursCacheKey(
+    val latitude: Double,
+    val longitude: Double,
+    val date: LocalDate,
+    val timezone: ZoneId
+)
+
+/**
  * Service for calculating planetary hours using the traditional Chaldean Order system.
  *
  * Planetary hours are based on ancient astrology, where each hour after sunrise
@@ -44,6 +54,13 @@ data class PlanetaryHoursData(
  * Venus, Mercury, Moon). Day and night are each divided into 12 unequal hours.
  */
 object PlanetaryHoursService {
+
+    // LRU Cache: max 10 entries, keeps last 10 date/location combinations
+    private val cache = object : LinkedHashMap<PlanetaryHoursCacheKey, PlanetaryHoursData>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<PlanetaryHoursCacheKey, PlanetaryHoursData>?): Boolean {
+            return size > 10
+        }
+    }
 
     // Chaldean order (traditional order by orbital period)
     private val CHALDEAN_ORDER = listOf("Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars")
@@ -70,7 +87,8 @@ object PlanetaryHoursService {
     )
 
     /**
-     * Calculate planetary hours for a specific date and location
+     * Calculate planetary hours for a specific date and location.
+     * Results are cached to avoid recalculating same date/location.
      */
     fun calculatePlanetaryHours(
         latitude: Double,
@@ -79,6 +97,18 @@ object PlanetaryHoursService {
         timezone: ZoneId = ZoneId.systemDefault(),
         locationName: String = "Current Location"
     ): PlanetaryHoursData {
+        // Round coordinates to 4 decimal places for cache key (about 11 meters precision)
+        val roundedLat = String.format("%.4f", latitude).toDouble()
+        val roundedLon = String.format("%.4f", longitude).toDouble()
+
+        val cacheKey = PlanetaryHoursCacheKey(roundedLat, roundedLon, date, timezone)
+
+        // Return cached result if available (and not today - today's current hour changes)
+        val cached = cache[cacheKey]
+        if (cached != null && date != LocalDate.now()) {
+            return cached.copy(locationName = locationName)
+        }
+
         val observer = Observer(latitude, longitude, 0.0)
 
         // Check if we're before sunrise - if so, we need yesterday's planetary hours
@@ -204,7 +234,8 @@ object PlanetaryHoursService {
             hours.getOrNull(hours.indexOf(current) + 1)
         }
 
-        return PlanetaryHoursData(
+        // Create result
+        val result = PlanetaryHoursData(
             hours = hours,
             sunrise = sunriseUtc,
             sunset = sunsetUtc,
@@ -216,6 +247,20 @@ object PlanetaryHoursService {
             longitude = longitude,
             date = date
         )
+
+        // Cache the result (only for past/future dates, not today)
+        if (date != LocalDate.now()) {
+            cache[cacheKey] = result
+        }
+
+        return result
+    }
+
+    /**
+     * Clear the calculation cache. Call this when location changes significantly.
+     */
+    fun clearCache() {
+        cache.clear()
     }
 
     /**

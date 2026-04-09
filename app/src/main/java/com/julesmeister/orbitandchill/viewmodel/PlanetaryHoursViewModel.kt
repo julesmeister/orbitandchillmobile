@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 data class PlanetaryHoursUiState(
@@ -75,12 +76,53 @@ class PlanetaryHoursViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(autoRefresh = !_uiState.value.autoRefresh)
     }
 
+    fun goToPreviousDay() {
+        val newDate = _uiState.value.selectedDate.minusDays(1)
+        _uiState.value = _uiState.value.copy(selectedDate = newDate)
+        loadPlanetaryHours()
+    }
+
+    fun goToNextDay() {
+        val newDate = _uiState.value.selectedDate.plusDays(1)
+        _uiState.value = _uiState.value.copy(selectedDate = newDate)
+        loadPlanetaryHours()
+    }
+
+    fun resetToToday() {
+        _uiState.value = _uiState.value.copy(selectedDate = LocalDate.now())
+        loadPlanetaryHours()
+    }
+
     private fun startAutoRefresh() {
         viewModelScope.launch {
             while (true) {
-                delay(60000) // Refresh every minute
-                if (_uiState.value.autoRefresh && _uiState.value.selectedDate == LocalDate.now()) {
-                    loadPlanetaryHours()
+                // Smart refresh: only reload when the hour changes, not every minute
+                val currentData = _uiState.value.planetaryHoursData
+                val nextHourEnd = currentData?.currentHour?.endTime
+
+                if (nextHourEnd != null && _uiState.value.selectedDate == LocalDate.now()) {
+                    // Calculate exact time until next hour ends
+                    val now = LocalDateTime.now(_uiState.value.timezone)
+                    val secondsUntilNextHour = java.time.Duration.between(now, nextHourEnd).seconds
+
+                    if (secondsUntilNextHour > 0) {
+                        // Wait until the hour changes, then refresh
+                        delay(secondsUntilNextHour * 1000 + 1000) // Add 1s buffer
+
+                        // Only refresh if we're still on today's date and auto-refresh is enabled
+                        if (_uiState.value.autoRefresh && _uiState.value.selectedDate == LocalDate.now()) {
+                            loadPlanetaryHours()
+                        }
+                    } else {
+                        // Hour already passed, refresh immediately
+                        if (_uiState.value.autoRefresh) {
+                            loadPlanetaryHours()
+                        }
+                        delay(5000) // Wait 5 seconds before checking again
+                    }
+                } else {
+                    // No data yet or viewing historical date, wait and check
+                    delay(30000) // Check every 30 seconds
                 }
             }
         }
@@ -88,5 +130,7 @@ class PlanetaryHoursViewModel : ViewModel() {
 
     override fun onCleared() {
         super.onCleared()
+        // Clear cache when ViewModel is destroyed to free memory
+        PlanetaryHoursService.clearCache()
     }
 }
