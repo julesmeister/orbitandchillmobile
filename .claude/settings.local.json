@@ -44,7 +44,21 @@
       "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | grep \"^e:\" | head -30)",
       "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | tail -5)",
       "Bash(git checkout:*)",
-      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | tail -10)"
+      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew compileDebugKotlin 2>&1 | tail -10)",
+      "Bash(/tmp/padding_report.txt:*)",
+      "Read(//tmp/**)",
+      "Bash(find \"C:\\\\Users\\\\User\\\\Documents\\\\orbitandchillmobile\\\\app\\\\src\\\\main\\\\java\" -name \"*ArcanaInfo*\" -o -name \"*Arcana*Service*\" 2>/dev/null | grep -v build)",
+      "Bash(find /c/Users/User/Documents/orbitandchillmobile/app/src/main/java/com/julesmeister/orbitandchill/ui/screens/synastry -type f -name \"*.kt\" 2>/dev/null | sort)",
+      "Bash(grep -r \"Dialog\\(\" /c/Users/User/Documents/orbitandchillmobile/app/src/main/java/com/julesmeister/orbitandchill/ui/components/*.kt | head -20)",
+      "Bash(export JAVA_HOME=\"C:/Program Files/Java/jdk-21\" && C:/Users/User/Documents/orbitandchillmobile/gradlew.bat assembleDebug 2>&1)",
+      "Bash(cd C:/Users/User/Documents/orbitandchillmobile && JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" bash gradlew assembleDebug 2>&1 | tail -10)",
+      "Bash(wc:*)",
+      "Bash(find:*)",
+      "Bash(cd:*)",
+      "Bash(ls:*)",
+      "Bash(magick:*)",
+      "Bash(pip show:*)",
+      "Bash(which npx:*)"
     ],
     "deny": [],
     "ask": []

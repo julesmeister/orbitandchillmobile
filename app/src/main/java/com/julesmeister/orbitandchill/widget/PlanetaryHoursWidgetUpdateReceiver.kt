@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import kotlinx.coroutines.runBlocking
 
 /**
  * Broadcast receiver for system events that should trigger widget updates.
@@ -20,11 +21,13 @@ class PlanetaryHoursWidgetUpdateReceiver : BroadcastReceiver() {
                 PlanetaryHoursWidgetUpdateWorker.enqueueOneTime(context)
 
                 // Check if any widgets exist and re-enqueue periodic updates
-                val manager = GlanceAppWidgetManager(context)
-                val widget = PlanetaryHoursGlanceWidget()
+                runBlocking {
+                    val manager = GlanceAppWidgetManager(context)
+                    val widget = PlanetaryHoursGlanceWidget()
 
-                if (manager.getGlanceIds(widget.javaClass).isNotEmpty()) {
-                    PlanetaryHoursWidgetUpdateWorker.enqueuePeriodic(context)
+                    if (manager.getGlanceIds(widget.javaClass).isNotEmpty()) {
+                        PlanetaryHoursWidgetUpdateWorker.enqueuePeriodic(context)
+                    }
                 }
             }
         }

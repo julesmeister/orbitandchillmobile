@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.julesmeister.orbitandchill.service.PlanetaryHoursService
+import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -153,11 +154,13 @@ class PlanetaryHoursWidgetScheduler : BroadcastReceiver() {
          * Force immediate widget update.
          */
         private fun updateWidgets(context: Context) {
-            val manager = GlanceAppWidgetManager(context)
-            val widget = PlanetaryHoursGlanceWidget()
+            runBlocking {
+                val manager = GlanceAppWidgetManager(context)
+                val widget = PlanetaryHoursGlanceWidget()
 
-            manager.getGlanceIds(widget.javaClass).forEach { glanceId ->
-                widget.update(context, glanceId)
+                manager.getGlanceIds(widget.javaClass).forEach { glanceId ->
+                    widget.update(context, glanceId)
+                }
             }
         }
     }

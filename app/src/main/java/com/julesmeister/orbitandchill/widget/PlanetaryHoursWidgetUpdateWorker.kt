@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.TimeUnit
 
 /**
@@ -22,15 +23,20 @@ class PlanetaryHoursWidgetUpdateWorker(
 ) : Worker(context, params) {
 
     override fun doWork(): Result {
-        val manager = GlanceAppWidgetManager(applicationContext)
-        val widget = PlanetaryHoursGlanceWidget()
+        return try {
+            runBlocking {
+                val manager = GlanceAppWidgetManager(applicationContext)
+                val widget = PlanetaryHoursGlanceWidget()
 
-        // Update all widget instances
-        manager.getGlanceIds(widget.javaClass).forEach { glanceId ->
-            widget.update(applicationContext, glanceId)
+                // Update all widget instances
+                manager.getGlanceIds(widget.javaClass).forEach { glanceId ->
+                    widget.update(applicationContext, glanceId)
+                }
+            }
+            Result.success()
+        } catch (e: Exception) {
+            Result.failure()
         }
-
-        return Result.success()
     }
 
     companion object {

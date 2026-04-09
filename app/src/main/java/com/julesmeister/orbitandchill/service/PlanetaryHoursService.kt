@@ -273,6 +273,25 @@ object PlanetaryHoursService {
     }
 
     /**
+     * Get time remaining until a specific end time.
+     * Simpler version that doesn't require a full PlanetaryHour object.
+     */
+    fun getTimeUntil(endTime: LocalDateTime, now: LocalDateTime = LocalDateTime.now()): String {
+        val duration = Duration.between(now, endTime)
+        if (duration.isNegative) return "00:00"
+
+        val hours = duration.toHours()
+        val minutes = duration.toMinutes() % 60
+        val seconds = duration.seconds % 60
+
+        return if (hours > 0) {
+            String.format("%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format("%02d:%02d", minutes, seconds)
+        }
+    }
+
+    /**
      * Get time remaining in current hour as formatted string
      */
     fun getTimeUntilNextHour(currentHour: PlanetaryHour?, now: LocalDateTime = LocalDateTime.now()): String {

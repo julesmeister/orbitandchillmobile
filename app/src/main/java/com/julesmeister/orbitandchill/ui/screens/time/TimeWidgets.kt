@@ -199,20 +199,9 @@ fun CountdownText(
 
     LaunchedEffect(endTime) {
         while (true) {
-            timeRemaining = PlanetaryHoursService.getTimeUntilNextHour(
-                com.julesmeister.orbitandchill.service.PlanetaryHour(
-                    hour = 0,
-                    planet = "",
-                    symbol = "",
-                    color = "#000000",
-                    influence = "",
-                    timeRange = "",
-                    isCurrent = true,
-                    startTime = LocalDateTime.now(),
-                    endTime = endTime,
-                    isDayHour = true
-                ),
-                LocalDateTime.now()
+            timeRemaining = PlanetaryHoursService.getTimeUntil(
+                endTime = endTime,
+                now = LocalDateTime.now()
             )
             kotlinx.coroutines.delay(1000)
         }
