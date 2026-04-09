@@ -96,7 +96,7 @@ internal fun WidgetContent(hoursData: PlanetaryHoursData?) {
                 )
 
                 when (sizeMode) {
-                    WidgetSizeMode.TINY -> TinyView(currentHour, hourColor, timeRemaining)
+                    WidgetSizeMode.TINY -> TinyView(currentHour, hourColor, timeRemaining, hoursData)
                     WidgetSizeMode.COMPACT -> CompactView(currentHour, hourColor, timeRemaining, hoursData)
                     WidgetSizeMode.WIDE -> WideView(currentHour, hourColor, timeRemaining, hoursData)
                     WidgetSizeMode.MEDIUM -> MediumView(currentHour, hourColor, timeRemaining, hoursData)
