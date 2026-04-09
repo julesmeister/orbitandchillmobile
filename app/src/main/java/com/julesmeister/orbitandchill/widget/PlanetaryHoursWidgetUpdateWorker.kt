@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Worker that updates all Planetary Hours widgets periodically.
- * Updates every 5 minutes to keep the countdown accurate.
+ * Updates every 5 minutes automatically, with manual refresh available.
  */
 class PlanetaryHoursWidgetUpdateWorker(
     context: Context,
@@ -44,7 +44,7 @@ class PlanetaryHoursWidgetUpdateWorker(
         private const val ONE_TIME_WORK_NAME = "planetary_hours_widget_update_one_time"
 
         /**
-         * Enqueue periodic updates every 5 minutes.
+         * Enqueue periodic updates every 5 minutes for battery efficiency.
          */
         fun enqueuePeriodic(context: Context) {
             val constraints = Constraints.Builder()
@@ -52,8 +52,8 @@ class PlanetaryHoursWidgetUpdateWorker(
                 .build()
 
             val workRequest = PeriodicWorkRequestBuilder<PlanetaryHoursWidgetUpdateWorker>(
-                5, TimeUnit.MINUTES, // Update every 5 minutes
-                1, TimeUnit.MINUTES  // Flex interval
+                5, TimeUnit.MINUTES,  // Update every 5 minutes
+                1, TimeUnit.MINUTES   // Flex interval
             )
                 .setConstraints(constraints)
                 .addTag(WORK_NAME)
@@ -62,6 +62,21 @@ class PlanetaryHoursWidgetUpdateWorker(
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
                 ExistingPeriodicWorkPolicy.UPDATE,
+                workRequest
+            )
+        }
+
+        /**
+         * Trigger immediate widget refresh with 1-second debounce.
+         */
+        fun refreshNow(context: Context) {
+            val workRequest = OneTimeWorkRequestBuilder<PlanetaryHoursWidgetUpdateWorker>()
+                .addTag("manual_refresh")
+                .build()
+
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "manual_refresh_work",
+                ExistingWorkPolicy.KEEP,  // Don't queue multiple manual refreshes
                 workRequest
             )
         }

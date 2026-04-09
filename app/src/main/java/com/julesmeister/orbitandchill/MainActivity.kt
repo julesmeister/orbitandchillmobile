@@ -36,13 +36,16 @@ import com.julesmeister.orbitandchill.ui.screens.ChartScreen
 import com.julesmeister.orbitandchill.ui.screens.ElectionalScreen
 import com.julesmeister.orbitandchill.ui.screens.LoginDialog
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
-import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
 import com.julesmeister.orbitandchill.ui.screens.PlanetaryHoursScreen
+import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
 import com.julesmeister.orbitandchill.ui.screens.SynastryScreen
 import com.julesmeister.orbitandchill.ui.screens.TimeScreen
 import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
 
 class MainActivity : ComponentActivity() {
+
+    private var pendingNavigation: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -51,11 +54,38 @@ class MainActivity : ComponentActivity() {
                 Color.WHITE,
             )
         )
+
+        // Check if we need to navigate to a specific screen from widget
+        pendingNavigation = intent.getStringExtra("navigate_to")
+
         setContent {
             OrbitAndChillTheme(
                 darkTheme = false  // Force light mode throughout the app
             ) {
-                OrbitAndChillApp()
+                OrbitAndChillApp(
+                    startDestination = pendingNavigation,
+                    onNavigationHandled = { pendingNavigation = null }
+                )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        // Handle widget click when app is already running
+        val navigateTo = intent.getStringExtra("navigate_to")
+        if (navigateTo != null) {
+            pendingNavigation = navigateTo
+            // Recreate the composition to pick up the new navigation
+            setContent {
+                OrbitAndChillTheme(
+                    darkTheme = false
+                ) {
+                    OrbitAndChillApp(
+                        startDestination = navigateTo,
+                        onNavigationHandled = { pendingNavigation = null }
+                    )
+                }
             }
         }
     }
@@ -63,11 +93,11 @@ class MainActivity : ComponentActivity() {
 
 @PreviewScreenSizes
 @Composable
-fun OrbitAndChillApp() {
+fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -> Unit = {}) {
     var isAuthenticated by rememberSaveable { mutableStateOf(false) }
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showPlanetaryHours by rememberSaveable { mutableStateOf(false) }
+    var showPlanetaryHours by rememberSaveable { mutableStateOf(startDestination == "planetary_hours") }
     var showElectional by rememberSaveable { mutableStateOf(false) }
 
     // Wrap entire app in login dialog overlay

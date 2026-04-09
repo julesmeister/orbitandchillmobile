@@ -9,8 +9,11 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
+import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -24,11 +27,13 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.layout.wrapContentHeight
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.julesmeister.orbitandchill.MainActivity
+import com.julesmeister.orbitandchill.service.PlanetaryHour
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
 import com.julesmeister.orbitandchill.service.PlanetaryHoursService
 import java.time.LocalDate
@@ -74,30 +79,27 @@ class PlanetaryHoursGlanceWidget : GlanceAppWidget() {
         Box(
             modifier = GlanceModifier
                 .fillMaxSize()
-                .background(Color(0xFFF1F5F9)) // OrbitSurfaceBg
+                .background(Color(0xFFF8FAFC)) // Lighter surface for M3
                 .clickable {
-                    // Open the app when widget is clicked
                     val intent = Intent(context, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                         putExtra("navigate_to", "planetary_hours")
                     }
                     context.startActivity(intent)
                 }
-                .padding(16.dp)
+                .padding(12.dp)
         ) {
             if (hoursData == null) {
-                // Loading or error state
                 Text(
                     text = "Tap to load planetary hours",
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF64748B)),
-                        fontSize = 14.sp
+                        fontSize = 16.sp
                     ),
                     modifier = GlanceModifier.fillMaxWidth()
                 )
             } else {
                 val currentHour = hoursData.currentHour
-                val nextHour = hoursData.nextHour
 
                 if (currentHour != null) {
                     val hourColor = parseColor(currentHour.color)
@@ -106,120 +108,138 @@ class PlanetaryHoursGlanceWidget : GlanceAppWidget() {
                         LocalDateTime.now()
                     )
 
+                    // Get surrounding hours for the timeline
+                    val surroundingHours = getSurroundingHours(hoursData)
+
                     Column(
                         modifier = GlanceModifier.fillMaxWidth(),
                         verticalAlignment = Alignment.Top
                     ) {
-                        // Header with planet symbol and name
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = GlanceModifier.fillMaxWidth()
+                        // Main planet section with M3 curves
+                        Box(
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .background(Color.White)
+                                .cornerRadius(20.dp)
+                                .padding(14.dp)
                         ) {
-                            // Planet symbol box (using padding for rounded appearance)
-                            Box(
-                                modifier = GlanceModifier
-                                    .size(44.dp)
-                                    .background(hourColor.copy(alpha = 0.15f))
-                                    .padding(4.dp),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = GlanceModifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = currentHour.symbol,
-                                    style = TextStyle(
-                                        color = ColorProvider(hourColor),
-                                        fontSize = 22.sp
+                                // Large planet symbol with M3 style pill shape
+                                Box(
+                                    modifier = GlanceModifier
+                                        .size(56.dp)
+                                        .background(hourColor.copy(alpha = 0.12f))
+                                        .cornerRadius(16.dp)
+                                        .padding(4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = currentHour.symbol,
+                                        style = TextStyle(
+                                            color = ColorProvider(hourColor),
+                                            fontSize = 28.sp
+                                        )
                                     )
-                                )
-                            }
+                                }
 
-                            Spacer(GlanceModifier.width(12.dp))
+                                Spacer(GlanceModifier.width(14.dp))
 
-                            Column {
-                                Text(
-                                    text = currentHour.planet,
-                                    style = TextStyle(
-                                        color = ColorProvider(Color(0xFF1E293B)),
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold
+                                Column(
+                                    modifier = GlanceModifier.defaultWeight()
+                                ) {
+                                    Text(
+                                        text = currentHour.planet,
+                                        style = TextStyle(
+                                            color = ColorProvider(Color(0xFF1E293B)),
+                                            fontSize = 22.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     )
-                                )
-                                Text(
-                                    text = currentHour.timeRange,
-                                    style = TextStyle(
-                                        color = ColorProvider(Color(0xFF64748B)),
-                                        fontSize = 12.sp
+                                    Spacer(GlanceModifier.height(2.dp))
+                                    Text(
+                                        text = currentHour.timeRange,
+                                        style = TextStyle(
+                                            color = ColorProvider(Color(0xFF64748B)),
+                                            fontSize = 14.sp
+                                        )
                                     )
-                                )
-                            }
+                                }
 
-                            // Countdown pill on the right
-                            Box(
-                                modifier = GlanceModifier
-                                    .background(hourColor.copy(alpha = 0.12f))
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = timeRemaining,
-                                    style = TextStyle(
-                                        color = ColorProvider(hourColor),
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold
+                                // Countdown pill with M3 style
+                                Box(
+                                    modifier = GlanceModifier
+                                        .background(hourColor.copy(alpha = 0.12f))
+                                        .cornerRadius(12.dp)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = timeRemaining,
+                                        style = TextStyle(
+                                            color = ColorProvider(hourColor),
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     )
-                                )
+                                }
+
+                                Spacer(GlanceModifier.width(8.dp))
+
+                                // Refresh button
+                                Box(
+                                    modifier = GlanceModifier
+                                        .size(36.dp)
+                                        .background(Color(0xFFF1F5F9))
+                                        .cornerRadius(10.dp)
+                                        .clickable(
+                                            onClick = actionRunCallback<RefreshWidgetAction>()
+                                        )
+                                        .padding(4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "↻",
+                                        style = TextStyle(
+                                            color = ColorProvider(Color(0xFF64748B)),
+                                            fontSize = 18.sp
+                                        )
+                                    )
+                                }
                             }
                         }
 
                         Spacer(GlanceModifier.height(10.dp))
 
-                        // Next hour preview
-                        if (nextHour != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = GlanceModifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = "Next: ",
-                                    style = TextStyle(
-                                        color = ColorProvider(Color(0xFF64748B)),
-                                        fontSize = 12.sp
-                                    )
-                                )
-                                Text(
-                                    text = "${nextHour.symbol} ${nextHour.planet}",
-                                    style = TextStyle(
-                                        color = ColorProvider(Color(0xFF1E293B)),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                )
-                                Text(
-                                    text = " at ${nextHour.startTime.format(DateTimeFormatter.ofPattern("HH:mm"))}",
-                                    style = TextStyle(
-                                        color = ColorProvider(Color(0xFF64748B)),
-                                        fontSize = 12.sp
-                                    )
-                                )
-                            }
+                        // Planet timeline - surrounding planets in smaller fashion
+                        if (surroundingHours.isNotEmpty()) {
+                            PlanetTimeline(
+                                hours = surroundingHours,
+                                currentHourIndex = surroundingHours.indexOfFirst { it.isCurrent }.coerceAtLeast(0)
+                            )
                         }
 
-                        Spacer(GlanceModifier.height(8.dp))
+                        Spacer(GlanceModifier.height(10.dp))
 
-                        // Day ruler badge
+                        // Day ruler badge with M3 chip style
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = GlanceModifier.fillMaxWidth()
                         ) {
                             Box(
                                 modifier = GlanceModifier
-                                    .background(Color(0xFF4338CA).copy(alpha = 0.10f))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .background(Color(0xFF4F46E5).copy(alpha = 0.10f))
+                                    .cornerRadius(10.dp)
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    text = "${hoursData.dayRuler} · ${hoursData.date.format(DateTimeFormatter.ofPattern("EEE, MMM d"))}",
+                                    text = "${hoursData.dayRuler} rules ${hoursData.date.format(DateTimeFormatter.ofPattern("EEE, MMM d"))}",
                                     style = TextStyle(
-                                        color = ColorProvider(Color(0xFF4338CA)),
-                                        fontSize = 11.sp,
+                                        color = ColorProvider(Color(0xFF4F46E5)),
+                                        fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium
                                     )
                                 )
@@ -229,6 +249,110 @@ class PlanetaryHoursGlanceWidget : GlanceAppWidget() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun PlanetTimeline(
+        hours: List<PlanetaryHour>,
+        currentHourIndex: Int
+    ) {
+        Box(
+            modifier = GlanceModifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+                .background(Color.White)
+                .cornerRadius(16.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = GlanceModifier.fillMaxWidth()
+            ) {
+                hours.forEachIndexed { index, hour ->
+                    val isCurrent = index == currentHourIndex
+                    val hourColor = parseColor(hour.color)
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = GlanceModifier.defaultWeight()
+                    ) {
+                        // Planet symbol
+                        Box(
+                            modifier = GlanceModifier
+                                .size(if (isCurrent) 36.dp else 28.dp)
+                                .background(
+                                    if (isCurrent) hourColor.copy(alpha = 0.15f)
+                                    else Color(0xFFF1F5F9)
+                                )
+                                .cornerRadius(if (isCurrent) 10.dp else 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = hour.symbol,
+                                style = TextStyle(
+                                    color = ColorProvider(
+                                        if (isCurrent) hourColor else Color(0xFF94A3B8)
+                                    ),
+                                    fontSize = if (isCurrent) 18.sp else 14.sp
+                                )
+                            )
+                        }
+
+                        Spacer(GlanceModifier.height(4.dp))
+
+                        // Time label
+                        Text(
+                            text = hour.startTime.format(DateTimeFormatter.ofPattern("HH:mm")),
+                            style = TextStyle(
+                                color = ColorProvider(
+                                    if (isCurrent) Color(0xFF1E293B) else Color(0xFF94A3B8)
+                                ),
+                                fontSize = 11.sp,
+                                fontWeight = if (isCurrent) FontWeight.Medium else FontWeight.Normal
+                            )
+                        )
+
+                        // Current indicator dot
+                        if (isCurrent) {
+                            Spacer(GlanceModifier.height(3.dp))
+                            Box(
+                                modifier = GlanceModifier
+                                    .size(5.dp)
+                                    .background(hourColor)
+                                    .cornerRadius(3.dp)
+                            ) { }
+                        }
+                    }
+
+                    // Connector line between planets (except after last)
+                    if (index < hours.size - 1) {
+                        Box(
+                            modifier = GlanceModifier
+                                .width(1.dp)
+                                .height(20.dp)
+                                .background(Color(0xFFE2E8F0))
+                        ) { }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Get surrounding hours for timeline display (previous, current, and next 2 hours)
+     */
+    private fun getSurroundingHours(hoursData: PlanetaryHoursData): List<PlanetaryHour> {
+        val currentHour = hoursData.currentHour ?: return emptyList()
+        val allHours = hoursData.hours
+        val currentIndex = allHours.indexOfFirst { it.hour == currentHour.hour }
+
+        if (currentIndex == -1) return emptyList()
+
+        // Get previous hour, current, and next 2 hours (4 total for balanced look)
+        val startIndex = (currentIndex - 1).coerceAtLeast(0)
+        val endIndex = (currentIndex + 2).coerceAtMost(allHours.size - 1)
+
+        return allHours.subList(startIndex, endIndex + 1)
     }
 
     private fun parseColor(colorString: String): Color {
@@ -243,4 +367,18 @@ class PlanetaryHoursGlanceWidget : GlanceAppWidget() {
     private fun getStoredLatitude(context: Context): Double = 14.5995 // Manila default
     private fun getStoredLongitude(context: Context): Double = 120.9842
     private fun getStoredLocationName(context: Context): String = "Current Location"
+}
+
+/**
+ * Action callback for manual widget refresh.
+ */
+class RefreshWidgetAction : androidx.glance.appwidget.action.ActionCallback {
+    override suspend fun onAction(
+        context: Context,
+        glanceId: androidx.glance.GlanceId,
+        parameters: ActionParameters
+    ) {
+        // Trigger immediate widget refresh
+        PlanetaryHoursWidgetUpdateWorker.refreshNow(context)
+    }
 }
