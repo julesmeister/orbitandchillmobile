@@ -24,7 +24,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.julesmeister.orbitandchill.service.PlanetaryHour
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
-import com.julesmeister.orbitandchill.widget.getSurroundingHours
+import com.julesmeister.orbitandchill.widget.getExtendedHours
 import com.julesmeister.orbitandchill.widget.parseColor
 import java.time.format.DateTimeFormatter
 
@@ -35,7 +35,7 @@ fun WideView(
     timeRemaining: String,
     hoursData: PlanetaryHoursData
 ) {
-    val surroundingHours = getSurroundingHours(hoursData).take(4)  // Limit to 4 to prevent wrapping
+    val surroundingHours = getExtendedHours(hoursData).take(6)  // Show 6 planets in timeline
 
     // Compact wide layout for 3 layers height (165dp)
     Column(
