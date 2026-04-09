@@ -65,17 +65,42 @@ android.util.Log.d("Widget", "Size: ${width}x${height}")
   - Tap to open app for full details
 - Don't waste time on multi-size layouts for Samsung
 
-## Alternative Approaches Not Tried
+## Alternative Approaches Attempted
 
-1. **AppWidgetManager.getAppWidgetOptions()** - Get size from options bundle
-2. **Multiple widget providers** - Separate widgets for 1×2, 2×2, 4×2
-3. **Live wallpaper** - More control but different UX
-4. **Quick Settings tile** - Alternative to widget
-5. **Persistent notification** - Custom layout notification
+### 1. Multiple Widget Providers ❌ FAILED
+**Attempted:** Created separate widget providers:
+- `TinyWidgetProvider` (1×2) with `SizeMode.Single`
+- `CompactWidgetProvider` (2×2) with `SizeMode.Single`
+- `WideWidgetProvider` (4×2) with `SizeMode.Single`
+- Each with dedicated `WideWidgetContent` bypassing size detection
 
-## The Bottom Line
+**Result:** Samsung still reports 89×109dp for ALL widgets regardless of XML `targetCellWidth/Height`
 
-**Widgets on Android are fragmented.** Samsung does its own thing. Design for the lowest common denominator (1×2) and make it great. Don't waste engineering time on multi-size support that won't work on the most popular Android devices.
+**Conclusion:** Samsung ignores `targetCellWidth` and creates all widgets at 1×2 minimum size
+
+### 2. SizeMode.Single with Direct View Routing ❌ FAILED
+**Attempted:** Bypass all size detection and directly call `WideView` from `WideWidgetContent`
+
+**Result:** Still only shows 3 planets instead of 6
+
+**Root Cause Unknown:** The issue is NOT size detection - even with dedicated content that always calls `WideView`, the timeline still limits to 3 items. Need to investigate `getExtendedHours()` or `CompactWideTimeline` composable.
+
+### 3. Still Not Tried
+- **AppWidgetManager.getAppWidgetOptions()** - Get size from options bundle
+- **Live wallpaper** - More control but different UX
+- **Quick Settings tile** - Alternative to widget
+- **Persistent notification** - Custom layout notification
+
+## Updated Bottom Line
+
+**Samsung One UI is fundamentally broken for widgets.** Not only does it ignore resizeMode, it also ignores:
+- `targetCellWidth/targetCellHeight`
+- Multiple widget providers with fixed sizes
+- `SizeMode.Single` actual bounds reporting
+
+**The widget ALWAYS reports 89×109dp regardless of configuration.**
+
+This suggests Samsung creates a 1×2 cell container for ALL widgets, then clips content. The actual widget bounds never change.
 
 ## For This Project: Option A Accepted
 
