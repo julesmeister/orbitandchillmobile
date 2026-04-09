@@ -42,7 +42,7 @@ class WideWidgetProvider : GlanceAppWidget() {
         }
 
         provideContent {
-            WidgetContent(hoursData = hoursData)
+            WideWidgetContent(hoursData = hoursData)
         }
     }
 
