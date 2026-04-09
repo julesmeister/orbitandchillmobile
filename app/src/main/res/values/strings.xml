@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">Orbit and Chill</string>
     <string name="planetary_hours_widget_description">Current planetary hour with countdown and next hour preview</string>
+    <string name="tiny_widget_description">Compact planetary hour widget (1x2)</string>
+    <string name="compact_widget_description">Medium planetary hour widget (2x2)</string>
+    <string name="wide_widget_description">Wide planetary hour widget (4x2)</string>
 </resources>

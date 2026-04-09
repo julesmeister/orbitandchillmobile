@@ -49,7 +49,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Planetary Hours Widget -->
+        <!-- Planetary Hours Widget (Resizable - Original) -->
         <receiver
             android:name=".widget.PlanetaryHoursWidgetReceiver"
             android:exported="true"
@@ -60,6 +60,45 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/planetary_hours_widget_info" />
+        </receiver>
+
+        <!-- Tiny Widget (1x2 - Fixed Size) -->
+        <receiver
+            android:name=".widget.TinyWidgetReceiver"
+            android:exported="true"
+            android:label="Planetary Hours (Small)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tiny_widget_info" />
+        </receiver>
+
+        <!-- Compact Widget (2x2 - Fixed Size) -->
+        <receiver
+            android:name=".widget.CompactWidgetReceiver"
+            android:exported="true"
+            android:label="Planetary Hours (Medium)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/compact_widget_info" />
+        </receiver>
+
+        <!-- Wide Widget (4x2 - Fixed Size) -->
+        <receiver
+            android:name=".widget.WideWidgetReceiver"
+            android:exported="true"
+            android:label="Planetary Hours (Wide)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wide_widget_info" />
         </receiver>
 
         <!-- Widget Scheduler - uses AlarmManager for battery-efficient exact updates -->
