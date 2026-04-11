@@ -86,7 +86,7 @@ internal object CareerConstants {
         "Medicine" to "Healing and caring for others' physical wellbeing",
         "Finance" to "Managing money, investments, and economic systems",
         "Technology" to "Working with digital systems, coding, or technical innovation",
-        "Writing" to "Communicating ideas through written word effectively",
+        "Writing" to "Content Writing • Technical Writing • Copywriting • Journalism • Reporting • Editing • Publishing • Screenwriting",
         "Teaching" to "Educating others and sharing knowledge",
         "Arts" to "Creative expression through visual or performing arts",
         "Design" to "Creating aesthetic and functional solutions",
@@ -139,7 +139,7 @@ internal object CareerConstants {
         "Insurance" to listOf("Insurance Agent", "Insurance Broker", "Claims Adjuster", "Underwriter", "Risk Manager"),
         "Technology" to listOf("Junior Developer", "Software Developer", "Data Analyst", "Systems Analyst", "Technical Lead"),
         "Tech" to listOf("Help Desk Technician", "IT Support", "Network Technician", "Web Developer", "Database Administrator"),
-        "Writing" to listOf("Content Writer", "Technical Writer", "Copywriter", "Journalist", "Editor"),
+        "Writing" to listOf("Writer"),
         "Teaching" to listOf("Teacher", "Professor", "Instructor", "Curriculum Developer", "Training Specialist"),
         "Arts" to listOf("Artist"),
         "Design" to listOf("Designer"),
@@ -184,7 +184,6 @@ internal object CareerConstants {
         "Nursing" to listOf("Registered Nurse", "Nurse Practitioner", "ICU Nurse", "Surgical Nurse", "Nurse Educator"),
         "Hospitality" to listOf("Hotel Manager", "Restaurant Manager", "Event Planner", "Concierge", "Catering Director"),
         "Food Industry" to listOf("Chef", "Restaurant Owner", "Food Scientist", "Nutritionist", "Catering Manager"),
-        "Journalism" to listOf("Reporter", "News Anchor", "Editor-in-Chief", "Investigative Journalist", "Foreign Correspondent"),
         "Network Administration" to listOf("Network Technician", "Systems Administrator", "Security Analyst", "IT Coordinator", "Cloud Specialist"),
         "Marine Biology" to listOf("Marine Biologist", "Oceanographer", "Aquarium Curator", "Fisheries Manager", "Coastal Planner"),
         "Creative Direction" to listOf("Creative Director", "Art Director", "Brand Creative Lead", "Content Director", "Visual Director"),
@@ -246,7 +245,8 @@ internal object CareerConstants {
         "Designer" to "UX Design • Product Design • Interior Design • Fashion Design • Industrial Design • Graphic Design",
         "Artist" to "Visual Arts • Illustration • Fine Art • Digital Art • Gallery Curation • Art Direction",
         "Analyst" to "Data Analysis • Business Intelligence • Marketing Analytics • Financial Analysis • Risk Analysis • Systems Analysis",
-        "Manager" to "Team Lead • Supervisor • Assistant Manager • Project Manager • Operations Manager • General Manager • Director"
+        "Manager" to "Team Lead • Supervisor • Assistant Manager • Project Manager • Operations Manager • General Manager • Director",
+        "Writer" to "Content Writing • Technical Writing • Copywriting • Journalism • Reporting • Editing • Publishing • Screenwriting"
     )
 
     val WORK_STYLES = mapOf(
