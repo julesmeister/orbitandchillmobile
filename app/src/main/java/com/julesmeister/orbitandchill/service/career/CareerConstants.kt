@@ -98,7 +98,7 @@ internal object CareerConstants {
         "Administration" to "Keeping organizations running smoothly through systems and processes",
         "Elder Care" to "Supporting and advocating for older adults",
         "Agriculture" to "Working with land, food systems, and natural resources",
-        "Real Estate" to "Managing property, land, and housing",
+        "Real Estate" to "Real Estate Agent • Property Management • Real Estate Development • Appraisal • Mortgage Brokering",
         "Project Management" to "Coordinating complex projects from start to finish",
         "Quality Assurance" to "Ensuring standards and excellence in products or services",
         "Corporate" to "Working within established business structures and organizations",
@@ -135,7 +135,8 @@ internal object CareerConstants {
         "Podcasting" to "Audio production • Show hosting • Voice acting • Content editing • Sound engineering",
         "Marketing" to "Digital Marketing • Brand Marketing • Content Marketing • Social Media • Product Marketing • Growth",
         "Communications" to "Corporate Communications • Internal Communications • Speechwriting • Media Relations • Messaging",
-        "Public Relations" to "Public Relations • Media Relations • Crisis Communications • Reputation Management • Brand Ambassador"
+        "Public Relations" to "Public Relations • Media Relations • Crisis Communications • Reputation Management • Brand Ambassador",
+        "Content Creation" to "YouTuber • Vlogger • Content Creator • Social Media Influencer • Twitch Streamer • Performer • Event Production"
     )
 
     val SPECIFIC_CAREER_MAPPINGS = mapOf(
@@ -157,7 +158,7 @@ internal object CareerConstants {
         "Research" to listOf("Researcher"),
         "Sales" to listOf("Sales Representative"),
         "Architecture" to listOf("Architect", "Urban Planner", "Landscape Architect", "Interior Architect", "Building Inspector"),
-        "Real Estate" to listOf("Real Estate Agent", "Property Manager", "Real Estate Developer", "Appraiser", "Mortgage Broker"),
+        "Real Estate" to listOf("Real Estate Professional"),
         "Corporate" to listOf("Administrative Assistant", "Office Coordinator", "Business Analyst", "Operations Specialist", "Process Specialist"),
         "Higher Education" to listOf("Professor", "Dean", "Research Fellow", "Academic Advisor", "University Administrator"),
         "Publishing" to listOf("Editor", "Publisher", "Literary Agent", "Production Editor", "Digital Content Manager"),
@@ -182,8 +183,7 @@ internal object CareerConstants {
         "Marketing" to listOf("Marketer"),
         "Public Relations" to listOf("PR Specialist"),
         "Consulting" to listOf("Management Advisor", "Strategy Specialist", "Business Analyst", "Process Consultant", "Operations Advisor"),
-        "Entertainment" to listOf("Performer", "Talent Manager", "Event Producer", "Casting Director", "Entertainment Lawyer"),
-        "Content Creation" to listOf("YouTuber", "Vlogger", "Content Creator", "Social Media Influencer", "Twitch Streamer"),
+        "Content Creation" to listOf("Creator"),
         "Government" to listOf("Policy Analyst", "Government Relations", "Public Administrator", "Diplomat", "Legislative Aide"),
         "Politics" to listOf("Campaign Manager", "Legislative Aide", "Policy Director", "Lobbyist", "Public Affairs"),
         "Social Work" to listOf("Social Worker", "Case Manager", "Community Organizer", "Child Welfare Specialist", "Clinical Social Worker"),
@@ -271,7 +271,9 @@ internal object CareerConstants {
         "Marketer" to "Digital Marketing • Brand Marketing • Content Marketing • Social Media • Product Marketing • Growth",
         "PR Specialist" to "Public Relations • Media Relations • Crisis Communications • Reputation Management • Brand Ambassador",
         "Communications Specialist" to "Corporate Communications • Internal Communications • Speechwriting • Media Relations • Messaging",
-        "Creative Lead" to "Creative Direction • Art Direction • Brand Creative • Content Direction • Visual Direction"
+        "Creative Lead" to "Creative Direction • Art Direction • Brand Creative • Content Direction • Visual Direction",
+        "Real Estate Professional" to "Real Estate Agent • Property Management • Real Estate Development • Appraisal • Mortgage Brokering",
+        "Creator" to "YouTuber • Vlogger • Content Creator • Social Media Influencer • Twitch Streamer • Performer • Event Production"
     )
 
     val WORK_STYLES = mapOf(
