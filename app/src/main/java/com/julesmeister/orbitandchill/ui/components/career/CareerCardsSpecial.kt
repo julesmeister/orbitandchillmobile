@@ -440,11 +440,7 @@ internal fun JupiterCareerCard(
                             fontWeight = FontWeight.SemiBold,
                             color = if (yearsUntilReturn < 2) Color(0xFF388E3C) else MaterialTheme.colorScheme.onSurface
                         )
-                        val yearsText = when {
-                            yearsUntilReturn < 0.5 -> "less than a year"
-                            yearsUntilReturn < 1.5 -> "1 year"
-                            else -> "${yearsUntilReturn.roundToInt()} years"
-                        }
+                        val yearsText = if (yearsUntilReturn == 1.0) "1 year" else "${yearsUntilReturn.toInt()} years"
                         Text(
                             text = if (yearsUntilReturn < 2) {
                                 "Major career growth potential in $yearsText at age $nextJupiterReturnAge"

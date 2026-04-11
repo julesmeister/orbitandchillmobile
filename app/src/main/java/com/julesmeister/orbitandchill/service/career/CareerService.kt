@@ -208,11 +208,8 @@ object CareerService {
         return this.copy(
             houseInterpretation = buildJupiterInterpretation(this),
             timingRelevance = if (jupiterReturnStatus.yearsUntilNext < 2) {
-                val yearsText = when {
-                    jupiterReturnStatus.yearsUntilNext < 0.5 -> "less than a year"
-                    jupiterReturnStatus.yearsUntilNext < 1.5 -> "1 year"
-                    else -> "${jupiterReturnStatus.yearsUntilNext.roundToInt()} years"
-                }
+                val yearsInt = jupiterReturnStatus.yearsUntilNext.toInt()
+                val yearsText = if (yearsInt == 1) "1 year" else "$yearsInt years"
                 "Major opportunity window in $yearsText"
             } else {
                 "Next growth cycle at age ${jupiterReturnStatus.nextReturnAge}"

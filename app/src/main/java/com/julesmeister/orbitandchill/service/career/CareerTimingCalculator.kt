@@ -28,50 +28,54 @@ internal object CareerTimingCalculator {
     }
 
     fun calculateSaturnReturnStatus(age: Double): SaturnReturnStatus {
-        val saturnReturnAges = listOf(29.5, 59.0, 88.5)
+        val saturnReturnAges = listOf(29, 59, 88)
+        // Use integer age like profections (completed years)
+        val ageInt = age.toInt()
         var hasOccurred = false
         var nextReturnAge = saturnReturnAges.first()
-        var yearsUntilNext = nextReturnAge - age
+        var yearsUntilNext = nextReturnAge - ageInt
 
         for (returnAge in saturnReturnAges) {
-            if (age >= returnAge) {
+            if (ageInt >= returnAge) {
                 hasOccurred = true
             }
-            if (returnAge > age) {
+            if (returnAge > ageInt) {
                 nextReturnAge = returnAge
-                yearsUntilNext = returnAge - age
+                yearsUntilNext = returnAge - ageInt
                 break
             }
         }
 
         val careerPhase = when {
-            age < 29.5 -> "Pre-Mastery"
-            age < 35 -> "Mastery Building"
-            age < 59 -> "Established Authority"
-            else -> "Legacy Phase"
+            hasOccurred && ageInt < 59 -> "Mastery Building"
+            ageInt >= 59 -> "Established Authority"
+            else -> "Pre-Mastery"
         }
 
         return SaturnReturnStatus(
             hasOccurred = hasOccurred,
             ageAtFirstReturn = 29,
             ageAtSecondReturn = 59,
-            nextReturnAge = nextReturnAge.toInt(),
-            yearsUntilNext = yearsUntilNext,
+            nextReturnAge = nextReturnAge,
+            yearsUntilNext = yearsUntilNext.toDouble(),
             interpretation = "", // Built by interpreter
             careerPhase = careerPhase
         )
     }
 
     fun calculateJupiterReturnStatus(age: Double): JupiterReturnStatus {
-        val jupiterInterval = 12.0
-        val lastReturn = (age / jupiterInterval).toInt() * jupiterInterval.toInt()
-        val nextReturnAge = lastReturn + jupiterInterval.toInt()
-        val yearsUntilNext = nextReturnAge - age
+        val jupiterInterval = 12
+        // Use integer age like profections (completed years)
+        val ageInt = age.toInt()
+        val lastReturn = (ageInt / jupiterInterval) * jupiterInterval
+        val nextReturnAge = lastReturn + jupiterInterval
+        // Years until next Jupiter return (whole number like profections)
+        val yearsUntilNext = nextReturnAge - ageInt
 
         return JupiterReturnStatus(
             lastReturnAge = lastReturn,
             nextReturnAge = nextReturnAge,
-            yearsUntilNext = yearsUntilNext,
+            yearsUntilNext = yearsUntilNext.toDouble(),
             interpretation = "", // Built by interpreter
             expansionTheme = "" // Built by interpreter
         )

@@ -354,11 +354,8 @@ internal object CareerInterpreter {
             ?: "Jupiter brings growth and expansion to this area of your career"
 
         val timingText = if (jupiter.jupiterReturnStatus.yearsUntilNext < 2) {
-            val yearsText = when {
-                jupiter.jupiterReturnStatus.yearsUntilNext < 0.5 -> "less than a year"
-                jupiter.jupiterReturnStatus.yearsUntilNext < 1.5 -> "1 year"
-                else -> "${jupiter.jupiterReturnStatus.yearsUntilNext.roundToInt()} years"
-            }
+            val yearsInt = jupiter.jupiterReturnStatus.yearsUntilNext.toInt()
+            val yearsText = if (yearsInt == 1) "1 year" else "$yearsInt years"
             " Major career opportunity coming in $yearsText with your next Jupiter Return."
         } else ""
 
