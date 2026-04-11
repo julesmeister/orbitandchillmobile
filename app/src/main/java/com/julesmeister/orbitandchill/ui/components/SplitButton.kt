@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
@@ -39,6 +40,8 @@ fun AppBarSplitButton(
     moreMenuExpanded: Boolean,
     onMoreMenuExpandChange: (Boolean) -> Unit,
     onExportPdf: () -> Unit,
+    onExportCareerPdf: () -> Unit = {},
+    onExportCareerImage: () -> Unit = {},
     onRefreshChart: () -> Unit,
     showMoreMenu: Boolean = true,
     moreMenuEnabled: Boolean = true,
@@ -90,6 +93,8 @@ fun AppBarSplitButton(
                         expanded = moreMenuExpanded,
                         onExpandChange = onMoreMenuExpandChange,
                         onExportPdf = onExportPdf,
+                        onExportCareerPdf = onExportCareerPdf,
+                        onExportCareerImage = onExportCareerImage,
                         onRefreshChart = onRefreshChart
                     )
                 } else {
@@ -160,6 +165,8 @@ private fun SplitButtonOverflowMenu(
     expanded: Boolean,
     onExpandChange: (Boolean) -> Unit,
     onExportPdf: () -> Unit,
+    onExportCareerPdf: () -> Unit,
+    onExportCareerImage: () -> Unit,
     onRefreshChart: () -> Unit
 ) {
     Box {
@@ -198,7 +205,7 @@ private fun SplitButtonOverflowMenu(
             DropdownMenuItem(
                 text = {
                     Text(
-                        text = "Export to PDF",
+                        text = "Export Chart to PDF",
                         fontWeight = FontWeight.Medium,
                         color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
                     )
@@ -214,6 +221,72 @@ private fun SplitButtonOverflowMenu(
                 onClick = {
                     onExpandChange(false)
                     onExportPdf()
+                },
+                colors = MenuDefaults.itemColors(
+                    textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
+                ),
+                modifier = Modifier
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(14.dp)),
+                contentPadding = PaddingValues(
+                    horizontal = 16.dp,
+                    vertical = 14.dp
+                )
+            )
+
+            // Export Career to PDF option
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = "Export Career to PDF",
+                        fontWeight = FontWeight.Medium,
+                        color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.PictureAsPdf,
+                        contentDescription = null,
+                        tint = androidx.compose.ui.graphics.Color(0xFF938F99),
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                onClick = {
+                    onExpandChange(false)
+                    onExportCareerPdf()
+                },
+                colors = MenuDefaults.itemColors(
+                    textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
+                ),
+                modifier = Modifier
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(14.dp)),
+                contentPadding = PaddingValues(
+                    horizontal = 16.dp,
+                    vertical = 14.dp
+                )
+            )
+
+            // Export Career as Image option
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = "Export Career as Image",
+                        fontWeight = FontWeight.Medium,
+                        color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Image,
+                        contentDescription = null,
+                        tint = androidx.compose.ui.graphics.Color(0xFF938F99),
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                onClick = {
+                    onExpandChange(false)
+                    onExportCareerImage()
                 },
                 colors = MenuDefaults.itemColors(
                     textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.julesmeister.orbitandchill.ui.components.career
 
 import androidx.compose.foundation.layout.*
@@ -14,10 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.service.CareerResult
-import com.julesmeister.orbitandchill.service.CareerPathScore
-import com.julesmeister.orbitandchill.service.WorkEnvironmentScore
-import com.julesmeister.orbitandchill.service.ElementalBalance
+import com.julesmeister.orbitandchill.service.career.CareerResult
+import com.julesmeister.orbitandchill.service.career.CareerPathScore
+import com.julesmeister.orbitandchill.service.career.WorkEnvironmentScore
+import com.julesmeister.orbitandchill.service.career.CareerElementalProfile
 
 // ── Career Overview Card ───────────────────────────────────────────────
 
@@ -509,13 +511,13 @@ private fun careerPathToPlanet(careerType: String): String {
 
 @Composable
 internal fun ElementalBalanceCard(
-    elementalBalance: ElementalBalance
+    elementalProfile: CareerElementalProfile
 ) {
     val elements = listOf(
-        "Fire" to elementalBalance.fire,
-        "Earth" to elementalBalance.earth,
-        "Air" to elementalBalance.air,
-        "Water" to elementalBalance.water
+        "Fire" to elementalProfile.fire,
+        "Earth" to elementalProfile.earth,
+        "Air" to elementalProfile.air,
+        "Water" to elementalProfile.water
     )
 
     Card(
@@ -535,14 +537,14 @@ internal fun ElementalBalanceCard(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = getElementColor(elementalBalance.dominantElement).copy(alpha = 0.18f),
+                    color = getElementColor(elementalProfile.dominantElement).copy(alpha = 0.18f),
                     modifier = Modifier.size(34.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.LocalFireDepartment,
                             contentDescription = null,
-                            tint = getElementColor(elementalBalance.dominantElement),
+                            tint = getElementColor(elementalProfile.dominantElement),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -568,7 +570,7 @@ internal fun ElementalBalanceCard(
                     ElementBalanceBar(
                         element = element,
                         percentage = percentage,
-                        isDominant = element == elementalBalance.dominantElement
+                        isDominant = element == elementalProfile.dominantElement
                     )
                 }
             }
@@ -576,10 +578,10 @@ internal fun ElementalBalanceCard(
             // Career implication
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = getElementColor(elementalBalance.dominantElement).copy(alpha = 0.12f)
+                color = getElementColor(elementalProfile.dominantElement).copy(alpha = 0.12f)
             ) {
                 Text(
-                    text = elementalBalance.careerImplication,
+                    text = elementalProfile.careerImplication,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
@@ -1099,6 +1101,809 @@ internal fun StelliumCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = MaterialTheme.typography.bodySmall.lineHeight
             )
+        }
+    }
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// NEW CARDS: Advanced Career Analysis
+// ═════════════════════════════════════════════════════════════════════════════
+
+// ── Timing Layer Card ────────────────────────────────────────────────────
+
+@Composable
+internal fun TimingLayerCard(
+    saturnReturn: com.julesmeister.orbitandchill.service.career.SaturnReturnStatus,
+    jupiterReturn: com.julesmeister.orbitandchill.service.career.JupiterReturnStatus,
+    activeTransits: List<com.julesmeister.orbitandchill.service.career.CareerTransitWindow>,
+    nextWindow: String,
+    timingSummary: String
+) {
+    val saturnColor = Color(0xFF5D4037) // Brown for Saturn
+    val jupiterColor = Color(0xFF1565C0) // Blue for Jupiter
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Header
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = saturnColor.copy(alpha = 0.18f),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = null,
+                            tint = saturnColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Column {
+                    Text(
+                        text = "Career Timing Layer",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "When to move: Saturn & Jupiter cycles",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Timing Summary
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                Text(
+                    text = timingSummary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+
+            // Saturn Return Status
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = saturnColor.copy(alpha = 0.1f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = saturnColor.copy(alpha = 0.2f),
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "S",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = saturnColor
+                                )
+                            }
+                        }
+                        Column {
+                            Text(
+                                text = "Saturn Return",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = saturnColor
+                            )
+                            Text(
+                                text = "Next at age ${saturnReturn.nextReturnAge} (${saturnReturn.yearsUntilNext.toInt()} years)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Text(
+                        text = saturnReturn.interpretation,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+
+            // Jupiter Return Status
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = jupiterColor.copy(alpha = 0.1f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = jupiterColor.copy(alpha = 0.2f),
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "J",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = jupiterColor
+                                )
+                            }
+                        }
+                        Column {
+                            Text(
+                                text = "Jupiter Return",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = jupiterColor
+                            )
+                            Text(
+                                text = "Next at age ${jupiterReturn.nextReturnAge} (${jupiterReturn.yearsUntilNext.toInt()} years)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Text(
+                        text = jupiterReturn.interpretation,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+
+            // Active Transit Windows
+            if (activeTransits.isNotEmpty()) {
+                Text(
+                    text = "Active Career Windows:",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                activeTransits.take(2).forEach { transit ->
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = if (transit.planet == "Jupiter")
+                                        jupiterColor.copy(alpha = 0.2f)
+                                    else
+                                        saturnColor.copy(alpha = 0.2f)
+                                ) {
+                                    Text(
+                                        text = transit.planet,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (transit.planet == "Jupiter") jupiterColor else saturnColor,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                                Text(
+                                    text = transit.windowType,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(
+                                text = transit.opportunityDescription,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Next Opportunity
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CalendarMonth,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = nextWindow,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ── Moon Career Card ─────────────────────────────────────────────────────
+
+@Composable
+internal fun MoonCareerCard(
+    moonSign: String,
+    moonHouse: Int,
+    moonElement: String,
+    emotionalNeeds: String,
+    burnoutRisks: List<String>,
+    idealAtmosphere: String
+) {
+    val moonColor = Color(0xFF7E57C2) // Purple for Moon
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = moonColor.copy(alpha = 0.08f)
+        ),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = moonColor.copy(alpha = 0.18f),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Nightlight,
+                            contentDescription = null,
+                            tint = moonColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Column {
+                    Text(
+                        text = "Moon Career Analysis",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Emotional security at work: Moon in $moonSign (House $moonHouse)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Emotional Needs
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Emotional Needs at Work",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = moonColor
+                    )
+                    Text(
+                        text = emotionalNeeds,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+
+            // Burnout Risks
+            if (burnoutRisks.isNotEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFFEF5350).copy(alpha = 0.08f)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = Color(0xFFEF5350),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Burnout Risk Factors",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFFEF5350)
+                            )
+                        }
+                        burnoutRisks.forEach { risk ->
+                            Text(
+                                text = "• $risk",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Ideal Atmosphere
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = Color(0xFF66BB6A).copy(alpha = 0.08f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Spa,
+                            contentDescription = null,
+                            tint = Color(0xFF66BB6A),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Ideal Work Atmosphere",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF66BB6A)
+                        )
+                    }
+                    Text(
+                        text = idealAtmosphere,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ── Saturn Career Card ───────────────────────────────────────────────────
+
+@Composable
+internal fun SaturnCareerCard(
+    saturnSign: String,
+    saturnHouse: Int,
+    saturnElement: String,
+    earlyObstacle: String,
+    masteryZone: String,
+    ageOfMastery: Int,
+    masteryTrajectory: String,
+    saturnRetrograde: Boolean
+) {
+    val saturnColor = Color(0xFF455A64) // Dark slate for Saturn
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = saturnColor.copy(alpha = 0.08f)
+        ),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = saturnColor.copy(alpha = 0.18f),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.AccountBalance,
+                            contentDescription = null,
+                            tint = saturnColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Column {
+                    Text(
+                        text = "Saturn Mastery Zone",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Saturn in $saturnSign (House $saturnHouse)${if (saturnRetrograde) " Retrograde" else ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Early Obstacle
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = Color(0xFFFF9800).copy(alpha = 0.08f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.TrendingUp,
+                            contentDescription = null,
+                            tint = Color(0xFFFF9800),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Early Career Obstacle",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFFFF9800)
+                        )
+                    }
+                    Text(
+                        text = earlyObstacle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+
+            // Mastery Zone
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = saturnColor.copy(alpha = 0.12f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.EmojiEvents,
+                            contentDescription = null,
+                            tint = saturnColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "Your Mastery Zone (by age $ageOfMastery)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = saturnColor
+                        )
+                    }
+                    Text(
+                        text = masteryZone,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+                    )
+                    Text(
+                        text = masteryTrajectory,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ── 11th House Career Card ───────────────────────────────────────────────
+
+@Composable
+internal fun House11Card(
+    sign: String,
+    element: String,
+    planets: List<String>,
+    rulerPlanet: String,
+    audienceAndGoals: String,
+    platformPotential: String,
+    modernRelevance: String
+) {
+    val house11Color = Color(0xFF00897B) // Teal for 11th house
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = house11Color.copy(alpha = 0.08f)
+        ),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = house11Color.copy(alpha = 0.18f),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Groups3,
+                            contentDescription = null,
+                            tint = house11Color,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Column {
+                    Text(
+                        text = "11th House: Goals & Audience",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "In $sign • Ruled by $rulerPlanet${if (planets.isNotEmpty()) " • ${planets.size} planet(s)" else ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Audience and Goals
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Your Natural Audience",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = house11Color
+                    )
+                    Text(
+                        text = audienceAndGoals,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+
+            // Platform Potential
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Platform & Community Engagement",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = house11Color
+                    )
+                    Text(
+                        text = platformPotential,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+
+            // Modern Career Relevance
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = house11Color.copy(alpha = 0.12f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WorkOutline,
+                            contentDescription = null,
+                            tint = house11Color,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Modern Career Applications",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = house11Color
+                        )
+                    }
+                    Text(
+                        text = modernRelevance,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ── Part of Fortune Career Card ─────────────────────────────────────────
+
+@Composable
+internal fun PartOfFortuneCareerCard(
+    house: Int,
+    sign: String,
+    interpretation: String,
+    fortuneArea: String
+) {
+    val pofColor = Color(0xFFFFB300) // Gold for Part of Fortune
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = pofColor.copy(alpha = 0.08f)
+        ),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = pofColor.copy(alpha = 0.18f),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = pofColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Column {
+                    Text(
+                        text = "Part of Fortune",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "In ${house}th house • $sign",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Fortune Area
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = pofColor.copy(alpha = 0.15f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Celebration,
+                            contentDescription = null,
+                            tint = pofColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "Your Fortune Area",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = pofColor
+                        )
+                    }
+                    Text(
+                        text = fortuneArea,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+                    )
+                }
+            }
+
+            // Interpretation
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                Text(
+                    text = interpretation,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
         }
     }
 }

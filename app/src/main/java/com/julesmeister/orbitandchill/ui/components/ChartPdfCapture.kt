@@ -5,8 +5,16 @@ import android.graphics.Canvas
 import android.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import com.julesmeister.orbitandchill.service.pdf.CareerPdfExportService
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Chart PDF Capture - Graphics layer setup and capture orchestration
@@ -220,6 +228,139 @@ fun ChartPdfCaptureEffect(
                 onMatrixViewChange = onMatrixViewChange,
                 onCaptureComplete = onCaptureComplete
             )
+        }
+    }
+}
+
+/**
+ * Handles Career PDF capture lifecycle
+ * Captures career content from the visible screen using View screenshot API
+ */
+@Composable
+fun CareerPdfCaptureEffect(
+    captureCareerForPdf: Boolean,
+    selectedTabIndex: Int,
+    onTabChange: (Int) -> Unit,
+    onCaptureComplete: (careerBitmap: android.graphics.Bitmap) -> Unit
+) {
+    val context = LocalContext.current
+    val previousTabIndex = remember { mutableStateOf(0) }
+    val capturePhase = remember { mutableStateOf(0) }
+
+    LaunchedEffect(captureCareerForPdf) {
+        if (captureCareerForPdf && capturePhase.value == 0) {
+            // Phase 1: Save current tab and switch to career tab (index 6)
+            previousTabIndex.value = selectedTabIndex
+            capturePhase.value = 1
+            onTabChange(6)
+        }
+    }
+
+    // Phase 2: Wait for career tab to render, then capture
+    LaunchedEffect(capturePhase.value) {
+        if (capturePhase.value == 1) {
+            kotlinx.coroutines.delay(800) // Wait for career tab to fully render
+            capturePhase.value = 2
+        }
+
+        if (capturePhase.value == 2) {
+            kotlinx.coroutines.delay(500) // Extra delay
+
+            // Capture using the Window API
+            val window = (context as? android.app.Activity)?.window
+            if (window != null) {
+                CareerPdfExportService.captureCareerContent(window) { bitmap ->
+                    if (bitmap != null) {
+                        // Process bitmap
+                        val processed = processCareerBitmap(bitmap)
+                        onCaptureComplete(processed)
+                    }
+
+                    // Restore previous tab
+                    capturePhase.value = 0
+                    onTabChange(previousTabIndex.value)
+                }
+            } else {
+                capturePhase.value = 0
+                onTabChange(previousTabIndex.value)
+            }
+        }
+    }
+}
+
+/**
+ * Process captured career bitmap - add white background
+ */
+private fun processCareerBitmap(bitmap: android.graphics.Bitmap): android.graphics.Bitmap {
+    val bitmapWithBg = android.graphics.Bitmap.createBitmap(
+        bitmap.width, bitmap.height, android.graphics.Bitmap.Config.ARGB_8888
+    )
+    val canvas = android.graphics.Canvas(bitmapWithBg)
+    canvas.drawColor(android.graphics.Color.WHITE)
+    canvas.drawBitmap(bitmap, 0f, 0f, null)
+    bitmap.recycle()
+    return bitmapWithBg
+}
+
+/**
+ * Handles Career Image export lifecycle
+ * Switches to career tab, captures full scrollable content as PNG image
+ */
+@Composable
+fun CareerImageCaptureEffect(
+    captureCareerForImage: Boolean,
+    person: com.julesmeister.orbitandchill.data.Person,
+    chartData: com.julesmeister.orbitandchill.data.NatalChartData,
+    window: android.view.Window,
+    selectedTabIndex: Int,
+    onTabChange: (Int) -> Unit,
+    onCaptureComplete: (imagePath: String) -> Unit
+) {
+    val context = LocalContext.current
+    val previousTabIndex = remember { mutableStateOf(0) }
+    val capturePhase = remember { mutableStateOf(0) }
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(captureCareerForImage) {
+        if (captureCareerForImage && capturePhase.value == 0) {
+            previousTabIndex.value = selectedTabIndex
+            capturePhase.value = 1
+            onTabChange(6) // Switch to career tab
+        }
+    }
+
+    LaunchedEffect(capturePhase.value) {
+        if (capturePhase.value == 1) {
+            kotlinx.coroutines.delay(1000) // Wait for career tab to fully render
+            capturePhase.value = 2
+        }
+
+        if (capturePhase.value == 2) {
+            kotlinx.coroutines.delay(500) // Extra delay for scrollable content
+
+            // Capture as image using CareerPdfExportService
+            coroutineScope.launch(Dispatchers.IO) {
+                try {
+                    val path = CareerPdfExportService.exportCareerToImage(
+                        context = context,
+                        person = person,
+                        window = window
+                    )
+
+                    withContext(Dispatchers.Main) {
+                        onCaptureComplete(path)
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    withContext(Dispatchers.Main) {
+                        onCaptureComplete("")
+                    }
+                }
+
+                // Restore previous tab
+                capturePhase.value = 0
+                onTabChange(previousTabIndex.value)
+            }
         }
     }
 }

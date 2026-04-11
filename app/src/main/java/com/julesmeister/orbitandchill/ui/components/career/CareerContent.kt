@@ -7,18 +7,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
-import com.julesmeister.orbitandchill.service.CareerService
+import com.julesmeister.orbitandchill.service.career.CareerService
 import com.julesmeister.orbitandchill.ui.utils.ScreenSpacing
 
 /**
  * Main Career tab content.
  * Shows comprehensive career analysis including:
  * - Earth Triangle analysis (Houses 2, 6, 10)
+ * - 11th House: Goals, audience, and platform potential
  * - Career Ruler interpretation
  * - Elemental balance
  * - Career path recommendations with progress bars
  * - Work environment preferences
  * - Work style analysis
+ * - Timing Layer: Saturn Return, Jupiter Return, transit windows
+ * - Moon Career: Emotional security at work
+ * - Saturn Analysis: Career obstacle and mastery zone
+ * - Part of Fortune: Fortune area in career
  * - Strengths, challenges, and action steps
  */
 @Composable
@@ -27,7 +32,7 @@ fun CareerContent(
     chartData: NatalChartData
 ) {
     val careerResult = remember(person.id, chartData) {
-        CareerService.analyzeCareer(chartData)
+        CareerService.analyzeCareer(chartData, person)
     }
 
     Column(
@@ -40,7 +45,7 @@ fun CareerContent(
 
         // Career Overview Card
         CareerOverviewCard(
-            dominantElement = careerResult.elementalBalance.dominantElement,
+            dominantElement = careerResult.elementalProfile.dominantElement,
             careerRuler = careerResult.careerRuler.modernRuler,
             house10Sign = careerResult.house10.sign,
             summary = careerResult.careerSummary
@@ -59,6 +64,17 @@ fun CareerContent(
             house10Planets = careerResult.house10.planetsInHouse.size
         )
 
+        // NEW: 11th House - Goals, Audience, Platform
+        House11Card(
+            sign = careerResult.house11.sign,
+            element = careerResult.house11.element,
+            planets = careerResult.house11.planetsInHouse,
+            rulerPlanet = careerResult.house11.rulerPlanet,
+            audienceAndGoals = careerResult.house11.audienceAndGoals,
+            platformPotential = careerResult.house11.platformPotential,
+            modernRelevance = careerResult.house11.modernCareerRelevance
+        )
+
         // Career Ruler
         CareerRulerCard(
             rulerPlanet = careerResult.careerRuler.rulerPlanet,
@@ -70,9 +86,48 @@ fun CareerContent(
             influenceScore = careerResult.careerRuler.influenceScore
         )
 
+        // NEW: Timing Layer - Saturn Return, Jupiter Return, Transit Windows
+        TimingLayerCard(
+            saturnReturn = careerResult.timingLayer.saturnReturnStatus,
+            jupiterReturn = careerResult.timingLayer.jupiterReturnStatus,
+            activeTransits = careerResult.timingLayer.activeCareerTransits,
+            nextWindow = careerResult.timingLayer.nextOpportunityWindow,
+            timingSummary = careerResult.timingLayer.timingSummary
+        )
+
+        // NEW: Moon Career - Emotional Security at Work
+        MoonCareerCard(
+            moonSign = careerResult.moonCareer.moonSign,
+            moonHouse = careerResult.moonCareer.moonHouse,
+            moonElement = careerResult.moonCareer.moonElement,
+            emotionalNeeds = careerResult.moonCareer.emotionalNeedsAtWork,
+            burnoutRisks = careerResult.moonCareer.burnoutRiskFactors,
+            idealAtmosphere = careerResult.moonCareer.idealWorkAtmosphere
+        )
+
+        // NEW: Saturn Analysis - Career Obstacle and Mastery Zone
+        SaturnCareerCard(
+            saturnSign = careerResult.saturnAnalysis.saturnSign,
+            saturnHouse = careerResult.saturnAnalysis.saturnHouse,
+            saturnElement = careerResult.saturnAnalysis.saturnElement,
+            earlyObstacle = careerResult.saturnAnalysis.earlyCareerObstacle,
+            masteryZone = careerResult.saturnAnalysis.masteryZone,
+            ageOfMastery = careerResult.saturnAnalysis.ageOfMastery,
+            masteryTrajectory = careerResult.saturnAnalysis.masteryTrajectory,
+            saturnRetrograde = careerResult.saturnAnalysis.saturnRetrograde
+        )
+
+        // NEW: Part of Fortune Career
+        PartOfFortuneCareerCard(
+            house = careerResult.partOfFortuneCareer.house,
+            sign = careerResult.partOfFortuneCareer.sign,
+            interpretation = careerResult.partOfFortuneCareer.interpretation,
+            fortuneArea = careerResult.partOfFortuneCareer.fortuneArea
+        )
+
         // Elemental Balance
         ElementalBalanceCard(
-            elementalBalance = careerResult.elementalBalance
+            elementalProfile = careerResult.elementalProfile
         )
 
         // Stellium cards (if any)

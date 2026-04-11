@@ -1,0 +1,266 @@
+package com.julesmeister.orbitandchill.ui.components.career
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.Window
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.itextpdf.io.image.ImageDataFactory
+import com.itextpdf.kernel.geom.PageSize
+import com.itextpdf.kernel.pdf.PdfDocument
+import com.itextpdf.kernel.pdf.PdfWriter
+import com.itextpdf.layout.Document
+import com.itextpdf.layout.element.AreaBreak
+import com.itextpdf.layout.element.Image
+import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.data.Person
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.coroutines.resume
+
+/**
+ * Career Export Manager - Consolidated export logic for career analysis
+ * Handles both PDF and Image export in one place
+ */
+class CareerExportManager {
+
+    /**
+     * Export career to PDF (single page or multi-page)
+     */
+    suspend fun exportToPdf(
+        context: Context,
+        person: Person,
+        window: Window
+    ): String = withContext(Dispatchers.IO) {
+        val bitmap = captureWindowContent(window)
+            ?: throw IllegalStateException("Failed to capture career content")
+
+        val processedBitmap = addWhiteBackground(bitmap)
+        createPdfFromBitmap(context, person, processedBitmap)
+    }
+
+    /**
+     * Export career to PNG image (full scrollable content)
+     */
+    suspend fun exportToImage(
+        context: Context,
+        person: Person,
+        window: Window
+    ): String = withContext(Dispatchers.IO) {
+        val bitmap = captureFullScrollableContent(window)
+            ?: captureWindowContent(window)
+            ?: throw IllegalStateException("Failed to capture career content")
+
+        val processedBitmap = addWhiteBackground(bitmap)
+        saveBitmapAsPng(context, person, processedBitmap)
+    }
+
+    /**
+     * Capture window content as bitmap using PixelCopy (hardware rendering compatible)
+     */
+    private suspend fun captureWindowContent(window: Window): Bitmap? =
+        suspendCancellableCoroutine { continuation ->
+            try {
+                val decorView = window.decorView
+                val rootView = decorView.rootView
+
+                val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
+
+                // Use PixelCopy for hardware-rendered content (works with Compose)
+                android.view.PixelCopy.request(
+                    window,
+                    bitmap,
+                    { copyResult ->
+                        if (copyResult == android.view.PixelCopy.SUCCESS) {
+                            continuation.resume(bitmap)
+                        } else {
+                            continuation.resume(null)
+                        }
+                    },
+                    Handler(Looper.getMainLooper())
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+                continuation.resume(null)
+            }
+        }
+
+    /**
+     * Capture full scrollable content - uses window capture since Compose doesn't expose
+     * scrollable measurement easily. For full content, we'd need to scroll and stitch.
+     */
+    private suspend fun captureFullScrollableContent(window: Window): Bitmap? {
+        // For now, return null to fall back to window capture
+        // Full scrollable capture requires complex scroll-and-stitch approach
+        return null
+    }
+
+    /**
+     * Find scrollable view in the hierarchy
+     */
+    private fun findScrollableView(root: View): View? {
+        return when {
+            root is android.widget.ScrollView || root is androidx.core.widget.NestedScrollView -> root
+            root is android.view.ViewGroup -> {
+                for (i in 0 until root.childCount) {
+                    val found = findScrollableView(root.getChildAt(i))
+                    if (found != null) return found
+                }
+                null
+            }
+            else -> null
+        }
+    }
+
+    /**
+     * Add white background to bitmap
+     */
+    private fun addWhiteBackground(bitmap: Bitmap): Bitmap {
+        val result = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(bitmap, 0f, 0f, null)
+        bitmap.recycle()
+        return result
+    }
+
+    /**
+     * Create PDF from bitmap
+     */
+    private fun createPdfFromBitmap(context: Context, person: Person, bitmap: Bitmap): String {
+        val documentsDir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+            "OrbitAndChill"
+        ).apply { if (!exists()) mkdirs() }
+
+        val filename = "${person.name.replace(" ", "_")}_Career_${System.currentTimeMillis()}.pdf"
+        val file = File(documentsDir, filename)
+
+        PdfWriter(FileOutputStream(file)).use { writer ->
+            PdfDocument(writer).use { pdfDoc ->
+                Document(pdfDoc, PageSize.A4).apply {
+                    setMargins(10f, 20f, 20f, 20f)
+                    val availableWidth = 555f
+
+                    // Add image to PDF
+                    val stream = ByteArrayOutputStream()
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, stream)
+                    val imageData = ImageDataFactory.create(stream.toByteArray())
+                    add(Image(imageData)
+                        .setWidth(availableWidth)
+                        .setHorizontalAlignment(com.itextpdf.layout.properties.HorizontalAlignment.CENTER))
+                    stream.close()
+                }.close()
+            }
+        }
+
+        bitmap.recycle()
+        return file.absolutePath
+    }
+
+    /**
+     * Save bitmap as PNG image
+     */
+    private fun saveBitmapAsPng(context: Context, person: Person, bitmap: Bitmap): String {
+        val picturesDir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+            "OrbitAndChill"
+        ).apply { if (!exists()) mkdirs() }
+
+        val filename = "${person.name.replace(" ", "_")}_Career_${System.currentTimeMillis()}.png"
+        val file = File(picturesDir, filename)
+
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+
+        bitmap.recycle()
+        return file.absolutePath
+    }
+}
+
+/**
+ * Composable effect that handles career export lifecycle
+ * Switches to career tab, waits for render, performs export, restores tab
+ */
+@Composable
+fun CareerExportEffect(
+    isExportingPdf: Boolean,
+    isExportingImage: Boolean,
+    person: Person,
+    chartData: NatalChartData,
+    selectedTabIndex: Int,
+    onTabChange: (Int) -> Unit,
+    onExportComplete: (path: String, isImage: Boolean) -> Unit,
+    onExportError: (message: String) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val exportManager = remember { CareerExportManager() }
+
+    var previousTab by remember { mutableStateOf(0) }
+    var exportPhase by remember { mutableStateOf(0) } // 0: idle, 1: switching, 2: capturing, 3: exporting
+
+    val shouldExport = isExportingPdf || isExportingImage
+    val isImageExport = isExportingImage
+
+    LaunchedEffect(shouldExport) {
+        if (shouldExport && exportPhase == 0) {
+            previousTab = selectedTabIndex
+            exportPhase = 1
+            onTabChange(6) // Career tab index
+        }
+    }
+
+    LaunchedEffect(exportPhase) {
+        when (exportPhase) {
+            1 -> {
+                delay(1000) // Wait for career tab to render
+                exportPhase = 2
+            }
+            2 -> {
+                delay(500) // Extra delay for content
+                exportPhase = 3
+            }
+            3 -> {
+                val activity = context as? android.app.Activity
+                if (activity != null) {
+                    try {
+                        val path = if (isImageExport) {
+                            exportManager.exportToImage(context, person, activity.window)
+                        } else {
+                            exportManager.exportToPdf(context, person, activity.window)
+                        }
+                        onExportComplete(path, isImageExport)
+                    } catch (e: Exception) {
+                        onExportError(e.message ?: "Export failed")
+                    }
+                } else {
+                    onExportError("Activity not available")
+                }
+
+                // Restore tab
+                exportPhase = 0
+                onTabChange(previousTab)
+            }
+        }
+    }
+}

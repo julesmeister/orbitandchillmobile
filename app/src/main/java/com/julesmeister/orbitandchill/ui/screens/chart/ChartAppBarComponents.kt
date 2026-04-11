@@ -33,7 +33,9 @@ fun ChartAppBarActionsTablet(
     onExpandChange: (Boolean) -> Unit,
     onPersonSelected: (com.julesmeister.orbitandchill.data.Person) -> Unit,
     onRefreshChart: () -> Unit,
-    onExportPdf: () -> Unit
+    onExportPdf: () -> Unit,
+    onExportCareerPdf: () -> Unit = {},
+    onExportCareerImage: () -> Unit = {}
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -87,6 +89,8 @@ fun ChartAppBarActionsMobile(
     onMoreMenuExpandChange: (Boolean) -> Unit,
     onRefreshChart: () -> Unit,
     onExportPdf: () -> Unit,
+    onExportCareerPdf: () -> Unit = {},
+    onExportCareerImage: () -> Unit = {},
     onDisabledMenuTap: () -> Unit = {},
 ) {
     AppBarSplitButton(
@@ -98,6 +102,8 @@ fun ChartAppBarActionsMobile(
         moreMenuExpanded = moreMenuExpanded,
         onMoreMenuExpandChange = onMoreMenuExpandChange,
         onExportPdf = onExportPdf,
+        onExportCareerPdf = onExportCareerPdf,
+        onExportCareerImage = onExportCareerImage,
         onRefreshChart = onRefreshChart,
         showMoreMenu = true,
         moreMenuEnabled = chartUiState is ChartUiState.Success,

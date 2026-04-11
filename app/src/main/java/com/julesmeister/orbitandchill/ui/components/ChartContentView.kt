@@ -49,7 +49,12 @@ fun ChartContentView(
         housesBitmap: android.graphics.Bitmap,
         aspectsBitmaps: List<android.graphics.Bitmap>,
         matrixBitmap: android.graphics.Bitmap?
-    ) -> Unit = { _, _, _, _, _, _ -> }
+    ) -> Unit = { _, _, _, _, _, _ -> },
+    // Career export
+    isExportingCareerPdf: Boolean = false,
+    isExportingCareerImage: Boolean = false,
+    onCareerExportComplete: (path: String, isImage: Boolean) -> Unit = { _, _ -> },
+    onCareerExportError: (message: String) -> Unit = { _ -> }
 ) {
     // ===== STATE MANAGEMENT =====
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
@@ -133,6 +138,20 @@ fun ChartContentView(
         onMatrixViewChange = { showMatrixView = it },
         onCaptureComplete = onChartCaptured
     )
+
+    // Career export effect - handles both PDF and Image export
+    if (chartData != null) {
+        com.julesmeister.orbitandchill.ui.components.career.CareerExportEffect(
+            isExportingPdf = isExportingCareerPdf,
+            isExportingImage = isExportingCareerImage,
+            person = person,
+            chartData = chartData,
+            selectedTabIndex = selectedTabIndex,
+            onTabChange = { selectedTabIndex = it },
+            onExportComplete = onCareerExportComplete,
+            onExportError = onCareerExportError
+        )
+    }
 
     // ===== MAIN UI =====
     Box(modifier = Modifier.fillMaxSize()) {

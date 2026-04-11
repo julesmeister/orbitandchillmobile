@@ -82,6 +82,10 @@ fun ChartScreen(
     var showHealthForecast by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
+
+    // Career export states
+    var isExportingCareerPdf by remember { mutableStateOf(false) }
+    var isExportingCareerImage by remember { mutableStateOf(false) }
     var hasStoragePermission by remember {
         mutableStateOf(
             // Android 13+ doesn't need WRITE_EXTERNAL_STORAGE for public Documents directory
@@ -98,11 +102,7 @@ fun ChartScreen(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         hasStoragePermission = isGranted
-        if (isGranted && chartUiState is ChartUiState.Success) {
-            // Permission granted, show exporting state and trigger chart capture
-            pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
-            captureChartForPdf = true
-        } else if (!isGranted) {
+        if (!isGranted) {
             pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Error("Storage permission denied. Cannot export PDF.")
         }
     }
@@ -165,6 +165,28 @@ fun ChartScreen(
                                         captureChartForPdf = true
                                     }
                                 }
+                            },
+                            onExportCareerPdf = {
+                                if (hasStoragePermission) {
+                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
+                                    isExportingCareerPdf = true
+                                } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                    permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                } else {
+                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
+                                    isExportingCareerPdf = true
+                                }
+                            },
+                            onExportCareerImage = {
+                                if (hasStoragePermission) {
+                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
+                                    isExportingCareerImage = true
+                                } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                    permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                                } else {
+                                    pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
+                                    isExportingCareerImage = true
+                                }
                             }
                         )
                     },
@@ -221,6 +243,18 @@ fun ChartScreen(
                                 pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Error(error)
                             }
                         )
+                    },
+                    isExportingCareerPdf = isExportingCareerPdf,
+                    isExportingCareerImage = isExportingCareerImage,
+                    onCareerExportComplete = { path, isImage ->
+                        isExportingCareerPdf = false
+                        isExportingCareerImage = false
+                        pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Success(path)
+                    },
+                    onCareerExportError = { error ->
+                        isExportingCareerPdf = false
+                        isExportingCareerImage = false
+                        pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Error(error)
                     }
                 )
             }

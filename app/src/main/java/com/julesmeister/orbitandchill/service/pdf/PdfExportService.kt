@@ -96,6 +96,55 @@ object PdfExportService {
         return file.absolutePath
     }
 
+    /**
+     * Export career analysis to PDF
+     * Creates a single-page or multi-page PDF with career insights
+     */
+    fun exportCareerToPdf(
+        context: Context,
+        person: Person,
+        careerBitmaps: List<Bitmap>
+    ): String {
+        val documentsDir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+            "OrbitAndChill"
+        ).apply { if (!exists()) mkdirs() }
+
+        // Clean up old career PDFs for this person
+        val personNamePattern = person.name.replace(" ", "_")
+        documentsDir.listFiles()?.forEach { file ->
+            if (file.name.startsWith(personNamePattern) && file.name.contains("Career") && file.name.endsWith(".pdf")) {
+                try {
+                    file.delete()
+                } catch (e: Exception) {
+                    // Silently ignore deletion failures
+                }
+            }
+        }
+
+        val filename = "${personNamePattern}_CareerAnalysis_${System.currentTimeMillis()}.pdf"
+        val file = File(documentsDir, filename)
+
+        PdfWriter(FileOutputStream(file)).use { writer ->
+            PdfDocument(writer).use { pdfDoc ->
+                Document(pdfDoc, PageSize.A4).apply {
+                    setMargins(10f, 20f, 20f, 20f)
+                    val availableWidth = 555f
+
+                    // Add each career section as a new page
+                    careerBitmaps.forEachIndexed { index, bitmap ->
+                        if (index > 0) {
+                            add(AreaBreak(PageSize.A4))
+                        }
+                        addImage(bitmap, availableWidth)
+                    }
+                }.close()
+            }
+        }
+
+        return file.absolutePath
+    }
+
     private fun Document.addImage(bitmap: Bitmap, width: Float) {
         // Compress bitmap with JPEG for much smaller file size (80% quality is visually identical)
         val stream = ByteArrayOutputStream()
