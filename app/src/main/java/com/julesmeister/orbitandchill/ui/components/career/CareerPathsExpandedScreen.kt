@@ -65,6 +65,8 @@ fun CareerPathsExpandedScreen(
             )
         }
     ) { paddingValues ->
+        // Simple approach: always use scrollable column with bounded height
+        // This works for both normal display and PDF capture
         Column(
             modifier = Modifier
                 .fillMaxSize()

@@ -89,16 +89,16 @@ internal fun CareerPathsCard(
                     modifier = Modifier.height(36.dp),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "More",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }

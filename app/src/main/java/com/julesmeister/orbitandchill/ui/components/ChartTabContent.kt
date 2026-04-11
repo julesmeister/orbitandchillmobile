@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
@@ -192,14 +193,21 @@ fun renderTabContent(
                         androidx.compose.ui.layout.SubcomposeLayout(
                             modifier = Modifier.fillMaxWidth()
                         ) { constraints ->
-                            // Subcompose for display (constrained height)
+                            // Use a reasonable max height for both display and capture
+                            // This prevents verticalScroll from seeing infinite constraints
+                            val maxContentHeight = 10000 // Reasonable max for career content
+
+                            // Subcompose for display (bounded height)
                             val displayMeasurables = subcompose("display") {
                                 CareerContent(person = person, chartData = chartData)
                             }
-                            val displayPlaceables = displayMeasurables.map { it.measure(constraints) }
+                            val safeConstraints = constraints.copy(
+                                maxHeight = if (constraints.maxHeight == Constraints.Infinity) maxContentHeight else constraints.maxHeight
+                            )
+                            val displayPlaceables = displayMeasurables.map { it.measure(safeConstraints) }
                             val displayHeight = displayPlaceables.sumOf { it.height }
 
-                            // Subcompose for capture (unbounded height for full content)
+                            // Subcompose for capture (also bounded to prevent scroll issues)
                             val captureMeasurables = subcompose("capture") {
                                 Box(
                                     modifier = Modifier
@@ -212,10 +220,10 @@ fun renderTabContent(
                                     CareerContent(person = person, chartData = chartData)
                                 }
                             }
-                            // Measure capture at full height but don't place it
-                            captureMeasurables.forEach { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
+                            captureMeasurables.forEach { it.measure(safeConstraints) }
 
-                            layout(constraints.maxWidth, displayHeight) {
+                            val layoutWidth = constraints.maxWidth.coerceAtMost(0xFFFFFF)
+                            layout(layoutWidth, displayHeight) {
                                 var y = 0
                                 displayPlaceables.forEach { placeable ->
                                     placeable.placeRelative(0, y)
