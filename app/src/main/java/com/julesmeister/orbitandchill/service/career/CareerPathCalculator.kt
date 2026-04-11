@@ -145,7 +145,7 @@ internal object CareerPathCalculator {
                 description = description,
                 matchingFactors = matchingFactors[career]?.distinct()?.take(5) ?: emptyList()
             )
-        }.sortedByDescending { it.score }.take(10)
+        }.sortedByDescending { it.score }
     }
 
     /**

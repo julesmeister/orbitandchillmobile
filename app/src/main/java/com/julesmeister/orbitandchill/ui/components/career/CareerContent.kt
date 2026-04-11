@@ -3,7 +3,10 @@ package com.julesmeister.orbitandchill.ui.components.career
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
@@ -34,47 +37,61 @@ fun CareerContent(
         CareerService.analyzeCareer(chartData, person)
     }
 
+    // State for expanded career paths screen
+    var showExpandedCareerPaths by remember { mutableStateOf(false) }
+
     // Calculate importance to determine display order
     val factors = remember(careerResult) {
         calculateFactorImportance(careerResult)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = ScreenSpacing.horizontal()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Spacer(modifier = Modifier.height(4.dp))
-
-        // Career Overview Card (always first - summary)
-        CareerOverviewCard(
-            dominantElement = careerResult.elementalProfile.dominantElement,
-            careerRuler = careerResult.careerRuler.modernRuler,
-            house10Sign = careerResult.house10.sign,
-            summary = careerResult.careerSummary
+    if (showExpandedCareerPaths) {
+        // Full screen career paths list
+        CareerPathsExpandedScreen(
+            careerPaths = careerResult.topCareerPaths,
+            onNavigateBack = { showExpandedCareerPaths = false }
         )
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ScreenSpacing.horizontal()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(4.dp))
 
-        // Career Factor Importance Ranker
-        CareerImportanceRanker(careerResult = careerResult)
+            // Career Overview Card (always first - summary)
+            CareerOverviewCard(
+                dominantElement = careerResult.elementalProfile.dominantElement,
+                careerRuler = careerResult.careerRuler.modernRuler,
+                house10Sign = careerResult.house10.sign,
+                summary = careerResult.careerSummary
+            )
 
-        // Dynamically render cards based on calculated importance
-        DynamicCareerCards(careerResult = careerResult, factors = factors)
+            // Career Factor Importance Ranker
+            CareerImportanceRanker(careerResult = careerResult)
 
-        // Top Career Paths - ranked with matching factors
-        CareerPathsCard(careerPaths = careerResult.topCareerPaths)
+            // Dynamically render cards based on calculated importance
+            DynamicCareerCards(careerResult = careerResult, factors = factors)
 
-        // Strengths & Challenges (always near end)
-        StrengthsAndChallengesCard(
-            strengths = careerResult.strengths,
-            challenges = careerResult.challenges
-        )
+            // Top Career Paths - ranked with matching factors
+            CareerPathsCard(
+                careerPaths = careerResult.topCareerPaths,
+                onViewAllClick = { showExpandedCareerPaths = true }
+            )
 
-        // Action Steps (always last)
-        ActionStepsCard(
-            actionSteps = careerResult.actionSteps
-        )
+            // Strengths & Challenges (always near end)
+            StrengthsAndChallengesCard(
+                strengths = careerResult.strengths,
+                challenges = careerResult.challenges
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            // Action Steps (always last)
+            ActionStepsCard(
+                actionSteps = careerResult.actionSteps
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
     }
 }

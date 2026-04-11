@@ -3,18 +3,12 @@
 package com.julesmeister.orbitandchill.ui.components.career
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,10 +28,10 @@ import com.julesmeister.orbitandchill.service.career.WorkEnvironmentScore
 
 @Composable
 internal fun CareerPathsCard(
-    careerPaths: List<CareerPathScore>
+    careerPaths: List<CareerPathScore>,
+    onViewAllClick: () -> Unit = {}
 ) {
     val accentColor = MaterialTheme.colorScheme.primary
-    var showExpandedList by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -88,12 +82,13 @@ internal fun CareerPathsCard(
                     }
                 }
 
-                // More button
-                TextButton(
-                    onClick = { showExpandedList = true }
+                // M3 styled More button
+                FilledTonalButton(
+                    onClick = onViewAllClick,
+                    modifier = Modifier.height(36.dp)
                 ) {
                     Text(
-                        text = "More",
+                        text = "View all",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium
                     )
@@ -110,122 +105,6 @@ internal fun CareerPathsCard(
                     accentColor = getPlanetColor(careerPathToPlanet(path.careerType))
                 )
             }
-        }
-    }
-
-    // Expanded career list dialog
-    if (showExpandedList) {
-        ExpandedCareerListDialog(
-            careerPaths = careerPaths,
-            onDismiss = { showExpandedList = false }
-        )
-    }
-}
-
-@Composable
-private fun ExpandedCareerListDialog(
-    careerPaths: List<CareerPathScore>,
-    onDismiss: () -> Unit
-) {
-    val accentColor = MaterialTheme.colorScheme.primary
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Work,
-                    contentDescription = null,
-                    tint = accentColor
-                )
-                Text(
-                    text = "All Career Paths",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        },
-        text = {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(careerPaths.take(20)) { path ->
-                    val index = careerPaths.indexOf(path)
-                    CareerPathCardMinimal(
-                        rank = index + 1,
-                        careerType = path.careerType,
-                        score = path.score,
-                        matchingFactors = path.matchingFactors,
-                        accentColor = getPlanetColor(careerPathToPlanet(path.careerType))
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
-        }
-    )
-}
-
-@Composable
-private fun CareerPathCardMinimal(
-    rank: Int,
-    careerType: String,
-    score: Float,
-    matchingFactors: List<String>,
-    accentColor: Color
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Rank
-        Surface(
-            shape = CircleShape,
-            color = when (rank) {
-                1 -> Color(0xFFFFD700).copy(alpha = 0.2f)
-                2 -> Color(0xFFC0C0C0).copy(alpha = 0.2f)
-                3 -> Color(0xFFCD7F32).copy(alpha = 0.2f)
-                else -> accentColor.copy(alpha = 0.15f)
-            },
-            modifier = Modifier.size(28.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = "$rank",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = when (rank) {
-                        1 -> Color(0xFFB8860B)
-                        2 -> Color(0xFF808080)
-                        3 -> Color(0xFF8B4513)
-                        else -> accentColor
-                    }
-                )
-            }
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = careerType,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = "${(score * 100).toInt()}% - ${matchingFactors.take(2).joinToString(", ")}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
