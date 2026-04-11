@@ -47,10 +47,12 @@ fun CareerContent(
 
     if (showExpandedCareerPaths) {
         // Full screen career paths list
-        CareerPathsExpandedScreen(
-            careerPaths = careerResult.topCareerPaths,
-            onNavigateBack = { showExpandedCareerPaths = false }
-        )
+        Box(modifier = Modifier.fillMaxSize()) {
+            CareerPathsExpandedScreen(
+                careerPaths = careerResult.topCareerPaths,
+                onNavigateBack = { showExpandedCareerPaths = false }
+            )
+        }
     } else {
         Column(
             modifier = Modifier

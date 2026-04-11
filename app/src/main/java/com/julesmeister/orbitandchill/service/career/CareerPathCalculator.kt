@@ -115,12 +115,18 @@ internal object CareerPathCalculator {
             }
         }
 
-        // Stellium influences (weight: 0.10-0.25 based on impact)
+        // Stellium influences (weight: 0.15-0.35 based on impact - BOOSTED for visibility)
         clusters.forEach { cluster ->
             cluster.planets.forEach { planetName ->
                 val planetCareers = PLANET_CAREER_KEYWORDS[planetName] ?: emptyList()
                 planetCareers.forEach { career ->
-                    addCareerFactor(career, cluster.careerImpact * 0.2f, "$planetName in ${cluster.house}th house stellium")
+                    val weight = cluster.careerImpact * 0.35f
+                    val factorText = if (cluster.planets.size >= 4) {
+                        "Strong ${cluster.planets.size}-planet stellium in ${cluster.house}th house ($planetName)"
+                    } else {
+                        "${cluster.planets.size}-planet concentration in ${cluster.house}th house ($planetName)"
+                    }
+                    addCareerFactor(career, weight, factorText)
                 }
             }
         }
