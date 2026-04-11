@@ -192,19 +192,15 @@ fun renderTabContent(
                         androidx.compose.ui.layout.SubcomposeLayout(
                             modifier = Modifier.fillMaxWidth()
                         ) { constraints ->
-                            // Measure the content at full intrinsic height
-                            val placeables = subcompose("measure") {
+                            // Subcompose for display (constrained height)
+                            val displayMeasurables = subcompose("display") {
                                 CareerContent(person = person, chartData = chartData)
-                            }.map { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
+                            }
+                            val displayPlaceables = displayMeasurables.map { it.measure(constraints) }
+                            val displayHeight = displayPlaceables.sumOf { it.height }
 
-                            val fullHeight = placeables.maxOfOrNull { it.height } ?: 0
-
-                            // Now render for display (constrained) and capture (full height)
-                            val displayPlaceables = subcompose("display") {
-                                CareerContent(person = person, chartData = chartData)
-                            }.map { it.measure(constraints) }
-
-                            val capturePlaceables = subcompose("capture") {
+                            // Subcompose for capture (unbounded height for full content)
+                            val captureMeasurables = subcompose("capture") {
                                 Box(
                                     modifier = Modifier
                                         .drawWithContent {
@@ -215,16 +211,17 @@ fun renderTabContent(
                                 ) {
                                     CareerContent(person = person, chartData = chartData)
                                 }
-                            }.map { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
+                            }
+                            // Measure capture at full height but don't place it
+                            captureMeasurables.forEach { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
 
-                            layout(constraints.maxWidth, displayPlaceables.sumOf { it.height }) {
+                            layout(constraints.maxWidth, displayHeight) {
                                 var y = 0
                                 displayPlaceables.forEach { placeable ->
                                     placeable.placeRelative(0, y)
                                     y += placeable.height
                                 }
-                                // Capture placeables are measured but not placed (they exist for the graphics layer)
-                                capturePlaceables.forEach { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
+                                // Don't place capture placeables - they're only for graphics layer recording
                             }
                         }
                     } else {
