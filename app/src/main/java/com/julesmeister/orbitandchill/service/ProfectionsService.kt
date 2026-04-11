@@ -4,6 +4,17 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
+// Import shared zodiac constants
+import com.julesmeister.orbitandchill.service.ZODIAC_SIGNS
+import com.julesmeister.orbitandchill.service.SIGN_ELEMENTS
+import com.julesmeister.orbitandchill.service.SIGN_MODALITIES
+import com.julesmeister.orbitandchill.service.TRADITIONAL_RULERS
+import com.julesmeister.orbitandchill.service.MODERN_RULERS
+import com.julesmeister.orbitandchill.service.HOUSE_THEMES
+import com.julesmeister.orbitandchill.service.PLANET_DAYS
+import com.julesmeister.orbitandchill.service.SIGN_COLORS
+import com.julesmeister.orbitandchill.service.SIGN_LUCKY_NUMBERS
+
 /**
  * Result of an annual profection calculation.
  */
@@ -50,90 +61,6 @@ data class ProfectionYear(
  */
 object ProfectionsService {
 
-    private val SIGNS = listOf(
-        "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
-        "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"
-    )
-
-    /** Traditional (Hellenistic) rulers */
-    private val TRADITIONAL_RULERS = mapOf(
-        "Aries" to "Mars",
-        "Taurus" to "Venus",
-        "Gemini" to "Mercury",
-        "Cancer" to "Moon",
-        "Leo" to "Sun",
-        "Virgo" to "Mercury",
-        "Libra" to "Venus",
-        "Scorpio" to "Mars",
-        "Sagittarius" to "Jupiter",
-        "Capricorn" to "Saturn",
-        "Aquarius" to "Saturn",
-        "Pisces" to "Jupiter"
-    )
-
-    /** Modern rulers (differs for Scorpio, Aquarius, Pisces) */
-    private val MODERN_RULERS = mapOf(
-        "Aries" to "Mars",
-        "Taurus" to "Venus",
-        "Gemini" to "Mercury",
-        "Cancer" to "Moon",
-        "Leo" to "Sun",
-        "Virgo" to "Mercury",
-        "Libra" to "Venus",
-        "Scorpio" to "Pluto",
-        "Sagittarius" to "Jupiter",
-        "Capricorn" to "Saturn",
-        "Aquarius" to "Uranus",
-        "Pisces" to "Neptune"
-    )
-
-    private val SIGN_ELEMENTS = mapOf(
-        "Aries" to "Fire", "Taurus" to "Earth", "Gemini" to "Air", "Cancer" to "Water",
-        "Leo" to "Fire", "Virgo" to "Earth", "Libra" to "Air", "Scorpio" to "Water",
-        "Sagittarius" to "Fire", "Capricorn" to "Earth", "Aquarius" to "Air", "Pisces" to "Water"
-    )
-
-    private val SIGN_MODALITIES = mapOf(
-        "Aries" to "Cardinal", "Taurus" to "Fixed", "Gemini" to "Mutable", "Cancer" to "Cardinal",
-        "Leo" to "Fixed", "Virgo" to "Mutable", "Libra" to "Cardinal", "Scorpio" to "Fixed",
-        "Sagittarius" to "Mutable", "Capricorn" to "Cardinal", "Aquarius" to "Fixed", "Pisces" to "Mutable"
-    )
-
-    /** Planet → day of the week (traditional Chaldean order) */
-    private val PLANET_DAYS = mapOf(
-        "Sun" to "Sunday", "Moon" to "Monday", "Mars" to "Tuesday",
-        "Mercury" to "Wednesday", "Jupiter" to "Thursday",
-        "Venus" to "Friday", "Saturn" to "Saturday",
-        "Uranus" to "Wednesday", "Neptune" to "Thursday", "Pluto" to "Tuesday"
-    )
-
-    private val SIGN_COLORS = mapOf(
-        "Aries" to "Red", "Taurus" to "Green", "Gemini" to "Yellow", "Cancer" to "Silver",
-        "Leo" to "Gold", "Virgo" to "Earth tones", "Libra" to "Pink", "Scorpio" to "Deep purple",
-        "Sagittarius" to "Royal blue", "Capricorn" to "Dark brown", "Aquarius" to "Electric blue", "Pisces" to "Sea green"
-    )
-
-    private val SIGN_LUCKY_NUMBERS = mapOf(
-        "Aries" to "9", "Taurus" to "6", "Gemini" to "5", "Cancer" to "2",
-        "Leo" to "1", "Virgo" to "5", "Libra" to "6", "Scorpio" to "8",
-        "Sagittarius" to "3", "Capricorn" to "8", "Aquarius" to "4", "Pisces" to "7"
-    )
-
-    private val HOUSE_THEMES = listOf(
-        "Self, identity, appearance, new beginnings",
-        "Finances, values, self-worth, possessions",
-        "Communication, siblings, short trips, learning",
-        "Home, family, roots, emotional foundations",
-        "Creativity, romance, children, self-expression",
-        "Health, daily routines, service, work",
-        "Partnerships, marriage, contracts, open enemies",
-        "Transformation, shared resources, intimacy, death & rebirth",
-        "Higher education, travel, philosophy, beliefs",
-        "Career, public reputation, authority, ambitions",
-        "Friends, groups, hopes, wishes, community",
-        "Spirituality, solitude, hidden matters, endings"
-    )
-
     fun calculateProfection(
         ascendantLongitude: Double,
         birthDateTime: LocalDateTime
@@ -149,11 +76,11 @@ object ProfectionsService {
 
         // Rising sign index from Ascendant longitude
         val risingSignIndex = (ascendantLongitude / 30.0).toInt().coerceIn(0, 11)
-        val risingSign = SIGNS[risingSignIndex]
+        val risingSign = ZODIAC_SIGNS[risingSignIndex]
 
         // Profected sign = rising sign advanced by (profectedHouse - 1) signs
         val profectedSignIndex = (risingSignIndex + profectedHouse - 1) % 12
-        val profectedSign = SIGNS[profectedSignIndex]
+        val profectedSign = ZODIAC_SIGNS[profectedSignIndex]
 
         // Time Lord
         val timeLord = TRADITIONAL_RULERS[profectedSign] ?: "Sun"
@@ -182,7 +109,7 @@ object ProfectionsService {
             ProfectionYear(
                 age = yearAge,
                 house = house,
-                sign = SIGNS[signIndex],
+                sign = ZODIAC_SIGNS[signIndex],
                 isCurrent = yearAge == age
             )
         }
