@@ -230,10 +230,15 @@ internal fun CareerPathCard(
                 )
             }
 
-            // Matching factors - minimalist text showing what contributed to this score
+            // Matching factors - show all, with penalties (⚠️) first, then positive factors
             if (matchingFactors.isNotEmpty()) {
+                val prioritizedFactors = matchingFactors.sortedBy { factor ->
+                    // Penalties start with ⚠️, sort them to the front
+                    if (factor.startsWith("⚠️")) 0 else 1
+                }
+                
                 Text(
-                    text = "Based on: ${matchingFactors.take(4).joinToString(", ")}",
+                    text = "Based on: ${prioritizedFactors.joinToString(", ")}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     lineHeight = MaterialTheme.typography.labelSmall.lineHeight

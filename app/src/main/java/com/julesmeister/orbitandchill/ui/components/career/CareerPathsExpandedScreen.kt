@@ -190,10 +190,13 @@ private fun CareerPathExpandedCard(
                 )
             }
 
-            // Matching factors
+            // Matching factors - show all with penalties first
             if (matchingFactors.isNotEmpty()) {
+                val prioritizedFactors = matchingFactors.sortedBy { factor ->
+                    if (factor.startsWith("⚠️")) 0 else 1
+                }
                 Text(
-                    text = "Based on: ${matchingFactors.take(5).joinToString(", ")}",
+                    text = "Based on: ${prioritizedFactors.joinToString(", ")}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
                     lineHeight = MaterialTheme.typography.bodySmall.lineHeight
