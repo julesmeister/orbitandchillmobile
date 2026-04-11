@@ -80,8 +80,7 @@ internal object CareerConstants {
     )
 
     val CAREER_DESCRIPTIONS = mapOf(
-        "Leadership" to "Natural ability to guide and inspire teams toward shared goals",
-        "Management" to "Organizing people and resources to achieve efficient outcomes",
+        "Management" to "Team Lead • Supervisor • Assistant Manager • Project Manager • Operations Manager • General Manager • Director",
         "Entrepreneurship" to "Building something from nothing, taking calculated risks",
         "Engineering" to "Applying analytical skills to solve practical problems",
         "Medicine" to "Healing and caring for others' physical wellbeing",
@@ -131,8 +130,7 @@ internal object CareerConstants {
     )
 
     val SPECIFIC_CAREER_MAPPINGS = mapOf(
-        "Leadership" to listOf("Team Lead", "Supervisor", "Department Head", "Manager", "Director"),
-        "Management" to listOf("Assistant Manager", "Shift Lead", "Project Manager", "Operations Manager", "General Manager"),
+        "Management" to listOf("Manager"),
         "Entrepreneurship" to listOf("Freelancer", "Small Business Owner", "Startup Founder", "E-commerce Seller", "Solopreneur"),
         "Engineering" to listOf("Junior Developer", "CAD Technician", "Field Engineer", "Design Engineer", "Senior Architect"),
         "Medicine" to listOf("Doctor", "Surgeon", "Physician", "Medical Researcher", "Healthcare Administrator"),
@@ -247,7 +245,8 @@ internal object CareerConstants {
         "Counselor" to "Career Counseling • School Counseling • Marriage & Family Therapy • Rehabilitation • Mental Health Support",
         "Designer" to "UX Design • Product Design • Interior Design • Fashion Design • Industrial Design • Graphic Design",
         "Artist" to "Visual Arts • Illustration • Fine Art • Digital Art • Gallery Curation • Art Direction",
-        "Analyst" to "Data Analysis • Business Intelligence • Marketing Analytics • Financial Analysis • Risk Analysis • Systems Analysis"
+        "Analyst" to "Data Analysis • Business Intelligence • Marketing Analytics • Financial Analysis • Risk Analysis • Systems Analysis",
+        "Manager" to "Team Lead • Supervisor • Assistant Manager • Project Manager • Operations Manager • General Manager • Director"
     )
 
     val WORK_STYLES = mapOf(
