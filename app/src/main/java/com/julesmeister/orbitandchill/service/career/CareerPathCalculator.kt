@@ -127,18 +127,24 @@ internal object CareerPathCalculator {
         }
 
         // Stellium influences - CRITICAL weight based on dynamic importance
+        // Consolidate into one factor per cluster with all planets listed
         clusters.forEach { cluster ->
-            cluster.planets.forEach { planetName ->
-                val planetCareers = PLANET_CAREER_KEYWORDS[planetName] ?: emptyList()
-                planetCareers.forEach { career ->
-                    val baseWeight = 0.25f * cluster.careerImpact
-                    val factorText = if (cluster.planets.size >= 4) {
-                        "Strong ${cluster.planets.size}-planet stellium in ${cluster.house}th house ($planetName)"
-                    } else {
-                        "${cluster.planets.size}-planet concentration in ${cluster.house}th house ($planetName)"
-                    }
-                    addCareerFactor(career, baseWeight, factorText, FactorType.STELLIUM)
-                }
+            // Build consolidated factor text showing all planets in the stellium
+            val planetList = cluster.planets.take(4).joinToString(", ") + if (cluster.planets.size > 4) ", ..." else ""
+            val factorText = if (cluster.planets.size >= 4) {
+                "Strong ${cluster.planets.size}-planet stellium in ${cluster.house}th house ($planetList)"
+            } else {
+                "${cluster.planets.size}-planet concentration in ${cluster.house}th house ($planetList)"
+            }
+
+            // Add the stellium factor to all careers associated with ANY planet in the cluster
+            val allClusterCareers = cluster.planets.flatMap { planetName ->
+                PLANET_CAREER_KEYWORDS[planetName] ?: emptyList()
+            }.distinct()
+
+            allClusterCareers.forEach { career ->
+                val baseWeight = 0.25f * cluster.careerImpact
+                addCareerFactor(career, baseWeight, factorText, FactorType.STELLIUM)
             }
         }
 
@@ -150,17 +156,33 @@ internal object CareerPathCalculator {
             }
         }
 
+        // DEBUG: Log stellium factors being added
+        val stelliumFactors = matchingFactors.filter { (_, factors) ->
+            factors.any { it.contains("stellium", ignoreCase = true) || it.contains("concentration", ignoreCase = true) }
+        }
+        android.util.Log.d("CareerPathCalc", "Stellium factors added to ${stelliumFactors.size} careers")
+        stelliumFactors.forEach { (career, factors) ->
+            android.util.Log.d("CareerPathCalc", "  $career: ${factors.filter { it.contains("stellium", ignoreCase = true) || it.contains("concentration", ignoreCase = true) }}")
+        }
+
         return careerScores.map { (career, score) ->
             // Try specific career descriptions first, then fall back to broad category descriptions
             val description = SPECIFIC_CAREER_DESCRIPTIONS[career]
                 ?: CAREER_DESCRIPTIONS[career]
                 ?: "Professional path utilizing your natural strengths"
 
+            // Debug: Ensure stellium factors are included
+            val factorsForCareer = matchingFactors[career]?.distinct() ?: emptyList()
+            val hasStelliumFactor = factorsForCareer.any { it.contains("stellium", ignoreCase = true) || it.contains("concentration", ignoreCase = true) }
+            if (hasStelliumFactor) {
+                android.util.Log.d("CareerPathCalc", "TOP CAREER with stellium: $career - factors: ${factorsForCareer.take(5)}")
+            }
+
             CareerPathScore(
                 careerType = career,
                 score = score.coerceIn(0.0f, 1.0f),
                 description = description,
-                matchingFactors = matchingFactors[career]?.distinct()?.take(5) ?: emptyList()
+                matchingFactors = factorsForCareer.take(5)
             )
         }.sortedByDescending { it.score }
     }
