@@ -305,6 +305,139 @@ internal object CareerConstants {
         val idealRoles: List<String>
     )
 
+    // NEW: Sign Work Preferences - Signs that prefer flexible/non-traditional work vs structured/traditional
+    val SIGN_WORK_PREFERENCES = mapOf(
+        // Signs that HATE rigid 9-5, routine, micromanagement
+        "Aries" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = true,
+            hatesRoutine = true,
+            hatesMicromanagement = true,
+            description = "needs freedom, hates routine"
+        ),
+        "Taurus" to SignWorkPreference(
+            prefersFlexible = false,
+            prefersIndependence = false,
+            hatesRoutine = false,
+            hatesMicromanagement = false,
+            description = "needs stability, predictability"
+        ),
+        "Gemini" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = true,
+            hatesRoutine = true,
+            hatesMicromanagement = true,
+            description = "needs variety, hates same routine"
+        ),
+        "Cancer" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = false,
+            hatesRoutine = false,
+            hatesMicromanagement = false,
+            description = "needs emotional connection, gentle environment"
+        ),
+        "Leo" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = true,
+            hatesRoutine = true,
+            hatesMicromanagement = true,
+            description = "needs creativity, recognition, hates being invisible"
+        ),
+        "Virgo" to SignWorkPreference(
+            prefersFlexible = false,
+            prefersIndependence = false,
+            hatesRoutine = false,
+            hatesMicromanagement = false,
+            description = "needs structure, clear expectations"
+        ),
+        "Libra" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = false,
+            hatesRoutine = false,
+            hatesMicromanagement = false,
+            description = "needs collaboration, balanced environment"
+        ),
+        "Scorpio" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = true,
+            hatesRoutine = true,
+            hatesMicromanagement = true,
+            description = "needs autonomy, depth, hates superficial work"
+        ),
+        "Sagittarius" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = true,
+            hatesRoutine = true,
+            hatesMicromanagement = true,
+            description = "needs freedom to explore, hates being trapped"
+        ),
+        "Capricorn" to SignWorkPreference(
+            prefersFlexible = false,
+            prefersIndependence = false,
+            hatesRoutine = false,
+            hatesMicromanagement = false,
+            description = "needs structure, hierarchy, clear advancement"
+        ),
+        "Aquarius" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = true,
+            hatesRoutine = true,
+            hatesMicromanagement = true,
+            description = "needs innovation, hates conformity and rigid rules"
+        ),
+        "Pisces" to SignWorkPreference(
+            prefersFlexible = true,
+            prefersIndependence = true,
+            hatesRoutine = true,
+            hatesMicromanagement = false,
+            description = "needs creative freedom, hates harsh environments"
+        )
+    )
+
+    data class SignWorkPreference(
+        val prefersFlexible: Boolean,
+        val prefersIndependence: Boolean,
+        val hatesRoutine: Boolean,
+        val hatesMicromanagement: Boolean,
+        val description: String
+    )
+
+    // Career work environment characteristics - for sign conflict detection
+    val CAREER_WORK_ENVIRONMENT = mapOf(
+        // Rigid 9-5, corporate, routine-heavy careers
+        "Corporate" to CareerEnvironment(rigid9to5 = true, routineHeavy = true, micromanagement = true),
+        "Administration" to CareerEnvironment(rigid9to5 = true, routineHeavy = true, micromanagement = false),
+        "Finance" to CareerEnvironment(rigid9to5 = true, routineHeavy = true, micromanagement = false),
+        "Accounting" to CareerEnvironment(rigid9to5 = true, routineHeavy = true, micromanagement = false),
+        "Management" to CareerEnvironment(rigid9to5 = true, routineHeavy = false, micromanagement = false),
+        "Quality Assurance" to CareerEnvironment(rigid9to5 = false, routineHeavy = true, micromanagement = false),
+        "Project Management" to CareerEnvironment(rigid9to5 = true, routineHeavy = false, micromanagement = false),
+
+        // Flexible, independent careers
+        "Entrepreneurship" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Creator" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Writer" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Artist" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Designer" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Freelancer" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Consulting" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Coaching" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Counseling" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+
+        // Gig economy / variable
+        "Real Estate Professional" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Sales Representative" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Travel" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Gaming" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false),
+        "Event Planning" to CareerEnvironment(rigid9to5 = false, routineHeavy = false, micromanagement = false)
+    )
+
+    data class CareerEnvironment(
+        val rigid9to5: Boolean,
+        val routineHeavy: Boolean,
+        val micromanagement: Boolean
+    )
+
     // NEW: Moon Sign Career Analysis - Emotional security at work (simplified, actionable)
     val MOON_CAREER_INTERPRETATIONS = mapOf(
         "Aries" to MoonCareerData(

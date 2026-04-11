@@ -14,6 +14,10 @@ import com.julesmeister.orbitandchill.service.career.CareerConstants.PART_OF_FOR
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PLANET_CAREER_KEYWORDS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.SPECIFIC_CAREER_DESCRIPTIONS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.SPECIFIC_CAREER_MAPPINGS
+import com.julesmeister.orbitandchill.service.career.CareerConstants.SIGN_WORK_PREFERENCES
+import com.julesmeister.orbitandchill.service.career.CareerConstants.CAREER_WORK_ENVIRONMENT
+import com.julesmeister.orbitandchill.service.career.CareerConstants.SignWorkPreference
+import com.julesmeister.orbitandchill.service.career.CareerConstants.CareerEnvironment
 
 /**
  * Career path scoring, work environment preferences, and work style analysis
@@ -57,6 +61,7 @@ internal object CareerPathCalculator {
                 FactorType.PART_OF_FORTUNE -> factorImportance.partOfFortuneWeight
                 FactorType.WORK_STYLE -> factorImportance.workStyleWeight
                 FactorType.INDIVIDUAL_PLANET -> factorImportance.individualPlanetWeight
+                FactorType.SIGN_CONFLICT -> factorImportance.signConflictWeight
             }
 
             val weightedScore = baseScore * importanceMultiplier
@@ -158,6 +163,54 @@ internal object CareerPathCalculator {
             val planetCareers = PLANET_CAREER_KEYWORDS[capitalizedPlanet] ?: emptyList()
             planetCareers.forEach { career ->
                 addCareerFactor(career, 0.05f, "${planet.name} in ${planet.house}${getOrdinalSuffix(planet.house)} house", FactorType.INDIVIDUAL_PLANET)
+            }
+        }
+
+        // NEW: Sign conflict penalties - deduct points for careers that conflict with Sun/Moon sign preferences
+        val sunSign = chartData.planets.find { it.name == "Sun" }?.sign
+        val moonSign = chartData.planets.find { it.name == "Moon" }?.sign
+        val risingSign = house10.sign  // MC sign as proxy for rising
+
+        // Apply sign conflict penalties
+        careerScores.keys.forEach { career ->
+            val careerEnv = CAREER_WORK_ENVIRONMENT[career] ?: CareerEnvironment(false, false, false)
+            val signConflicts = mutableListOf<String>()
+
+            // Check Sun sign conflicts
+            sunSign?.let { sign ->
+                SIGN_WORK_PREFERENCES[sign]?.let { pref ->
+                    if (pref.hatesRoutine && careerEnv.routineHeavy) {
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.15f
+                        signConflicts.add("⚠️ Sun in $sign hates routine work")
+                    }
+                    if (pref.hatesMicromanagement && careerEnv.micromanagement) {
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.12f
+                        signConflicts.add("⚠️ Sun in $sign needs autonomy")
+                    }
+                    if (pref.prefersFlexible && careerEnv.rigid9to5) {
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.10f
+                        signConflicts.add("⚠️ Sun in $sign needs flexibility")
+                    }
+                }
+            }
+
+            // Check Moon sign conflicts (emotional needs)
+            moonSign?.let { sign ->
+                SIGN_WORK_PREFERENCES[sign]?.let { pref ->
+                    if (pref.hatesRoutine && careerEnv.routineHeavy && !signConflicts.any { it.contains("hates routine") }) {
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.10f
+                        signConflicts.add("⚠️ Moon in $sign needs variety")
+                    }
+                    if (pref.prefersIndependence && (careerEnv.rigid9to5 || careerEnv.micromanagement)) {
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.08f
+                        signConflicts.add("⚠️ Moon in $sign needs independence")
+                    }
+                }
+            }
+
+            // Add conflict factors to matching factors (so they show in UI)
+            if (signConflicts.isNotEmpty()) {
+                matchingFactors.getOrPut(career) { mutableListOf() }.addAll(signConflicts)
             }
         }
 
@@ -402,7 +455,8 @@ internal object CareerPathCalculator {
         HOUSE_11,           // SUPPORTING - 11th house/networks
         PART_OF_FORTUNE,    // SUPPORTING - Part of Fortune
         WORK_STYLE,         // CONTEXTUAL - work style analysis
-        INDIVIDUAL_PLANET   // MINOR - individual planets in houses
+        INDIVIDUAL_PLANET,  // MINOR - individual planets in houses
+        SIGN_CONFLICT       // PENALTY - career conflicts with sign preferences
     }
 
     /**
@@ -418,7 +472,8 @@ internal object CareerPathCalculator {
         val house11Weight: Float,
         val partOfFortuneWeight: Float,
         val workStyleWeight: Float,
-        val individualPlanetWeight: Float
+        val individualPlanetWeight: Float,
+        val signConflictWeight: Float = 1.0f  // Consistent weight for sign conflicts
     )
 
     private fun calculateDynamicFactorImportance(
