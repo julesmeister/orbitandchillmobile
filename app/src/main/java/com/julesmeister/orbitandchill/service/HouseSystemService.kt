@@ -116,17 +116,25 @@ fun calculatePlacidusHouses(astroTime: Time, latitude: Double, longitude: Double
     // Convert LST to degrees
     val lstDegrees = lst * 15
 
+    // Calculate obliquity of ecliptic (IAU 2000 formula, accurate to ~0.001°)
+    // T is centuries from J2000.0
+    val T = astroTime.tt / 36525.0
+    val obliquity = 23.439291111 - 0.01300416667 * T - 1.6388889e-7 * T * T + 5.0361111e-7 * T * T * T
+
     // Calculate MC (Midheaven) and RAMC
-    val mc = lstDegrees % 360
+    // RAMC = Local Sidereal Time in degrees (right ascension on meridian)
     val ramc = lstDegrees % 360
 
-    // Calculate obliquity of ecliptic for the given date using astronomy-engine
-    val obliquity = 23.4367 - 0.013004 * (astroTime.tt / 365.25)
+    // MC is the ecliptic longitude where the meridian intersects the ecliptic
+    // Convert from equatorial (RAMC) to ecliptic coordinates using obliquity
+    val ramcRad = Math.toRadians(ramc)
+    val oblRad = Math.toRadians(obliquity)
+    val mcRad = atan2(sin(ramcRad), cos(ramcRad) * cos(oblRad))
+    var mc = Math.toDegrees(mcRad)
+    if (mc < 0) mc += 360
 
     // Calculate Ascendant using proper spherical astronomy
-    val ramcRad = Math.toRadians(ramc)
     val latRad = Math.toRadians(latitude)
-    val oblRad = Math.toRadians(obliquity)
 
     // Standard Ascendant formula
     val ascRad = atan2(
