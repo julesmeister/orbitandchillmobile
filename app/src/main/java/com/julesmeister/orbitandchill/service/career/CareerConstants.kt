@@ -138,6 +138,7 @@ internal object CareerConstants {
         "Medicine" to listOf("Doctor", "Surgeon", "Physician", "Medical Researcher", "Healthcare Administrator"),
         "Healthcare" to listOf("Nurse", "Physical Therapist", "Dentist", "Pharmacist", "Medical Technician"),
         "Finance" to listOf("Bookkeeper", "Junior Accountant", "Financial Analyst", "Accountant", "Investment Advisor"),
+        "Insurance" to listOf("Insurance Agent", "Insurance Broker", "Claims Adjuster", "Underwriter", "Risk Manager"),
         "Technology" to listOf("Junior Developer", "Software Developer", "Data Analyst", "Systems Analyst", "Technical Lead"),
         "Tech" to listOf("Help Desk Technician", "IT Support", "Network Technician", "Web Developer", "Database Administrator"),
         "Writing" to listOf("Content Writer", "Technical Writer", "Copywriter", "Journalist", "Editor"),
@@ -169,13 +170,14 @@ internal object CareerConstants {
         "Spirituality" to listOf("Spiritual Teacher", "Meditation Instructor", "Mindfulness Coach", "Yoga Instructor", "Retreat Leader"),
         "Healing" to listOf("Energy Healer", "Massage Therapist", "Holistic Practitioner", "Wellness Director", "Alternative Medicine"),
         "Psychology" to listOf("Psychologist", "Psychiatrist", "Behavioral Analyst", "Industrial Psychologist", "Criminal Profiler"),
-        "Investigation" to listOf("Private Investigator", "Detective", "Forensic Analyst", "Fraud Examiner", "Background Investigator"),
+        "Investigation" to listOf("Private Investigator", "Detective", "Forensic Analyst", "Fraud Examiner", "Insurance Investigator"),
         "Analytics" to listOf("Data Analyst", "Business Intelligence Analyst", "Marketing Analyst", "Financial Analyst", "Risk Analyst"),
         "Communications" to listOf("Communications Manager", "PR Specialist", "Media Relations", "Corporate Communications", "Speechwriter"),
         "Marketing" to listOf("Marketing Assistant", "Social Media Coordinator", "Content Marketer", "Brand Manager", "Marketing Manager"),
         "Public Relations" to listOf("PR Manager", "Publicist", "Reputation Manager", "Crisis Communications", "Brand Ambassador"),
         "Consulting" to listOf("Management Advisor", "Strategy Specialist", "Business Analyst", "Process Consultant", "Operations Advisor"),
         "Entertainment" to listOf("Performer", "Talent Manager", "Event Producer", "Casting Director", "Entertainment Lawyer"),
+        "Content Creation" to listOf("YouTuber", "Vlogger", "Content Creator", "Social Media Influencer", "Twitch Streamer"),
         "Government" to listOf("Policy Analyst", "Government Relations", "Public Administrator", "Diplomat", "Legislative Aide"),
         "Politics" to listOf("Campaign Manager", "Legislative Aide", "Policy Director", "Lobbyist", "Public Affairs"),
         "Social Work" to listOf("Social Worker", "Case Manager", "Community Organizer", "Child Welfare Specialist", "Clinical Social Worker"),
@@ -231,7 +233,16 @@ internal object CareerConstants {
         "Architect" to "Design buildings and structures that shape our world",
         "Journalist" to "Report news and tell compelling stories",
         "Chef" to "Create culinary experiences and manage kitchens",
-        "Entrepreneur" to "Identify opportunities and build successful ventures"
+        "Entrepreneur" to "Identify opportunities and build successful ventures",
+        "Insurance Agent" to "Help people protect their assets and plan for the unexpected",
+        "Insurance Broker" to "Find the best coverage for clients across multiple providers",
+        "Claims Adjuster" to "Investigate and settle insurance claims fairly",
+        "Underwriter" to "Evaluate risk and decide what insurance policies to offer",
+        "YouTuber" to "Create video content and build an audience around your passion",
+        "Vlogger" to "Share your daily life and experiences through video storytelling",
+        "Content Creator" to "Make engaging content—video, photos, writing—for online audiences",
+        "Social Media Influencer" to "Build a following and partner with brands you believe in",
+        "Twitch Streamer" to "Entertain live audiences through gaming, art, or conversation"
     )
 
     val WORK_STYLES = mapOf(
