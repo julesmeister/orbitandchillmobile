@@ -186,23 +186,36 @@ fun renderTabContent(
                 }
 
                 6 -> {
-                    // Use intrinsic height when capturing to ensure full content is composed
-                    val captureModifier = if (careerGraphicsLayer != null) {
-                        Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight(unbounded = true) // Allow content to expand fully
-                            .drawWithContent {
-                                careerGraphicsLayer.record {
-                                    this@drawWithContent.drawContent()
-                                }
-                                drawLayer(careerGraphicsLayer)
-                            }
-                    } else {
-                        Modifier.fillMaxWidth()
-                    }
+                    // Career content needs special handling for capture
+                    // When capturing, we render twice: once for display, once for capture (full height)
+                    if (careerGraphicsLayer != null) {
+                        // Capture mode: render full content in an off-screen Box that can expand
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight(unbounded = true)
+                        ) {
+                            // Display version (visible to user)
+                            CareerContent(person = person, chartData = chartData)
 
-                    Box(modifier = captureModifier) {
-                        CareerContent(person = person, chartData = chartData)
+                            // Capture version (full height, off-screen)
+                            Box(
+                                modifier = Modifier
+                                    .alpha(0f) // Invisible but composed
+                                    .drawWithContent {
+                                        careerGraphicsLayer.record {
+                                            this@drawWithContent.drawContent()
+                                        }
+                                    }
+                            ) {
+                                CareerContent(person = person, chartData = chartData)
+                            }
+                        }
+                    } else {
+                        // Normal display mode
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            CareerContent(person = person, chartData = chartData)
+                        }
                     }
                 }
 
