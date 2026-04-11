@@ -91,7 +91,7 @@ internal object CareerConstants {
         "Teaching" to "Educating others and sharing knowledge",
         "Arts" to "Creative expression through visual or performing arts",
         "Design" to "Creating aesthetic and functional solutions",
-        "Counseling" to "Supporting others through psychological guidance",
+        "Counseling" to "Career Counseling • School Counseling • Marriage Therapy • Rehabilitation • Mental Health Support",
         "Law" to "Working within legal systems and justice",
         "Research" to "Investigating questions and discovering new knowledge",
         "Sales" to "Persuading and connecting products with people who need them",
@@ -107,7 +107,7 @@ internal object CareerConstants {
         "Publishing" to "Sharing knowledge through books, media, and digital platforms",
         "Travel" to "Exploring the world through tourism, transportation, or cultural exchange",
         "Philanthropy" to "Directing resources toward social good and charitable causes",
-        "Coaching" to "Guiding others to reach their potential",
+        "Coaching" to "Career Coaching • Wellness Coaching • Performance Coaching • Skills Coaching • Executive Coaching",
         "Sports" to "Physical performance, competition, and athletic pursuits",
         "Military" to "Service, discipline, and strategic defense",
         "Surgery" to "Precise medical intervention and healing through procedure",
@@ -145,7 +145,7 @@ internal object CareerConstants {
         "Teaching" to listOf("Teacher", "Professor", "Instructor", "Curriculum Developer", "Training Specialist"),
         "Arts" to listOf("Graphic Designer", "Illustrator", "Fine Artist", "Art Director", "Gallery Curator"),
         "Design" to listOf("UX Designer", "Product Designer", "Interior Designer", "Fashion Designer", "Industrial Designer"),
-        "Counseling" to listOf("Therapist", "Career Counselor", "School Counselor", "Marriage Therapist", "Rehabilitation Counselor"),
+        "Counseling" to listOf("Counselor"),
         "Law" to listOf("Lawyer", "Paralegal", "Legal Assistant", "Compliance Officer", "Contract Specialist"),
         "Research" to listOf("Research Scientist", "Lab Technician", "Research Analyst", "Clinical Researcher", "Data Researcher"),
         "Sales" to listOf("Sales Associate", "Customer Service Rep", "Account Executive", "Sales Manager", "Business Development"),
@@ -156,7 +156,7 @@ internal object CareerConstants {
         "Higher Education" to listOf("Professor", "Dean", "Research Fellow", "Academic Advisor", "University Administrator"),
         "Publishing" to listOf("Editor", "Publisher", "Literary Agent", "Production Editor", "Digital Content Manager"),
         "Travel" to listOf("Travel Agent", "Tour Operator", "Hotel Manager", "Flight Attendant", "Travel Photographer"),
-        "Coaching" to listOf("Career Coaching", "Wellness Coaching", "Performance Coaching", "Skills Coaching"),
+        "Coaching" to listOf("Coach"),
         "Sports" to listOf("Athlete", "Sports Coach", "Sports Manager", "Athletic Director", "Sports Agent"),
         "Military" to listOf("Officer", "Defense Contractor", "Military Strategist", "Logistics Coordinator", "Intelligence Analyst"),
         "Surgery" to listOf("Surgeon", "Surgical Nurse", "Anesthesiologist", "Surgical Technician", "Operating Room Manager"),
@@ -242,7 +242,9 @@ internal object CareerConstants {
         "Vlogger" to "Share your daily life and experiences through video storytelling",
         "Content Creator" to "Make engaging content—video, photos, writing—for online audiences",
         "Social Media Influencer" to "Build a following and partner with brands you believe in",
-        "Twitch Streamer" to "Entertain live audiences through gaming, art, or conversation"
+        "Twitch Streamer" to "Entertain live audiences through gaming, art, or conversation",
+        "Coach" to "Career Coaching • Wellness Coaching • Performance Coaching • Skills Coaching • Executive Coaching",
+        "Counselor" to "Career Counseling • School Counseling • Marriage & Family Therapy • Rehabilitation • Mental Health Support"
     )
 
     val WORK_STYLES = mapOf(
