@@ -320,11 +320,44 @@ internal object CareerCalculator {
             else -> "Specialist"
         }
 
+        // Calculate contributing factors
+        val contributingFactors = mutableListOf<String>()
+
+        // Primary factor: Dominant element
+        contributingFactors.add("${elementalProfile.dominantElement} element dominant")
+
+        // Secondary factor: Career ruler
+        contributingFactors.add("${careerRuler.modernRuler} as career ruler")
+
+        // Additional factor: Ruler's house position
+        val rulerHouseMeaning = when (careerRuler.rulerHouse) {
+            1 -> "Career ruler in 1st house (self-driven)"
+            2 -> "Career ruler in 2nd house (value-focused)"
+            3 -> "Career ruler in 3rd house (communication)"
+            4 -> "Career ruler in 4th house (nurturing)"
+            5 -> "Career ruler in 5th house (creative)"
+            6 -> "Career ruler in 6th house (service)"
+            7 -> "Career ruler in 7th house (partnership)"
+            8 -> "Career ruler in 8th house (transformation)"
+            9 -> "Career ruler in 9th house (expansion)"
+            10 -> "Career ruler in 10th house (career focus)"
+            11 -> "Career ruler in 11th house (community)"
+            12 -> "Career ruler in 12th house (behind scenes)"
+            else -> "Career ruler in ${careerRuler.rulerHouse}th house"
+        }
+        contributingFactors.add(rulerHouseMeaning)
+
+        // Stellium bonus factor (if present)
+        clusters.firstOrNull()?.let { cluster ->
+            contributingFactors.add("${cluster.planets.size} planets in ${cluster.house}th house concentration")
+        }
+
         return WorkStyleAnalysis(
             primaryStyle = primary,
             secondaryStyle = secondary,
             description = "", // Built by interpreter
-            idealRoles = emptyList() // Built by interpreter
+            idealRoles = emptyList(), // Built by interpreter
+            contributingFactors = contributingFactors.take(4)
         )
     }
 

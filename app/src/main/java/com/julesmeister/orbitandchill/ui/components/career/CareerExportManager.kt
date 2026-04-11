@@ -136,7 +136,8 @@ class CareerExportManager {
         }
 
     /**
-     * Crop status bar and navigation bar from the captured bitmap
+     * Crop status bar, navigation bar, and app UI (tabs/buttons) from the captured bitmap
+     * Leaves only the scrollable content area
      */
     private fun cropSystemBars(bitmap: Bitmap, window: Window): Bitmap {
         val decorView = window.decorView
@@ -152,15 +153,26 @@ class CareerExportManager {
         // Calculate navigation bar height (bottom of screen minus visible frame)
         val navBarHeight = rootView.height - contentRect.bottom
 
-        // If no system bars to crop, return original
-        if (statusBarHeight <= 0 && navBarHeight <= 0) {
-            return bitmap
-        }
+        // Calculate app UI heights (estimated based on Material Design specs)
+        val density = window.context.resources.displayMetrics.density
+        val tabBarHeight = (56 * density).toInt() // Tab bar ~56dp
+        val buttonAreaHeight = (80 * density).toInt() // Bottom button area ~80dp
+
+        // Total crop from top: status bar + tab bar
+        val totalCropTop = statusBarHeight + tabBarHeight
+
+        // Total crop from bottom: nav bar + button area
+        val totalCropBottom = navBarHeight + buttonAreaHeight
 
         // Calculate crop bounds
-        val cropTop = statusBarHeight
-        val cropBottom = bitmap.height - navBarHeight
+        val cropTop = totalCropTop
+        val cropBottom = bitmap.height - totalCropBottom
         val cropHeight = cropBottom - cropTop
+
+        // Ensure valid dimensions
+        if (cropHeight <= 0 || cropTop >= bitmap.height) {
+            return bitmap
+        }
 
         // Create cropped bitmap
         val croppedBitmap = Bitmap.createBitmap(

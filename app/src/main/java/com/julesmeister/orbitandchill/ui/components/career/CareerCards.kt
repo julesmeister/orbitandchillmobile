@@ -360,7 +360,8 @@ internal fun CareerRulerCard(
     rulerHouse: Int,
     rulerElement: String,
     interpretation: String,
-    influenceScore: Float
+    influenceScore: Float,
+    importance: ImportanceLevel = ImportanceLevel.MAJOR
 ) {
     val planetColor = getPlanetColor(rulerPlanet)
     val isDifferentRuler = modernRuler != rulerPlanet
@@ -378,74 +379,66 @@ internal fun CareerRulerCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Planet icon
-                Surface(
-                    shape = CircleShape,
-                    color = planetColor.copy(alpha = 0.2f),
-                    modifier = Modifier.size(52.dp)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            tint = planetColor,
-                            modifier = Modifier.size(26.dp)
-                        )
-                    }
-                }
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Career Ruler",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = if (isDifferentRuler) "$rulerPlanet / $modernRuler" else rulerPlanet,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    // Planet icon
+                    Surface(
+                        shape = CircleShape,
+                        color = planetColor.copy(alpha = 0.2f),
+                        modifier = Modifier.size(52.dp)
                     ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = planetColor,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                    }
+
+                    Column {
                         Text(
-                            text = "in $rulerSign",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = "Career Ruler",
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = planetColor.copy(alpha = 0.15f)
+                        Text(
+                            text = if (isDifferentRuler) "$rulerPlanet / $modernRuler" else rulerPlanet,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${rulerHouse}${ordinalSuffix(rulerHouse)} house",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = planetColor,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                text = "in $rulerSign",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Surface(
+                                shape = RoundedCornerShape(4.dp),
+                                color = planetColor.copy(alpha = 0.15f)
+                            ) {
+                                Text(
+                                    text = "${rulerHouse}${ordinalSuffix(rulerHouse)} house",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = planetColor,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                     }
                 }
 
-                // Influence score
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "${(influenceScore * 100).toInt()}%",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = planetColor
-                    )
-                    Text(
-                        text = "Influence",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                ImportanceBadge(importance = importance)
             }
 
             Text(

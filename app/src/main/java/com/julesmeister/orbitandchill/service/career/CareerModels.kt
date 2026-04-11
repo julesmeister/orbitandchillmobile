@@ -81,7 +81,8 @@ data class WorkStyleAnalysis(
     val primaryStyle: String,
     val secondaryStyle: String,
     val description: String,
-    val idealRoles: List<String>
+    val idealRoles: List<String>,
+    val contributingFactors: List<String> // What factors contributed to this work style
 )
 
 // NEW: Timing Layer Analysis - Saturn Return, Jupiter Return, and transits
