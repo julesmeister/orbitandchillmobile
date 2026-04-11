@@ -164,6 +164,7 @@ fun setupPdfCaptureGraphicsLayers(aspectPages: Int): PdfCaptureGraphicsLayers {
     val aspectsGraphicsLayer2 = androidx.compose.ui.graphics.rememberGraphicsLayer()
     val aspectsGraphicsLayer3 = androidx.compose.ui.graphics.rememberGraphicsLayer()
     val aspectsGraphicsLayer4 = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val careerGraphicsLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
 
     val aspectsGraphicsLayers = androidx.compose.runtime.remember(aspectPages) {
         listOf(
@@ -181,7 +182,8 @@ fun setupPdfCaptureGraphicsLayers(aspectPages: Int): PdfCaptureGraphicsLayers {
         qualitiesGraphicsLayer = qualitiesGraphicsLayer,
         housesGraphicsLayer = housesGraphicsLayer,
         aspectsGraphicsLayers = aspectsGraphicsLayers,
-        matrixGraphicsLayer = matrixGraphicsLayer
+        matrixGraphicsLayer = matrixGraphicsLayer,
+        careerGraphicsLayer = careerGraphicsLayer
     )
 }
 
@@ -194,7 +196,8 @@ data class PdfCaptureGraphicsLayers(
     val qualitiesGraphicsLayer: GraphicsLayer,
     val housesGraphicsLayer: GraphicsLayer,
     val aspectsGraphicsLayers: List<GraphicsLayer>,
-    val matrixGraphicsLayer: GraphicsLayer
+    val matrixGraphicsLayer: GraphicsLayer,
+    val careerGraphicsLayer: GraphicsLayer
 )
 
 /**

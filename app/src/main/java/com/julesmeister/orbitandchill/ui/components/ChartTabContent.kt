@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
@@ -42,6 +43,7 @@ fun renderTabContent(
     qualitiesGraphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
     housesGraphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
     aspectsGraphicsLayers: List<androidx.compose.ui.graphics.layer.GraphicsLayer>,
+    careerGraphicsLayer: GraphicsLayer? = null,
     onDateTimeChange: (java.time.LocalDateTime) -> Unit,
     onTimeSpanChange: (TimeSpan) -> Unit,
     onHealthForecastClick: () -> Unit,
@@ -184,7 +186,22 @@ fun renderTabContent(
                 }
 
                 6 -> {
-                    CareerContent(person = person, chartData = chartData)
+                    Box(
+                        modifier = if (careerGraphicsLayer != null) {
+                            Modifier
+                                .fillMaxWidth()
+                                .drawWithContent {
+                                    careerGraphicsLayer.record {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                    drawLayer(careerGraphicsLayer)
+                                }
+                        } else {
+                            Modifier.fillMaxWidth()
+                        }
+                    ) {
+                        CareerContent(person = person, chartData = chartData)
+                    }
                 }
 
                 7 -> {

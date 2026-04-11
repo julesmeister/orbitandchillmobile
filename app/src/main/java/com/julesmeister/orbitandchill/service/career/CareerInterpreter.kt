@@ -314,6 +314,16 @@ internal object CareerInterpreter {
             ?: "Applicable to modern career paths"
     }
 
+    fun getHouse11Platform(sign: String): String {
+        return CareerConstants.HOUSE11_CAREER_THEMES[sign]?.platform
+            ?: "Building authentic connections with your community"
+    }
+
+    fun getHouse11Engagement(sign: String): String {
+        return CareerConstants.HOUSE11_CAREER_THEMES[sign]?.engagement
+            ?: "Genuine interaction that builds lasting relationships"
+    }
+
     // NEW: Build Part of Fortune Career interpretation - simplified
     fun buildPartOfFortuneInterpretation(pof: PartOfFortuneCareer): String {
         val houseMeaning = CareerConstants.PART_OF_FORTUNE_HOUSE_CAREER[pof.house]

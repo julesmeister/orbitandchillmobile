@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.media.MediaScannerConnection
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -16,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import com.itextpdf.io.image.ImageDataFactory
 import com.itextpdf.kernel.geom.PageSize
@@ -43,7 +46,33 @@ import kotlin.coroutines.resume
 class CareerExportManager {
 
     /**
-     * Export career to PDF (single page or multi-page)
+     * Export career to PDF from GraphicsLayer
+     */
+    suspend fun exportToPdfFromGraphicsLayer(
+        context: Context,
+        person: Person,
+        graphicsLayer: GraphicsLayer
+    ): String = withContext(Dispatchers.IO) {
+        val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+        val processedBitmap = addWhiteBackground(bitmap)
+        createPdfFromBitmap(context, person, processedBitmap)
+    }
+
+    /**
+     * Export career to PNG image from GraphicsLayer
+     */
+    suspend fun exportToImageFromGraphicsLayer(
+        context: Context,
+        person: Person,
+        graphicsLayer: GraphicsLayer
+    ): String = withContext(Dispatchers.IO) {
+        val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+        val processedBitmap = addWhiteBackground(bitmap)
+        saveBitmapAsPng(context, person, processedBitmap)
+    }
+
+    /**
+     * Export career to PDF (single page or multi-page) - legacy window capture
      */
     suspend fun exportToPdf(
         context: Context,
@@ -58,7 +87,7 @@ class CareerExportManager {
     }
 
     /**
-     * Export career to PNG image (full scrollable content)
+     * Export career to PNG image (full scrollable content) - legacy window capture
      */
     suspend fun exportToImage(
         context: Context,
@@ -192,6 +221,9 @@ class CareerExportManager {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
 
+        // Scan the file so it appears in the Photos app
+        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/png"), null)
+
         bitmap.recycle()
         return file.absolutePath
     }
@@ -210,7 +242,8 @@ fun CareerExportEffect(
     selectedTabIndex: Int,
     onTabChange: (Int) -> Unit,
     onExportComplete: (path: String, isImage: Boolean) -> Unit,
-    onExportError: (message: String) -> Unit
+    onExportError: (message: String) -> Unit,
+    careerGraphicsLayer: GraphicsLayer? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -241,25 +274,41 @@ fun CareerExportEffect(
                 exportPhase = 3
             }
             3 -> {
-                val activity = context as? android.app.Activity
-                if (activity != null) {
+                scope.launch(Dispatchers.IO) {
                     try {
-                        val path = if (isImageExport) {
-                            exportManager.exportToImage(context, person, activity.window)
+                        val path = if (careerGraphicsLayer != null) {
+                            // Use GraphicsLayer capture (no system bars, just content)
+                            if (isImageExport) {
+                                exportManager.exportToImageFromGraphicsLayer(context, person, careerGraphicsLayer)
+                            } else {
+                                exportManager.exportToPdfFromGraphicsLayer(context, person, careerGraphicsLayer)
+                            }
                         } else {
-                            exportManager.exportToPdf(context, person, activity.window)
+                            // Fallback to window capture
+                            val activity = context as? android.app.Activity
+                            if (activity != null) {
+                                if (isImageExport) {
+                                    exportManager.exportToImage(context, person, activity.window)
+                                } else {
+                                    exportManager.exportToPdf(context, person, activity.window)
+                                }
+                            } else {
+                                throw IllegalStateException("Activity not available")
+                            }
                         }
-                        onExportComplete(path, isImageExport)
+                        withContext(Dispatchers.Main) {
+                            onExportComplete(path, isImageExport)
+                        }
                     } catch (e: Exception) {
-                        onExportError(e.message ?: "Export failed")
+                        withContext(Dispatchers.Main) {
+                            onExportError(e.message ?: "Export failed")
+                        }
                     }
-                } else {
-                    onExportError("Activity not available")
-                }
 
-                // Restore tab
-                exportPhase = 0
-                onTabChange(previousTab)
+                    // Restore tab
+                    exportPhase = 0
+                    onTabChange(previousTab)
+                }
             }
         }
     }

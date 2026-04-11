@@ -149,7 +149,8 @@ fun ChartContentView(
             selectedTabIndex = selectedTabIndex,
             onTabChange = { selectedTabIndex = it },
             onExportComplete = onCareerExportComplete,
-            onExportError = onCareerExportError
+            onExportError = onCareerExportError,
+            careerGraphicsLayer = graphicsLayers.careerGraphicsLayer
         )
     }
 
@@ -295,6 +296,7 @@ fun ChartContentView(
                     qualitiesGraphicsLayer = graphicsLayers.qualitiesGraphicsLayer,
                     housesGraphicsLayer = graphicsLayers.housesGraphicsLayer,
                     aspectsGraphicsLayers = graphicsLayers.aspectsGraphicsLayers,
+                    careerGraphicsLayer = graphicsLayers.careerGraphicsLayer,
                     onDateTimeChange = { newDateTime ->
                         selectedTransitDateTime = newDateTime
                         viewModel.updateTransitPreferences(newDateTime, selectedTimeSpan.name)

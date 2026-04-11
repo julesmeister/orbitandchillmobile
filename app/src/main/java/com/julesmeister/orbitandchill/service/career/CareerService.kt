@@ -30,7 +30,9 @@ import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildSumm
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildTimingSummary
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getElementalCareerImplication
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse11Audience
+import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse11Engagement
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse11ModernRelevance
+import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse11Platform
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getMoonBurnoutRisks
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getMoonIdealAtmosphere
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getPartOfFortuneFortuneArea
@@ -181,8 +183,8 @@ object CareerService {
     private fun House11Analysis.withInterpretation(): House11Analysis {
         return this.copy(
             audienceAndGoals = getHouse11Audience(sign),
-            platformPotential = CareerConstants.HOUSE11_CAREER_THEMES[sign]?.platform ?: "",
-            communityEngagement = CareerConstants.HOUSE11_CAREER_THEMES[sign]?.engagement ?: "",
+            platformPotential = getHouse11Platform(sign),
+            communityEngagement = getHouse11Engagement(sign),
             modernCareerRelevance = getHouse11ModernRelevance(sign)
         )
     }

@@ -6,7 +6,7 @@ package com.julesmeister.orbitandchill.ui.components.pdfexport
 sealed class PdfExportState {
     object Hidden : PdfExportState()
     object Exporting : PdfExportState()
-    data class Success(val filePath: String) : PdfExportState()
+    data class Success(val filePath: String, val isImage: Boolean = false) : PdfExportState()
     data class Error(val message: String) : PdfExportState()
 }
 

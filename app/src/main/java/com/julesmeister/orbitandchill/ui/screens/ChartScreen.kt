@@ -237,10 +237,16 @@ fun ChartScreen(
                             aspectsBitmaps = aspectsBitmaps,
                             matrixBitmap = matrixBitmap,
                             onSuccess = { path ->
-                                pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Success(path)
+                                pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Success(path, isImage = false)
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("PDF exported successfully!")
+                                }
                             },
                             onError = { error ->
                                 pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Error(error)
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar("Export failed: $error")
+                                }
                             }
                         )
                     },
@@ -249,12 +255,19 @@ fun ChartScreen(
                     onCareerExportComplete = { path, isImage ->
                         isExportingCareerPdf = false
                         isExportingCareerImage = false
-                        pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Success(path)
+                        pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Success(path, isImage = isImage)
+                        coroutineScope.launch {
+                            val message = if (isImage) "Image exported successfully!" else "PDF exported successfully!"
+                            snackbarHostState.showSnackbar(message)
+                        }
                     },
                     onCareerExportError = { error ->
                         isExportingCareerPdf = false
                         isExportingCareerImage = false
                         pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Error(error)
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Export failed: $error")
+                        }
                     }
                 )
             }
