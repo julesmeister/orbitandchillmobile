@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -82,13 +83,20 @@ internal fun CareerPathsCard(
                     }
                 }
 
-                // M3 styled More button
+                // M3 styled More button with icon (matches time screen style)
                 FilledTonalButton(
                     onClick = onViewAllClick,
-                    modifier = Modifier.height(36.dp)
+                    modifier = Modifier.height(36.dp),
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                 ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "View all",
+                        text = "More",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium
                     )
