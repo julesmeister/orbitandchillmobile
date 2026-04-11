@@ -161,12 +161,25 @@ class CareerExportManager {
 
     /**
      * Add white background to bitmap
+     * Handles hardware bitmaps by converting to software first
      */
     private fun addWhiteBackground(bitmap: Bitmap): Bitmap {
-        val result = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        // Convert hardware bitmap to software bitmap if needed
+        val softwareBitmap = if (bitmap.config == Bitmap.Config.HARDWARE) {
+            bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: bitmap
+        } else {
+            bitmap
+        }
+
+        val result = Bitmap.createBitmap(softwareBitmap.width, softwareBitmap.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
         canvas.drawColor(Color.WHITE)
-        canvas.drawBitmap(bitmap, 0f, 0f, null)
+        canvas.drawBitmap(softwareBitmap, 0f, 0f, null)
+
+        // Clean up original if we made a copy
+        if (softwareBitmap !== bitmap) {
+            softwareBitmap.recycle()
+        }
         bitmap.recycle()
         return result
     }
