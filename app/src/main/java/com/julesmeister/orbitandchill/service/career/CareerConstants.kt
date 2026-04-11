@@ -3,15 +3,15 @@ package com.julesmeister.orbitandchill.service.career
 internal object CareerConstants {
 
     val PLANET_CAREER_KEYWORDS = mapOf(
-        "Sun" to listOf("Leadership", "Management", "Public Relations", "Entertainment", "Government"),
+        "Sun" to listOf("Leadership", "Management", "Public Relations", "Entertainment", "Government", "Content Creation"),
         "Moon" to listOf("Healthcare", "Hospitality", "Real Estate", "Nurturing Professions", "Food Industry"),
-        "Mercury" to listOf("Writing", "Teaching", "Communications", "Tech", "Analytics", "Sales"),
-        "Venus" to listOf("Arts", "Design", "Fashion", "Beauty", "Diplomacy", "Finance"),
-        "Mars" to listOf("Entrepreneurship", "Engineering", "Sports", "Military", "Surgery", "Construction"),
-        "Jupiter" to listOf("Law", "Higher Education", "Publishing", "Travel", "Philanthropy", "Coaching"),
-        "Saturn" to listOf("Corporate", "Finance", "Architecture", "Administration", "Research", "Elder Care"),
+        "Mercury" to listOf("Writing", "Teaching", "Communications", "Tech", "Analytics", "Sales", "Insurance", "Content Creation"),
+        "Venus" to listOf("Arts", "Design", "Fashion", "Beauty", "Diplomacy", "Finance", "Real Estate", "Insurance"),
+        "Mars" to listOf("Entrepreneurship", "Engineering", "Sports", "Military", "Surgery", "Construction", "Sales"),
+        "Jupiter" to listOf("Law", "Higher Education", "Publishing", "Travel", "Philanthropy", "Coaching", "Content Creation"),
+        "Saturn" to listOf("Corporate", "Finance", "Architecture", "Administration", "Research", "Elder Care", "Insurance"),
         "Uranus" to listOf("Technology", "Innovation", "Activism", "Science", "Aviation", "Astrology"),
-        "Neptune" to listOf("Film", "Music", "Spirituality", "Healing", "Maritime", "Charity Work"),
+        "Neptune" to listOf("Film", "Music", "Spirituality", "Healing", "Maritime", "Charity Work", "Content Creation"),
         "Pluto" to listOf("Psychology", "Investigation", "Mining", "Transformation", "Taxes", "Crisis Management")
     )
 
