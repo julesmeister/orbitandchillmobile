@@ -12,6 +12,8 @@ import com.julesmeister.orbitandchill.service.career.CareerConstants.JUPITER_HOU
 import com.julesmeister.orbitandchill.service.career.CareerConstants.JupiterHouseData
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PART_OF_FORTUNE_HOUSE_CAREER
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PLANET_CAREER_KEYWORDS
+import com.julesmeister.orbitandchill.service.career.CareerConstants.SPECIFIC_CAREER_DESCRIPTIONS
+import com.julesmeister.orbitandchill.service.career.CareerConstants.SPECIFIC_CAREER_MAPPINGS
 
 /**
  * Career path scoring, work environment preferences, and work style analysis
@@ -34,10 +36,15 @@ internal object CareerPathCalculator {
         val careerScores = mutableMapOf<String, Float>()
         val matchingFactors = mutableMapOf<String, MutableList<String>>()
 
-        // Helper to add score and factor
-        fun addCareerFactor(career: String, score: Float, factor: String) {
-            careerScores[career] = (careerScores[career] ?: 0f) + score
-            matchingFactors.getOrPut(career) { mutableListOf() }.add(factor)
+        // Helper to add score and factor - expands broad categories to specific careers
+        fun addCareerFactor(broadCareer: String, score: Float, factor: String) {
+            // Get specific careers from the mapping, or use the broad category if no mapping exists
+            val specificCareers = SPECIFIC_CAREER_MAPPINGS[broadCareer] ?: listOf(broadCareer)
+
+            specificCareers.forEach { specificCareer ->
+                careerScores[specificCareer] = (careerScores[specificCareer] ?: 0f) + score
+                matchingFactors.getOrPut(specificCareer) { mutableListOf() }.add(factor)
+            }
         }
 
         // Elemental balance influence (weight: 0.25-0.35)
@@ -127,10 +134,15 @@ internal object CareerPathCalculator {
         }
 
         return careerScores.map { (career, score) ->
+            // Try specific career descriptions first, then fall back to broad category descriptions
+            val description = SPECIFIC_CAREER_DESCRIPTIONS[career]
+                ?: CAREER_DESCRIPTIONS[career]
+                ?: "Professional path utilizing your natural strengths"
+
             CareerPathScore(
                 careerType = career,
                 score = score.coerceIn(0.0f, 1.0f),
-                description = CAREER_DESCRIPTIONS[career] ?: "Professional path utilizing your natural strengths",
+                description = description,
                 matchingFactors = matchingFactors[career]?.distinct()?.take(5) ?: emptyList()
             )
         }.sortedByDescending { it.score }.take(10)
