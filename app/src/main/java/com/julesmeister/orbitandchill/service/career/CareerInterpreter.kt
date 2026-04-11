@@ -6,7 +6,7 @@ import com.julesmeister.orbitandchill.service.career.CareerConstants.CAREER_DESC
 import com.julesmeister.orbitandchill.service.career.CareerConstants.SIGN_FLAVORS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.SIGN_STRENGTHS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.SIGN_DEVELOPMENT
-import com.julesmeister.orbitandchill.service.career.CareerConstants.WORK_STYLES
+import com.julesmeister.orbitandchill.service.career.CareerWorkStyleConstants.WORK_STYLES
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PLANET_CAREER_KEYWORDS
 import com.julesmeister.orbitandchill.service.getOrdinalSuffix
 import kotlin.math.roundToInt
@@ -265,7 +265,7 @@ internal object CareerInterpreter {
     // NEW: Build Moon Career interpretation - simplified, practical language
     fun buildMoonCareerInterpretation(moonCareer: MoonCareerAnalysis): String {
         val normalizedSign = moonCareer.moonSign.replaceFirstChar { it.uppercase() }
-        val moonData = CareerConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]
+        val moonData = CareerAstrologyConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]
             ?: return "To stay happy at work, you need the right environment. Check the details below."
 
         return "What keeps you happy at work: ${moonData.emotionalNeeds} Look for jobs that offer ${moonData.workEnvironment.lowercase()}."
@@ -273,33 +273,33 @@ internal object CareerInterpreter {
 
     fun getMoonBurnoutRisks(moonSign: String): List<String> {
         val normalizedSign = moonSign.replaceFirstChar { it.uppercase() }
-        return CareerConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]?.burnoutRisks
+        return CareerAstrologyConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]?.burnoutRisks
             ?: listOf("Unmet emotional needs", "Lack of work-life balance")
     }
 
     fun getMoonIdealAtmosphere(moonSign: String): String {
         val normalizedSign = moonSign.replaceFirstChar { it.uppercase() }
-        return CareerConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]?.idealAtmosphere
+        return CareerAstrologyConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]?.idealAtmosphere
             ?: "Balanced work environment"
     }
 
     // NEW: Build Saturn Analysis interpretation - simplified, actionable
     fun buildSaturnInterpretation(saturnAnalysis: SaturnAnalysis): String {
-        val saturnData = CareerConstants.SATURN_HOUSE_CAREER_THEMES[saturnAnalysis.saturnHouse]
+        val saturnData = CareerAstrologyConstants.SATURN_HOUSE_CAREER_THEMES[saturnAnalysis.saturnHouse]
             ?: return "The area where you struggled early in your career becomes what you're best at later."
 
         return "Your career strength pattern: Early on, you probably felt ${saturnData.earlyObstacle.lowercase()} But stick with it—by around age ${saturnData.ageOfMastery}, this becomes what you're known for being great at. ${saturnData.trajectory}"
     }
 
     fun getSaturnMasteryZone(saturnHouse: Int): String {
-        return CareerConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.masteryZone
+        return CareerAstrologyConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.masteryZone
             ?: "Building expertise through disciplined effort"
     }
 
     // NEW: Build 11th House interpretation - simplified for modern careers
     fun buildHouse11Interpretation(house11: House11Analysis): String {
         val normalizedSign = house11.sign.replaceFirstChar { it.uppercase() }
-        val house11Data = CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]
+        val house11Data = CareerAstrologyConstants.HOUSE11_CAREER_THEMES[normalizedSign]
             ?: return "Your audience and network play a big role in your career success."
 
         val planetsText = if (house11.planetsInHouse.isNotEmpty()) {
@@ -311,31 +311,31 @@ internal object CareerInterpreter {
 
     fun getHouse11Audience(sign: String): String {
         val normalizedSign = sign.replaceFirstChar { it.uppercase() }
-        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.audience
+        return CareerAstrologyConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.audience
             ?: "Diverse community seeking your unique contribution"
     }
 
     fun getHouse11ModernRelevance(sign: String): String {
         val normalizedSign = sign.replaceFirstChar { it.uppercase() }
-        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.modernRelevance
+        return CareerAstrologyConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.modernRelevance
             ?: "Applicable to modern career paths"
     }
 
     fun getHouse11Platform(sign: String): String {
         val normalizedSign = sign.replaceFirstChar { it.uppercase() }
-        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.platform
+        return CareerAstrologyConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.platform
             ?: "Building authentic connections with your community"
     }
 
     fun getHouse11Engagement(sign: String): String {
         val normalizedSign = sign.replaceFirstChar { it.uppercase() }
-        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.engagement
+        return CareerAstrologyConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.engagement
             ?: "Genuine interaction that builds lasting relationships"
     }
 
     // NEW: Build Part of Fortune Career interpretation - simplified
     fun buildPartOfFortuneInterpretation(pof: PartOfFortuneCareer): String {
-        val houseMeaning = CareerConstants.PART_OF_FORTUNE_HOUSE_CAREER[pof.house]
+        val houseMeaning = CareerAstrologyConstants.PART_OF_FORTUNE_HOUSE_CAREER[pof.house]
             ?: "Your natural talents lead to career success"
 
         return "Where you'll find career success: $houseMeaning"
@@ -349,7 +349,7 @@ internal object CareerInterpreter {
             "Tier 2 indicator: Jupiter's house placement adds depth to your career analysis. "
         }
 
-        val houseData = CareerConstants.JUPITER_HOUSE_CAREER_THEMES[jupiter.jupiterHouse]
+        val houseData = CareerAstrologyConstants.JUPITER_HOUSE_CAREER_THEMES[jupiter.jupiterHouse]
         val keyInsight = houseData?.keyInsight
             ?: "Jupiter brings growth and expansion to this area of your career"
 
@@ -363,7 +363,7 @@ internal object CareerInterpreter {
     }
 
     fun getJupiterKeyInsight(jupiterHouse: Int): String {
-        return CareerConstants.JUPITER_HOUSE_CAREER_THEMES[jupiterHouse]?.keyInsight
+        return CareerAstrologyConstants.JUPITER_HOUSE_CAREER_THEMES[jupiterHouse]?.keyInsight
             ?: "Growth comes through expansion and taking calculated risks"
     }
 

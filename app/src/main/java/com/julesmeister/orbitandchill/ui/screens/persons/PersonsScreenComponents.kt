@@ -199,13 +199,13 @@ fun PersonItemContent(
             description = formattedDateTime,
             onClick = onClick,
             trailing = {
-                // Alarm icon wrapped in circle
+                // Alarm icon wrapped in circle - light M3 styling
                 IconButton(
                     onClick = onAlarmClick,
                     modifier = Modifier
                         .size(40.dp)
                         .background(
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(20.dp)
                         )
                 ) {
@@ -213,7 +213,7 @@ fun PersonItemContent(
                         imageVector = Icons.Default.Notifications,
                         contentDescription = "Set birthday alarm",
                         modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }

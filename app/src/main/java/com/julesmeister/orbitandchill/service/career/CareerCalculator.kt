@@ -5,9 +5,11 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 /**
  * Career Calculator - delegates to specialized calculators:
  * - CareerCoreCalculator: House analysis, career ruler, clusters, elemental balance
- * - CareerPathCalculator: Career paths, work environment, work style
+ * - CareerPathCalculator: Career paths scoring
+ * - CareerWorkStyleCalculator: Work environment and work style analysis
  * - CareerTimingCalculator: Saturn/Jupiter returns, transit windows
  * - CareerAdvancedCalculator: Moon, Saturn, House 11, Part of Fortune, Jupiter
+ * - CareerPenaltyCalculator: Sign conflict penalties
  */
 
 internal object CareerCalculator {
@@ -51,14 +53,14 @@ internal object CareerCalculator {
         careerRuler: CareerRulerAnalysis,
         elementalProfile: CareerElementalProfile
     ): WorkEnvironmentScore =
-        CareerPathCalculator.calculateWorkEnvironment(house2, house6, house10, careerRuler, elementalProfile)
+        CareerWorkStyleCalculator.calculateWorkEnvironment(house2, house6, house10, careerRuler, elementalProfile)
 
     fun analyzeWorkStyle(
         elementalProfile: CareerElementalProfile,
         careerRuler: CareerRulerAnalysis,
         clusters: List<PlanetaryCluster>
     ): WorkStyleAnalysis =
-        CareerPathCalculator.analyzeWorkStyle(elementalProfile, careerRuler, clusters)
+        CareerWorkStyleCalculator.analyzeWorkStyle(elementalProfile, careerRuler, clusters)
 
     // Timing layer - delegated to CareerTimingCalculator
     fun calculateTimingLayer(chartData: NatalChartData, personAge: Double): TimingLayerAnalysis =

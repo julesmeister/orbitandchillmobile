@@ -182,9 +182,9 @@ object CareerService {
 
     private fun SaturnAnalysis.withInterpretation(): SaturnAnalysis {
         return this.copy(
-            earlyCareerObstacle = CareerConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.earlyObstacle ?: "",
+            earlyCareerObstacle = CareerAstrologyConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.earlyObstacle ?: "",
             masteryZone = getSaturnMasteryZone(saturnHouse),
-            masteryTrajectory = CareerConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.trajectory ?: ""
+            masteryTrajectory = CareerAstrologyConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.trajectory ?: ""
         )
     }
 

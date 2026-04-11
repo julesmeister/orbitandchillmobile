@@ -60,7 +60,7 @@ internal object CareerAdvancedCalculator {
             saturnElement = saturnElement,
             earlyCareerObstacle = "", // Built by interpreter
             masteryZone = "", // Built by interpreter
-            ageOfMastery = CareerConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.ageOfMastery ?: 40,
+            ageOfMastery = CareerAstrologyConstants.SATURN_HOUSE_CAREER_THEMES[saturnHouse]?.ageOfMastery ?: 40,
             masteryTrajectory = "", // Built by interpreter
             saturnRetrograde = saturn.retrograde
         )
@@ -107,7 +107,7 @@ internal object CareerAdvancedCalculator {
             house = house,
             sign = sign,
             interpretation = "", // Built by interpreter
-            careerImplication = CareerConstants.PART_OF_FORTUNE_HOUSE_CAREER[house] ?: "Career success through natural talents",
+            careerImplication = CareerAstrologyConstants.PART_OF_FORTUNE_HOUSE_CAREER[house] ?: "Career success through natural talents",
             fortuneArea = "" // Built by interpreter
         )
     }
@@ -138,7 +138,7 @@ internal object CareerAdvancedCalculator {
 
         val jupiterHouse = jupiter.house
         val jupiterSign = jupiter.sign
-        val houseData = CareerConstants.JUPITER_HOUSE_CAREER_THEMES[jupiterHouse]
+        val houseData = CareerAstrologyConstants.JUPITER_HOUSE_CAREER_THEMES[jupiterHouse]
 
         return JupiterCareerAnalysis(
             jupiterHouse = jupiterHouse,
