@@ -230,25 +230,14 @@ internal fun CareerPathCard(
                 )
             }
 
-            // Matching factors chips
+            // Matching factors - minimalist text showing what contributed to this score
             if (matchingFactors.isNotEmpty()) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    matchingFactors.take(2).forEach { factor ->
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = accentColor.copy(alpha = 0.12f)
-                        ) {
-                            Text(
-                                text = factor,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = accentColor.copy(alpha = 0.9f),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = "Based on: ${matchingFactors.take(4).joinToString(", ")}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    lineHeight = MaterialTheme.typography.labelSmall.lineHeight
+                )
             }
         }
     }

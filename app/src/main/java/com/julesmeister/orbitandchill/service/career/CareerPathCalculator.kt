@@ -7,7 +7,9 @@ import com.julesmeister.orbitandchill.service.getOrdinalSuffix
 import com.julesmeister.orbitandchill.service.career.CareerConstants.CAREER_DESCRIPTIONS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.ELEMENT_CAREER_TRAITS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.HOUSE11_CAREER_THEMES
+import com.julesmeister.orbitandchill.service.career.CareerConstants.House11Data
 import com.julesmeister.orbitandchill.service.career.CareerConstants.JUPITER_HOUSE_CAREER_THEMES
+import com.julesmeister.orbitandchill.service.career.CareerConstants.JupiterHouseData
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PART_OF_FORTUNE_HOUSE_CAREER
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PLANET_CAREER_KEYWORDS
 
@@ -67,19 +69,19 @@ internal object CareerPathCalculator {
 
         // 11th House - Modern Career Applications (weight: 0.10-0.15)
         val house11Data = HOUSE11_CAREER_THEMES[house11.sign]
-        house11Data?.let { data ->
+        house11Data?.let { data: House11Data ->
             // Parse careers from modern relevance text
             val modernCareers = extractCareersFromText(data.modernRelevance)
             modernCareers.forEach { career ->
-                val weight = if (house11.planets.isNotEmpty()) 0.15f else 0.10f
+                val weight = if (house11.planetsInHouse.isNotEmpty()) 0.15f else 0.10f
                 addCareerFactor(career, weight, "11th House in ${house11.sign}")
             }
         }
 
         // Jupiter expansion areas (weight: 0.10-0.20)
         val jupiterData = JUPITER_HOUSE_CAREER_THEMES[jupiterCareer.jupiterHouse]
-        jupiterData?.let { data ->
-            data.careerExpansionAreas.forEach { expansionArea ->
+        jupiterData?.let { data: JupiterHouseData ->
+            data.expansionAreas.forEach { expansionArea: String ->
                 // Map expansion areas to career keywords
                 val mappedCareers = mapExpansionAreaToCareers(expansionArea)
                 val weight = if (jupiterCareer.isCareerRuler) 0.18f else 0.12f
@@ -90,9 +92,9 @@ internal object CareerPathCalculator {
         }
 
         // Part of Fortune (weight: 0.08-0.12)
-        val pofData = PART_OF_FORTUNE_HOUSE_CAREER[partOfFortune.house]
-        pofData?.let { data ->
-            val pofCareers = extractCareersFromText(data.fortuneArea)
+        val pofText = PART_OF_FORTUNE_HOUSE_CAREER[partOfFortune.house]
+        pofText?.let { text: String ->
+            val pofCareers = extractCareersFromText(text)
             pofCareers.forEach { career ->
                 addCareerFactor(career, 0.10f, "Part of Fortune in ${partOfFortune.house}th house")
             }

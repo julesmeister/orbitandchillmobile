@@ -61,6 +61,9 @@ fun CareerContent(
         // Dynamically render cards based on calculated importance
         DynamicCareerCards(careerResult = careerResult, factors = factors)
 
+        // Top Career Paths - ranked with matching factors
+        CareerPathsCard(careerPaths = careerResult.topCareerPaths)
+
         // Strengths & Challenges (always near end)
         StrengthsAndChallengesCard(
             strengths = careerResult.strengths,
