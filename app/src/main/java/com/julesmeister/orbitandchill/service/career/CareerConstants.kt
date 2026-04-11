@@ -4,15 +4,15 @@ internal object CareerConstants {
 
     val PLANET_CAREER_KEYWORDS = mapOf(
         "Sun" to listOf("Leadership", "Management", "Public Relations", "Entertainment", "Government", "Content Creation"),
-        "Moon" to listOf("Healthcare", "Hospitality", "Real Estate", "Nurturing Professions", "Food Industry"),
-        "Mercury" to listOf("Writing", "Teaching", "Communications", "Tech", "Analytics", "Sales", "Insurance", "Content Creation"),
-        "Venus" to listOf("Arts", "Design", "Fashion", "Beauty", "Diplomacy", "Finance", "Real Estate", "Insurance"),
+        "Moon" to listOf("Healthcare", "Hospitality", "Real Estate", "Nurturing Professions", "Food Industry", "Counseling", "Human Resources"),
+        "Mercury" to listOf("Writing", "Teaching", "Communications", "Tech", "Analytics", "Sales", "Insurance", "Content Creation", "Design", "Human Resources"),
+        "Venus" to listOf("Arts", "Design", "Fashion", "Beauty", "Diplomacy", "Finance", "Real Estate", "Insurance", "Food Industry", "Hospitality"),
         "Mars" to listOf("Entrepreneurship", "Engineering", "Sports", "Military", "Surgery", "Construction", "Sales"),
         "Jupiter" to listOf("Law", "Higher Education", "Publishing", "Travel", "Philanthropy", "Coaching", "Content Creation"),
-        "Saturn" to listOf("Corporate", "Finance", "Architecture", "Administration", "Research", "Elder Care", "Insurance"),
-        "Uranus" to listOf("Technology", "Innovation", "Activism", "Science", "Aviation", "Astrology"),
-        "Neptune" to listOf("Film", "Music", "Spirituality", "Healing", "Maritime", "Charity Work", "Content Creation"),
-        "Pluto" to listOf("Psychology", "Investigation", "Mining", "Transformation", "Taxes", "Crisis Management")
+        "Saturn" to listOf("Corporate", "Finance", "Architecture", "Administration", "Research", "Elder Care", "Insurance", "Surgery", "Project Management"),
+        "Uranus" to listOf("Technology", "Innovation", "Activism", "Science", "Aviation", "Astrology", "Analytics", "Design", "Entrepreneurship"),
+        "Neptune" to listOf("Film", "Music", "Spirituality", "Healing", "Maritime", "Charity Work", "Content Creation", "Psychology", "Counseling", "Coaching"),
+        "Pluto" to listOf("Psychology", "Investigation", "Mining", "Transformation", "Taxes", "Crisis Management", "Surgery", "Research", "Healthcare")
     )
 
     val ELEMENT_CAREER_TRAITS = mapOf(
@@ -134,7 +134,7 @@ internal object CareerConstants {
         "Leadership" to listOf("Team Lead", "Supervisor", "Department Head", "Manager", "Director"),
         "Management" to listOf("Assistant Manager", "Shift Lead", "Project Manager", "Operations Manager", "General Manager"),
         "Entrepreneurship" to listOf("Freelancer", "Small Business Owner", "Startup Founder", "E-commerce Seller", "Solopreneur"),
-        "Engineering" to listOf("Software Engineer", "Mechanical Engineer", "Electrical Engineer", "Civil Engineer", "Systems Engineer"),
+        "Engineering" to listOf("Junior Developer", "CAD Technician", "Field Engineer", "Design Engineer", "Senior Architect"),
         "Medicine" to listOf("Doctor", "Surgeon", "Physician", "Medical Researcher", "Healthcare Administrator"),
         "Healthcare" to listOf("Nurse", "Physical Therapist", "Dentist", "Pharmacist", "Medical Technician"),
         "Finance" to listOf("Bookkeeper", "Junior Accountant", "Financial Analyst", "Accountant", "Investment Advisor"),
@@ -163,7 +163,7 @@ internal object CareerConstants {
         "Construction" to listOf("Construction Manager", "Site Supervisor", "Contractor", "Estimator", "Safety Inspector"),
         "Innovation" to listOf("Innovation Director", "R&D Manager", "Product Innovator", "Technology Scout", "Design Strategist"),
         "Science" to listOf("Scientist", "Lab Manager", "Field Researcher", "Science Communicator", "Biotech Specialist"),
-        "Aviation" to listOf("Pilot", "Aerospace Engineer", "Air Traffic Controller", "Aviation Safety Inspector", "Flight Instructor"),
+        "Aviation" to listOf("Commercial Pilot", "Air Traffic Controller", "Aircraft Mechanic", "Aviation Safety Inspector", "Flight Instructor"),
         "Astrology" to listOf("Astrologer", "Metaphysical Counselor", "Spiritual Advisor", "Esoteric Teacher", "Intuitive Guide"),
         "Film" to listOf("Film Director", "Cinematographer", "Film Editor", "Producer", "Screenwriter"),
         "Music" to listOf("Musician", "Music Producer", "Composer", "Sound Engineer", "Music Teacher"),
@@ -187,14 +187,14 @@ internal object CareerConstants {
         "Hospitality" to listOf("Hotel Manager", "Restaurant Manager", "Event Planner", "Concierge", "Catering Director"),
         "Food Industry" to listOf("Chef", "Restaurant Owner", "Food Scientist", "Nutritionist", "Catering Manager"),
         "Journalism" to listOf("Reporter", "News Anchor", "Editor-in-Chief", "Investigative Journalist", "Foreign Correspondent"),
-        "Network Administration" to listOf("Network Engineer", "Systems Administrator", "Network Security Specialist", "IT Manager", "Cloud Engineer"),
+        "Network Administration" to listOf("Network Technician", "Systems Administrator", "Security Analyst", "IT Coordinator", "Cloud Specialist"),
         "Marine Biology" to listOf("Marine Biologist", "Oceanographer", "Aquarium Curator", "Fisheries Manager", "Coastal Planner"),
         "Creative Direction" to listOf("Creative Director", "Art Director", "Brand Creative Lead", "Content Director", "Visual Director"),
         "Public Speaking" to listOf("Keynote Speaker", "Motivational Speaker", "Corporate Trainer", "TED Speaker", "Conference Host"),
         "Competitive Sports" to listOf("Professional Athlete", "Coach", "Sports Psychologist", "Talent Scout", "Sports Marketer"),
-        "Quality Assurance" to listOf("QA Engineer", "Quality Manager", "Test Lead", "Compliance Officer", "Six Sigma Black Belt"),
+        "Quality Assurance" to listOf("Quality Specialist", "QA Analyst", "Test Lead", "Compliance Officer", "Process Auditor"),
         "Nurturing Professions" to listOf("Childcare Director", "Elder Care Manager", "Nurse", "Social Worker", "Family Therapist"),
-        "Mining" to listOf("Mining Engineer", "Geologist", "Mine Safety Inspector", "Extraction Manager", "Environmental Compliance"),
+        "Mining" to listOf("Mine Operator", "Geologist", "Mine Safety Inspector", "Extraction Manager", "Environmental Compliance"),
         "Crisis Management" to listOf("Crisis Manager", "Emergency Response Director", "Risk Manager", "Business Continuity Planner", "Security Director"),
         "Activism" to listOf("Advocacy Director", "Community Organizer", "Policy Advocate", "Grassroots Coordinator", "Movement Leader"),
         "Transformation" to listOf("Change Management", "Organizational Development", "Rehabilitation Specialist", "Turnaround Manager", "Process Improvement"),
