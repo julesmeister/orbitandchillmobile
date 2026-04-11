@@ -7,13 +7,12 @@ import com.julesmeister.orbitandchill.service.CAREER_HOUSE_THEMES
 import com.julesmeister.orbitandchill.service.HOUSE_THEMES
 import com.julesmeister.orbitandchill.service.MODERN_RULERS
 import com.julesmeister.orbitandchill.service.PERSONAL_PLANETS
-import com.julesmeister.orbitandchill.service.SIGN_ELEMENTS
+import com.julesmeister.orbitandchill.service.getElementForSign
 import com.julesmeister.orbitandchill.service.TRADITIONAL_RULERS
 import com.julesmeister.orbitandchill.service.ZODIAC_SIGNS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.CAREER_DESCRIPTIONS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.ELEMENT_CAREER_TRAITS
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PLANET_CAREER_KEYWORDS
-import com.julesmeister.orbitandchill.service.career.CareerConstants.MODERN_RULERS
 import com.julesmeister.orbitandchill.service.getOrdinalSuffix
 
 internal object CareerCalculator {
@@ -31,7 +30,7 @@ internal object CareerCalculator {
 
         val signIndex = (house.cusp / 30.0).toInt().coerceIn(0, 11)
         val sign = ZODIAC_SIGNS[signIndex]
-        val element = SIGN_ELEMENTS[sign] ?: "Unknown"
+        val element = getElementForSign(sign)
         val planetsInHouse = chartData.planets.filter { it.house == houseNumber }
 
         val relevance = when (houseNumber) {
@@ -73,7 +72,7 @@ internal object CareerCalculator {
 
         val rulerHouse = rulerPosition?.house ?: 1
         val rulerSign = rulerPosition?.sign ?: sign
-        val rulerElement = SIGN_ELEMENTS[rulerSign] ?: "Unknown"
+        val rulerElement = getElementForSign(rulerSign)
 
         return CareerRulerAnalysis(
             rulerPlanet = traditionalRuler,
@@ -123,7 +122,7 @@ internal object CareerCalculator {
         var water = 0f
 
         chartData.planets.forEach { planet ->
-            when (SIGN_ELEMENTS[planet.sign]) {
+            when (getElementForSign(planet.sign)) {
                 "Fire" -> fire += 1f
                 "Earth" -> earth += 1f
                 "Air" -> air += 1f
@@ -132,7 +131,7 @@ internal object CareerCalculator {
         }
 
         chartData.houses.filter { it.number in CAREER_HOUSES || it.number == 1 }.forEach { house ->
-            when (SIGN_ELEMENTS[house.sign]) {
+            when (getElementForSign(house.sign)) {
                 "Fire" -> fire += 0.5f
                 "Earth" -> earth += 0.5f
                 "Air" -> air += 0.5f
@@ -349,7 +348,7 @@ internal object CareerCalculator {
                 hasOccurred = true
             }
             if (returnAge > age) {
-                nextReturnAge = returnAge.toInt()
+                nextReturnAge = returnAge
                 yearsUntilNext = returnAge - age
                 break
             }
@@ -366,7 +365,7 @@ internal object CareerCalculator {
             hasOccurred = hasOccurred,
             ageAtFirstReturn = 29,
             ageAtSecondReturn = 59,
-            nextReturnAge = nextReturnAge,
+            nextReturnAge = nextReturnAge.toInt(),
             yearsUntilNext = yearsUntilNext,
             interpretation = "", // Built by interpreter
             careerPhase = careerPhase
@@ -464,7 +463,7 @@ internal object CareerCalculator {
 
         val moonSign = moon.sign
         val moonHouse = moon.house
-        val moonElement = SIGN_ELEMENTS[moonSign] ?: "Unknown"
+        val moonElement = getElementForSign(moonSign)
 
         return MoonCareerAnalysis(
             moonSign = moonSign,
@@ -493,7 +492,7 @@ internal object CareerCalculator {
 
         val saturnSign = saturn.sign
         val saturnHouse = saturn.house
-        val saturnElement = SIGN_ELEMENTS[saturnSign] ?: "Unknown"
+        val saturnElement = getElementForSign(saturnSign)
 
         return SaturnAnalysis(
             saturnSign = saturnSign,
@@ -513,11 +512,11 @@ internal object CareerCalculator {
         val planetsIn11 = chartData.planets.filter { it.house == 11 }.map { it.name }
 
         val sign = house11?.sign ?: "Unknown"
-        val element = SIGN_ELEMENTS[sign] ?: "Unknown"
+        val element = getElementForSign(sign)
 
         // Find 11th house ruler (modern ruler of Aquarius is Uranus, traditional is Saturn)
         val rulerPlanet = if (sign == "Aquarius") "Uranus" else {
-            CareerConstants.MODERN_RULERS[sign] ?: "Saturn"
+            MODERN_RULERS[sign] ?: "Saturn"
         }
 
         return House11Analysis(
