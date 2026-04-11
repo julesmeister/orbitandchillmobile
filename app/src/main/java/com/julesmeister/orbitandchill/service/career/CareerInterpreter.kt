@@ -111,7 +111,7 @@ internal object CareerInterpreter {
         careerRuler: CareerRulerAnalysis,
         elementalProfile: CareerElementalProfile
     ): String {
-        return "Your career path is shaped by ${house10.sign} energy in your 10th house, with ${careerRuler.modernRuler} as your career ruler bringing ${careerRuler.rulerElement} qualities. " +
+        return "Your career path is shaped by ${house10.sign} energy in your 10th house. ${careerRuler.modernRuler}, your career ruler, is in ${careerRuler.rulerSign} (${careerRuler.rulerElement}), adding ${careerRuler.rulerElement} qualities to your public vocation. " +
                "As a ${elementalProfile.dominantElement}-dominant individual, you naturally gravitate toward ${getElementCareerSummary(elementalProfile.dominantElement)}. " +
                "Your public reputation builds through ${SIGN_STRENGTHS[house10.sign] ?: "natural talents"}."
     }
