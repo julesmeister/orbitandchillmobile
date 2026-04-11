@@ -20,6 +20,7 @@ data class CareerResult(
     val moonCareer: MoonCareerAnalysis, // NEW
     val saturnAnalysis: SaturnAnalysis, // NEW
     val partOfFortuneCareer: PartOfFortuneCareer, // NEW
+    val jupiterCareer: JupiterCareerAnalysis, // NEW - Tier 2 (Tier 1 if MC ruler)
     val careerSummary: String,
     val strengths: List<String>,
     val challenges: List<String>,
@@ -163,4 +164,16 @@ data class PartOfFortuneCareer(
     val interpretation: String,
     val careerImplication: String,
     val fortuneArea: String
+)
+
+// NEW: Jupiter Career Analysis - House placement (Tier 2 indicator)
+data class JupiterCareerAnalysis(
+    val jupiterHouse: Int,
+    val jupiterSign: String,
+    val isCareerRuler: Boolean, // True if MC in Sagittarius/Pisces (Tier 1)
+    val tier: String, // "Tier 1" or "Tier 2"
+    val houseInterpretation: String,
+    val careerExpansionAreas: List<String>,
+    val timingRelevance: String,
+    val jupiterReturnStatus: JupiterReturnStatus
 )

@@ -426,4 +426,74 @@ internal object CareerConstants {
     // NEW: Timing Layer Constants
     val SATURN_RETURN_AGES = listOf(29, 59, 88)
     val JUPITER_RETURN_INTERVAL = 12
+
+    // NEW: Jupiter House Career Themes - Where expansion happens (simplified, actionable)
+    val JUPITER_HOUSE_CAREER_THEMES = mapOf(
+        1 to JupiterHouseData(
+            interpretation = "Your career expands through self-driven initiatives. You grow when you take charge and put yourself out there—entrepreneurship, personal branding, or leadership roles where you're the face of the operation.",
+            expansionAreas = listOf("Personal branding", "Entrepreneurship", "Leadership", "Self-employment"),
+            keyInsight = "You find success when you bet on yourself and take initiative rather than waiting for opportunities to come to you."
+        ),
+        2 to JupiterHouseData(
+            interpretation = "Money and resources multiply for you. Your career grows through financial expansion—raises, investments, building wealth, or working with valuable assets. You benefit from jobs with earning potential.",
+            expansionAreas = listOf("Financial growth", "Wealth building", "Resource management", "High-income careers"),
+            keyInsight = "Choose careers with clear paths to increased earnings—your luck flows through tangible financial growth."
+        ),
+        3 to JupiterHouseData(
+            interpretation = "Communication and connections drive your career growth. You expand through writing, teaching, networking, and sharing ideas. Short trips and local connections bring opportunities.",
+            expansionAreas = listOf("Writing", "Teaching", "Marketing", "Media", "Networking"),
+            keyInsight = "Your career grows when you share what you know—consider content creation, courses, or building a professional network."
+        ),
+        4 to JupiterHouseData(
+            interpretation = "Your foundation supports career success. Family, home, and roots play a role in your professional growth. Real estate or home-based businesses could be lucky for you.",
+            expansionAreas = listOf("Real estate", "Home-based business", "Family business", "Property management"),
+            keyInsight = "Stability at home creates career expansion—consider how your living situation and family connections support your work."
+        ),
+        5 to JupiterHouseData(
+            interpretation = "Creativity and passion fuel your career growth. You expand through creative work, entertainment, teaching, or anything that brings joy. Taking creative risks pays off.",
+            expansionAreas = listOf("Creative industries", "Entertainment", "Teaching", "Arts", "Children's work"),
+            keyInsight = "Follow what excites you—your career luck comes from creative expression and taking joyful risks."
+        ),
+        6 to JupiterHouseData(
+            interpretation = "Your daily work and skills become your growth area. You expand through mastering practical skills, health fields, or service work. Efficiency and helpfulness bring rewards.",
+            expansionAreas = listOf("Healthcare", "Service industries", "Technical skills", "Wellness", "Daily operations"),
+            keyInsight = "Success comes through consistent, helpful work—focus on becoming excellent at specific skills that help others."
+        ),
+        7 to JupiterHouseData(
+            interpretation = "Partnerships expand your career. You grow through one-on-one relationships, client work, business partnerships, or collaborative ventures. Others bring you opportunities.",
+            expansionAreas = listOf("Client services", "Business partnerships", "Consulting", "Counseling", "Legal work"),
+            keyInsight = "Your career luck flows through relationships—focus on building strong partnerships and fair deals."
+        ),
+        8 to JupiterHouseData(
+            interpretation = "Managing resources and transformation brings growth. You expand through handling other people's resources, crisis management, or deep transformative work. Big changes bring big rewards.",
+            expansionAreas = listOf("Finance", "Investment", "Crisis management", "Therapy", "Research"),
+            keyInsight = "You're comfortable with intensity and transformation—careers involving depth, power, or managing change suit you."
+        ),
+        9 to JupiterHouseData(
+            interpretation = "Higher learning and exploration drive your career. You expand through education, travel, publishing, or broadening your horizons. International connections bring luck.",
+            expansionAreas = listOf("Higher education", "Publishing", "Travel industry", "International business", "Teaching"),
+            keyInsight = "Your career grows when you expand your mind—consider advanced degrees, publishing, or global opportunities."
+        ),
+        10 to JupiterHouseData(
+            interpretation = "Career itself is your area of expansion. Your public reputation and professional standing grow naturally. Leadership roles and visible positions bring success. This is Jupiter's strongest house placement.",
+            expansionAreas = listOf("Leadership", "Management", "Public roles", "Executive positions", "Career advancement"),
+            keyInsight = "Jupiter in the 10th is excellent for career—your professional life naturally expands and brings recognition."
+        ),
+        11 to JupiterHouseData(
+            interpretation = "Community and networks fuel your growth. You expand through groups, social causes, technology, and building communities. Friends and connections bring career opportunities.",
+            expansionAreas = listOf("Community building", "Social media", "Technology", "Humanitarian work", "Networking"),
+            keyInsight = "Your network is your net worth—careers involving groups, technology, or social impact bring expansion."
+        ),
+        12 to JupiterHouseData(
+            interpretation = "Behind-the-scenes work and spiritual pursuits bring growth. You expand through research, healing, institutions, or spiritual work. Quiet effort leads to surprising rewards.",
+            expansionAreas = listOf("Research", "Healing arts", "Institutional work", "Spiritual guidance", "Charity work"),
+            keyInsight = "Success comes through serving others or working behind the scenes—don't underestimate quiet, meaningful work."
+        )
+    )
+
+    data class JupiterHouseData(
+        val interpretation: String,
+        val expansionAreas: List<String>,
+        val keyInsight: String
+    )
 }

@@ -205,6 +205,14 @@ private fun calculateFactorImportance(careerResult: CareerResult): List<CareerFa
         category = FactorCategory.SUPPORTING
     ))
 
+    // SUPPORTING: Jupiter Career Expansion
+    val jupiterImportance = if (careerResult.jupiterCareer.isCareerRuler) 0.7f else 0.45f
+    factors.add(CareerFactor(
+        name = if (careerResult.jupiterCareer.isCareerRuler) "Jupiter (Career Ruler)" else "Jupiter Expansion",
+        importance = jupiterImportance,
+        category = if (careerResult.jupiterCareer.isCareerRuler) FactorCategory.MAJOR else FactorCategory.SUPPORTING
+    ))
+
     // SUPPORTING: Part of Fortune
     factors.add(CareerFactor(
         name = "Part of Fortune",
@@ -349,6 +357,19 @@ fun CareerContent(
             ageOfMastery = careerResult.saturnAnalysis.ageOfMastery,
             masteryTrajectory = careerResult.saturnAnalysis.masteryTrajectory,
             saturnRetrograde = careerResult.saturnAnalysis.saturnRetrograde
+        )
+
+        // NEW: Jupiter Career Expansion (Tier 2 or Tier 1 if MC ruler)
+        JupiterCareerCard(
+            jupiterHouse = careerResult.jupiterCareer.jupiterHouse,
+            jupiterSign = careerResult.jupiterCareer.jupiterSign,
+            isCareerRuler = careerResult.jupiterCareer.isCareerRuler,
+            tier = careerResult.jupiterCareer.tier,
+            houseInterpretation = careerResult.jupiterCareer.houseInterpretation,
+            careerExpansionAreas = careerResult.jupiterCareer.careerExpansionAreas,
+            timingRelevance = careerResult.jupiterCareer.timingRelevance,
+            nextJupiterReturnAge = careerResult.jupiterCareer.jupiterReturnStatus.nextReturnAge,
+            yearsUntilReturn = careerResult.jupiterCareer.jupiterReturnStatus.yearsUntilNext
         )
 
         // NEW: Part of Fortune Career

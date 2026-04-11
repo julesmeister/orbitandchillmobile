@@ -340,6 +340,30 @@ internal object CareerInterpreter {
         return "Where you'll find career success: $houseMeaning"
     }
 
+    // NEW: Build Jupiter Career interpretation - Tier 2 (or Tier 1 if MC ruler)
+    fun buildJupiterInterpretation(jupiter: JupiterCareerAnalysis): String {
+        val tierText = if (jupiter.isCareerRuler) {
+            "Jupiter is your Career Ruler (MC in Sagittarius or Pisces) - this makes it a Tier 1 priority. "
+        } else {
+            "Tier 2 indicator: Jupiter's house placement adds depth to your career analysis. "
+        }
+
+        val houseData = CareerConstants.JUPITER_HOUSE_CAREER_THEMES[jupiter.jupiterHouse]
+        val keyInsight = houseData?.keyInsight
+            ?: "Jupiter brings growth and expansion to this area of your career"
+
+        val timingText = if (jupiter.jupiterReturnStatus.yearsUntilNext < 2) {
+            " Major career opportunity coming in ${jupiter.jupiterReturnStatus.yearsUntilNext.toInt()} years with your next Jupiter Return."
+        } else ""
+
+        return "$tierText${jupiter.houseInterpretation} $keyInsight$timingText"
+    }
+
+    fun getJupiterKeyInsight(jupiterHouse: Int): String {
+        return CareerConstants.JUPITER_HOUSE_CAREER_THEMES[jupiterHouse]?.keyInsight
+            ?: "Growth comes through expansion and taking calculated risks"
+    }
+
     fun getPartOfFortuneFortuneArea(house: Int): String {
         return when (house) {
             1 -> "self-directed leadership and personal branding"

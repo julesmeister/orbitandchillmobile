@@ -4,6 +4,7 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzeHouse
 import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzeHouse11
+import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzeJupiterCareer
 import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzeMoonCareer
 import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzePartOfFortuneCareer
 import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzeSaturn
@@ -20,6 +21,7 @@ import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildChal
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildClusterDescription
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildHouse11Interpretation
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildHouseInterpretation
+import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildJupiterInterpretation
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildJupiterReturnInterpretation
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildMoonCareerInterpretation
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.buildPartOfFortuneInterpretation
@@ -33,6 +35,7 @@ import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse1
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse11Engagement
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse11ModernRelevance
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getHouse11Platform
+import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getJupiterKeyInsight
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getMoonBurnoutRisks
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getMoonIdealAtmosphere
 import com.julesmeister.orbitandchill.service.career.CareerInterpreter.getPartOfFortuneFortuneArea
@@ -86,6 +89,7 @@ object CareerService {
         val saturnAnalysis = analyzeSaturn(chartData).withInterpretation()
         val house11Analysis = analyzeHouse11(chartData).withInterpretation()
         val partOfFortuneCareer = analyzePartOfFortuneCareer(chartData).withInterpretation()
+        val jupiterCareer = analyzeJupiterCareer(chartData, personAge).withInterpretation()
 
         return CareerResult(
             house2 = house2Analysis,
@@ -102,6 +106,7 @@ object CareerService {
             moonCareer = moonCareer,
             saturnAnalysis = saturnAnalysis,
             partOfFortuneCareer = partOfFortuneCareer,
+            jupiterCareer = jupiterCareer,
             careerSummary = buildSummary(house10Analysis, careerRuler, elementalProfile),
             strengths = buildStrengths(careerRuler, elementalProfile, clusters),
             challenges = buildChallenges(house10Analysis, careerRuler, elementalProfile),
@@ -193,6 +198,17 @@ object CareerService {
         return this.copy(
             interpretation = buildPartOfFortuneInterpretation(this),
             fortuneArea = getPartOfFortuneFortuneArea(house)
+        )
+    }
+
+    private fun JupiterCareerAnalysis.withInterpretation(): JupiterCareerAnalysis {
+        return this.copy(
+            houseInterpretation = buildJupiterInterpretation(this),
+            timingRelevance = if (jupiterReturnStatus.yearsUntilNext < 2) {
+                "Major opportunity window in ${jupiterReturnStatus.yearsUntilNext.toInt()} years"
+            } else {
+                "Next growth cycle at age ${jupiterReturnStatus.nextReturnAge}"
+            }
         )
     }
 }
