@@ -379,7 +379,8 @@ fun CareerContent(
             primaryStyle = careerResult.workStyleAnalysis.primaryStyle,
             secondaryStyle = careerResult.workStyleAnalysis.secondaryStyle,
             description = careerResult.workStyleAnalysis.description,
-            idealRoles = careerResult.workStyleAnalysis.idealRoles
+            idealRoles = careerResult.workStyleAnalysis.idealRoles,
+            contributingFactors = careerResult.workStyleAnalysis.contributingFactors
         )
 
         // Work Environment Preferences

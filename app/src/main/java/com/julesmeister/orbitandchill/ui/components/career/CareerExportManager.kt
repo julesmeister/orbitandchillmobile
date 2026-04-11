@@ -338,29 +338,38 @@ fun CareerExportEffect(
     LaunchedEffect(exportPhase) {
         when (exportPhase) {
             1 -> {
-                delay(1000) // Wait for career tab to render
+                delay(2000) // Wait for career tab to render
                 exportPhase = 2
             }
             2 -> {
-                delay(500) // Extra delay for content
+                delay(2000) // Extra delay for all scrollable content to compose
                 exportPhase = 3
             }
             3 -> {
                 scope.launch(Dispatchers.IO) {
                     try {
-                        // Use window capture with status/nav bar cropping
-                        val activity = context as? android.app.Activity
-                        if (activity != null) {
-                            val path = if (isImageExport) {
-                                exportManager.exportToImage(context, person, activity.window)
+                        val path = if (careerGraphicsLayer != null) {
+                            // Use GraphicsLayer capture (full scrollable content)
+                            if (isImageExport) {
+                                exportManager.exportToImageFromGraphicsLayer(context, person, careerGraphicsLayer)
                             } else {
-                                exportManager.exportToPdf(context, person, activity.window)
-                            }
-                            withContext(Dispatchers.Main) {
-                                onExportComplete(path, isImageExport)
+                                exportManager.exportToPdfFromGraphicsLayer(context, person, careerGraphicsLayer)
                             }
                         } else {
-                            throw IllegalStateException("Activity not available")
+                            // Fallback to window capture
+                            val activity = context as? android.app.Activity
+                            if (activity != null) {
+                                if (isImageExport) {
+                                    exportManager.exportToImage(context, person, activity.window)
+                                } else {
+                                    exportManager.exportToPdf(context, person, activity.window)
+                                }
+                            } else {
+                                throw IllegalStateException("Activity not available")
+                            }
+                        }
+                        withContext(Dispatchers.Main) {
+                            onExportComplete(path, isImageExport)
                         }
                     } catch (e: Exception) {
                         withContext(Dispatchers.Main) {
