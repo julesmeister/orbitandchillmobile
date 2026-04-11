@@ -143,8 +143,8 @@ internal object CareerConstants {
         "Tech" to listOf("Help Desk Technician", "IT Support", "Network Technician", "Web Developer", "Database Administrator"),
         "Writing" to listOf("Content Writer", "Technical Writer", "Copywriter", "Journalist", "Editor"),
         "Teaching" to listOf("Teacher", "Professor", "Instructor", "Curriculum Developer", "Training Specialist"),
-        "Arts" to listOf("Graphic Designer", "Illustrator", "Fine Artist", "Art Director", "Gallery Curator"),
-        "Design" to listOf("UX Designer", "Product Designer", "Interior Designer", "Fashion Designer", "Industrial Designer"),
+        "Arts" to listOf("Artist"),
+        "Design" to listOf("Designer"),
         "Counseling" to listOf("Counselor"),
         "Law" to listOf("Lawyer", "Paralegal", "Legal Assistant", "Compliance Officer", "Contract Specialist"),
         "Research" to listOf("Research Scientist", "Lab Technician", "Research Analyst", "Clinical Researcher", "Data Researcher"),
@@ -171,7 +171,7 @@ internal object CareerConstants {
         "Healing" to listOf("Energy Healer", "Massage Therapist", "Holistic Practitioner", "Wellness Director", "Alternative Medicine"),
         "Psychology" to listOf("Psychologist", "Psychiatrist", "Behavioral Analyst", "Industrial Psychologist", "Criminal Profiler"),
         "Investigation" to listOf("Private Investigator", "Detective", "Forensic Analyst", "Fraud Examiner", "Insurance Investigator"),
-        "Analytics" to listOf("Data Analyst", "Business Intelligence Analyst", "Marketing Analyst", "Financial Analyst", "Risk Analyst"),
+        "Analytics" to listOf("Analyst"),
         "Communications" to listOf("Communications Manager", "PR Specialist", "Media Relations", "Corporate Communications", "Speechwriter"),
         "Marketing" to listOf("Marketing Assistant", "Social Media Coordinator", "Content Marketer", "Brand Manager", "Marketing Manager"),
         "Public Relations" to listOf("PR Manager", "Publicist", "Reputation Manager", "Crisis Communications", "Brand Ambassador"),
@@ -244,7 +244,10 @@ internal object CareerConstants {
         "Social Media Influencer" to "Build a following and partner with brands you believe in",
         "Twitch Streamer" to "Entertain live audiences through gaming, art, or conversation",
         "Coach" to "Career Coaching • Wellness Coaching • Performance Coaching • Skills Coaching • Executive Coaching",
-        "Counselor" to "Career Counseling • School Counseling • Marriage & Family Therapy • Rehabilitation • Mental Health Support"
+        "Counselor" to "Career Counseling • School Counseling • Marriage & Family Therapy • Rehabilitation • Mental Health Support",
+        "Designer" to "UX Design • Product Design • Interior Design • Fashion Design • Industrial Design • Graphic Design",
+        "Artist" to "Visual Arts • Illustration • Fine Art • Digital Art • Gallery Curation • Art Direction",
+        "Analyst" to "Data Analysis • Business Intelligence • Marketing Analytics • Financial Analysis • Risk Analysis • Systems Analysis"
     )
 
     val WORK_STYLES = mapOf(
