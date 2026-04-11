@@ -30,12 +30,19 @@ internal object CareerCalculator {
         house2: HouseCareerAnalysis,
         house6: HouseCareerAnalysis,
         house10: HouseCareerAnalysis,
+        house11: House11Analysis,
         careerRuler: CareerRulerAnalysis,
         elementalProfile: CareerElementalProfile,
         clusters: List<PlanetaryCluster>,
+        jupiterCareer: JupiterCareerAnalysis,
+        partOfFortune: PartOfFortuneCareer,
+        workStyle: WorkStyleAnalysis,
         chartData: NatalChartData
     ): List<CareerPathScore> =
-        CareerPathCalculator.calculateCareerPaths(house2, house6, house10, careerRuler, elementalProfile, clusters, chartData)
+        CareerPathCalculator.calculateCareerPaths(
+            house2, house6, house10, house11, careerRuler, elementalProfile, clusters,
+            jupiterCareer, partOfFortune, workStyle, chartData
+        )
 
     fun calculateWorkEnvironment(
         house2: HouseCareerAnalysis,

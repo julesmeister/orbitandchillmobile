@@ -58,6 +58,9 @@ import java.time.Period
 object CareerService {
 
     fun analyzeCareer(chartData: NatalChartData, person: Person? = null): CareerResult {
+        // Calculate person's age for timing analysis
+        val personAge = person?.let { calculatePersonAge(it) } ?: 30.0
+
         // Calculate base analyses
         val house2Analysis = analyzeHouse(2, chartData).withInterpretation(chartData)
         val house6Analysis = analyzeHouse(6, chartData).withInterpretation(chartData)
@@ -67,29 +70,28 @@ object CareerService {
         val clusters = findPlanetaryClusters(chartData).withDescriptions()
         val elementalProfile = calculateElementalBalance(chartData).withImplication()
 
-        // Derive recommendations
+        // Calculate expanded analyses (needed for career path scoring)
+        val workStyle = analyzeWorkStyle(elementalProfile, careerRuler, clusters)
+            .withInterpretation()
+        val house11Analysis = analyzeHouse11(chartData).withInterpretation()
+        val partOfFortuneCareer = analyzePartOfFortuneCareer(chartData).withInterpretation()
+        val jupiterCareer = analyzeJupiterCareer(chartData, personAge).withInterpretation()
+
+        // Derive recommendations (now includes all factors)
         val topPaths = calculateCareerPaths(
-            house2Analysis, house6Analysis, house10Analysis,
-            careerRuler, elementalProfile, clusters, chartData
+            house2Analysis, house6Analysis, house10Analysis, house11Analysis,
+            careerRuler, elementalProfile, clusters,
+            jupiterCareer, partOfFortuneCareer, workStyle, chartData
         )
 
         val workEnvironment = calculateWorkEnvironment(
             house2Analysis, house6Analysis, house10Analysis, careerRuler, elementalProfile
         )
 
-        val workStyle = analyzeWorkStyle(elementalProfile, careerRuler, clusters)
-            .withInterpretation()
-
-        // NEW: Calculate person's age for timing analysis
-        val personAge = person?.let { calculatePersonAge(it) } ?: 30.0
-
-        // NEW: Calculate expanded analyses
+        // NEW: Calculate timing and other analyses
         val timingLayer = calculateTimingLayer(chartData, personAge).withInterpretations()
         val moonCareer = analyzeMoonCareer(chartData).withInterpretation()
         val saturnAnalysis = analyzeSaturn(chartData).withInterpretation()
-        val house11Analysis = analyzeHouse11(chartData).withInterpretation()
-        val partOfFortuneCareer = analyzePartOfFortuneCareer(chartData).withInterpretation()
-        val jupiterCareer = analyzeJupiterCareer(chartData, personAge).withInterpretation()
 
         return CareerResult(
             house2 = house2Analysis,
