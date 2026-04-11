@@ -336,10 +336,3 @@ internal fun StelliumCard(
         }
     }
 }
-
-internal fun ordinalSuffix(number: Int): String = when (number) {
-    1 -> "st"
-    2 -> "nd"
-    3 -> "rd"
-    else -> "th"
-}

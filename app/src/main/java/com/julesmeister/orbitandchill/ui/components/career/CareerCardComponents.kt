@@ -53,32 +53,6 @@ internal enum class ImportanceLevel {
     CRITICAL, MAJOR, SUPPORTING, CONTEXTUAL
 }
 
-// ── Info Column Component ──────────────────────────────────────────────
-
-@Composable
-internal fun InfoColumn(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
 // ── House Row Component (for Earth Triangle) ───────────────────────────
 
 @Composable
@@ -179,53 +153,4 @@ internal fun HouseRow(
             }
         }
     }
-}
-
-// ── Utility Functions ────────────────────────────────────────────────────
-
-internal fun ordinalSuffix(number: Int): String = when (number) {
-    1 -> "st"
-    2 -> "nd"
-    3 -> "rd"
-    else -> "th"
-}
-
-// ── Color Helpers ───────────────────────────────────────────────────────
-
-internal fun getElementColor(element: String): Color = when (element) {
-    "Fire" -> Color(0xFFE53935)
-    "Earth" -> Color(0xFF43A047)
-    "Air" -> Color(0xFF1E88E5)
-    "Water" -> Color(0xFF00897B)
-    else -> Color(0xFF757575)
-}
-
-internal fun getSignColor(sign: String): Color = when (sign.lowercase()) {
-    "aries" -> Color(0xFFE53935)
-    "taurus" -> Color(0xFF43A047)
-    "gemini" -> Color(0xFFFFB300)
-    "cancer" -> Color(0xFF00897B)
-    "leo" -> Color(0xFFE53935)
-    "virgo" -> Color(0xFF43A047)
-    "libra" -> Color(0xFF1E88E5)
-    "scorpio" -> Color(0xFF00897B)
-    "sagittarius" -> Color(0xFFFFB300)
-    "capricorn" -> Color(0xFF43A047)
-    "aquarius" -> Color(0xFF1E88E5)
-    "pisces" -> Color(0xFF00897B)
-    else -> Color(0xFF757575)
-}
-
-internal fun getPlanetColor(planet: String): Color = when (planet.lowercase()) {
-    "sun" -> Color(0xFFFFA000)
-    "moon" -> Color(0xFF78909C)
-    "mercury" -> Color(0xFF8D6E63)
-    "venus" -> Color(0xFFEC407A)
-    "mars" -> Color(0xFFE53935)
-    "jupiter" -> Color(0xFF7E57C2)
-    "saturn" -> Color(0xFF5D4037)
-    "uranus" -> Color(0xFF26C6DA)
-    "neptune" -> Color(0xFF5C6BC0)
-    "pluto" -> Color(0xFF8E24AA)
-    else -> Color(0xFF757575)
 }
