@@ -263,19 +263,22 @@ internal object CareerInterpreter {
 
     // NEW: Build Moon Career interpretation - simplified, practical language
     fun buildMoonCareerInterpretation(moonCareer: MoonCareerAnalysis): String {
-        val moonData = CareerConstants.MOON_CAREER_INTERPRETATIONS[moonCareer.moonSign]
+        val normalizedSign = moonCareer.moonSign.replaceFirstChar { it.uppercase() }
+        val moonData = CareerConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]
             ?: return "To stay happy at work, you need the right environment. Check the details below."
 
         return "What keeps you happy at work: ${moonData.emotionalNeeds} Look for jobs that offer ${moonData.workEnvironment.lowercase()}."
     }
 
     fun getMoonBurnoutRisks(moonSign: String): List<String> {
-        return CareerConstants.MOON_CAREER_INTERPRETATIONS[moonSign]?.burnoutRisks
+        val normalizedSign = moonSign.replaceFirstChar { it.uppercase() }
+        return CareerConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]?.burnoutRisks
             ?: listOf("Unmet emotional needs", "Lack of work-life balance")
     }
 
     fun getMoonIdealAtmosphere(moonSign: String): String {
-        return CareerConstants.MOON_CAREER_INTERPRETATIONS[moonSign]?.idealAtmosphere
+        val normalizedSign = moonSign.replaceFirstChar { it.uppercase() }
+        return CareerConstants.MOON_CAREER_INTERPRETATIONS[normalizedSign]?.idealAtmosphere
             ?: "Balanced work environment"
     }
 
@@ -294,7 +297,8 @@ internal object CareerInterpreter {
 
     // NEW: Build 11th House interpretation - simplified for modern careers
     fun buildHouse11Interpretation(house11: House11Analysis): String {
-        val house11Data = CareerConstants.HOUSE11_CAREER_THEMES[house11.sign]
+        val normalizedSign = house11.sign.replaceFirstChar { it.uppercase() }
+        val house11Data = CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]
             ?: return "Your audience and network play a big role in your career success."
 
         val planetsText = if (house11.planetsInHouse.isNotEmpty()) {
@@ -305,22 +309,26 @@ internal object CareerInterpreter {
     }
 
     fun getHouse11Audience(sign: String): String {
-        return CareerConstants.HOUSE11_CAREER_THEMES[sign]?.audience
+        val normalizedSign = sign.replaceFirstChar { it.uppercase() }
+        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.audience
             ?: "Diverse community seeking your unique contribution"
     }
 
     fun getHouse11ModernRelevance(sign: String): String {
-        return CareerConstants.HOUSE11_CAREER_THEMES[sign]?.modernRelevance
+        val normalizedSign = sign.replaceFirstChar { it.uppercase() }
+        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.modernRelevance
             ?: "Applicable to modern career paths"
     }
 
     fun getHouse11Platform(sign: String): String {
-        return CareerConstants.HOUSE11_CAREER_THEMES[sign]?.platform
+        val normalizedSign = sign.replaceFirstChar { it.uppercase() }
+        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.platform
             ?: "Building authentic connections with your community"
     }
 
     fun getHouse11Engagement(sign: String): String {
-        return CareerConstants.HOUSE11_CAREER_THEMES[sign]?.engagement
+        val normalizedSign = sign.replaceFirstChar { it.uppercase() }
+        return CareerConstants.HOUSE11_CAREER_THEMES[normalizedSign]?.engagement
             ?: "Genuine interaction that builds lasting relationships"
     }
 

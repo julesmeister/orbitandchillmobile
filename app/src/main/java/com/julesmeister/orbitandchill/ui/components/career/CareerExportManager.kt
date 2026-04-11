@@ -104,6 +104,7 @@ class CareerExportManager {
 
     /**
      * Capture window content as bitmap using PixelCopy (hardware rendering compatible)
+     * Crops out status bar and navigation bar
      */
     private suspend fun captureWindowContent(window: Window): Bitmap? =
         suspendCancellableCoroutine { continuation ->
@@ -119,7 +120,9 @@ class CareerExportManager {
                     bitmap,
                     { copyResult ->
                         if (copyResult == android.view.PixelCopy.SUCCESS) {
-                            continuation.resume(bitmap)
+                            // Crop out status bar and navigation bar
+                            val croppedBitmap = cropSystemBars(bitmap, window)
+                            continuation.resume(croppedBitmap)
                         } else {
                             continuation.resume(null)
                         }
@@ -131,6 +134,50 @@ class CareerExportManager {
                 continuation.resume(null)
             }
         }
+
+    /**
+     * Crop status bar and navigation bar from the captured bitmap
+     */
+    private fun cropSystemBars(bitmap: Bitmap, window: Window): Bitmap {
+        val decorView = window.decorView
+        val rootView = decorView.rootView
+
+        // Get the visible content frame (excludes status bar)
+        val contentRect = android.graphics.Rect()
+        decorView.getWindowVisibleDisplayFrame(contentRect)
+
+        // Calculate status bar height
+        val statusBarHeight = contentRect.top
+
+        // Calculate navigation bar height (bottom of screen minus visible frame)
+        val navBarHeight = rootView.height - contentRect.bottom
+
+        // If no system bars to crop, return original
+        if (statusBarHeight <= 0 && navBarHeight <= 0) {
+            return bitmap
+        }
+
+        // Calculate crop bounds
+        val cropTop = statusBarHeight
+        val cropBottom = bitmap.height - navBarHeight
+        val cropHeight = cropBottom - cropTop
+
+        // Create cropped bitmap
+        val croppedBitmap = Bitmap.createBitmap(
+            bitmap,
+            0,
+            cropTop,
+            bitmap.width,
+            cropHeight
+        )
+
+        // Recycle original if we created a new bitmap
+        if (croppedBitmap !== bitmap) {
+            bitmap.recycle()
+        }
+
+        return croppedBitmap
+    }
 
     /**
      * Capture full scrollable content - uses window capture since Compose doesn't expose
@@ -289,28 +336,19 @@ fun CareerExportEffect(
             3 -> {
                 scope.launch(Dispatchers.IO) {
                     try {
-                        val path = if (careerGraphicsLayer != null) {
-                            // Use GraphicsLayer capture (no system bars, just content)
-                            if (isImageExport) {
-                                exportManager.exportToImageFromGraphicsLayer(context, person, careerGraphicsLayer)
+                        // Use window capture with status/nav bar cropping
+                        val activity = context as? android.app.Activity
+                        if (activity != null) {
+                            val path = if (isImageExport) {
+                                exportManager.exportToImage(context, person, activity.window)
                             } else {
-                                exportManager.exportToPdfFromGraphicsLayer(context, person, careerGraphicsLayer)
+                                exportManager.exportToPdf(context, person, activity.window)
+                            }
+                            withContext(Dispatchers.Main) {
+                                onExportComplete(path, isImageExport)
                             }
                         } else {
-                            // Fallback to window capture
-                            val activity = context as? android.app.Activity
-                            if (activity != null) {
-                                if (isImageExport) {
-                                    exportManager.exportToImage(context, person, activity.window)
-                                } else {
-                                    exportManager.exportToPdf(context, person, activity.window)
-                                }
-                            } else {
-                                throw IllegalStateException("Activity not available")
-                            }
-                        }
-                        withContext(Dispatchers.Main) {
-                            onExportComplete(path, isImageExport)
+                            throw IllegalStateException("Activity not available")
                         }
                     } catch (e: Exception) {
                         withContext(Dispatchers.Main) {

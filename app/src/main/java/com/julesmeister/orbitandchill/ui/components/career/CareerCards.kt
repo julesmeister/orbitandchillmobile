@@ -21,6 +21,39 @@ import com.julesmeister.orbitandchill.service.career.CareerPathScore
 import com.julesmeister.orbitandchill.service.career.WorkEnvironmentScore
 import com.julesmeister.orbitandchill.service.career.CareerElementalProfile
 
+// ── Importance Badge Component ──────────────────────────────────────────
+
+@Composable
+internal fun ImportanceBadge(
+    importance: ImportanceLevel,
+    modifier: Modifier = Modifier
+) {
+    val (text, color) = when (importance) {
+        ImportanceLevel.CRITICAL -> "CRITICAL" to Color(0xFFD32F2F)
+        ImportanceLevel.MAJOR -> "MAJOR" to Color(0xFF1976D2)
+        ImportanceLevel.SUPPORTING -> "SUPPORTING" to Color(0xFF388E3C)
+        ImportanceLevel.CONTEXTUAL -> "CONTEXT" to Color(0xFF757575)
+    }
+
+    Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = color.copy(alpha = 0.12f),
+        modifier = modifier
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
+}
+
+internal enum class ImportanceLevel {
+    CRITICAL, MAJOR, SUPPORTING, CONTEXTUAL
+}
+
 // ── Career Overview Card ───────────────────────────────────────────────
 
 @Composable
@@ -1025,36 +1058,43 @@ internal fun StelliumCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = accentColor.copy(alpha = 0.2f),
-                    modifier = Modifier.size(36.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(20.dp)
+                    Surface(
+                        shape = CircleShape,
+                        color = accentColor.copy(alpha = 0.2f),
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = accentColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    Column {
+                        Text(
+                            text = "★ Planetary Concentration",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "${planets.size} planets in ${house}${ordinalSuffix(house)} house",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = accentColor,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
-                Column {
-                    Text(
-                        text = "Planetary Concentration",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "${planets.size} planets in ${house}${ordinalSuffix(house)} house",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = accentColor,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                ImportanceBadge(importance = ImportanceLevel.CRITICAL)
             }
 
             // Planet chips
@@ -1666,7 +1706,8 @@ internal fun House11Card(
     rulerPlanet: String,
     audienceAndGoals: String,
     platformPotential: String,
-    modernRelevance: String
+    modernRelevance: String,
+    importance: ImportanceLevel = ImportanceLevel.SUPPORTING
 ) {
     val house11Color = Color(0xFF00897B) // Teal for 11th house
 
@@ -1683,35 +1724,42 @@ internal fun House11Card(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = house11Color.copy(alpha = 0.18f),
-                    modifier = Modifier.size(34.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Groups3,
-                            contentDescription = null,
-                            tint = house11Color,
-                            modifier = Modifier.size(18.dp)
+                    Surface(
+                        shape = CircleShape,
+                        color = house11Color.copy(alpha = 0.18f),
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Groups3,
+                                contentDescription = null,
+                                tint = house11Color,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                    Column {
+                        Text(
+                            text = "11th House: Goals & Audience",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "In $sign • Ruled by $rulerPlanet${if (planets.isNotEmpty()) " • ${planets.size} planet(s)" else ""}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-                Column {
-                    Text(
-                        text = "11th House: Goals & Audience",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "In $sign • Ruled by $rulerPlanet${if (planets.isNotEmpty()) " • ${planets.size} planet(s)" else ""}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                ImportanceBadge(importance = importance)
             }
 
             // Audience and Goals
