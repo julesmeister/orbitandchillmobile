@@ -33,6 +33,8 @@ internal object CareerPathCalculator {
         workStyle: WorkStyleAnalysis,
         chartData: NatalChartData
     ): List<CareerPathScore> {
+        android.util.Log.d("CareerPathCalc", "ENTER calculateCareerPaths with ${clusters.size} clusters: ${clusters.map { "${it.planets.size}p-H${it.house}" }}")
+
         val careerScores = mutableMapOf<String, Float>()
         val matchingFactors = mutableMapOf<String, MutableList<String>>()
 
@@ -74,8 +76,10 @@ internal object CareerPathCalculator {
         }
 
         // Career ruler influence - weighted by dynamic importance
-        val rulerCareers = PLANET_CAREER_KEYWORDS[careerRuler.modernRuler]
-            ?: PLANET_CAREER_KEYWORDS[careerRuler.rulerPlanet]
+        val rulerPlanetCapitalized = careerRuler.modernRuler.replaceFirstChar { it.uppercase() }
+        val fallbackPlanetCapitalized = careerRuler.rulerPlanet.replaceFirstChar { it.uppercase() }
+        val rulerCareers = PLANET_CAREER_KEYWORDS[rulerPlanetCapitalized]
+            ?: PLANET_CAREER_KEYWORDS[fallbackPlanetCapitalized]
             ?: emptyList()
         rulerCareers.forEach { career ->
             addCareerFactor(career, 0.25f, "${careerRuler.modernRuler} as career ruler", FactorType.CAREER_RULER)
@@ -128,7 +132,10 @@ internal object CareerPathCalculator {
 
         // Stellium influences - CRITICAL weight based on dynamic importance
         // Consolidate into one factor per cluster with all planets listed
-        clusters.forEach { cluster ->
+        android.util.Log.d("CareerPathCalc", "Processing ${clusters.size} clusters for stellium factors")
+        clusters.forEachIndexed { index, cluster ->
+            android.util.Log.d("CareerPathCalc", "Cluster $index: ${cluster.planets.size} planets in ${cluster.house}th house: ${cluster.planets}")
+
             // Build consolidated factor text showing all planets in the stellium
             val planetList = cluster.planets.take(4).joinToString(", ") + if (cluster.planets.size > 4) ", ..." else ""
             val factorText = if (cluster.planets.size >= 4) {
@@ -138,9 +145,15 @@ internal object CareerPathCalculator {
             }
 
             // Add the stellium factor to all careers associated with ANY planet in the cluster
+            // Capitalize first letter since PLANET_CAREER_KEYWORDS uses "Mars" not "mars"
             val allClusterCareers = cluster.planets.flatMap { planetName ->
-                PLANET_CAREER_KEYWORDS[planetName] ?: emptyList()
+                val capitalizedPlanet = planetName.replaceFirstChar { it.uppercase() }
+                val careers = PLANET_CAREER_KEYWORDS[capitalizedPlanet] ?: emptyList()
+                android.util.Log.d("CareerPathCalc", "  Planet $planetName (lookup: $capitalizedPlanet) maps to careers: $careers")
+                careers
             }.distinct()
+
+            android.util.Log.d("CareerPathCalc", "  Total unique careers from this cluster: ${allClusterCareers.size} - $allClusterCareers")
 
             allClusterCareers.forEach { career ->
                 val baseWeight = 0.25f * cluster.careerImpact
@@ -150,7 +163,8 @@ internal object CareerPathCalculator {
 
         // Individual planet influences in career houses - weighted by dynamic importance
         chartData.planets.filter { it.house in CAREER_HOUSES }.forEach { planet ->
-            val planetCareers = PLANET_CAREER_KEYWORDS[planet.name] ?: emptyList()
+            val capitalizedPlanet = planet.name.replaceFirstChar { it.uppercase() }
+            val planetCareers = PLANET_CAREER_KEYWORDS[capitalizedPlanet] ?: emptyList()
             planetCareers.forEach { career ->
                 addCareerFactor(career, 0.05f, "${planet.name} in ${planet.house}${getOrdinalSuffix(planet.house)} house", FactorType.INDIVIDUAL_PLANET)
             }
