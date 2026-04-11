@@ -176,33 +176,33 @@ internal object CareerPathCalculator {
             val careerEnv = CAREER_WORK_ENVIRONMENT[career] ?: CareerEnvironment(false, false, false)
             val signConflicts = mutableListOf<String>()
 
-            // Check Sun sign conflicts
+            // Check Sun sign conflicts - STRONGER PENALTIES
             sunSign?.let { sign ->
                 SIGN_WORK_PREFERENCES[sign]?.let { pref ->
                     if (pref.hatesRoutine && careerEnv.routineHeavy) {
-                        careerScores[career] = (careerScores[career] ?: 0f) - 0.15f
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.25f
                         signConflicts.add("⚠️ Sun in $sign hates routine work")
                     }
                     if (pref.hatesMicromanagement && careerEnv.micromanagement) {
-                        careerScores[career] = (careerScores[career] ?: 0f) - 0.12f
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.20f
                         signConflicts.add("⚠️ Sun in $sign needs autonomy")
                     }
                     if (pref.prefersFlexible && careerEnv.rigid9to5) {
-                        careerScores[career] = (careerScores[career] ?: 0f) - 0.10f
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.20f
                         signConflicts.add("⚠️ Sun in $sign needs flexibility")
                     }
                 }
             }
 
-            // Check Moon sign conflicts (emotional needs)
+            // Check Moon sign conflicts (emotional needs) - MODERATE PENALTIES
             moonSign?.let { sign ->
                 SIGN_WORK_PREFERENCES[sign]?.let { pref ->
                     if (pref.hatesRoutine && careerEnv.routineHeavy && !signConflicts.any { it.contains("hates routine") }) {
-                        careerScores[career] = (careerScores[career] ?: 0f) - 0.10f
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.18f
                         signConflicts.add("⚠️ Moon in $sign needs variety")
                     }
                     if (pref.prefersIndependence && (careerEnv.rigid9to5 || careerEnv.micromanagement)) {
-                        careerScores[career] = (careerScores[career] ?: 0f) - 0.08f
+                        careerScores[career] = (careerScores[career] ?: 0f) - 0.15f
                         signConflicts.add("⚠️ Moon in $sign needs independence")
                     }
                 }
