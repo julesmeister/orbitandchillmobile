@@ -36,106 +36,117 @@ internal object CareerPathCalculator {
         val careerScores = mutableMapOf<String, Float>()
         val matchingFactors = mutableMapOf<String, MutableList<String>>()
 
+        // Calculate factor importance dynamically (mirrors CareerImportanceLogic)
+        val factorImportance = calculateDynamicFactorImportance(
+            house10, house11, careerRuler, elementalProfile, clusters, jupiterCareer
+        )
+
         // Helper to add score and factor - expands broad categories to specific careers
-        fun addCareerFactor(broadCareer: String, score: Float, factor: String) {
+        fun addCareerFactor(broadCareer: String, baseScore: Float, factor: String, factorType: FactorType) {
             // Get specific careers from the mapping, or use the broad category if no mapping exists
             val specificCareers = SPECIFIC_CAREER_MAPPINGS[broadCareer] ?: listOf(broadCareer)
 
+            // Apply dynamic importance multiplier based on factor type
+            val importanceMultiplier = when (factorType) {
+                FactorType.STELLIUM -> factorImportance.stelliumWeight
+                FactorType.CAREER_RULER -> factorImportance.careerRulerWeight
+                FactorType.HOUSE_10 -> factorImportance.house10Weight
+                FactorType.ELEMENT -> factorImportance.elementWeight
+                FactorType.JUPITER -> factorImportance.jupiterWeight
+                FactorType.HOUSE_11 -> factorImportance.house11Weight
+                FactorType.PART_OF_FORTUNE -> factorImportance.partOfFortuneWeight
+                FactorType.WORK_STYLE -> factorImportance.workStyleWeight
+                FactorType.INDIVIDUAL_PLANET -> factorImportance.individualPlanetWeight
+            }
+
+            val weightedScore = baseScore * importanceMultiplier
+
             specificCareers.forEach { specificCareer ->
-                careerScores[specificCareer] = (careerScores[specificCareer] ?: 0f) + score
+                careerScores[specificCareer] = (careerScores[specificCareer] ?: 0f) + weightedScore
                 matchingFactors.getOrPut(specificCareer) { mutableListOf() }.add(factor)
             }
         }
 
-        // Elemental balance influence (weight: 0.25-0.35)
+        // Elemental balance influence - weighted by dynamic importance
         val elementCareers = ELEMENT_CAREER_TRAITS[elementalProfile.dominantElement] ?: emptyList()
-        val elementWeight = when (elementalProfile.dominantElement) {
-            "Fire" -> elementalProfile.fire * 0.35f
-            "Earth" -> elementalProfile.earth * 0.35f
-            "Air" -> elementalProfile.air * 0.35f
-            "Water" -> elementalProfile.water * 0.35f
-            else -> 0.25f
-        }
         elementCareers.forEach { career ->
-            addCareerFactor(career, elementWeight, "${elementalProfile.dominantElement} element dominant")
+            addCareerFactor(career, 0.3f, "${elementalProfile.dominantElement} element dominant", FactorType.ELEMENT)
         }
 
-        // Career ruler influence (weight: 0.20-0.30)
+        // Career ruler influence - weighted by dynamic importance
         val rulerCareers = PLANET_CAREER_KEYWORDS[careerRuler.modernRuler]
             ?: PLANET_CAREER_KEYWORDS[careerRuler.rulerPlanet]
             ?: emptyList()
         rulerCareers.forEach { career ->
-            addCareerFactor(career, careerRuler.influenceScore * 0.25f, "${careerRuler.modernRuler} as career ruler")
+            addCareerFactor(career, 0.25f, "${careerRuler.modernRuler} as career ruler", FactorType.CAREER_RULER)
         }
 
-        // House 10 influence (weight: 0.15)
+        // House 10 influence - weighted by dynamic importance (boosted if many planets)
         val house10Careers = ELEMENT_CAREER_TRAITS[house10.signElement] ?: emptyList()
         house10Careers.forEach { career ->
-            addCareerFactor(career, 0.12f, "10th house in ${house10.sign}")
+            addCareerFactor(career, 0.15f, "10th house in ${house10.sign}", FactorType.HOUSE_10)
         }
 
-        // 11th House - Modern Career Applications (weight: 0.10-0.15)
+        // 11th House - Modern Career Applications - weighted by dynamic importance
         val house11Data = HOUSE11_CAREER_THEMES[house11.sign]
         house11Data?.let { data: House11Data ->
             // Parse careers from modern relevance text
             val modernCareers = extractCareersFromText(data.modernRelevance)
             modernCareers.forEach { career ->
-                val weight = if (house11.planetsInHouse.isNotEmpty()) 0.15f else 0.10f
-                addCareerFactor(career, weight, "11th House in ${house11.sign}")
+                addCareerFactor(career, 0.12f, "11th House in ${house11.sign}", FactorType.HOUSE_11)
             }
         }
 
-        // Jupiter expansion areas (weight: 0.10-0.20)
+        // Jupiter expansion areas - weighted by dynamic importance (higher if career ruler)
         val jupiterData = JUPITER_HOUSE_CAREER_THEMES[jupiterCareer.jupiterHouse]
         jupiterData?.let { data: JupiterHouseData ->
             data.expansionAreas.forEach { expansionArea: String ->
                 // Map expansion areas to career keywords
                 val mappedCareers = mapExpansionAreaToCareers(expansionArea)
-                val weight = if (jupiterCareer.isCareerRuler) 0.18f else 0.12f
                 mappedCareers.forEach { career ->
-                    addCareerFactor(career, weight, "Jupiter in ${jupiterCareer.jupiterHouse}th house: $expansionArea")
+                    addCareerFactor(career, 0.15f, "Jupiter in ${jupiterCareer.jupiterHouse}th house: $expansionArea", FactorType.JUPITER)
                 }
             }
         }
 
-        // Part of Fortune (weight: 0.08-0.12)
+        // Part of Fortune - weighted by dynamic importance
         val pofText = PART_OF_FORTUNE_HOUSE_CAREER[partOfFortune.house]
         pofText?.let { text: String ->
             val pofCareers = extractCareersFromText(text)
             pofCareers.forEach { career ->
-                addCareerFactor(career, 0.10f, "Part of Fortune in ${partOfFortune.house}th house")
+                addCareerFactor(career, 0.10f, "Part of Fortune in ${partOfFortune.house}th house", FactorType.PART_OF_FORTUNE)
             }
         }
 
-        // Work Style ideal roles (weight: 0.08-0.10)
+        // Work Style ideal roles - weighted by dynamic importance
         workStyle.idealRoles.forEach { role ->
             val mappedCareers = mapWorkStyleRoleToCareers(role)
             mappedCareers.forEach { career ->
-                addCareerFactor(career, 0.08f, "Work style: $role")
+                addCareerFactor(career, 0.08f, "Work style: $role", FactorType.WORK_STYLE)
             }
         }
 
-        // Stellium influences (weight: 0.15-0.35 based on impact - BOOSTED for visibility)
+        // Stellium influences - CRITICAL weight based on dynamic importance
         clusters.forEach { cluster ->
             cluster.planets.forEach { planetName ->
                 val planetCareers = PLANET_CAREER_KEYWORDS[planetName] ?: emptyList()
                 planetCareers.forEach { career ->
-                    val weight = cluster.careerImpact * 0.35f
+                    val baseWeight = 0.25f * cluster.careerImpact
                     val factorText = if (cluster.planets.size >= 4) {
                         "Strong ${cluster.planets.size}-planet stellium in ${cluster.house}th house ($planetName)"
                     } else {
                         "${cluster.planets.size}-planet concentration in ${cluster.house}th house ($planetName)"
                     }
-                    addCareerFactor(career, weight, factorText)
+                    addCareerFactor(career, baseWeight, factorText, FactorType.STELLIUM)
                 }
             }
         }
 
-        // Individual planet influences in career houses (weight: 0.05)
+        // Individual planet influences in career houses - weighted by dynamic importance
         chartData.planets.filter { it.house in CAREER_HOUSES }.forEach { planet ->
             val planetCareers = PLANET_CAREER_KEYWORDS[planet.name] ?: emptyList()
             planetCareers.forEach { career ->
-                addCareerFactor(career, 0.05f, "${planet.name} in ${planet.house}${getOrdinalSuffix(planet.house)} house")
+                addCareerFactor(career, 0.05f, "${planet.name} in ${planet.house}${getOrdinalSuffix(planet.house)} house", FactorType.INDIVIDUAL_PLANET)
             }
         }
 
@@ -360,6 +371,95 @@ internal object CareerPathCalculator {
             description = "", // Built by interpreter
             idealRoles = emptyList(), // Built by interpreter
             contributingFactors = contributingFactors.take(4)
+        )
+    }
+
+    /**
+     * Factor types for dynamic importance weighting
+     */
+    private enum class FactorType {
+        STELLIUM,           // CRITICAL - stelliums in career houses
+        CAREER_RULER,       // MAJOR - MC ruler planet
+        HOUSE_10,           // MAJOR - 10th house/MC
+        ELEMENT,            // MAJOR - dominant element
+        JUPITER,            // SUPPORTING - Jupiter expansion
+        HOUSE_11,           // SUPPORTING - 11th house/networks
+        PART_OF_FORTUNE,    // SUPPORTING - Part of Fortune
+        WORK_STYLE,         // CONTEXTUAL - work style analysis
+        INDIVIDUAL_PLANET   // MINOR - individual planets in houses
+    }
+
+    /**
+     * Dynamic importance weights based on chart analysis
+     * Mirrors the logic in CareerImportanceLogic.calculateFactorImportance()
+     */
+    private data class DynamicFactorImportance(
+        val stelliumWeight: Float,
+        val careerRulerWeight: Float,
+        val house10Weight: Float,
+        val elementWeight: Float,
+        val jupiterWeight: Float,
+        val house11Weight: Float,
+        val partOfFortuneWeight: Float,
+        val workStyleWeight: Float,
+        val individualPlanetWeight: Float
+    )
+
+    private fun calculateDynamicFactorImportance(
+        house10: HouseCareerAnalysis,
+        house11: House11Analysis,
+        careerRuler: CareerRulerAnalysis,
+        elementalProfile: CareerElementalProfile,
+        clusters: List<PlanetaryCluster>,
+        jupiterCareer: JupiterCareerAnalysis
+    ): DynamicFactorImportance {
+        // Determine critical factors (stelliums)
+        val hasStrongStellium = clusters.any { it.planets.size >= 4 && it.house in listOf(2, 6, 10, 11) }
+        val hasStellium = clusters.any { it.planets.size >= 3 }
+        val house10PlanetCount = house10.planetsInHouse.size
+
+        // Stellium weight: 1.5-2.0x if critical, 1.2x if present, 1.0x if none
+        val stelliumWeight = when {
+            hasStrongStellium -> 2.0f
+            hasStellium -> 1.5f
+            else -> 1.0f
+        }
+
+        // House 10 weight: 1.5x if planets present, 1.2x if just sign emphasis
+        val house10Weight = if (house10PlanetCount > 0) 1.5f else 1.2f
+
+        // Career ruler weight: 1.3-1.5x based on influence score
+        val careerRulerWeight = 1.0f + (careerRuler.influenceScore * 0.5f)
+
+        // Element weight: 1.2-1.4x based on how dominant the element is
+        val maxElement = maxOf(elementalProfile.fire, elementalProfile.earth, elementalProfile.air, elementalProfile.water)
+        val elementWeight = 1.0f + (maxElement * 0.4f)
+
+        // Jupiter weight: 1.4x if career ruler, 1.2x otherwise
+        val jupiterWeight = if (jupiterCareer.isCareerRuler) 1.4f else 1.2f
+
+        // House 11 weight: 1.2x if planets present, 1.0x otherwise
+        val house11Weight = if (house11.planetsInHouse.isNotEmpty()) 1.2f else 1.0f
+
+        // Part of Fortune weight: consistent 1.1x
+        val partOfFortuneWeight = 1.1f
+
+        // Work style weight: consistent 1.0x (contextual)
+        val workStyleWeight = 1.0f
+
+        // Individual planet weight: 0.8x (minor factor)
+        val individualPlanetWeight = 0.8f
+
+        return DynamicFactorImportance(
+            stelliumWeight = stelliumWeight,
+            careerRulerWeight = careerRulerWeight,
+            house10Weight = house10Weight,
+            elementWeight = elementWeight,
+            jupiterWeight = jupiterWeight,
+            house11Weight = house11Weight,
+            partOfFortuneWeight = partOfFortuneWeight,
+            workStyleWeight = workStyleWeight,
+            individualPlanetWeight = individualPlanetWeight
         )
     }
 }
