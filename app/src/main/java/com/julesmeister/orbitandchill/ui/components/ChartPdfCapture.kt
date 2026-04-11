@@ -29,6 +29,14 @@ object ChartPdfCaptureHelper {
      * Process bitmap: Add white background and scale down if needed
      */
     private fun processBitmap(bitmap: Bitmap, name: String): Bitmap {
+        // Validate dimensions before processing
+        if (bitmap.width <= 0 || bitmap.height <= 0) {
+            throw IllegalStateException(
+                "$name: Cannot process bitmap with invalid dimensions (${bitmap.width}x${bitmap.height}). " +
+                "Content may not have fully rendered yet."
+            )
+        }
+
         // Convert hardware bitmap to software bitmap if needed
         val softwareBitmap = if (bitmap.config == Bitmap.Config.HARDWARE) {
             bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: bitmap

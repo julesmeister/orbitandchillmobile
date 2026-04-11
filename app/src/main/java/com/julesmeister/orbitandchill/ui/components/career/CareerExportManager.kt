@@ -54,6 +54,7 @@ class CareerExportManager {
         graphicsLayer: GraphicsLayer
     ): String = withContext(Dispatchers.IO) {
         val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+        validateBitmap(bitmap, "PDF export")
         val processedBitmap = addWhiteBackground(bitmap)
         createPdfFromBitmap(context, person, processedBitmap)
     }
@@ -67,8 +68,21 @@ class CareerExportManager {
         graphicsLayer: GraphicsLayer
     ): String = withContext(Dispatchers.IO) {
         val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+        validateBitmap(bitmap, "Image export")
         val processedBitmap = addWhiteBackground(bitmap)
         saveBitmapAsPng(context, person, processedBitmap)
+    }
+
+    /**
+     * Validate bitmap has valid dimensions
+     */
+    private fun validateBitmap(bitmap: Bitmap, operation: String) {
+        if (bitmap.width <= 0 || bitmap.height <= 0) {
+            throw IllegalStateException(
+                "$operation failed: Bitmap has invalid dimensions (${bitmap.width}x${bitmap.height}). " +
+                "The career content may not have fully rendered yet. Please try again."
+            )
+        }
     }
 
     /**
@@ -223,6 +237,13 @@ class CareerExportManager {
      * Handles hardware bitmaps by converting to software first
      */
     private fun addWhiteBackground(bitmap: Bitmap): Bitmap {
+        // Validate dimensions before processing
+        if (bitmap.width <= 0 || bitmap.height <= 0) {
+            throw IllegalStateException(
+                "Cannot process bitmap with invalid dimensions: ${bitmap.width}x${bitmap.height}"
+            )
+        }
+
         // Convert hardware bitmap to software bitmap if needed
         val softwareBitmap = if (bitmap.config == Bitmap.Config.HARDWARE) {
             bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: bitmap
@@ -338,7 +359,7 @@ fun CareerExportEffect(
     LaunchedEffect(exportPhase) {
         when (exportPhase) {
             1 -> {
-                delay(2000) // Wait for career tab to render
+                delay(3000) // Wait for career tab to render (increased from 2000)
                 exportPhase = 2
             }
             2 -> {
@@ -349,6 +370,15 @@ fun CareerExportEffect(
                 scope.launch(Dispatchers.IO) {
                     try {
                         val path = if (careerGraphicsLayer != null) {
+                            // Check if graphics layer has valid content before exporting
+                            val imageBitmap = careerGraphicsLayer.toImageBitmap()
+                            if (imageBitmap.width <= 0 || imageBitmap.height <= 0) {
+                                throw IllegalStateException(
+                                    "Career content hasn't fully rendered yet. " +
+                                    "GraphicsLayer size: ${imageBitmap.width}x${imageBitmap.height}. " +
+                                    "Please wait a moment and try again."
+                                )
+                            }
                             // Use GraphicsLayer capture (full scrollable content)
                             if (isImageExport) {
                                 exportManager.exportToImageFromGraphicsLayer(context, person, careerGraphicsLayer)

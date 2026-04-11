@@ -17,6 +17,14 @@ object CareerPdfCaptureHelper {
      * Process bitmap: Add white background and scale down if needed
      */
     fun processBitmap(bitmap: Bitmap, name: String): Bitmap {
+        // Validate dimensions before processing
+        if (bitmap.width <= 0 || bitmap.height <= 0) {
+            throw IllegalStateException(
+                "$name: Cannot process bitmap with invalid dimensions (${bitmap.width}x${bitmap.height}). " +
+                "Content may not have fully rendered yet."
+            )
+        }
+
         val softwareBitmap = if (bitmap.config == Bitmap.Config.HARDWARE) {
             bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: bitmap
         } else {
@@ -180,6 +188,14 @@ object CareerPdfCaptureHelper {
      * Combine two bitmaps vertically into one
      */
     private fun combineTwoBitmapsVertically(top: Bitmap, bottom: Bitmap, name: String): Bitmap {
+        // Validate input bitmaps
+        if (top.width <= 0 || top.height <= 0) {
+            throw IllegalStateException("$name: Top bitmap has invalid dimensions (${top.width}x${top.height})")
+        }
+        if (bottom.width <= 0 || bottom.height <= 0) {
+            throw IllegalStateException("$name: Bottom bitmap has invalid dimensions (${bottom.width}x${bottom.height})")
+        }
+
         val maxWidth = maxOf(top.width, bottom.width)
         val totalHeight = top.height + bottom.height + 20 // 20px padding
 

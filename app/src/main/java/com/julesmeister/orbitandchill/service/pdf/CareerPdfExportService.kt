@@ -112,6 +112,13 @@ object CareerPdfExportService {
                     val width = view.width
                     val height = view.height
 
+                    // Validate dimensions before creating bitmap
+                    if (width <= 0 || height <= 0) {
+                        throw IllegalStateException(
+                            "View has invalid dimensions after measurement: ${width}x${height}"
+                        )
+                    }
+
                     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                     val canvas = Canvas(bitmap)
                     view.draw(canvas)
@@ -128,6 +135,14 @@ object CareerPdfExportService {
      * Process bitmap - add white background
      */
     private fun processBitmap(bitmap: Bitmap): Bitmap {
+        // Validate dimensions before processing
+        if (bitmap.width <= 0 || bitmap.height <= 0) {
+            throw IllegalStateException(
+                "Cannot process bitmap with invalid dimensions: ${bitmap.width}x${bitmap.height}. " +
+                "Content may not have fully rendered yet."
+            )
+        }
+
         val bitmapWithBg = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmapWithBg)
         canvas.drawColor(Color.WHITE)
@@ -204,6 +219,13 @@ object CareerPdfExportService {
                         careerView.layout(0, 0, careerView.measuredWidth, careerView.measuredHeight)
                     }
 
+                    // Validate dimensions before creating bitmap
+                    if (careerView.width <= 0 || careerView.height <= 0) {
+                        throw IllegalStateException(
+                            "Career view has invalid dimensions: ${careerView.width}x${careerView.height}"
+                        )
+                    }
+
                     val bitmap = Bitmap.createBitmap(careerView.width, careerView.height, Bitmap.Config.ARGB_8888)
                     val canvas = Canvas(bitmap)
                     careerView.draw(canvas)
@@ -211,6 +233,11 @@ object CareerPdfExportService {
                     onCaptured(bitmap)
                 } else {
                     // Fallback: capture the whole window and crop
+                    if (rootView.width <= 0 || rootView.height <= 0) {
+                        throw IllegalStateException(
+                            "Root view has invalid dimensions: ${rootView.width}x${rootView.height}"
+                        )
+                    }
                     val bitmap = Bitmap.createBitmap(rootView.width, rootView.height, Bitmap.Config.ARGB_8888)
                     val canvas = Canvas(bitmap)
                     rootView.draw(canvas)
