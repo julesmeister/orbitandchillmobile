@@ -186,29 +186,45 @@ fun renderTabContent(
                 }
 
                 6 -> {
-                    // Career content needs special handling for capture
-                    // When capturing, we render twice: once for display, once for capture (full height)
+                    // Career content with capture support
+                    // Uses SubcomposeLayout to measure and render at full intrinsic height for capture
                     if (careerGraphicsLayer != null) {
-                        // Capture mode: render full content in an off-screen Box that can expand
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .wrapContentHeight(unbounded = true)
-                        ) {
-                            // Display version (visible to user)
-                            CareerContent(person = person, chartData = chartData)
-
-                            // Capture version (full height, off-screen)
-                            Box(
-                                modifier = Modifier
-                                    .alpha(0f) // Invisible but composed
-                                    .drawWithContent {
-                                        careerGraphicsLayer.record {
-                                            this@drawWithContent.drawContent()
-                                        }
-                                    }
-                            ) {
+                        androidx.compose.ui.layout.SubcomposeLayout(
+                            modifier = Modifier.fillMaxWidth()
+                        ) { constraints ->
+                            // Measure the content at full intrinsic height
+                            val placeables = subcompose("measure") {
                                 CareerContent(person = person, chartData = chartData)
+                            }.map { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
+
+                            val fullHeight = placeables.maxOfOrNull { it.height } ?: 0
+
+                            // Now render for display (constrained) and capture (full height)
+                            val displayPlaceables = subcompose("display") {
+                                CareerContent(person = person, chartData = chartData)
+                            }.map { it.measure(constraints) }
+
+                            val capturePlaceables = subcompose("capture") {
+                                Box(
+                                    modifier = Modifier
+                                        .drawWithContent {
+                                            careerGraphicsLayer.record {
+                                                this@drawWithContent.drawContent()
+                                            }
+                                        }
+                                ) {
+                                    CareerContent(person = person, chartData = chartData)
+                                }
+                            }.map { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
+
+                            layout(constraints.maxWidth, displayPlaceables.sumOf { it.height }) {
+                                var y = 0
+                                displayPlaceables.forEach { placeable ->
+                                    placeable.placeRelative(0, y)
+                                    y += placeable.height
+                                }
+                                // Capture placeables are measured but not placed (they exist for the graphics layer)
+                                capturePlaceables.forEach { it.measure(constraints.copy(maxHeight = Int.MAX_VALUE)) }
                             }
                         }
                     } else {
