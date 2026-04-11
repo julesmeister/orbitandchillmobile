@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -107,7 +109,8 @@ fun SwipeablePersonItem(
     person: Person,
     onClick: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onAlarmClick: () -> Unit = {}
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { dismissValue ->
@@ -166,7 +169,7 @@ fun SwipeablePersonItem(
             }
         }
     ) {
-        PersonItemContent(person = person, onClick = onClick)
+        PersonItemContent(person = person, onClick = onClick, onAlarmClick = onAlarmClick)
     }
 }
 
@@ -176,7 +179,8 @@ fun SwipeablePersonItem(
 @Composable
 fun PersonItemContent(
     person: Person,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onAlarmClick: () -> Unit = {}
 ) {
     val firstLetter = person.name.firstOrNull()?.uppercaseChar() ?: 'A'
     val (initialColor, initialBg) = remember(firstLetter) { letterColor(firstLetter) }
@@ -194,6 +198,25 @@ fun PersonItemContent(
             label = person.name,
             description = formattedDateTime,
             onClick = onClick,
+            trailing = {
+                // Alarm icon wrapped in circle
+                IconButton(
+                    onClick = onAlarmClick,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Notifications,
+                        contentDescription = "Set birthday alarm",
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
         )
     }
 }

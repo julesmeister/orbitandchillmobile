@@ -23,6 +23,7 @@ fun PersonsListView(
     onPersonClick: (Person) -> Unit,
     onPersonEdit: ((Person) -> Unit)? = null,
     onPersonDelete: ((Person) -> Unit)? = null,
+    onPersonAlarmClick: ((Person) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val sortedPersons = remember(persons) { persons.sortedBy { it.name.lowercase() } }
@@ -53,6 +54,7 @@ fun PersonsListView(
                         onClick = { onPersonClick(person) },
                         onEdit = { onPersonEdit?.invoke(person) },
                         onDelete = { onPersonDelete?.invoke(person) },
+                        onAlarmClick = { onPersonAlarmClick?.invoke(person) },
                     )
                 }
             }

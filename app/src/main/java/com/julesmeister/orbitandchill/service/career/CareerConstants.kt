@@ -4,12 +4,12 @@ internal object CareerConstants {
 
     val PLANET_CAREER_KEYWORDS = mapOf(
         "Sun" to listOf("Leadership", "Management", "Public Relations", "Entertainment", "Government", "Content Creation"),
-        "Moon" to listOf("Healthcare", "Hospitality", "Real Estate", "Nurturing Professions", "Food Industry", "Counseling", "Human Resources"),
-        "Mercury" to listOf("Writing", "Teaching", "Communications", "Tech", "Analytics", "Sales", "Insurance", "Content Creation", "Design", "Human Resources"),
-        "Venus" to listOf("Arts", "Design", "Fashion", "Beauty", "Diplomacy", "Finance", "Real Estate", "Insurance", "Food Industry", "Hospitality"),
-        "Mars" to listOf("Entrepreneurship", "Engineering", "Sports", "Military", "Surgery", "Construction", "Sales"),
+        "Moon" to listOf("Healthcare", "Hospitality", "Real Estate", "Nurturing Professions", "Food Industry", "Counseling", "Human Resources", "Animal Care"),
+        "Mercury" to listOf("Writing", "Teaching", "Communications", "Tech", "Analytics", "Sales", "Insurance", "Content Creation", "Design", "Human Resources", "Podcasting"),
+        "Venus" to listOf("Arts", "Design", "Fashion", "Beauty", "Diplomacy", "Finance", "Real Estate", "Insurance", "Food Industry", "Hospitality", "Animal Care", "Event Planning"),
+        "Mars" to listOf("Entrepreneurship", "Engineering", "Sports", "Military", "Surgery", "Construction", "Sales", "Gaming"),
         "Jupiter" to listOf("Law", "Higher Education", "Publishing", "Travel", "Philanthropy", "Coaching", "Content Creation"),
-        "Saturn" to listOf("Corporate", "Finance", "Architecture", "Administration", "Research", "Elder Care", "Insurance", "Surgery", "Project Management"),
+        "Saturn" to listOf("Corporate", "Finance", "Architecture", "Administration", "Research", "Elder Care", "Insurance", "Surgery", "Project Management", "Sustainability", "Heritage"),
         "Uranus" to listOf("Technology", "Innovation", "Activism", "Science", "Aviation", "Astrology", "Analytics", "Design", "Entrepreneurship"),
         "Neptune" to listOf("Film", "Music", "Spirituality", "Healing", "Maritime", "Charity Work", "Content Creation", "Psychology", "Counseling", "Coaching"),
         "Pluto" to listOf("Psychology", "Investigation", "Mining", "Transformation", "Taxes", "Crisis Management", "Surgery", "Research", "Healthcare")
@@ -126,7 +126,13 @@ internal object CareerConstants {
         "Mining" to "Extracting resources from the earth",
         "Transformation" to "Facilitating change and personal growth",
         "Taxes" to "Navigating financial regulations and obligations",
-        "Crisis Management" to "Handling emergencies and high-stakes situations"
+        "Crisis Management" to "Handling emergencies and high-stakes situations",
+        "Gaming" to "Competitive esports • Game development • Testing • Community management • Tournament organizing",
+        "Sustainability" to "Solar • Wind energy • Environmental consulting • Green building • Conservation",
+        "Animal Care" to "Dog training • Pet grooming • Veterinary tech • Animal behavior • Zookeeping",
+        "Event Planning" to "Wedding planning • Event coordination • Conferences • Festivals • Venue management",
+        "Heritage" to "Library science • Archiving • Archaeology • Museum curation • Historical preservation",
+        "Podcasting" to "Audio production • Show hosting • Voice acting • Content editing • Sound engineering"
     )
 
     val SPECIFIC_CAREER_MAPPINGS = mapOf(
@@ -203,7 +209,13 @@ internal object CareerConstants {
         "Beauty" to listOf("Cosmetologist", "Esthetician", "Salon Manager", "Beauty Brand Founder", "Makeup Artist"),
         "Fashion" to listOf("Fashion Designer", "Stylist", "Fashion Buyer", "Merchandise Manager", "Fashion Editor"),
         "Surgery" to listOf("Cardiac Surgeon", "Neurosurgeon", "Orthopedic Surgeon", "Plastic Surgeon", "General Surgeon"),
-        "Elder Care" to listOf("Geriatric Care Manager", "Nursing Home Administrator", "Senior Services Coordinator", "Gerontologist", "Elder Advocate")
+        "Elder Care" to listOf("Geriatric Care Manager", "Nursing Home Administrator", "Senior Services Coordinator", "Gerontologist", "Elder Advocate"),
+        "Gaming" to listOf("Esports Player", "Game Developer", "Game Tester", "Community Manager", "Tournament Organizer"),
+        "Sustainability" to listOf("Solar Technician", "Wind Turbine Tech", "Sustainability Consultant", "Environmental Compliance", "Green Building Specialist"),
+        "Animal Care" to listOf("Dog Trainer", "Pet Groomer", "Veterinary Tech", "Animal Behaviorist", "Zookeeper"),
+        "Event Planning" to listOf("Wedding Planner", "Event Coordinator", "Conference Planner", "Festival Organizer", "Venue Manager"),
+        "Heritage" to listOf("Librarian", "Archivist", "Archaeologist", "Museum Curator", "Preservation Specialist"),
+        "Podcasting" to listOf("Podcast Producer", "Audio Engineer", "Show Host", "Content Editor", "Voice Actor")
     )
 
     val SPECIFIC_CAREER_DESCRIPTIONS = mapOf(

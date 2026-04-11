@@ -28,6 +28,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.dialogs.AddPersonDialog
+import com.julesmeister.orbitandchill.ui.screens.persons.BirthdayAlarmDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.DeletePersonDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.EmptyPersonsState
 import com.julesmeister.orbitandchill.ui.screens.persons.PersonsListView
@@ -54,6 +55,7 @@ fun PersonsScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var personToEdit by remember { mutableStateOf<Person?>(null) }
     var personToDelete by remember { mutableStateOf<Person?>(null) }
+    var personToSetAlarm by remember { mutableStateOf<Person?>(null) }
     var showMenu by remember { mutableStateOf(false) }
 
     // Snackbar state for success feedback
@@ -198,6 +200,7 @@ fun PersonsScreen(
                 onPersonClick = { onPersonClick(it) },
                 onPersonEdit = { personToEdit = it },
                 onPersonDelete = { personToDelete = it },
+                onPersonAlarmClick = { personToSetAlarm = it },
                 modifier = Modifier.padding(paddingValues),
             )
         }
@@ -256,6 +259,14 @@ fun PersonsScreen(
                     )
                 }
             }
+        )
+    }
+
+    // Birthday Alarm Dialog
+    personToSetAlarm?.let { person ->
+        BirthdayAlarmDialog(
+            person = person,
+            onDismiss = { personToSetAlarm = null }
         )
     }
 }
