@@ -69,7 +69,7 @@ fun CareerPathsExpandedScreen(
         // This works for both normal display and PDF capture
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState()),
