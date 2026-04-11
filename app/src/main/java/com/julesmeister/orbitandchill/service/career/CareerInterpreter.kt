@@ -9,6 +9,7 @@ import com.julesmeister.orbitandchill.service.career.CareerConstants.SIGN_DEVELO
 import com.julesmeister.orbitandchill.service.career.CareerConstants.WORK_STYLES
 import com.julesmeister.orbitandchill.service.career.CareerConstants.PLANET_CAREER_KEYWORDS
 import com.julesmeister.orbitandchill.service.getOrdinalSuffix
+import kotlin.math.roundToInt
 
 internal object CareerInterpreter {
 
@@ -353,7 +354,12 @@ internal object CareerInterpreter {
             ?: "Jupiter brings growth and expansion to this area of your career"
 
         val timingText = if (jupiter.jupiterReturnStatus.yearsUntilNext < 2) {
-            " Major career opportunity coming in ${jupiter.jupiterReturnStatus.yearsUntilNext.toInt()} years with your next Jupiter Return."
+            val yearsText = when {
+                jupiter.jupiterReturnStatus.yearsUntilNext < 0.5 -> "less than a year"
+                jupiter.jupiterReturnStatus.yearsUntilNext < 1.5 -> "1 year"
+                else -> "${jupiter.jupiterReturnStatus.yearsUntilNext.roundToInt()} years"
+            }
+            " Major career opportunity coming in $yearsText with your next Jupiter Return."
         } else ""
 
         return "$tierText${jupiter.houseInterpretation} $keyInsight$timingText"
