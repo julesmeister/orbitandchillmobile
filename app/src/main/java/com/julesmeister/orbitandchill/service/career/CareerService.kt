@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.service.career
 
 import com.julesmeister.orbitandchill.data.NatalChartData
+import kotlin.math.roundToInt
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzeHouse
 import com.julesmeister.orbitandchill.service.career.CareerCalculator.analyzeHouse11
@@ -207,7 +208,12 @@ object CareerService {
         return this.copy(
             houseInterpretation = buildJupiterInterpretation(this),
             timingRelevance = if (jupiterReturnStatus.yearsUntilNext < 2) {
-                "Major opportunity window in ${jupiterReturnStatus.yearsUntilNext.toInt()} years"
+                val yearsText = when {
+                    jupiterReturnStatus.yearsUntilNext < 0.5 -> "less than a year"
+                    jupiterReturnStatus.yearsUntilNext < 1.5 -> "1 year"
+                    else -> "${jupiterReturnStatus.yearsUntilNext.roundToInt()} years"
+                }
+                "Major opportunity window in $yearsText"
             } else {
                 "Next growth cycle at age ${jupiterReturnStatus.nextReturnAge}"
             }

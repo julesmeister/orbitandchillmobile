@@ -3,9 +3,9 @@
 package com.julesmeister.orbitandchill.ui.components.career
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
@@ -65,25 +65,24 @@ fun CareerPathsExpandedScreen(
             )
         }
     ) { paddingValues ->
-        // Simple approach: always use scrollable column with bounded height
-        // This works for both normal display and PDF capture
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "All career recommendations based on your astrological chart",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "All career recommendations based on your astrological chart",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
-            careerPaths.forEachIndexed { index, path ->
+            itemsIndexed(careerPaths) { index, path ->
                 CareerPathExpandedCard(
                     rank = index + 1,
                     careerType = path.careerType,
@@ -94,7 +93,9 @@ fun CareerPathsExpandedScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
     }
 }

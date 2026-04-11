@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SPECIAL CAREER CARDS - Final Batch 5
@@ -439,11 +440,16 @@ internal fun JupiterCareerCard(
                             fontWeight = FontWeight.SemiBold,
                             color = if (yearsUntilReturn < 2) Color(0xFF388E3C) else MaterialTheme.colorScheme.onSurface
                         )
+                        val yearsText = when {
+                            yearsUntilReturn < 0.5 -> "less than a year"
+                            yearsUntilReturn < 1.5 -> "1 year"
+                            else -> "${yearsUntilReturn.roundToInt()} years"
+                        }
                         Text(
                             text = if (yearsUntilReturn < 2) {
-                                "Major career growth potential in ${yearsUntilReturn.toInt()} years at age $nextJupiterReturnAge"
+                                "Major career growth potential in $yearsText at age $nextJupiterReturnAge"
                             } else {
-                                "Next expansion cycle at age $nextJupiterReturnAge (in ${yearsUntilReturn.toInt()} years)"
+                                "Next expansion cycle at age $nextJupiterReturnAge (in $yearsText)"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
