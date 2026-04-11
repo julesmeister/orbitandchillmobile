@@ -424,7 +424,7 @@ object CareerService {
             else -> "Balanced elemental energy gives you adaptability across various career types."
         }
 
-        return ElementalBalance(
+        return CareerElementalProfile(
             fire = normalizedFire,
             earth = normalizedEarth,
             air = normalizedAir,

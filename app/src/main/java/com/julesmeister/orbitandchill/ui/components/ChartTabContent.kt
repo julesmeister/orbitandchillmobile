@@ -15,6 +15,7 @@ import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.MatrixInterpretationList
 import com.julesmeister.orbitandchill.ui.components.MatrixOfDestinyCanvas
 import com.julesmeister.orbitandchill.ui.components.profections.ProfectionsContent
+import com.julesmeister.orbitandchill.ui.components.career.CareerContent
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 import com.julesmeister.orbitandchill.service.NatalInsightsService
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService
@@ -183,6 +184,10 @@ fun renderTabContent(
                 }
 
                 6 -> {
+                    CareerContent(person = person, chartData = chartData)
+                }
+
+                7 -> {
                     if (scrollState != null && coroutineScope != null) {
                         val birthDate = person.birthDateTime.toLocalDate()
                         val matrix = remember(birthDate) {
@@ -215,7 +220,7 @@ fun renderTabContent(
                     }
                 }
 
-                7 -> {
+                8 -> {
                     val hdChart = remember(chartData, person.id) {
                         HumanDesignCalculationService.calculateChart(person, chartData)
                     }

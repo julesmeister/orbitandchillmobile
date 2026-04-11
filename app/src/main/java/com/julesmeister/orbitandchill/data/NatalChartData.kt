@@ -53,8 +53,28 @@ data class NatalChartData(
     val aspects: List<ChartAspect>,
     val ascendant: Double,
     val midheaven: Double,
-    val aspectPatterns: List<AspectPattern> = emptyList() // Major aspect patterns (Grand Trines, T-Squares, etc.)
+    val aspectPatterns: List<AspectPattern> = emptyList(), // Major aspect patterns (Grand Trines, T-Squares, etc.)
+    val houseSystem: HouseSystemType = HouseSystemType.PLACIDUS
 )
+
+enum class HouseSystemType(val displayName: String, val abbreviation: String) {
+    PLACIDUS("Placidus", "PLAC"),
+    REGIOMONTANUS("Regiomontanus", "REG"),
+    WHOLE_SIGN("Whole Sign", "WS"),
+    KOCH("Koch", "KOCH"),
+    EQUAL("Equal", "EQ"),
+    CAMPANUS("Campanus", "CAMP"),
+    MORINUS("Morinus", "MOR"),
+    PORPHYRY("Porphyry", "PORP");
+
+    companion object {
+        fun fromName(name: String): HouseSystemType {
+            return entries.find { it.displayName.equals(name, ignoreCase = true) ||
+                                 it.abbreviation.equals(name, ignoreCase = true) ||
+                                 it.name.equals(name, ignoreCase = true) } ?: PLACIDUS
+        }
+    }
+}
 
 data class ChartMetadata(
     val name: String,
