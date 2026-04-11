@@ -186,20 +186,22 @@ fun renderTabContent(
                 }
 
                 6 -> {
-                    Box(
-                        modifier = if (careerGraphicsLayer != null) {
-                            Modifier
-                                .fillMaxWidth()
-                                .drawWithContent {
-                                    careerGraphicsLayer.record {
-                                        this@drawWithContent.drawContent()
-                                    }
-                                    drawLayer(careerGraphicsLayer)
+                    // Use intrinsic height when capturing to ensure full content is composed
+                    val captureModifier = if (careerGraphicsLayer != null) {
+                        Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight(unbounded = true) // Allow content to expand fully
+                            .drawWithContent {
+                                careerGraphicsLayer.record {
+                                    this@drawWithContent.drawContent()
                                 }
-                        } else {
-                            Modifier.fillMaxWidth()
-                        }
-                    ) {
+                                drawLayer(careerGraphicsLayer)
+                            }
+                    } else {
+                        Modifier.fillMaxWidth()
+                    }
+
+                    Box(modifier = captureModifier) {
                         CareerContent(person = person, chartData = chartData)
                     }
                 }
