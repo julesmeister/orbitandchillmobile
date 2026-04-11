@@ -94,7 +94,7 @@ internal object CareerConstants {
         "Law" to "Working within legal systems and justice",
         "Research" to "Investigating questions and discovering new knowledge",
         "Sales" to "Sales Associate • Account Executive • Business Development • Customer Success • Territory Sales",
-        "Architecture" to "Designing structures and spaces where form meets function",
+        "Architecture" to "Building Design • Urban Planning • Landscape Architecture • Interior Design • Architectural Engineering • Construction Planning",
         "Administration" to "Keeping organizations running smoothly through systems and processes",
         "Elder Care" to "Supporting and advocating for older adults",
         "Agriculture" to "Working with land, food systems, and natural resources",
@@ -157,7 +157,7 @@ internal object CareerConstants {
         "Law" to listOf("Lawyer", "Paralegal", "Legal Assistant", "Compliance Officer", "Contract Specialist"),
         "Research" to listOf("Researcher"),
         "Sales" to listOf("Sales Representative"),
-        "Architecture" to listOf("Architect", "Urban Planner", "Landscape Architect", "Interior Architect", "Building Inspector"),
+        "Architecture" to listOf("Architect"),
         "Real Estate" to listOf("Real Estate Professional"),
         "Corporate" to listOf("Administrative Assistant", "Office Coordinator", "Business Analyst", "Operations Specialist", "Process Specialist"),
         "Higher Education" to listOf("Professor", "Dean", "Research Fellow", "Academic Advisor", "University Administrator"),
@@ -272,6 +272,7 @@ internal object CareerConstants {
         "PR Specialist" to "Public Relations • Media Relations • Crisis Communications • Reputation Management • Brand Ambassador",
         "Communications Specialist" to "Corporate Communications • Internal Communications • Speechwriting • Media Relations • Messaging",
         "Creative Lead" to "Creative Direction • Art Direction • Brand Creative • Content Direction • Visual Direction",
+        "Architect" to "Building Design • Urban Planning • Landscape Architecture • Interior Design • Architectural Engineering • Construction Planning",
         "Real Estate Professional" to "Real Estate Agent • Property Management • Real Estate Development • Appraisal • Mortgage Brokering",
         "Creator" to "YouTuber • Vlogger • Content Creator • Social Media Influencer • Twitch Streamer • Performer • Event Production"
     )
