@@ -84,4 +84,20 @@ internal object LoveCalculator {
 
     fun calculateLoveMatches(venusSign: String): List<LoveMatchScore> =
         LoveStyleCalculator.calculateLoveMatches(venusSign)
+
+    // ═════════════════════════════════════════════════════════════════════════════
+    // QUALITY RANKING - Delegated to LoveQualityCalculator
+    // ═════════════════════════════════════════════════════════════════════════════
+
+    fun calculateRankedQualities(
+        venus: VenusAnalysis,
+        mars: MarsAnalysis,
+        moon: MoonLoveAnalysis,
+        house5: House5Analysis,
+        house7: House7Analysis,
+        house8: House8Analysis,
+        chartData: NatalChartData
+    ): List<LoveQualityScore> = LoveQualityCalculator.calculateRankedQualities(
+        venus, mars, moon, house5, house7, house8, chartData
+    )
 }

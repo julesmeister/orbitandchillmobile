@@ -53,8 +53,12 @@ object LoveService {
         val loveStyleProfile = LoveCalculator.calculateLoveStyleProfile(venusAnalysis, marsAnalysis, moonAnalysis)
         val compatibilityIndicators = LoveCalculator.calculateCompatibilityIndicators(venusAnalysis, house7Analysis)
 
-        // Calculate top matches
+        // Calculate top matches and ranked qualities
         val topLoveMatches = LoveCalculator.calculateLoveMatches(venusAnalysis.venusSign)
+        val rankedQualities = LoveCalculator.calculateRankedQualities(
+            venusAnalysis, marsAnalysis, moonAnalysis,
+            house5Analysis, house7Analysis, house8Analysis, chartData
+        )
 
         // Build interpretations
         val loveSummary = LoveInterpreter.buildLoveSummary(
@@ -82,6 +86,7 @@ object LoveService {
             loveStyleProfile = loveStyleProfile,
             compatibilityIndicators = compatibilityIndicators,
             topLoveMatches = topLoveMatches,
+            rankedQualities = rankedQualities,
             loveSummary = loveSummary,
             strengths = strengths,
             challenges = challenges,

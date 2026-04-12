@@ -191,7 +191,7 @@ internal fun getLovePlanetColor(planet: String): Color {
     return when (planet) {
         "Venus" -> Color(0xFFFF80AB) // Pink
         "Mars" -> Color(0xFFFF5252) // Red
-        "Moon" -> Color(0xFFFFF59D) // Yellow
+        "Moon" -> Color(0xFFFFB300) // Dark Amber
         "Sun" -> Color(0xFFFFB74D) // Orange
         "Mercury" -> Color(0xFF80CBC4) // Teal
         "Jupiter" -> Color(0xFF9575CD) // Purple

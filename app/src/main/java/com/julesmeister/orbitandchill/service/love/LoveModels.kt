@@ -21,6 +21,7 @@ data class LoveResult(
     val loveStyleProfile: LoveStyleProfile,
     val compatibilityIndicators: CompatibilityIndicators,
     val topLoveMatches: List<LoveMatchScore>,
+    val rankedQualities: List<LoveQualityScore>, // NEW: Ranked love qualities with scores
     val loveSummary: String,
     val strengths: List<String>,
     val challenges: List<String>,
@@ -210,4 +211,17 @@ data class LoveMatchScore(
     val score: Float,
     val description: String,
     val matchingFactors: List<String>
+)
+
+/**
+ * Ranked love quality with scoring - similar to CareerPathScore
+ * Helps users understand which qualities matter most in their love life
+ */
+data class LoveQualityScore(
+    val qualityType: String,        // e.g., "Physical Affection", "Deep Conversations", "Shared Adventures"
+    val category: String,           // e.g., "Communication", "Emotional", "Physical", "Intellectual"
+    val score: Float,               // 0.0 - 1.0
+    val description: String,        // Why this matters for them
+    val matchingFactors: List<String>, // Which chart factors contributed to this score
+    val importanceRank: Int         // 1 = highest priority for this person
 )

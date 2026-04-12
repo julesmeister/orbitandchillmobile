@@ -226,7 +226,7 @@ fun AnalysisChip(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = if (textColor == color) color.copy(alpha = 0.12f) else color
+        color = if (textColor == color) color.copy(alpha = 0.20f) else color
     ) {
         Text(
             text = text,

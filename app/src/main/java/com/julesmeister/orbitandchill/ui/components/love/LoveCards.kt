@@ -182,7 +182,7 @@ internal fun MoonCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = moonColor.copy(alpha = 0.08f)
+            containerColor = moonColor.copy(alpha = 0.12f)
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
