@@ -2,6 +2,7 @@ package com.julesmeister.orbitandchill.service.career
 
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.service.getElementForSign
+import com.julesmeister.orbitandchill.service.getOrdinalSuffix
 import com.julesmeister.orbitandchill.service.MODERN_RULERS
 import com.julesmeister.orbitandchill.service.ZODIAC_SIGNS
 
@@ -145,7 +146,7 @@ internal object CareerAdvancedCalculator {
             jupiterSign = jupiterSign,
             isCareerRuler = isCareerRuler,
             tier = tier,
-            houseInterpretation = houseData?.interpretation ?: "Jupiter in ${jupiterHouse}th house brings expansion and growth opportunities",
+            houseInterpretation = houseData?.interpretation ?: "Jupiter in ${jupiterHouse}${getOrdinalSuffix(jupiterHouse)} house brings expansion and growth opportunities",
             careerExpansionAreas = houseData?.expansionAreas ?: emptyList(),
             timingRelevance = "", // Built by interpreter
             jupiterReturnStatus = CareerTimingCalculator.calculateJupiterReturnStatus(personAge)

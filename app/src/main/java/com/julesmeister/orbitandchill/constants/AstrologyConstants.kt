@@ -45,6 +45,30 @@ val CELESTIAL_POINTS = listOf(
     "southNode"      // South Node (Ketu)
 )
 
+// Global switch to enable Chiron in all chart calculations
+// Set to true to include Chiron in: natal charts, transits, synastry, composites
+// Set to false to exclude Chiron from all calculations
+const val CHIRON_ENABLED = true
+
+// Cache invalidation key - change this when CHIRON_ENABLED changes to force cache refresh
+const val CHIRON_CACHE_KEY = "chiron_v2_enabled"
+
+// Helper list: All planets including Chiron (when enabled)
+// Use this for chart calculations that should respect the CHIRON_ENABLED setting
+val PLANETS_WITH_CHIRON: List<String> = if (CHIRON_ENABLED) {
+    PLANETS + "chiron"
+} else {
+    PLANETS
+}
+
+// Helper list: All celestial points including Chiron (when enabled)
+// This includes Lilith, Nodes, Part of Fortune, and optionally Chiron
+val ALL_CELESTIAL_POINTS: List<String> = if (CHIRON_ENABLED) {
+    CELESTIAL_POINTS
+} else {
+    CELESTIAL_POINTS.filter { it != "chiron" }
+}
+
 // House numbers
 val HOUSES = (1..12).toList()
 

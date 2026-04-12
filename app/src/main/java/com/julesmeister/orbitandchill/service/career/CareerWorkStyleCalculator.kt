@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.service.career
 
+import com.julesmeister.orbitandchill.service.getOrdinalSuffix
 import com.julesmeister.orbitandchill.service.PERSONAL_PLANETS
 
 /**
@@ -120,13 +121,13 @@ internal object CareerWorkStyleCalculator {
             10 -> "Career ruler in 10th house (career focus)"
             11 -> "Career ruler in 11th house (community)"
             12 -> "Career ruler in 12th house (behind scenes)"
-            else -> "Career ruler in ${careerRuler.rulerHouse}th house"
+            else -> "Career ruler in ${careerRuler.rulerHouse}${getOrdinalSuffix(careerRuler.rulerHouse)} house"
         }
         contributingFactors.add(rulerHouseMeaning)
 
         // Stellium bonus factor (if present)
         clusters.firstOrNull()?.let { cluster ->
-            contributingFactors.add("${cluster.planets.size} planets in ${cluster.house}th house concentration")
+            contributingFactors.add("${cluster.planets.size} planets in ${cluster.house}${getOrdinalSuffix(cluster.house)} house concentration")
         }
 
         return WorkStyleAnalysis(

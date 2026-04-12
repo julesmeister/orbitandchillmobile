@@ -155,7 +155,7 @@ internal object CareerPathCalculator {
             data.expansionAreas.forEach { expansionArea: String ->
                 val mappedCareers = mapExpansionAreaToCareers(expansionArea)
                 mappedCareers.forEach { career ->
-                    addFactor(career, 0.15f, "Jupiter in ${jupiterCareer.jupiterHouse}th house: $expansionArea", FactorType.JUPITER)
+                    addFactor(career, 0.15f, "Jupiter in ${jupiterCareer.jupiterHouse}${getOrdinalSuffix(jupiterCareer.jupiterHouse)} house: $expansionArea", FactorType.JUPITER)
                 }
             }
         }
@@ -171,7 +171,7 @@ internal object CareerPathCalculator {
         pofText?.let { text: String ->
             val pofCareers = extractCareersFromText(text)
             pofCareers.forEach { career ->
-                addFactor(career, 0.10f, "Part of Fortune in ${partOfFortune.house}th house", FactorType.PART_OF_FORTUNE)
+                addFactor(career, 0.10f, "Part of Fortune in ${partOfFortune.house}${getOrdinalSuffix(partOfFortune.house)} house", FactorType.PART_OF_FORTUNE)
             }
         }
     }
@@ -199,9 +199,9 @@ internal object CareerPathCalculator {
         clusters.forEach { cluster ->
             val planetList = cluster.planets.take(4).joinToString(", ") + if (cluster.planets.size > 4) ", ..." else ""
             val factorText = if (cluster.planets.size >= 4) {
-                "Strong ${cluster.planets.size}-planet stellium in ${cluster.house}th house ($planetList)"
+                "Strong ${cluster.planets.size}-planet stellium in ${cluster.house}${getOrdinalSuffix(cluster.house)} house ($planetList)"
             } else {
-                "${cluster.planets.size}-planet concentration in ${cluster.house}th house ($planetList)"
+                "${cluster.planets.size}-planet concentration in ${cluster.house}${getOrdinalSuffix(cluster.house)} house ($planetList)"
             }
 
             val allClusterCareers = cluster.planets.flatMap { planetName ->

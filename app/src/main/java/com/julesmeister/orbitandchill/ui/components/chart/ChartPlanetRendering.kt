@@ -40,21 +40,17 @@ internal fun DrawScope.drawPlanetInfoStacks(
     val retrogradeColor = Color(0xFFDC2626)
 
     // Filter planets based on:
-    // 1. Exclude Chiron (always)
-    // 2. Apply planet filter (selected planets)
-    // 3. Filter celestial points based on showCelestialPoints flag
+    // 1. Apply planet filter (selected planets)
+    // 2. Filter celestial points based on showCelestialPoints flag
     chartData.planets.filter { planet ->
         val normalized = planet.name.lowercase()
         val isCelestial = isCelestialPoint(planet.name)
 
-        // Always exclude Chiron
-        if (normalized == "chiron") return@filter false
-
         // Include only if in selected planets
         if (normalized !in selectedPlanets && !isCelestial) return@filter false
 
-        // Filter celestial points based on toggle
-        if (isCelestial && !showCelestialPoints) return@filter false
+        // Filter celestial points based on toggle (but always show if explicitly selected)
+        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanets) return@filter false
 
         true
     }.forEach { planet ->
@@ -157,21 +153,17 @@ internal fun DrawScope.drawPlanetMarkers(
     val pointerColor = Color(0xFF475569)
 
     // Filter planets based on:
-    // 1. Exclude Chiron (always)
-    // 2. Apply planet filter (selected planets)
-    // 3. Filter celestial points based on showCelestialPoints flag
+    // 1. Apply planet filter (selected planets)
+    // 2. Filter celestial points based on showCelestialPoints flag
     chartData.planets.filter { planet ->
         val normalized = planet.name.lowercase()
         val isCelestial = isCelestialPoint(planet.name)
 
-        // Always exclude Chiron
-        if (normalized == "chiron") return@filter false
-
         // Include only if in selected planets
         if (normalized !in selectedPlanets && !isCelestial) return@filter false
 
-        // Filter celestial points based on toggle
-        if (isCelestial && !showCelestialPoints) return@filter false
+        // Filter celestial points based on toggle (but always show if explicitly selected)
+        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanets) return@filter false
 
         true
     }.forEach { planet ->
@@ -241,21 +233,17 @@ internal fun DrawScope.drawPlanetTicks(
     val tickInnerRadius = 200.0
 
     // Filter planets based on:
-    // 1. Exclude Chiron (always)
-    // 2. Apply planet filter (selected planets)
-    // 3. Filter celestial points based on showCelestialPoints flag
+    // 1. Apply planet filter (selected planets)
+    // 2. Filter celestial points based on showCelestialPoints flag
     chartData.planets.filter { planet ->
         val normalized = planet.name.lowercase()
         val isCelestial = isCelestialPoint(planet.name)
 
-        // Always exclude Chiron
-        if (normalized == "chiron") return@filter false
-
         // Include only if in selected planets
         if (normalized !in selectedPlanets && !isCelestial) return@filter false
 
-        // Filter celestial points based on toggle
-        if (isCelestial && !showCelestialPoints) return@filter false
+        // Filter celestial points based on toggle (but always show if explicitly selected)
+        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanets) return@filter false
 
         true
     }.forEach { planet ->

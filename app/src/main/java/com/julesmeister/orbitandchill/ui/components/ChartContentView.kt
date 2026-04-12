@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.constants.PLANETS
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.GroupedTransitAspects
 import com.julesmeister.orbitandchill.data.NatalChartData
@@ -94,7 +95,7 @@ fun ChartContentView(
     var showCelestialAspects by remember { mutableStateOf(false) }
     var showMatrixView by remember { mutableStateOf(false) }
     var selectedPlanets by remember {
-        mutableStateOf(setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"))
+        mutableStateOf(PLANETS.toSet())
     }
 
     // Clear dialog state when switching tabs to prevent dialog conflicts

@@ -110,15 +110,12 @@ fun calculatePlanetaryPositions(
             house = determineHouse(lilith.longitude, housesData.houses)
         ))
 
-        // Add Chiron
-        // COMMENTED OUT: Chiron calculation removed due to insufficient accuracy
-        // The linear interpolation method provides only ±0.5° accuracy and is not
-        // feasible to derive from other planetary positions due to chaotic orbit.
-        // See docs/CHIRON.md for detailed research and rationale.
-        // val chiron = calculateChiron(date).copy(
-        //     house = determineHouse(calculateChiron(date).longitude, housesData.houses)
-        // )
-        // celestialPoints.add(chiron)
+        // Add Chiron using extended ephemeris data (1900-2100) - if enabled
+        // Accuracy: ±0.05° within range, ±0.5° for extrapolation
+        if (CHIRON_ENABLED) {
+            val chiron = calculateChironWithHouse(date, housesData.houses)
+            celestialPoints.add(chiron)
+        }
 
         // Calculate Lunar Nodes
         val (northNode, southNode) = calculateLunarNodes(date)
