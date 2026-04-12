@@ -66,17 +66,10 @@ internal object LoveHouseCalculator {
 
     fun analyzeHouse8(chartData: NatalChartData): House8Analysis {
         val house8 = chartData.houses.find { it.number == 8 }
-        val rawSign = house8?.sign ?: "Scorpio"
-        val sign = rawSign.capitalize()
-        Log.d("LoveHouseCalculator", "House8 raw: '$rawSign', capitalized: '$sign'")
-
+        val sign = (house8?.sign ?: "Scorpio").capitalize()
         val element = LoveCalculatorUtils.getElementForSign(sign)
         val planets = LoveCalculatorUtils.getPlanetsInHouse(8, chartData)
         val ruler = LoveCalculatorUtils.getRulerForSign(sign)
-
-        val intimacyDepth = LoveCalculatorUtils.getIntimacyDepthForSign(sign)
-        val emotionalBonding = LoveCalculatorUtils.getEmotionalBondingForSign(sign)
-        Log.d("LoveHouseCalculator", "House8 intimacyDepth: '${intimacyDepth.take(30)}...', emotionalBonding: '${emotionalBonding.take(30)}...'")
 
         return House8Analysis(
             sign = sign,

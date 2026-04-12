@@ -11,22 +11,14 @@ import com.julesmeister.orbitandchill.service.love.LoveResult
 
 /**
  * Dynamically renders love cards based on calculated importance.
- * Cards are grouped by category but ordered by their importance scores.
+ * Cards are ordered by their importance scores.
  */
 @Composable
 internal fun DynamicLoveCards(
     loveResult: LoveResult,
     factors: List<LoveFactor>
 ) {
-    var lastCategory: FactorCategory? = null
-
     factors.forEach { factor ->
-        // Show category header when category changes
-        if (factor.category != lastCategory) {
-            LoveCategoryHeader(category = factor.category)
-            lastCategory = factor.category
-        }
-
         // Render the appropriate card based on factor name
         when {
             factor.name.contains("Venus") -> {
