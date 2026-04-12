@@ -282,6 +282,322 @@ internal object CareerConstants {
         "Creative Lead" to "Creative Direction • Art Direction • Brand Creative • Content Direction • Visual Direction",
         "Architect" to "Building Design • Urban Planning • Landscape Architecture • Interior Design • Architectural Engineering • Construction Planning",
         "Real Estate Professional" to "Real Estate Agent • Property Management • Real Estate Development • Appraisal • Mortgage Brokering",
-        "Creator" to "YouTuber • Vlogger • Content Creator • Social Media Influencer • Twitch Streamer • Performer • Event Production"
+        "Creator" to "YouTuber • Vlogger • Content Creator • Social Media Influencer • Twitch Streamer • Performer • Event Production",
+
+        // Innovation & Strategy
+        "Product Innovator" to "Develop breakthrough products and bring new ideas to market",
+        "Technology Scout" to "Identify emerging technologies and trends before they go mainstream",
+        "Design Strategist" to "Blend design thinking with business strategy to solve complex problems",
+        "R&D Specialist" to "Research and develop new products, processes, or technologies",
+
+        // Government & Diplomacy
+        "Diplomat" to "Represent national interests and negotiate international agreements",
+        "Policy Analyst" to "Research and analyze policies to guide government decisions",
+        "Government Relations" to "Navigate regulatory landscapes and build public-sector partnerships",
+        "Public Administrator" to "Manage public programs and ensure effective government services",
+        "Legislative Aide" to "Support lawmakers with research, policy analysis, and constituent services",
+
+        // Hospitality & Food
+        "Catering Coordinator" to "Plan and execute food service for events and gatherings",
+        "Event Planner" to "Design and coordinate memorable events and celebrations",
+        "Concierge" to "Provide exceptional service and personalized recommendations to guests",
+        "Front Desk" to "Welcome guests and manage hospitality operations",
+        "Guest Services" to "Ensure visitor satisfaction and resolve accommodation needs",
+
+        // Fashion & Beauty
+        "Stylist" to "Create visual looks and guide fashion or image choices for clients",
+        "Fashion Designer" to "Design clothing and accessories that define style trends",
+        "Fashion Buyer" to "Select merchandise that defines retail offerings and trends",
+        "Merchandise Specialist" to "Plan product displays and optimize retail presentation",
+        "Fashion Editor" to "Curate fashion content and set editorial direction",
+        "Cosmetologist" to "Provide professional beauty treatments and skincare services",
+        "Esthetician" to "Specialize in skin care, facials, and beauty treatments",
+        "Beauty Brand Founder" to "Create and build cosmetic or skincare product lines",
+        "Makeup Artist" to "Transform appearances through professional makeup artistry",
+
+        // Technology & Data
+        "Junior Developer" to "Write code and build features under senior guidance",
+        "Software Developer" to "Create applications and software solutions",
+        "Data Analyst" to "Transform raw data into actionable business insights",
+        "Systems Analyst" to "Bridge business needs with technical system requirements",
+        "Technical Lead" to "Guide development teams and make architectural decisions",
+        "Help Desk Technician" to "Solve technical problems and support end users",
+        "IT Support" to "Maintain technology systems and assist users with issues",
+        "Network Technician" to "Build and maintain computer network infrastructure",
+        "Web Developer" to "Create websites and web applications",
+        "Database Administrator" to "Manage and secure organizational data systems",
+
+        // Healthcare
+        "Physical Therapist" to "Help patients recover mobility and manage pain",
+        "Dentist" to "Diagnose and treat oral health conditions",
+        "Pharmacist" to "Dispense medications and counsel patients on proper use",
+        "Medical Technician" to "Perform diagnostic tests and laboratory procedures",
+        "Registered Nurse" to "Provide comprehensive patient care and medical support",
+        "Nurse Practitioner" to "Deliver advanced nursing care and diagnose conditions",
+        "ICU Nurse" to "Care for critically ill patients in intensive care units",
+        "Surgical Nurse" to "Assist in operating rooms and support surgical procedures",
+        "Nurse Educator" to "Train the next generation of nursing professionals",
+
+        // Legal & Compliance
+        "Paralegal" to "Support attorneys with legal research and case preparation",
+        "Legal Assistant" to "Manage legal documentation and office procedures",
+        "Compliance Officer" to "Ensure organizations follow laws and regulations",
+        "Contract Specialist" to "Draft, review, and negotiate business agreements",
+
+        // Insurance & Risk
+        "Risk Manager" to "Identify and mitigate business risks and liabilities",
+        "Insurance Investigator" to "Research claims and detect fraudulent activity",
+
+        // Education
+        "Professor" to "Teach at university level and conduct academic research",
+        "Dean" to "Lead academic departments and shape educational programs",
+        "Research Fellow" to "Pursue advanced research in academic institutions",
+        "Academic Advisor" to "Guide students through educational and career planning",
+        "University Administrator" to "Manage operations and strategy for higher education",
+
+        // Media & Creative
+        "Editor" to "Shape written content and guide publication quality",
+        "Publisher" to "Oversee the production and distribution of books or media",
+        "Literary Agent" to "Represent authors and negotiate publishing deals",
+        "Production Editor" to "Manage the publishing process from manuscript to print",
+        "Digital Content Manager" to "Oversee online content strategy and production",
+        "Film Director" to "Lead creative vision and guide film production",
+        "Cinematographer" to "Capture visual storytelling through camera work",
+        "Film Editor" to "Craft narrative flow through post-production editing",
+        "Producer" to "Manage film or media project logistics and financing",
+        "Screenwriter" to "Create compelling stories and dialogue for film and TV",
+        "Musician" to "Perform and create music across genres and venues",
+        "Music Producer" to "Shape sound and guide recording artists to their best work",
+        "Composer" to "Write original music for film, games, and performance",
+        "Sound Engineer" to "Capture, mix, and perfect audio recordings",
+        "Music Teacher" to "Instruct students in instrumental or vocal performance",
+
+        // Travel & Aviation
+        "Travel Agent" to "Plan trips and create memorable travel experiences",
+        "Tour Operator" to "Design and lead group travel experiences",
+        "Hospitality Specialist" to "Optimize guest experiences in hotels and resorts",
+        "Flight Attendant" to "Ensure passenger safety and comfort during air travel",
+        "Travel Photographer" to "Capture destinations and moments for publications",
+        "Commercial Pilot" to "Fly aircraft for airlines and transport passengers",
+        "Air Traffic Controller" to "Manage aircraft movement and ensure flight safety",
+        "Aircraft Mechanic" to "Maintain and repair aircraft to safety standards",
+        "Aviation Safety Inspector" to "Ensure compliance with aviation regulations",
+        "Flight Instructor" to "Train new pilots in flying techniques and safety",
+
+        // Entrepreneurship & Business
+        "Freelancer" to "Work independently across projects and clients",
+        "Small Business Owner" to "Operate and grow your own local enterprise",
+        "E-commerce Seller" to "Build online retail businesses and digital storefronts",
+        "Solopreneur" to "Run a one-person business across multiple revenue streams",
+
+        // Military & Security
+        "Officer" to "Lead military personnel and execute strategic operations",
+        "Defense Contractor" to "Provide specialized services and technology to military",
+        "Military Strategist" to "Plan operations and analyze tactical scenarios",
+        "Logistics Coordinator" to "Manage supply chains and resource distribution",
+        "Intelligence Analyst" to "Analyze information to support national security",
+
+        // Construction & Engineering
+        "Site Supervisor" to "Oversee construction projects and ensure safety compliance",
+        "Contractor" to "Manage construction projects from planning to completion",
+        "Estimator" to "Calculate project costs and resource requirements",
+        "Safety Inspector" to "Ensure workplace safety and regulatory compliance",
+        "Trade Specialist" to "Apply specialized skills in construction trades",
+
+        // Science & Research
+        "Scientist" to "Conduct research to advance knowledge in your field",
+        "Field Researcher" to "Gather data and conduct studies in natural environments",
+        "Science Communicator" to "Translate complex science for public understanding",
+        "Biotech Specialist" to "Apply biological science to develop new products",
+
+        // Wellness & Spirituality
+        "Astrologer" to "Interpret celestial patterns to provide guidance and insight",
+        "Metaphysical Counselor" to "Guide clients through spiritual and energetic healing",
+        "Spiritual Advisor" to "Provide wisdom and guidance on life's deeper questions",
+        "Esoteric Teacher" to "Teach ancient wisdom traditions and mystical practices",
+        "Intuitive Guide" to "Help others access their inner wisdom and intuition",
+        "Spiritual Teacher" to "Share practices for spiritual growth and awakening",
+        "Meditation Instructor" to "Guide others in mindfulness and meditation practice",
+        "Mindfulness Coach" to "Teach present-moment awareness for stress reduction",
+        "Yoga Instructor" to "Lead physical and spiritual practice for wellbeing",
+        "Retreat Leader" to "Create transformative experiences in immersive settings",
+        "Energy Healer" to "Work with subtle energies to promote wellness and balance",
+        "Massage Therapist" to "Provide therapeutic touch for relaxation and healing",
+        "Holistic Practitioner" to "Address wellness through integrated mind-body approaches",
+        "Wellness Director" to "Oversee health programs and wellness initiatives",
+        "Alternative Medicine" to "Provide non-conventional healing modalities",
+
+        // Mental Health & Psychology
+        "Psychiatrist" to "Diagnose and treat mental health conditions medically",
+        "Behavioral Analyst" to "Study behavior patterns and develop intervention strategies",
+        "Industrial Psychologist" to "Apply psychology to workplace and organizational issues",
+        "Criminal Profiler" to "Analyze criminal behavior to assist law enforcement",
+
+        // Investigation & Security
+        "Private Investigator" to "Gather information and solve cases for clients",
+        "Detective" to "Investigate crimes and gather evidence for prosecution",
+        "Forensic Analyst" to "Analyze crime scene evidence in laboratory settings",
+        "Fraud Examiner" to "Detect and prevent financial fraud and deception",
+
+        // Politics & Public Affairs
+        "Campaign Manager" to "Lead political campaigns and drive electoral strategy",
+        "Policy Director" to "Shape legislative agendas and policy priorities",
+        "Lobbyist" to "Advocate for organizational interests with lawmakers",
+        "Public Affairs" to "Manage public perception and government relationships",
+
+        // Social Services
+        "Social Worker" to "Support individuals and families through challenging situations",
+        "Case Manager" to "Coordinate services and resources for client needs",
+        "Community Organizer" to "Mobilize people to create social change",
+        "Child Welfare Specialist" to "Protect children and support family wellbeing",
+        "Clinical Social Worker" to "Provide therapy and mental health services",
+        "Program Coordinator" to "Manage nonprofit programs and service delivery",
+        "Grant Writer" to "Secure funding through compelling proposal writing",
+        "Volunteer Coordinator" to "Recruit and manage volunteer teams",
+        "Community Liaison" to "Bridge organizations with community stakeholders",
+        "Outreach Specialist" to "Connect services with those who need them most",
+
+        // HR & Administration
+        "HR Assistant" to "Support human resources operations and employee services",
+        "Recruiter" to "Find and attract talent to organizations",
+        "HR Generalist" to "Handle broad human resources functions and employee relations",
+        "Training Coordinator" to "Develop and deliver employee development programs",
+        "Benefits Specialist" to "Manage employee compensation and benefits programs",
+        "Administrative Assistant" to "Support office operations and executive needs",
+        "Office Coordinator" to "Manage workplace logistics and administrative systems",
+        "Operations Specialist" to "Optimize business processes and operational efficiency",
+        "Process Specialist" to "Design and improve organizational workflows",
+        "Executive Assistant" to "Provide high-level support to senior leadership",
+        "Administrative Staff" to "Keep office operations running smoothly",
+        "Facilities Specialist" to "Manage physical workspace and building operations",
+
+        // Food & Nutrition
+        "Restaurant Owner" to "Operate dining establishments and create culinary experiences",
+        "Food Scientist" to "Develop food products and ensure safety standards",
+        "Nutritionist" to "Guide healthy eating and dietary planning",
+
+        // IT & Security
+        "Systems Administrator" to "Maintain computer systems and network infrastructure",
+        "Security Analyst" to "Protect organizations from cyber threats and attacks",
+        "IT Coordinator" to "Manage information technology operations and projects",
+        "Cloud Specialist" to "Design and manage cloud computing infrastructure",
+
+        // Marine & Environment
+        "Marine Biologist" to "Study ocean life and marine ecosystems",
+        "Oceanographer" to "Research physical and chemical properties of oceans",
+        "Aquarium Specialist" to "Care for marine animals in controlled environments",
+        "Fisheries Specialist" to "Manage fish populations and sustainable harvesting",
+        "Coastal Planner" to "Manage development and preservation of coastal areas",
+
+        // Speaking & Training
+        "Keynote Speaker" to "Deliver impactful presentations at major events",
+        "Motivational Speaker" to "Inspire audiences to take action and transform",
+        "Corporate Trainer" to "Develop employee skills and organizational capabilities",
+        "TED Speaker" to "Share ideas worth spreading on global stages",
+        "Conference Host" to "Facilitate engaging professional gatherings",
+
+        // Sports
+        "Professional Athlete" to "Compete at the highest levels of your sport",
+        "Sports Psychologist" to "Support athletic performance through mental training",
+        "Talent Scout" to "Identify and recruit promising athletic prospects",
+        "Sports Marketer" to "Promote teams, athletes, and sporting events",
+
+        // Quality & Compliance
+        "Quality Specialist" to "Ensure products and services meet quality standards",
+        "QA Analyst" to "Test software and systems to ensure they work correctly",
+        "Test Lead" to "Manage testing teams and quality assurance processes",
+        "Process Auditor" to "Evaluate and improve organizational processes",
+
+        // Care & Nurturing
+        "Childcare Provider" to "Care for and educate young children",
+        "Elder Care Specialist" to "Support senior citizens with daily needs",
+        "Family Therapist" to "Help families resolve conflicts and improve relationships",
+
+        // Mining & Extraction
+        "Mine Operator" to "Manage mining operations and resource extraction",
+        "Geologist" to "Study earth materials and locate mineral resources",
+        "Mine Safety Inspector" to "Ensure safe conditions in mining operations",
+        "Extraction Specialist" to "Oversee efficient resource removal operations",
+        "Environmental Compliance" to "Ensure operations meet environmental regulations",
+
+        // Crisis & Risk
+        "Crisis Responder" to "Provide immediate assistance during emergencies",
+        "Emergency Coordinator" to "Organize response to disasters and critical events",
+        "Risk Analyst" to "Identify and evaluate potential business threats",
+        "Business Continuity Specialist" to "Plan for organizational resilience during disruptions",
+        "Security Specialist" to "Protect people, property, and information assets",
+
+        // Activism & Change
+        "Advocate" to "Champion causes and represent marginalized voices",
+        "Policy Researcher" to "Study issues and develop evidence-based solutions",
+        "Grassroots Coordinator" to "Build community movements from the ground up",
+        "Movement Builder" to "Create lasting social change through collective action",
+        "Change Management" to "Guide organizations through transitions and transformations",
+        "Organizational Development" to "Improve organizational effectiveness and culture",
+        "Rehabilitation Specialist" to "Help individuals recover and reintegrate",
+        "Turnaround Manager" to "Revitalize struggling organizations and operations",
+        "Process Improvement" to "Streamline operations and eliminate inefficiencies",
+
+        // Philanthropy & Nonprofit
+        "Grantmaker" to "Distribute funds to support charitable causes",
+        "Donor Relations" to "Cultivate relationships with philanthropic supporters",
+        "Philanthropic Advisor" to "Guide charitable giving and impact strategies",
+        "Impact Specialist" to "Measure and maximize social or environmental outcomes",
+        "Foundation Staff" to "Support mission-driven organizations and their programs",
+
+        // Maritime & Shipping
+        "Ship Captain" to "Command vessels and ensure safe maritime operations",
+        "Port Specialist" to "Manage port operations and cargo logistics",
+        "Marine Surveyor" to "Inspect ships and maritime structures for safety",
+        "Naval Architect" to "Design ships and marine vessels",
+        "Shipping Logistics Specialist" to "Coordinate maritime transport and cargo",
+
+        // Charity & Relief
+        "Program Staff" to "Deliver services in charitable organizations",
+        "Field Coordinator" to "Manage operations in remote or challenging locations",
+        "Disaster Relief Worker" to "Provide aid during emergencies and catastrophes",
+        "Fundraising Specialist" to "Generate resources for mission-driven organizations",
+        "Community Outreach" to "Engage communities and build supportive relationships",
+
+        // Gaming & Esports
+        "Esports Player" to "Compete professionally in video game tournaments",
+        "Game Developer" to "Create interactive entertainment experiences",
+        "Game Tester" to "Identify bugs and ensure game quality",
+        "Community Manager" to "Build and engage player communities",
+        "Tournament Organizer" to "Plan and execute competitive gaming events",
+
+        // Sustainability & Green
+        "Solar Technician" to "Install and maintain solar energy systems",
+        "Wind Turbine Tech" to "Service and repair wind power equipment",
+        "Sustainability Consultant" to "Advise organizations on environmental practices",
+        "Green Building Specialist" to "Design and construct environmentally friendly buildings",
+
+        // Animal Care
+        "Dog Trainer" to "Teach obedience and specialized skills to canines",
+        "Pet Groomer" to "Provide hygiene and styling services for pets",
+        "Veterinary Tech" to "Support veterinarians in animal medical care",
+        "Animal Behaviorist" to "Study and modify animal behavior issues",
+        "Zookeeper" to "Care for animals in zoo and wildlife settings",
+
+        // Events & Venues
+        "Wedding Planner" to "Create perfect celebrations for couples' special days",
+        "Event Coordinator" to "Plan and execute professional and social gatherings",
+        "Conference Planner" to "Organize professional conferences and conventions",
+        "Festival Organizer" to "Create large-scale cultural and entertainment events",
+        "Venue Manager" to "Oversee operations at event and performance spaces",
+
+        // Heritage & Preservation
+        "Librarian" to "Organize and facilitate access to information resources",
+        "Archivist" to "Preserve and manage historical records and documents",
+        "Archaeologist" to "Study human history through material remains",
+        "Museum Curator" to "Manage collections and create educational exhibitions",
+        "Preservation Specialist" to "Protect and restore historical artifacts and sites",
+
+        // Podcasting & Audio
+        "Podcast Producer" to "Create and manage podcast content and production",
+        "Audio Engineer" to "Record and mix sound for professional quality output",
+        "Show Host" to "Lead engaging conversations and interview guests",
+        "Content Editor" to "Refine podcast episodes for clarity and impact",
+        "Voice Actor" to "Provide vocal talent for media and entertainment"
     )
 }
