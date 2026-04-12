@@ -81,7 +81,7 @@ internal fun LoveOverviewCard(
             }
 
             HighlightedText(
-                text = summary,
+                text = summary.takeIf { it.isNotBlank() } ?: "Your love profile is being calculated based on your chart positions.",
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             )
         }
@@ -614,6 +614,14 @@ internal fun LoveStrengthsChallengesCard(
                     }
                 }
             }
+
+            if (strengths.isEmpty() && challenges.isEmpty()) {
+                Text(
+                    text = "Pattern analysis not available for this chart configuration.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            }
         }
     }
 }
@@ -655,31 +663,39 @@ internal fun LoveActionStepsCard(
                 )
             }
 
-            actionSteps.forEachIndexed { index, step ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = loveColor.copy(alpha = 0.15f),
-                        modifier = Modifier.size(24.dp)
+            if (actionSteps.isEmpty()) {
+                Text(
+                    text = "No specific action steps available for this chart.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            } else {
+                actionSteps.forEachIndexed { index, step ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = "${index + 1}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = loveColor,
-                                fontWeight = FontWeight.Bold
-                            )
+                        Surface(
+                            shape = CircleShape,
+                            color = loveColor.copy(alpha = 0.15f),
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "${index + 1}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = loveColor,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
+                        Text(
+                            text = step,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
-                    Text(
-                        text = step,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
                 }
             }
         }
@@ -743,9 +759,9 @@ private fun LoveDetailSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = content,
+            text = content.takeIf { it.isNotBlank() } ?: "Not specified for this chart",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (content.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
         )
     }
