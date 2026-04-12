@@ -241,6 +241,16 @@ fun renderTabContent(
                 }
 
                 7 -> {
+                    // Love content - similar structure to Career
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        com.julesmeister.orbitandchill.ui.components.love.LoveContent(
+                            person = person,
+                            chartData = chartData
+                        )
+                    }
+                }
+
+                8 -> {
                     if (scrollState != null && coroutineScope != null) {
                         val birthDate = person.birthDateTime.toLocalDate()
                         val matrix = remember(birthDate) {
@@ -273,7 +283,7 @@ fun renderTabContent(
                     }
                 }
 
-                8 -> {
+                9 -> {
                     val hdChart = remember(chartData, person.id) {
                         HumanDesignCalculationService.calculateChart(person, chartData)
                     }
