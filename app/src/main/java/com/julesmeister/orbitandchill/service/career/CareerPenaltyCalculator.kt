@@ -38,18 +38,12 @@ internal object CareerPenaltyCalculator {
         Log.d("CareerPenaltyCalc", "=== SIGN CONFLICT CHECK ===")
         Log.d("CareerPenaltyCalc", "Sun: $sunSign, Moon: $moonSign, Mercury: $mercurySign, Mars: $marsSign, Venus: $venusSign")
         Log.d("CareerPenaltyCalc", "MC/10th: $house10Sign, Total careers: ${careerScores.size}")
-        Log.d("CareerPenaltyCalc", "Sample careers: ${careerScores.keys.take(10)}")
 
         var penaltiesApplied = 0
 
         careerScores.keys.forEach { career ->
             val careerEnv = getCareerEnvironment(career)
             val signConflicts = mutableListOf<String>()
-
-            // Debug trace for Accountant
-            if (career.contains("Accountant", ignoreCase = true)) {
-                Log.d("CareerPenaltyCalc", ">>> CHECKING ACCOUNTANT: env=$careerEnv")
-            }
 
             // SUN SIGN CONFLICTS - Core identity mismatches
             sunSign?.let { rawSign ->
@@ -87,7 +81,7 @@ internal object CareerPenaltyCalculator {
             // Add conflict factors to matching factors (so they show in UI)
             if (signConflicts.isNotEmpty()) {
                 matchingFactors.getOrPut(career) { mutableListOf() }.addAll(signConflicts)
-                Log.d("CareerPenaltyCalc", "Conflicts for '$career': $signConflicts (env: rigid=${careerEnv.rigid9to5}, routine=${careerEnv.routineHeavy}, micro=${careerEnv.micromanagement}, competitive=${careerEnv.competitive}, detail=${careerEnv.detailOriented})")
+                Log.d("CareerPenaltyCalc", "Applied ${signConflicts.size} penalties to '$career'")
             }
         }
 
@@ -107,13 +101,8 @@ internal object CareerPenaltyCalculator {
         signConflicts: MutableList<String>
     ): Int? {
         var penalties = 0
-        val isAccountant = career.contains("Accountant", ignoreCase = true)
 
         SIGN_WORK_PREFERENCES[sign]?.let { pref ->
-            if (isAccountant) {
-                Log.d("CareerPenaltyCalc", ">>> ACCOUNTANT SUN CHECK: sign=$sign, hatesRoutine=${pref.hatesRoutine}, prefersFlexible=${pref.prefersFlexible}, envRoutine=${careerEnv.routineHeavy}, envRigid=${careerEnv.rigid9to5}")
-            }
-
             // Routine conflict - Sun hates being trapped in boring work
             if (pref.hatesRoutine && careerEnv.routineHeavy) {
                 careerScores[career] = (careerScores[career] ?: 0f) - 0.25f
@@ -136,10 +125,6 @@ internal object CareerPenaltyCalculator {
                 signConflicts.add("⚠️ Sun in $sign needs flexibility—hates rigid schedules")
                 penalties++
                 Log.d("CareerPenaltyCalc", "SUN PENALTY: -0.20 to '$career' for rigid 9-5 conflict")
-            }
-        } ?: run {
-            if (isAccountant) {
-                Log.d("CareerPenaltyCalc", ">>> ACCOUNTANT: No SIGN_WORK_PREFERENCES found for sign=$sign")
             }
         }
 

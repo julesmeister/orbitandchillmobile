@@ -249,7 +249,7 @@ internal object CareerPathCalculator {
                 careerType = career,
                 score = score.coerceIn(0.0f, 1.0f),
                 description = description,
-                matchingFactors = factorsForCareer.take(5)
+                matchingFactors = factorsForCareer
             ) to hasStelliumFactor
         }.sortedByDescending { it.first.score }
 
