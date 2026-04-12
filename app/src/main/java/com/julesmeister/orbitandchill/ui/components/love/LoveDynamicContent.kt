@@ -78,6 +78,16 @@ internal fun DynamicLoveCards(
                     funExpression = loveResult.house5Analysis.funExpression
                 )
             }
+            factor.name.contains("8th House") -> {
+                House8Card(
+                    sign = loveResult.house8Analysis.sign,
+                    planets = loveResult.house8Analysis.planetsInHouse,
+                    intimacyDepth = loveResult.house8Analysis.intimacyDepth,
+                    transformationStyle = loveResult.house8Analysis.transformationStyle,
+                    emotionalBonding = loveResult.house8Analysis.emotionalBonding,
+                    sharedResources = loveResult.house8Analysis.sharedResources
+                )
+            }
             factor.name.contains("Love Style") -> {
                 LoveStyleCard(
                     primaryStyle = loveResult.loveStyleProfile.primaryStyle,

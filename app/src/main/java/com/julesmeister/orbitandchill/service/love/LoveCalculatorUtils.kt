@@ -91,27 +91,86 @@ internal object LoveCalculatorUtils {
     // DEFAULT DATA HELPERS
     // ═════════════════════════════════════════════════════════════════════════════
 
-    fun getDefaultVenusSignData() = VenusSignData("", "", "", emptyList(), emptyList(), "", "", "", "", "")
+    fun getDefaultVenusSignData() = VenusSignData(
+        loveLanguage = "You show love through genuine care and authentic connection.",
+        attractionStyle = "You're drawn to people who are genuine, kind, and share your values.",
+        relationshipNeeds = "You need trust, respect, and mutual understanding in relationships.",
+        strengths = listOf("Authentic in love", "Values genuine connection", "Seeks harmony"),
+        challenges = listOf("May idealize relationships", "Can be cautious opening up"),
+        giftGiving = "You give thoughtful gifts that show you understand the person.",
+        aesthetics = "You appreciate beauty that feels authentic and meaningful.",
+        primaryStrength = "Authentic and genuine in love",
+        primaryChallenge = "May need to balance idealism with reality",
+        summaryPhrase = "genuinely and authentically"
+    )
 
     fun getDefaultMarsAnalysis() = MarsAnalysis(
-        marsSign = "Aries", marsHouse = 1, marsElement = "Fire", interpretation = "",
-        desireStyle = "", passionExpression = "", pursuitApproach = "", sexualNature = "",
-        conflictStyle = "", initiativeStyle = ""
+        marsSign = "Aries", marsHouse = 1, marsElement = "Fire",
+        interpretation = "You pursue desires with natural enthusiasm and initiative.",
+        desireStyle = "You pursue what you want with determination and focus.",
+        passionExpression = "You express passion authentically and genuinely.",
+        pursuitApproach = "You pursue relationships with sincerity and clear intentions.",
+        sexualNature = "You approach intimacy with respect and mutual pleasure in mind.",
+        conflictStyle = "You prefer to address issues directly and seek resolution.",
+        initiativeStyle = "You take initiative when you feel confident and ready."
     )
 
-    fun getDefaultMarsSignData() = MarsSignData("", "", "", "", "", "", "", "", "")
+    fun getDefaultMarsSignData() = MarsSignData(
+        desireStyle = "You pursue what you want with determination and focus.",
+        passionExpression = "You express passion authentically and genuinely.",
+        pursuitApproach = "You pursue relationships with sincerity and clear intentions.",
+        sexualNature = "You approach intimacy with respect and mutual pleasure in mind.",
+        conflictStyle = "You prefer to address issues directly and seek resolution.",
+        initiativeStyle = "You take initiative when you feel confident and ready.",
+        strength = "Authentic pursuit of what you want",
+        challenge = "May need to balance persistence with patience",
+        summaryPhrase = "determined and authentic"
+    )
 
     fun getDefaultMoonAnalysis() = MoonLoveAnalysis(
-        moonSign = "Cancer", moonHouse = 4, moonElement = "Water", interpretation = "",
-        emotionalNeeds = "", securityNeeds = "", nurturingStyle = "", comfortLanguage = "",
-        intimacyTriggers = emptyList()
+        moonSign = "Cancer", moonHouse = 4, moonElement = "Water",
+        interpretation = "Your emotional nature seeks security and nurturing connections.",
+        emotionalNeeds = "You need emotional security and understanding from partners.",
+        securityNeeds = "You feel secure when emotionally connected and accepted.",
+        nurturingStyle = "You nurture through caring actions and emotional support.",
+        comfortLanguage = "Quality time, kind words, and physical comfort help you feel loved.",
+        intimacyTriggers = listOf("Emotional connection", "Trust", "Shared moments")
     )
 
-    fun getDefaultMoonLoveData() = MoonLoveData("", "", "", "", emptyList(), "", "", "")
+    fun getDefaultMoonLoveData() = MoonLoveData(
+        emotionalNeeds = "You need emotional security and understanding from partners.",
+        securityNeeds = "You feel secure when emotionally connected and accepted.",
+        nurturingStyle = "You nurture through caring actions and emotional support.",
+        comfortLanguage = "Quality time, kind words, and physical comfort help you feel loved.",
+        intimacyTriggers = listOf("Emotional connection", "Trust", "Shared moments"),
+        strength = "Adaptable emotional nature",
+        challenge = "May need to develop clearer emotional boundaries",
+        summaryPhrase = "balanced emotional support"
+    )
 
-    fun getDefaultHouse5Data() = House5Data("", "", "", "", "")
-    fun getDefaultHouse7Data() = House7Data("", "", "", "", "")
-    fun getDefaultLoveStyleProfile() = LoveStyleProfileData("", "", "", "", "")
+    fun getDefaultHouse5Data() = House5Data(
+        romanceStyle = "You approach romance with an open heart and willingness to explore.",
+        datingApproach = "You enjoy varied dating experiences that help you learn about yourself and others.",
+        funExpression = "You have fun through shared activities and creating happy memories.",
+        creativityInLove = "You express love through creative gestures and thoughtful surprises.",
+        pleasureSeeking = "You seek pleasure through connection, joy, and life's simple pleasures."
+    )
+
+    fun getDefaultHouse7Data() = House7Data(
+        partnershipStyle = "You seek balanced partnerships based on mutual respect and shared goals.",
+        commitmentApproach = "You commit thoughtfully, valuing stability and genuine connection.",
+        idealPartnerTraits = "Someone who complements your strengths and shares your core values.",
+        relationshipDynamics = "Balanced give-and-take with room for individual growth.",
+        marriageIndications = "Marriage potential depends on finding the right partner who supports your growth."
+    )
+
+    fun getDefaultLoveStyleProfile() = LoveStyleProfileData(
+        description = "You approach love with a unique, balanced style that blends different elements of romance.",
+        idealDate = "A comfortable setting where you can be yourself and connect authentically.",
+        flirtingStyle = "Warm and genuine, showing interest through authentic conversation.",
+        relationshipPace = "Steady",
+        commitmentReadiness = "You commit when you find someone who truly understands and accepts you."
+    )
 
     // ═════════════════════════════════════════════════════════════════════════════
     // INTERPRETATION HELPERS - House 8

@@ -52,6 +52,13 @@ internal object LoveProfileConstants {
             flirtingStyle = "Friendly, enthusiastic, and honest. You invite people on adventures with you.",
             relationshipPace = "Steady",
             commitmentReadiness = "You commit to partners who give you space and share your quest for meaning."
+        ),
+        "Balanced Lover" to LoveStyleProfileData(
+            description = "You approach love with a balanced, adaptable style. You can be romantic, passionate, or steady depending on the situation and partner.",
+            idealDate = "Flexible - you enjoy variety from quiet dinners to exciting adventures based on your mood.",
+            flirtingStyle = "Warm, genuine, and attentive. You adjust your approach based on who you're connecting with.",
+            relationshipPace = "Steady",
+            commitmentReadiness = "You commit when you find someone who complements your balanced nature and meets you halfway."
         )
     )
 

@@ -64,6 +64,11 @@ fun LoveContent(
             summary = loveResult.loveSummary
         )
 
+        // Ranked Love Qualities - what matters most (like career paths)
+        if (loveResult.rankedQualities.isNotEmpty()) {
+            RankedLoveQualitiesCard(qualities = loveResult.rankedQualities)
+        }
+
         // Love Factor Importance Summary
         LoveImportanceSummary(factors = factors)
 
