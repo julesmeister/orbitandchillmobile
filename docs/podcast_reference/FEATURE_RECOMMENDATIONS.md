@@ -23,7 +23,7 @@ This document maps insights from Chris Brennan's Astrology Podcast transcripts t
 - [x] **5th House Deep Analysis** - Children, pleasure, sexuality, creativity in romance
 
 ### TRANSITS TAB (Priority: MEDIUM - Extend Existing)
-- [ ] **Mars Transit Injury Tracker** - Accident-prone transit windows
+- [x] **Mars Transit Injury Tracker** - Accident-prone transit windows
 - [ ] **Eclipse Recurrence Transits** - For eclipse-born individuals
 
 ### NATAL CHART TAB (Priority: LOW - Visual Enhancement)
