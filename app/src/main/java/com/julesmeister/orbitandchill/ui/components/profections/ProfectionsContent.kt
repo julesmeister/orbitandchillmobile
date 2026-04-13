@@ -23,7 +23,8 @@ fun ProfectionsContent(
     val profection = remember(person.id, chartData.ascendant) {
         ProfectionsService.calculateProfection(
             ascendantLongitude = chartData.ascendant,
-            birthDateTime = person.birthDateTime
+            birthDateTime = person.birthDateTime,
+            chartData = chartData
         )
     }
 
@@ -38,6 +39,10 @@ fun ProfectionsContent(
         CurrentYearCard(profection)
         YearProgressCard(profection)
         TimeLordCard(profection)
+        PastPatternCard(profection)
+        TimeLordPlacementCard(profection)
+        SectCard(profection)
+        PlanetsInProfectedHouseCard(profection)
         TimelineCard(profection)
         InterpretationCard(profection)
         LuckyCorrespondencesCard(profection)

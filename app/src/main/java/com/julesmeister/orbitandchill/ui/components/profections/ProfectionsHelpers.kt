@@ -33,6 +33,9 @@ internal fun ordinalSuffix(n: Int): String = when {
     else -> "th"
 }
 
+// Alias for consistency with naming used in some contexts
+internal fun getOrdinalSuffix(n: Int): String = ordinalSuffix(n)
+
 internal fun getSignColor(sign: String): Color = when (sign) {
     "Aries" -> Color(0xFFEF5350)
     "Taurus" -> Color(0xFF66BB6A)

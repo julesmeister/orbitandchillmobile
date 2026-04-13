@@ -2,11 +2,7 @@
 
 package com.julesmeister.orbitandchill.ui.components.lifestory
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,8 +23,6 @@ import com.julesmeister.orbitandchill.service.lifestory.LifeStoryService
 
 @Composable
 internal fun LifeChaptersTimeline(chapters: List<LifeStoryService.LifeChapter>) {
-    var expandedChapter by remember { mutableStateOf<Int?>(null) }
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -75,15 +69,12 @@ internal fun LifeChaptersTimeline(chapters: List<LifeStoryService.LifeChapter>) 
 
             // Timeline
             chapters.forEachIndexed { index, chapter ->
-                val isExpanded = expandedChapter == chapter.age
                 val planetColor = getPlanetColor(chapter.planet)
 
                 TimelineItem(
                     chapter = chapter,
                     planetColor = planetColor,
-                    isExpanded = isExpanded,
-                    isLast = index == chapters.lastIndex,
-                    onClick = { expandedChapter = if (isExpanded) null else chapter.age }
+                    isLast = index == chapters.lastIndex
                 )
             }
         }
@@ -94,37 +85,37 @@ internal fun LifeChaptersTimeline(chapters: List<LifeStoryService.LifeChapter>) 
 private fun TimelineItem(
     chapter: LifeStoryService.LifeChapter,
     planetColor: Color,
-    isExpanded: Boolean,
-    isLast: Boolean,
-    onClick: () -> Unit
+    isLast: Boolean
 ) {
+    val dotColor = when {
+        chapter.isCurrent -> planetColor
+        chapter.isPast -> planetColor.copy(alpha = 0.5f)
+        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+    }
+
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Timeline connector
+        // Timeline connector with dot and line
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.width(12.dp)
         ) {
-            // Status indicator
+            // Dot
             Surface(
                 shape = CircleShape,
-                color = when {
-                    chapter.isCurrent -> planetColor
-                    chapter.isPast -> planetColor.copy(alpha = 0.5f)
-                    else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                },
+                color = dotColor,
                 modifier = Modifier.size(12.dp)
             ) { }
 
-            // Connector line
+            // Connector line to next item
             if (!isLast) {
+                Spacer(modifier = Modifier.height(4.dp))
                 Box(
                     modifier = Modifier
                         .width(2.dp)
-                        .height(48.dp)
+                        .heightIn(min = 80.dp)
                         .background(
                             if (chapter.isPast) planetColor.copy(alpha = 0.3f)
                             else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
@@ -149,25 +140,31 @@ private fun TimelineItem(
                     color = planetColor
                 )
 
-                // Status badges
+                // Status badges - borderless M3 style
                 if (chapter.isCurrent) {
-                    SuggestionChip(
-                        onClick = {},
-                        label = { Text("Now", style = MaterialTheme.typography.labelSmall) },
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = planetColor.copy(alpha = 0.15f),
-                            labelColor = planetColor
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = planetColor.copy(alpha = 0.15f)
+                    ) {
+                        Text(
+                            text = "Now",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = planetColor,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
-                    )
+                    }
                 } else if (chapter.isUpcoming) {
-                    SuggestionChip(
-                        onClick = {},
-                        label = { Text("Soon", style = MaterialTheme.typography.labelSmall) },
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                            labelColor = MaterialTheme.colorScheme.primary
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                    ) {
+                        Text(
+                            text = "Soon",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
-                    )
+                    }
                 }
             }
 
@@ -184,44 +181,38 @@ private fun TimelineItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically() + fadeIn()
+            // Always show expanded content
+            Column(
+                modifier = Modifier.padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(top = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = chapter.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = "Theme: ${chapter.theme}",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = planetColor
-                            )
-                        }
+                        Text(
+                            text = chapter.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Theme: ${chapter.theme}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            color = planetColor
+                        )
                     }
                 }
             }
-        }
 
-        Icon(
-            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-            contentDescription = if (isExpanded) "Collapse" else "Expand",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp)
-        )
+            // Add spacing between items (except for last one)
+            if (!isLast) {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
     }
 }

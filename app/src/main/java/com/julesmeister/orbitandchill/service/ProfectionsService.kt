@@ -14,6 +14,8 @@ import com.julesmeister.orbitandchill.service.HOUSE_THEMES
 import com.julesmeister.orbitandchill.service.PLANET_DAYS
 import com.julesmeister.orbitandchill.service.SIGN_COLORS
 import com.julesmeister.orbitandchill.service.SIGN_LUCKY_NUMBERS
+import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.data.PlanetPosition
 
 /**
  * Result of an annual profection calculation.
@@ -39,7 +41,20 @@ data class ProfectionResult(
     val adviceItems: List<String>,
     val adviceFooter: String,
     val avoidanceItems: List<String>,
-    val alignmentEffects: String
+    val alignmentEffects: String,
+    // New fields based on Chris Brennan's profections technique
+    val pastCycleAge: Int, // Age 12 years ago
+    val pastCycleHouse: Int, // House activated 12 years ago
+    val pastCycleTheme: String, // Theme from 12 years ago
+    val timeLordNatalHouse: Int, // Which house the Time Lord is in natally
+    val timeLordNatalHouseTheme: String, // Theme of that house
+    val timeLordConnection: String, // Interpretation of the house connection
+    val isDayChart: Boolean, // Sect: true if day chart, false if night
+    val sectEffect: String, // How sect affects the Time Lord
+    val planetsInProfectedHouse: List<String>, // Planets in the profected house
+    val profectedHouseModifiers: String, // How those planets modify the year
+    val timeLordCondition: String, // Essential dignity condition
+    val retrogradeNote: String // Note about Time Lord retrograde periods
 )
 
 /**
@@ -63,7 +78,8 @@ object ProfectionsService {
 
     fun calculateProfection(
         ascendantLongitude: Double,
-        birthDateTime: LocalDateTime
+        birthDateTime: LocalDateTime,
+        chartData: NatalChartData? = null
     ): ProfectionResult {
         val now = LocalDate.now()
         val birthDate = birthDateTime.toLocalDate()
@@ -114,6 +130,29 @@ object ProfectionsService {
             )
         }
 
+        // Calculate 12-year repetition pattern
+        val pastCycleAge = age - 12
+        val pastCycleHouse = if (pastCycleAge >= 0) (pastCycleAge % 12) + 1 else profectedHouse
+        val pastCycleTheme = if (pastCycleAge >= 0) HOUSE_THEMES[pastCycleHouse - 1] else houseTheme
+
+        // Calculate sect (day vs night chart)
+        val isDayChart = calculateSect(chartData, birthDateTime)
+        val sectEffect = buildSectEffect(timeLord, isDayChart)
+
+        // Find Time Lord's natal house placement
+        val (timeLordNatalHouse, timeLordNatalHouseTheme, timeLordConnection) = 
+            calculateTimeLordPlacement(timeLord, profectedHouse, chartData)
+
+        // Find planets in the profected house
+        val (planetsInProfectedHouse, profectedHouseModifiers) = 
+            calculatePlanetsInProfectedHouse(profectedHouse, profectedSign, chartData, timeLord)
+
+        // Calculate Time Lord's essential dignity condition
+        val timeLordCondition = calculateTimeLordCondition(timeLord, chartData)
+
+        // Build retrograde note
+        val retrogradeNote = buildRetrogradeNote(timeLord)
+
         // Interpretation
         val interpretation = buildInterpretation(profectedHouse, profectedSign, timeLord, modernTimeLord)
 
@@ -138,8 +177,231 @@ object ProfectionsService {
             adviceItems = getAdviceItems(profectedHouse, profectedSign),
             adviceFooter = "Honor $timeLord by dedicating ${PLANET_DAYS[timeLord] ?: "your lucky day"} to ${timeLord}-ruled activities.",
             avoidanceItems = getAvoidanceItems(profectedHouse),
-            alignmentEffects = getAlignmentEffects(profectedHouse, timeLord)
+            alignmentEffects = getAlignmentEffects(profectedHouse, timeLord),
+            // New fields
+            pastCycleAge = pastCycleAge,
+            pastCycleHouse = pastCycleHouse,
+            pastCycleTheme = pastCycleTheme,
+            timeLordNatalHouse = timeLordNatalHouse,
+            timeLordNatalHouseTheme = timeLordNatalHouseTheme,
+            timeLordConnection = timeLordConnection,
+            isDayChart = isDayChart,
+            sectEffect = sectEffect,
+            planetsInProfectedHouse = planetsInProfectedHouse,
+            profectedHouseModifiers = profectedHouseModifiers,
+            timeLordCondition = timeLordCondition,
+            retrogradeNote = retrogradeNote
         )
+    }
+
+    /**
+     * Calculate sect: day chart (Sun above horizon) vs night chart (Sun below horizon)
+     */
+    private fun calculateSect(chartData: NatalChartData?, birthDateTime: LocalDateTime): Boolean {
+        if (chartData == null) return true // Default to day chart if no data
+        
+        val sunPosition = chartData.planets.find { it.name == "Sun" }
+            ?: return birthDateTime.hour in 6..17 // Fallback to approximate time
+        
+        // Sun is above horizon if it's in houses 7-12 (using whole sign approximation)
+        // Actually, we need to compare Sun longitude with Ascendant/Descendant
+        val ascendant = chartData.ascendant
+        val descendant = (ascendant + 180) % 360
+        
+        val sunLongitude = sunPosition.longitude
+        
+        // Sun is above horizon if it's between Ascendant and Descendant going clockwise
+        // (i.e., in the bottom half of the chart, houses 1-6 in whole sign)
+        // Actually let's use a simpler approach - check if Sun is in houses 7-12
+        return sunPosition.house in 7..12
+    }
+
+    /**
+     * Build description of how sect affects the Time Lord
+     */
+    private fun buildSectEffect(timeLord: String, isDayChart: Boolean): String {
+        return when (timeLord) {
+            "Mars" -> if (isDayChart) 
+                "Mars is more challenging in a day chart. Difficulties are surmountable but may test your strength." 
+            else 
+                "Mars works better in a night chart. Challenges build resilience and strength."
+            "Saturn" -> if (isDayChart)
+                "Saturn is less malefic in a day chart. Hard work yields solid results."
+            else
+                "Saturn is more difficult in a night chart. Patience and persistence are essential."
+            "Jupiter" -> if (isDayChart)
+                "Jupiter is most helpful in a day chart. Benefits and opportunities flow more easily."
+            else
+                "Jupiter still brings blessings, though slightly muted in a night chart."
+            "Venus" -> if (isDayChart)
+                "Venus brings harmony, though it's most powerful in a night chart."
+            else
+                "Venus is especially favorable in a night chart. Relationships and pleasures flourish."
+            else -> "The time lord operates according to its natal condition."
+        }
+    }
+
+    /**
+     * Calculate where the Time Lord is placed in the natal chart
+     */
+    private fun calculateTimeLordPlacement(
+        timeLord: String, 
+        profectedHouse: Int,
+        chartData: NatalChartData?
+    ): Triple<Int, String, String> {
+        if (chartData == null) {
+            return Triple(1, "Unknown", "Time Lord placement cannot be determined without natal chart data.")
+        }
+
+        val timeLordPlanet = chartData.planets.find { 
+            it.name.equals(timeLord, ignoreCase = true) 
+        }
+
+        if (timeLordPlanet == null) {
+            return Triple(1, "Unknown", "Time Lord $timeLord not found in natal chart.")
+        }
+
+        val natalHouse = timeLordPlanet.house
+        val houseTheme = HOUSE_THEMES[natalHouse - 1]
+        
+        // Build connection interpretation
+        val connection = buildTimeLordConnection(profectedHouse, natalHouse, timeLord)
+
+        return Triple(natalHouse, houseTheme, connection)
+    }
+
+    /**
+     * Build interpretation of the connection between profected house and Time Lord's house
+     */
+    private fun buildTimeLordConnection(profectedHouse: Int, timeLordHouse: Int, timeLord: String): String {
+        // If Time Lord is in the same house as the profection, it's intensified
+        if (profectedHouse == timeLordHouse) {
+            return "$timeLord is placed in the profected house, intensifying these themes significantly this year."
+        }
+
+        // Key house pairings from traditional astrology
+        return when (profectedHouse to timeLordHouse) {
+            // 2nd house profection connections
+            2 to 8 -> "Your year's ruler $timeLord is in the 8th house of other people's money. This strongly suggests financial matters involving debts, loans, inheritances, or partner's finances may be prominent."
+            8 to 2 -> "Your year's ruler $timeLord is in your 2nd house of personal finances. Shared resources and financial partnerships become connected to your personal income."
+            
+            // 7th house profection connections
+            7 to 2 -> "Your year's ruler $timeLord is in your 2nd house. Partnerships this year may significantly involve financial matters."
+            7 to 8 -> "Your year's ruler $timeLord is in the 8th house. Deep intimacy, shared resources, and transformation through relationships are highlighted."
+            2 to 7 -> "Your year's ruler $timeLord is in your 7th house. Finances this year may be closely tied to partnerships and contracts."
+            
+            // Career connections
+            10 to 2 -> "Your year's ruler $timeLord is in your 2nd house. Career advancement directly impacts your income and personal finances."
+            10 to 6 -> "Your year's ruler $timeLord is in your 6th house. Career success comes through daily work, service, and attention to detail."
+            6 to 10 -> "Your year's ruler $timeLord is in your 10th house. Daily work and routines lead to public recognition and career advancement."
+            
+            // Communication/learning connections
+            3 to 9 -> "Your year's ruler $timeLord is in your 9th house. Local communications and learning expand into higher education or foreign matters."
+            9 to 3 -> "Your year's ruler $timeLord is in your 3rd house. Higher learning and travel manifest through writing, teaching, or local connections."
+            
+            // Home/career axis
+            4 to 10 -> "Your year's ruler $timeLord is in your 10th house. Family matters and home life connect to your public career and reputation."
+            10 to 4 -> "Your year's ruler $timeLord is in your 4th house. Career success creates changes in your home and family life."
+            
+            // Self/partnership axis
+            1 to 7 -> "Your year's ruler $timeLord is in your 7th house. Your identity and personal development are expressed through relationships."
+            7 to 1 -> "Your year's ruler $timeLord is in your 1st house. Partnerships this year profoundly shape your identity and self-image."
+            
+            // Friends/career
+            11 to 10 -> "Your year's ruler $timeLord is in your 10th house. Friends, groups, and community connections support your career goals."
+            10 to 11 -> "Your year's ruler $timeLord is in your 11th house. Career success expands your social network and community involvement."
+            
+            // Hidden matters connections
+            12 to 6 -> "Your year's ruler $timeLord is in your 6th house. Spiritual matters and hidden things emerge through daily work and health routines."
+            6 to 12 -> "Your year's ruler $timeLord is in your 12th house. Work and health matters may require solitude, rest, or behind-the-scenes effort."
+            
+            else -> {
+                val profectedTheme = HOUSE_THEMES[profectedHouse - 1].split(", ").first()
+                val timeLordTheme = HOUSE_THEMES[timeLordHouse - 1].split(", ").first()
+                "Your year's ruler $timeLord is in your ${timeLordHouse}${getOrdinalSuffix(timeLordHouse)} house ($timeLordTheme), connecting $profectedTheme matters to this area of life."
+            }
+        }
+    }
+
+    /**
+     * Find planets in the profected house and interpret their effect
+     */
+    private fun calculatePlanetsInProfectedHouse(
+        profectedHouse: Int,
+        profectedSign: String,
+        chartData: NatalChartData?,
+        timeLord: String
+    ): Pair<List<String>, String> {
+        if (chartData == null) {
+            return Pair(emptyList(), "Planets in the profected house cannot be determined without natal chart data.")
+        }
+
+        // Find planets in the profected house
+        val planetsInHouse = chartData.planets.filter { it.house == profectedHouse }
+            .map { it.name }
+
+        if (planetsInHouse.isEmpty()) {
+            return Pair(emptyList(), "No planets are placed in the profected house. The year's quality is primarily determined by the Time Lord $timeLord and its natal placement.")
+        }
+
+        val planetsList = planetsInHouse.joinToString(" and ")
+        
+        val modifierText = when (planetsInHouse.size) {
+            1 -> "${planetsInHouse.first()} is placed in the profected house, adding its energy to this year's themes."
+            2 -> "$planetsList are both placed in the profected house, significantly modifying this year's expression."
+            else -> "You have a stellium with $planetsList in the profected house. This year will be especially significant and eventful!"
+        }
+
+        return Pair(planetsInHouse, modifierText)
+    }
+
+    /**
+     * Calculate Time Lord's essential dignity condition
+     */
+    private fun calculateTimeLordCondition(timeLord: String, chartData: NatalChartData?): String {
+        if (chartData == null) return "Cannot determine without natal chart data"
+
+        val planetData = chartData.planets.find { it.name.equals(timeLord, ignoreCase = true) }
+            ?: return "Planet not found in natal chart"
+
+        val sign = planetData.sign
+
+        // Check dignities
+        val domiciles = mapOf(
+            "Sun" to listOf("Leo"), "Moon" to listOf("Cancer"),
+            "Mercury" to listOf("Gemini", "Virgo"), "Venus" to listOf("Taurus", "Libra"),
+            "Mars" to listOf("Aries", "Scorpio"), "Jupiter" to listOf("Sagittarius", "Pisces"),
+            "Saturn" to listOf("Capricorn", "Aquarius")
+        )
+        
+        val detriments = mapOf(
+            "Sun" to listOf("Aquarius"), "Moon" to listOf("Capricorn"),
+            "Mercury" to listOf("Sagittarius", "Pisces"), "Venus" to listOf("Aries", "Scorpio"),
+            "Mars" to listOf("Taurus", "Libra"), "Jupiter" to listOf("Gemini", "Virgo"),
+            "Saturn" to listOf("Cancer", "Leo")
+        )
+
+        return when {
+            domiciles[timeLord]?.contains(sign) == true -> 
+                "$timeLord is in its domicile ($sign), giving it strength and favorable expression this year."
+            detriments[timeLord]?.contains(sign) == true -> 
+                "$timeLord is in detriment ($sign), which may require more effort to achieve desired results."
+            else -> "$timeLord is in $sign, operating with neutral essential dignity."
+        }
+    }
+
+    /**
+     * Build note about Time Lord retrograde periods
+     */
+    private fun buildRetrogradeNote(timeLord: String): String {
+        return when (timeLord) {
+            "Mercury" -> "Mercury goes retrograde 3-4 times per year. When retrograde, review and revise plans rather than initiating new projects."
+            "Venus" -> "Venus retrograde (every ~18 months) brings relationship and financial reviews. Avoid major decisions during these periods."
+            "Mars" -> "Mars retrograde (every ~2 years) suggests channeling energy inward. Perfect for strategic planning rather than aggressive action."
+            "Jupiter" -> "Jupiter retrograde (yearly, ~4 months) is ideal for internal growth and reviewing beliefs and opportunities."
+            "Saturn" -> "Saturn retrograde (yearly, ~4.5 months) requires patience. Structure and commitments may need re-evaluation."
+            else -> "Watch for when $timeLord goes retrograde this year - these periods may be significant turning points."
+        }
     }
 
     private fun buildInterpretation(
