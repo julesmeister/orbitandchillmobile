@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -581,27 +582,11 @@ internal fun PlanetsInProfectedHouseCard(profection: ProfectionResult) {
                 )
             }
 
-            // Planet chips
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                profection.planetsInProfectedHouse.forEach { planet ->
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = getPlanetColor(planet).copy(alpha = 0.15f)
-                    ) {
-                        Text(
-                            text = planet,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = getPlanetColor(planet),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
+            // Planet chips - wrapped layout
+            PlanetChips(
+                planets = profection.planetsInProfectedHouse,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Text(
                 profection.profectedHouseModifiers,
@@ -613,19 +598,68 @@ internal fun PlanetsInProfectedHouseCard(profection: ProfectionResult) {
     }
 }
 
-// Helper function for FlowRow - simple implementation
+// Simple wrapped chips layout for planets
 @Composable
-private fun FlowRow(
-    modifier: Modifier = Modifier,
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
-    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
-    content: @Composable () -> Unit
+private fun PlanetChips(
+    planets: List<String>,
+    modifier: Modifier = Modifier
 ) {
-    // Simplified as a wrap-capable row
-    androidx.compose.foundation.layout.FlowRow(
-        modifier = modifier,
-        horizontalArrangement = horizontalArrangement,
-        verticalArrangement = verticalArrangement,
-        content = content
-    )
+    val density = LocalDensity.current
+    val chipPadding = with(density) { 70.dp.roundToPx() } // Approximate chip width
+    val gap = with(density) { 8.dp.roundToPx() }
+    
+    BoxWithConstraints(
+        modifier = modifier
+    ) {
+        val maxWidth = constraints.maxWidth
+        
+        // Calculate rows
+        val rows = mutableListOf<List<String>>()
+        var currentRow = mutableListOf<String>()
+        var currentRowWidth = 0
+        
+        planets.forEach { planet ->
+            val planetWidth = planet.length * 10 + chipPadding
+            
+            if (currentRow.isNotEmpty() && currentRowWidth + gap + planetWidth > maxWidth) {
+                rows.add(currentRow.toList())
+                currentRow.clear()
+                currentRowWidth = 0
+            }
+            
+            currentRow.add(planet)
+            currentRowWidth += if (currentRow.size == 1) planetWidth else gap + planetWidth
+        }
+        
+        if (currentRow.isNotEmpty()) {
+            rows.add(currentRow.toList())
+        }
+        
+        // Render rows
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            rows.forEach { rowPlanets ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    rowPlanets.forEach { planet ->
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = getPlanetColor(planet).copy(alpha = 0.15f)
+                        ) {
+                            Text(
+                                text = planet,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = getPlanetColor(planet),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -25,7 +25,9 @@ object LifeStoryService {
         val eclipseBirth: EclipseBirthInfo?,
         val chartSect: ChartSectInfo,
         val lifeChapters: List<LifeChapter>,
-        val narrativeSummary: String
+        val narrativeSummary: String,
+        val lifeRole: LifeRoleSynthesis.LifeRole,
+        val synthesizedThemes: List<LifeRoleSynthesis.SynthesizedTheme>
     )
 
     data class EclipseBirthInfo(
@@ -61,13 +63,19 @@ object LifeStoryService {
         val chartSect = analyzeChartSect(chartData)
         val lifeChapters = calculateLifeChapters(person)
         val narrativeSummary = buildNarrativeSummary(natalInsights, chartSect, eclipseBirth)
+        
+        // Generate Life Role Synthesis
+        val lifeRole = LifeRoleSynthesis.synthesizeLifeRole(chartData, natalInsights, chartSect)
+        val synthesizedThemes = LifeRoleSynthesis.findSynthesizedThemes(chartData, natalInsights, chartSect)
 
         return LifeStoryResult(
             natalInsights = natalInsights,
             eclipseBirth = eclipseBirth,
             chartSect = chartSect,
             lifeChapters = lifeChapters,
-            narrativeSummary = narrativeSummary
+            narrativeSummary = narrativeSummary,
+            lifeRole = lifeRole,
+            synthesizedThemes = synthesizedThemes
         )
     }
 

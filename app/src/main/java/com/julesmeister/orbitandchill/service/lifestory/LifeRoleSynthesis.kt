@@ -1,6 +1,8 @@
 package com.julesmeister.orbitandchill.service.lifestory
 
 import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.data.PlanetPosition
+import com.julesmeister.orbitandchill.service.ChartRulerService
 import com.julesmeister.orbitandchill.service.NatalInsightsService
 
 /**
@@ -52,7 +54,7 @@ object LifeRoleSynthesis {
         val mostChallenging = sectInfo.mostChallengingPlanet
 
         // Find planet positions
-        val rulerPlanet = ruler?.rulerPlanet?.let { planetName ->
+        val rulerPlanet = ruler?.rulerName?.let { planetName ->
             chartData.planets.find { it.name.equals(planetName, ignoreCase = true) }
         }
         
@@ -121,7 +123,7 @@ object LifeRoleSynthesis {
         return themes
     }
 
-    private fun buildRoleTitle(ruler: NatalInsightsService.ChartRulerInfo?, rulerHouse: Int?, isDayChart: Boolean): String {
+    private fun buildRoleTitle(ruler: ChartRulerService.ChartRulerInfo?, rulerHouse: Int?, isDayChart: Boolean): String {
         val planet = ruler?.rulerDisplayName ?: "Unknown"
         
         return when (rulerHouse) {
@@ -142,10 +144,10 @@ object LifeRoleSynthesis {
     }
 
     private fun buildRoleDescription(
-        ruler: NatalInsightsService.ChartRulerInfo?,
-        rulerPlanet: com.julesmeister.orbitandchill.data.PlanetPosition?,
-        positivePlanet: com.julesmeister.orbitandchill.data.PlanetPosition?,
-        challengingPlanet: com.julesmeister.orbitandchill.data.PlanetPosition?,
+        ruler: ChartRulerService.ChartRulerInfo?,
+        rulerPlanet: PlanetPosition?,
+        positivePlanet: PlanetPosition?,
+        challengingPlanet: PlanetPosition?,
         isDayChart: Boolean,
         mostPositive: String,
         mostChallenging: String
@@ -187,7 +189,7 @@ object LifeRoleSynthesis {
         return parts.joinToString("")
     }
 
-    private fun buildPrimaryGift(positivePlanet: com.julesmeister.orbitandchill.data.PlanetPosition?, isDayChart: Boolean): String {
+    private fun buildPrimaryGift(positivePlanet: PlanetPosition?, isDayChart: Boolean): String {
         if (positivePlanet == null) return "Natural resilience and adaptability"
         
         val planet = positivePlanet.name
@@ -215,7 +217,7 @@ object LifeRoleSynthesis {
         }
     }
 
-    private fun buildPrimaryChallenge(challengingPlanet: com.julesmeister.orbitandchill.data.PlanetPosition?, isDayChart: Boolean): String {
+    private fun buildPrimaryChallenge(challengingPlanet: PlanetPosition?, isDayChart: Boolean): String {
         if (challengingPlanet == null) return "Learning patience and persistence"
         
         val planet = challengingPlanet.name
@@ -273,10 +275,10 @@ object LifeRoleSynthesis {
     }
 
     private fun buildNarrativeArc(
-        ruler: NatalInsightsService.ChartRulerInfo?,
-        rulerPlanet: com.julesmeister.orbitandchill.data.PlanetPosition?,
-        positivePlanet: com.julesmeister.orbitandchill.data.PlanetPosition?,
-        challengingPlanet: com.julesmeister.orbitandchill.data.PlanetPosition?,
+        ruler: ChartRulerService.ChartRulerInfo?,
+        rulerPlanet: PlanetPosition?,
+        positivePlanet: PlanetPosition?,
+        challengingPlanet: PlanetPosition?,
         isDayChart: Boolean
     ): String {
         val parts = mutableListOf<String>()
@@ -452,7 +454,7 @@ object LifeRoleSynthesis {
 
     private fun synthesizeAngularRulerTheme(
         house: Int,
-        ruler: NatalInsightsService.ChartRulerInfo?,
+        ruler: ChartRulerService.ChartRulerInfo?,
         sectInfo: LifeStoryService.ChartSectInfo
     ): SynthesizedTheme {
         val (themeName, manifestation) = when (house) {
@@ -466,7 +468,7 @@ object LifeRoleSynthesis {
         return SynthesizedTheme(
             themeName = themeName,
             connectedHouses = listOf(house),
-            involvedPlanets = listOf(ruler?.rulerPlanet ?: "Unknown"),
+            involvedPlanets = listOf(ruler?.rulerName ?: "Unknown"),
             interpretation = "Your chart ruler in an angular house makes ${getHouseName(house)} matters highly visible and significant in your life.",
             lifeManifestation = manifestation
         )
