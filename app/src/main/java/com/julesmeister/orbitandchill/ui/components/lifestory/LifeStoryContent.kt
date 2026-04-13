@@ -87,9 +87,6 @@ fun LifeStoryContent(
         // NEW: Essential Dignities - Traditional planetary strength assessment
         EssentialDignitiesCard(essentialDignities = lifeStory.essentialDignities)
 
-        // NEW: House Ruler Predictions - Traditional predictive techniques
-        HouseRulerPredictionsCard(predictions = lifeStory.houseRulerPredictions)
-
         // NEW: Enhanced 2nd Saturn Return (for ages 55-62)
         EnhancedSaturnReturnCard(enhancedChapters = lifeStory.enhancedChapters)
 
@@ -103,7 +100,11 @@ fun LifeStoryContent(
             }
         }
 
-        LifeChaptersTimeline(chapters = lifeStory.lifeChapters)
+        // Timeline with Life Chapters and House Ruler Events integrated
+        LifeChaptersTimeline(
+            chapters = lifeStory.lifeChapters,
+            rulerEvents = lifeStory.rulerTimelineEvents
+        )
 
         // Stelliums Section
         if (insights.stelliums.isNotEmpty()) {

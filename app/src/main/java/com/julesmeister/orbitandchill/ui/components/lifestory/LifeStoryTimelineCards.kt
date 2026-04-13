@@ -24,7 +24,13 @@ import com.julesmeister.orbitandchill.service.lifestory.*
 // ═════════════════════════════════════════════════════════════════════════════
 
 @Composable
-internal fun LifeChaptersTimeline(chapters: List<LifeChapter>) {
+internal fun LifeChaptersTimeline(
+    chapters: List<LifeChapter>,
+    rulerEvents: List<RulerTimelineEvent> = emptyList()
+) {
+    // Merge chapters and ruler events, prioritizing chapters at same age
+    val mergedItems = mergeTimelineItems(chapters, rulerEvents)
+    
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -69,51 +75,115 @@ internal fun LifeChaptersTimeline(chapters: List<LifeChapter>) {
                 }
             }
 
-            // Timeline with mathematically calculated continuous line
-            ConnectedTimeline(chapters = chapters)
+            // Timeline with merged chapters and ruler events
+            ConnectedTimelineWithRulers(items = mergedItems)
         }
     }
 }
 
+/**
+ * Merge LifeChapters and RulerTimelineEvents, keeping chapters as primary
+ * and adding ruler events where they don't conflict
+ */
+private fun mergeTimelineItems(
+    chapters: List<LifeChapter>,
+    rulerEvents: List<RulerTimelineEvent>
+): List<TimelineItem> {
+    val items = mutableListOf<TimelineItem>()
+    
+    // Add all chapters as primary items
+    chapters.forEach { chapter ->
+        items.add(TimelineItem.ChapterItem(chapter))
+    }
+    
+    // Add ruler events that don't conflict with chapter ages
+    val chapterAges = chapters.map { it.age }.toSet()
+    rulerEvents
+        .filter { it.significance >= 4 } // Only high significance events
+        .filter { it.age !in chapterAges } // Don't conflict with chapter ages
+        .distinctBy { it.age } // One event per age
+        .forEach { event ->
+            items.add(TimelineItem.RulerEventItem(event))
+        }
+    
+    return items.sortedBy { it.age }
+}
+
+/**
+ * Sealed class for merged timeline items
+ */
+private sealed class TimelineItem {
+    abstract val age: Int
+    abstract val isPast: Boolean
+    abstract val isCurrent: Boolean
+    abstract val isUpcoming: Boolean
+    
+    data class ChapterItem(val chapter: LifeChapter) : TimelineItem() {
+        override val age = chapter.age
+        override val isPast = chapter.isPast
+        override val isCurrent = chapter.isCurrent
+        override val isUpcoming = chapter.isUpcoming
+    }
+    
+    data class RulerEventItem(val event: RulerTimelineEvent) : TimelineItem() {
+        override val age = event.age
+        override val isPast = event.isPast
+        override val isCurrent = event.isCurrent
+        override val isUpcoming = event.isUpcoming
+    }
+}
+
 @Composable
-private fun ConnectedTimeline(chapters: List<LifeChapter>) {
+private fun ConnectedTimelineWithRulers(items: List<TimelineItem>) {
     val itemSpacing = 16.dp
     val dotSize = 12.dp
     val timelineWidth = 12.dp
     val contentSpacing = 12.dp
 
-    // Pre-calculate all planet colors outside subcompose
-    val planetColors = chapters.map { getPlanetColor(it.planet) }
+    // Pre-calculate colors for each item type
+    val itemColors = items.map { item ->
+        when (item) {
+            is TimelineItem.ChapterItem -> getPlanetColor(item.chapter.planet)
+            is TimelineItem.RulerEventItem -> getRulerEventColor(item.event.condition)
+        }
+    }
 
-    // Pre-calculate dot colors (MaterialTheme only accessible in @Composable context)
-    // Use solid colors so dots hide the line behind them
-    val dotColors = chapters.mapIndexed { index, chapter ->
+    // Pre-calculate dot colors
+    val dotColors = items.mapIndexed { index, item ->
+        val baseColor = itemColors[index]
         when {
-            chapter.isCurrent -> planetColors[index]
-            chapter.isPast -> planetColors[index]
+            item.isCurrent -> baseColor
+            item.isPast -> baseColor
             else -> MaterialTheme.colorScheme.outline
         }
     }
 
     SubcomposeLayout(modifier = Modifier.fillMaxWidth()) { constraints ->
-        // Measure all content items first (without dots/lines)
-        val contentMeasurables = chapters.mapIndexed { index, chapter ->
+        // Measure all content items
+        val contentMeasurables = items.mapIndexed { index, item ->
             subcompose("content_$index") {
-                TimelineContent(
-                    chapter = chapter,
-                    planetColor = planetColors[index],
-                    addBottomSpacing = index < chapters.lastIndex
-                )
+                when (item) {
+                    is TimelineItem.ChapterItem -> TimelineChapterContent(
+                        chapter = item.chapter,
+                        planetColor = itemColors[index] as Color,
+                        addBottomSpacing = index < items.lastIndex
+                    )
+                    is TimelineItem.RulerEventItem -> TimelineRulerContent(
+                        event = item.event,
+                        conditionColor = itemColors[index] as Color,
+                        addBottomSpacing = index < items.lastIndex
+                    )
+                }
             }.first().measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth - timelineWidth.roundToPx() - contentSpacing.roundToPx()))
         }
 
-        // Calculate total height: sum of all content heights + spacing between items
+        // Calculate total height
         val itemSpacingPx = itemSpacing.roundToPx()
         val totalContentHeight = contentMeasurables.sumOf { it.height }
-        val totalSpacingHeight = itemSpacingPx * (chapters.size - 1).coerceAtLeast(0)
+        val totalSpacingHeight = itemSpacingPx * (items.size - 1).coerceAtLeast(0)
         val totalHeight = totalContentHeight + totalSpacingHeight
 
-        // Calculate dot positions (centered on each content item vertically)
+        // Calculate dot positions
         val dotPositions = mutableListOf<Int>()
         var currentY = 0
         contentMeasurables.forEachIndexed { index, measurable ->
@@ -124,7 +194,7 @@ private fun ConnectedTimeline(chapters: List<LifeChapter>) {
 
         layout(constraints.maxWidth, totalHeight) {
             // Draw continuous background line
-            if (chapters.size > 1) {
+            if (items.size > 1) {
                 val lineStartY = dotPositions.first() + (dotSize.roundToPx() / 2)
                 val lineEndY = dotPositions.last() + (dotSize.roundToPx() / 2)
                 val lineHeight = lineEndY - lineStartY
@@ -141,7 +211,7 @@ private fun ConnectedTimeline(chapters: List<LifeChapter>) {
                 ).place(timelineWidth.roundToPx() / 2 - 1, lineStartY)
             }
 
-            // Draw each item: dot + content
+            // Draw each item
             contentMeasurables.forEachIndexed { index, contentMeasurable ->
                 val dotY = dotPositions[index]
                 val dotColor = dotColors[index]
@@ -157,7 +227,6 @@ private fun ConnectedTimeline(chapters: List<LifeChapter>) {
 
                 // Draw content
                 val contentY = if (index == 0) 0 else {
-                    // Calculate content position based on centering with dot
                     val dotCenter = dotY + (dotSize.roundToPx() / 2)
                     dotCenter - (contentMeasurable.height / 2)
                 }
@@ -167,8 +236,18 @@ private fun ConnectedTimeline(chapters: List<LifeChapter>) {
     }
 }
 
+private fun getRulerEventColor(condition: RulerCondition): Color {
+    return when (condition) {
+        RulerCondition.VERY_STRONG -> Color(0xFF10B981) // Green
+        RulerCondition.STRONG -> Color(0xFF22C55E) // Light green
+        RulerCondition.MODERATE -> Color(0xFF6B7280) // Gray
+        RulerCondition.WEAK -> Color(0xFFF59E0B) // Orange
+        RulerCondition.AFFLICTED -> Color(0xFFEF4444) // Red
+    }
+}
+
 @Composable
-private fun TimelineContent(
+private fun TimelineChapterContent(
     chapter: LifeChapter,
     planetColor: Color,
     addBottomSpacing: Boolean
@@ -249,6 +328,108 @@ private fun TimelineContent(
                         color = planetColor
                     )
                 }
+            }
+        }
+
+        if (addBottomSpacing) {
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun TimelineRulerContent(
+    event: RulerTimelineEvent,
+    conditionColor: Color,
+    addBottomSpacing: Boolean
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Age ${event.age}",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = conditionColor
+            )
+
+            // Condition badge
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = conditionColor.copy(alpha = 0.15f)
+            ) {
+                val conditionText = when (event.condition) {
+                    RulerCondition.VERY_STRONG -> "Strong"
+                    RulerCondition.STRONG -> "Good"
+                    RulerCondition.MODERATE -> "Neutral"
+                    RulerCondition.WEAK -> "Weak"
+                    RulerCondition.AFFLICTED -> "Challenging"
+                }
+                Text(
+                    text = conditionText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = conditionColor,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+
+            if (event.isCurrent) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                ) {
+                    Text(
+                        text = "Active",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            } else if (event.isUpcoming) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                ) {
+                    Text(
+                        text = "Soon",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        }
+
+        Text(
+            text = event.title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            text = event.subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        // Show the prediction text
+        Surface(
+            modifier = Modifier.padding(top = 8.dp),
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = event.prediction,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

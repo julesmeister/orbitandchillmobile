@@ -42,6 +42,11 @@ object LifeStoryService {
         // NEW: Traditional Predictive Techniques
         val essentialDignities = calculateEssentialDignities(chartData, person)
         val houseRulerPredictions = calculateHouseRulerPredictions(chartData, essentialDignities)
+        
+        // Calculate ruler timeline events for integration with LifeChapters
+        val rulerTimelineEvents = RulerTimelineEventsCalculator.calculateRulerTimelineEvents(
+            houseRulerPredictions, person
+        )
 
         return LifeStoryResult(
             natalInsights = natalInsights,
@@ -58,7 +63,8 @@ object LifeStoryService {
             philosophyOrientation = philosophyOrientation,
             enhancedChapters = enhancedChapters,
             essentialDignities = essentialDignities,
-            houseRulerPredictions = houseRulerPredictions
+            houseRulerPredictions = houseRulerPredictions,
+            rulerTimelineEvents = rulerTimelineEvents
         )
     }
 

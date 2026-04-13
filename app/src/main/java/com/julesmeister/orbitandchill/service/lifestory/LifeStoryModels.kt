@@ -27,7 +27,8 @@ data class LifeStoryResult(
     val enhancedChapters: EnhancedChaptersAnalysis,
     // NEW: Traditional Predictive Techniques
     val essentialDignities: EssentialDignitiesAnalysis,
-    val houseRulerPredictions: HouseRulerPredictions
+    val houseRulerPredictions: HouseRulerPredictions,
+    val rulerTimelineEvents: List<RulerTimelineEvent>
 )
 
 // ═════════════════════════════════════════════════════════════════════════════

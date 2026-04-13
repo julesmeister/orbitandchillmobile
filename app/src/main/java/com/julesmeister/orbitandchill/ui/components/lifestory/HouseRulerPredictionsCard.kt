@@ -213,24 +213,17 @@ private fun PredictionSection(
                 }
             }
 
-            // Predictions
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                prediction.predictions.take(3).forEach { predText ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = conditionColor,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = predText,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
+            // Single personalized prediction (traditional format)
+            prediction.predictions.firstOrNull()?.let { predText ->
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Text(
+                        text = predText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(12.dp)
+                    )
                 }
             }
 
