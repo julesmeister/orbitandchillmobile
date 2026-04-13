@@ -24,7 +24,10 @@ data class LifeStoryResult(
     val fateFortuneHouses: FateFortuneAnalysis,
     val uniquePlacements: UniquePlacementsAnalysis,
     val philosophyOrientation: PhilosophyOrientation,
-    val enhancedChapters: EnhancedChaptersAnalysis
+    val enhancedChapters: EnhancedChaptersAnalysis,
+    // NEW: Traditional Predictive Techniques
+    val essentialDignities: EssentialDignitiesAnalysis,
+    val houseRulerPredictions: HouseRulerPredictions
 )
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -207,3 +210,92 @@ data class MemoirIndications(
     val publicStorytellingPotential: String,
     val suggestedApproach: String
 )
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ESSENTIAL DIGNITIES ANALYSIS
+// Traditional Hellenistic/Medieval dignity scoring system
+// ═════════════════════════════════════════════════════════════════════════════
+
+data class EssentialDignitiesAnalysis(
+    val planetDignities: List<PlanetDignityInfo>,
+    val mostDignifiedPlanet: PlanetDignityInfo?,
+    val mostChallengedPlanet: PlanetDignityInfo?,
+    val dignitySummary: String,
+    val predictiveAdvice: String,
+    val scoringExplanation: String
+)
+
+data class PlanetDignityInfo(
+    val planet: String,
+    val sign: String,
+    val degree: Double,
+    val totalScore: Int,
+    val dignities: List<DignityEntry>,
+    val debilities: List<DignityEntry>,
+    val strengthInterpretation: String
+)
+
+data class DignityEntry(
+    val type: DignityType,
+    val score: Int,
+    val description: String
+)
+
+enum class DignityType {
+    DOMICILE,           // +5: Planet in its home sign
+    EXALTATION,         // +4: Planet at peak strength
+    TRIPLICITY_DAY,     // +3: Day triplicity lord
+    TRIPLICITY_NIGHT,   // +3: Night triplicity lord
+    TERM,               // +3: In own terms/bounds (degree-based)
+    FACE,               // +1: Decan ruler
+    DETRIMENT,          // -5: Opposite of domicile
+    FALL                // -4: Opposite of exaltation
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// HOUSE RULER PREDICTIONS
+// Traditional predictive techniques from house ruler analysis
+// ═════════════════════════════════════════════════════════════════════════════
+
+data class HouseRulerPredictions(
+    val thirdHousePrediction: HouseRulerPredictionInfo,
+    val seventhHousePrediction: HouseRulerPredictionInfo,
+    val ninthHousePrediction: HouseRulerPredictionInfo,
+    val eighthHousePrediction: HouseRulerPredictionInfo,
+    val otherSignificantRulers: List<HouseRulerPredictionInfo>,
+    val summaryPrediction: String,
+    val traditionalAdvice: String
+)
+
+data class HouseRulerPredictionInfo(
+    val ruledHouse: Int,
+    val ruledHouseName: String,
+    val rulerPlanet: String,
+    val rulerPlacement: RulerPlacementInfo,
+    val condition: RulerCondition,
+    val predictions: List<String>,
+    val timingNotes: String,
+    val traditionalQuote: String? = null
+)
+
+data class RulerPlacementInfo(
+    val house: Int,
+    val houseName: String,
+    val sign: String,
+    val dignityScore: Int,
+    val angularType: AngularType
+)
+
+enum class AngularType {
+    ANGULAR,    // Houses 1, 4, 7, 10 - strongest
+    SUCCEDENT,  // Houses 2, 5, 8, 11 - moderate
+    CADENT      // Houses 3, 6, 9, 12 - weakest
+}
+
+enum class RulerCondition {
+    VERY_STRONG,  // Angular + high dignity
+    STRONG,       // Angular or high dignity
+    MODERATE,     // Succedent + neutral dignity
+    WEAK,         // Cadent or low dignity
+    AFFLICTED     // Cadent + debilitated or afflicted by malefics
+}

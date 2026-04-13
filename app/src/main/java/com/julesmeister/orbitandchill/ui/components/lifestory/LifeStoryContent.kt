@@ -22,6 +22,8 @@ import com.julesmeister.orbitandchill.ui.utils.ScreenSpacing
  * - Angular Planets analysis
  * - House Ruler Derivations (house connections)
  * - Fate vs Fortune houses
+ * - Essential Dignities (traditional planetary strength)
+ * - House Ruler Predictions (travel, marriage, death timing)
  * - Enhanced Eclipse birth indicator
  * - Timeline of life chapters
  * - Natal insights in organized sections
@@ -81,6 +83,12 @@ fun LifeStoryContent(
 
         // NEW: Philosophy/Fate Orientation - Your relationship with fate
         PhilosophyOrientationCard(philosophy = lifeStory.philosophyOrientation)
+
+        // NEW: Essential Dignities - Traditional planetary strength assessment
+        EssentialDignitiesCard(essentialDignities = lifeStory.essentialDignities)
+
+        // NEW: House Ruler Predictions - Traditional predictive techniques
+        HouseRulerPredictionsCard(predictions = lifeStory.houseRulerPredictions)
 
         // NEW: Enhanced 2nd Saturn Return (for ages 55-62)
         EnhancedSaturnReturnCard(enhancedChapters = lifeStory.enhancedChapters)

@@ -160,6 +160,18 @@ fun TransitsContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Mars Transit Injury Tracker (NEW: Podcast-derived feature)
+        val marsInjuryAnalysis = remember(chartData, currentTransits) {
+            com.julesmeister.orbitandchill.service.TransitService.analyzeMarsInjuryRisk(
+                natalChart = chartData,
+                currentTransits = currentTransits,
+                currentTime = selectedDateTime
+            )
+        }
+        MarsInjuryTrackerCard(analysis = marsInjuryAnalysis)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         // View mode toggle and title - stacked vertically for better mobile UX
         Column(
             modifier = Modifier.fillMaxWidth()

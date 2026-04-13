@@ -152,6 +152,25 @@ internal fun DynamicCareerCards(
                     idealRoles = careerResult.workStyleAnalysis.idealRoles
                 )
             }
+            factor.name.contains("Saturn Career Houses") -> {
+                SaturnCareerHousesCard(
+                    hasSaturnInTenth = careerResult.saturnCareerHouses.hasSaturnInTenth,
+                    hasSaturnInSixth = careerResult.saturnCareerHouses.hasSaturnInSixth,
+                    saturnTenthAnalysis = careerResult.saturnCareerHouses.saturnTenthAnalysis,
+                    saturnSixthAnalysis = careerResult.saturnCareerHouses.saturnSixthAnalysis,
+                    isNightChart = careerResult.saturnCareerHouses.isNightChart
+                )
+            }
+            factor.name.contains("Recovery Calling") -> {
+                RecoveryCallingCard(
+                    hasSaturnNeptuneContact = careerResult.recoveryCalling.hasSaturnNeptuneContact,
+                    aspectType = careerResult.recoveryCalling.aspectType,
+                    callingLevel = careerResult.recoveryCalling.callingLevel,
+                    helpingProfessions = careerResult.recoveryCalling.helpingProfessions,
+                    personalRecoveryConnection = careerResult.recoveryCalling.personalRecoveryConnection,
+                    isDayChart = careerResult.recoveryCalling.isDayChart
+                )
+            }
         }
     }
 }

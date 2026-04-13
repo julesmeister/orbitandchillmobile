@@ -69,6 +69,11 @@ internal fun DynamicLoveCards(
                     datingApproach = loveResult.house5Analysis.datingApproach,
                     funExpression = loveResult.house5Analysis.funExpression
                 )
+                // NEW: Deep 5th house analysis (children, sexuality, fortune, Venus joy)
+                loveResult.house5Analysis.deepAnalysis?.let { deepAnalysis ->
+                    Spacer(modifier = Modifier.height(8.dp))
+                    House5DeepAnalysisCard(deepAnalysis = deepAnalysis)
+                }
             }
             factor.name.contains("8th House") -> {
                 House8Card(

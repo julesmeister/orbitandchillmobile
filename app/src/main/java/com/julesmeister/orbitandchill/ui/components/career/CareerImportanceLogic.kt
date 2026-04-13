@@ -185,6 +185,24 @@ internal fun calculateFactorImportance(careerResult: CareerResult): List<CareerF
         category = FactorCategory.SUPPORTING
     ))
 
+    // NEW: Saturn in Career Houses (if applicable)
+    if (careerResult.saturnCareerHouses.hasSaturnInTenth || careerResult.saturnCareerHouses.hasSaturnInSixth) {
+        factors.add(CareerFactor(
+            name = "Saturn Career Houses",
+            importance = 0.6f,
+            category = FactorCategory.SUPPORTING
+        ))
+    }
+
+    // NEW: Recovery Calling (if applicable)
+    if (careerResult.recoveryCalling.hasSaturnNeptuneContact) {
+        factors.add(CareerFactor(
+            name = "Recovery Calling",
+            importance = 0.5f,
+            category = FactorCategory.SUPPORTING
+        ))
+    }
+
     // SUPPORTING: Moon Career Needs
     factors.add(CareerFactor(
         name = "Moon Career Needs",
