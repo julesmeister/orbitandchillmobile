@@ -86,7 +86,53 @@ data class House5Analysis(
     val datingApproach: String,
     val funExpression: String,
     val creativityInLove: String,
-    val pleasureSeeking: String
+    val pleasureSeeking: String,
+    // NEW: Deep 5th House Analysis (from podcast)
+    val deepAnalysis: House5DeepAnalysis
+)
+
+/**
+ * Extended 5th House Analysis
+ * Source: The Fifth House in Astrology Significations.log
+ * Covers: Children, sexuality, creativity, good fortune, joy
+ */
+data class House5DeepAnalysis(
+    // Children & Fertility
+    val childrenIndicator: ChildrenIndicator,
+    val parentingStyle: String,
+    val fertilityBlessings: String,
+
+    // Sexuality & Intimacy
+    val sexualNature: String,
+    val intimacyApproach: String,
+    val pleasureCapacity: String,
+
+    // Creativity & Arts
+    val creativeTalents: List<String>,
+    val artisticExpression: String,
+    val hobbyInterests: String,
+
+    // Good Fortune & Blessings
+    val goodFortuneAreas: List<String>,
+    val blessingsIndicator: String,
+    val auspiciousTiming: String,
+
+    // Social & Friendship
+    val friendshipStyle: String,
+    val socialEnjoyment: String,
+
+    // Venus Joy significations
+    val venusJoyManifestations: List<String>,
+    val beautyAppreciation: String,
+    val joyCapacity: String
+)
+
+data class ChildrenIndicator(
+    val hasStrongIndicator: Boolean,
+    val likelihood: String, // "High", "Moderate", "Low", "Delayed"
+    val numberTendency: String,
+    val timingIndicator: String,
+    val description: String
 )
 
 data class House7Analysis(
