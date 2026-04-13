@@ -60,28 +60,131 @@ internal fun personalizeByCondition(
         basePrediction
     }
     
-    val conditionVariation = when (condition) {
-        RulerCondition.VERY_STRONG -> "Well placed signifies $coreText"
-        RulerCondition.STRONG -> "Well placed signifies $coreText"
-        RulerCondition.MODERATE -> "$coreText"
-        RulerCondition.WEAK -> "This area requires patience and steady effort for $coreText"
-        RulerCondition.AFFLICTED -> {
-            val afflictionText = when (rulerPlanet) {
-                "Saturn" -> "delays, restrictions, or obstacles"
-                "Mars" -> "conflict, accidents, or heated situations"
-                "Mercury" -> "misunderstandings, communication issues, or technical problems"
-                "Venus" -> "relationship difficulties or financial strain"
-                "Jupiter" -> "overexpansion or misplaced optimism"
-                "Sun" -> "ego conflicts or authority challenges"
-                "Moon" -> "emotional instability or fluctuating circumstances"
-                else -> "challenges and tests"
-            }
-            "When inoperative or beheld by bad stars, it signifies $afflictionText"
-        }
-    }
+    // Build specific condition text based on dignity score and angular type
+    val conditionVariation = buildSpecificConditionText(
+        condition = condition,
+        rulerPlanet = rulerPlanet,
+        coreText = coreText,
+        dignityScore = placement.dignityScore,
+        angularType = placement.angularType,
+        sign = placement.sign
+    )
     
     // Just return the condition variation (basePrediction already has Roman numerals)
     return basePrediction.replaceAfter(": ", conditionVariation)
+}
+
+/**
+ * Build specific condition text using actual chart data
+ * This makes predictions specific to the native's chart rather than generic
+ */
+private fun buildSpecificConditionText(
+    condition: RulerCondition,
+    rulerPlanet: String,
+    coreText: String,
+    dignityScore: Int,
+    angularType: AngularType,
+    sign: String
+): String {
+    // Determine dignity description based on score - simplified
+    val dignityDesc = when {
+        dignityScore >= 10 -> "very powerful in ${sign}"
+        dignityScore >= 5 -> "strong in ${sign}"
+        dignityScore >= 2 -> "comfortable in ${sign}"
+        dignityScore >= -1 -> "neutral in ${sign}"
+        dignityScore >= -4 -> "somewhat uncomfortable in ${sign}"
+        dignityScore >= -8 -> "struggling in ${sign}"
+        else -> "challenged in ${sign}"
+    }
+    
+    // Determine angular strength - simplified for clarity
+    val angularDesc = when (angularType) {
+        AngularType.ANGULAR -> "prominently placed"
+        AngularType.SUCCEDENT -> "steadily positioned"
+        AngularType.CADENT -> "working behind the scenes"
+    }
+    
+    // Build planet-specific effects
+    val planetEffect = getPlanetSpecificEffect(rulerPlanet, condition)
+    
+    return when (condition) {
+        RulerCondition.VERY_STRONG -> 
+            """$rulerPlanet is $dignityDesc and $angularDesc. This brings fortunate results: $coreText
+
+$planetEffect"""
+            
+        RulerCondition.STRONG -> 
+            """$rulerPlanet is $dignityDesc and $angularDesc. This indicates: $coreText
+
+$planetEffect"""
+            
+        RulerCondition.MODERATE -> 
+            """$rulerPlanet is $dignityDesc and $angularDesc. $coreText"""
+            
+        RulerCondition.WEAK -> 
+            """$rulerPlanet is $dignityDesc and $angularDesc. This requires patience and persistence: $coreText
+
+$planetEffect"""
+            
+        RulerCondition.AFFLICTED -> {
+            val afflictionType = when {
+                dignityScore <= -8 && angularType == AngularType.CADENT -> "in a very difficult position"
+                dignityScore <= -8 -> "in a challenging sign placement"
+                angularType == AngularType.CADENT -> "working behind the scenes"
+                else -> "facing obstacles"
+            }
+            """$rulerPlanet is $afflictionType in $sign. This brings challenges: $coreText
+
+$planetEffect"""
+        }
+    }
+}
+
+/**
+ * Get planet-specific effects based on the planet and condition
+ */
+private fun getPlanetSpecificEffect(planet: String, condition: RulerCondition): String {
+    val isStrong = condition == RulerCondition.VERY_STRONG || condition == RulerCondition.STRONG
+    val isAfflicted = condition == RulerCondition.AFFLICTED || condition == RulerCondition.WEAK
+    
+    return when (planet) {
+        "Saturn" -> when {
+            isStrong -> "Saturn's strength here brings lasting results through patience and discipline."
+            isAfflicted -> "Saturn afflicted causes delays, restrictions, and obstacles that test endurance."
+            else -> "Saturn requires steady effort and long-term planning."
+        }
+        "Mars" -> when {
+            isStrong -> "Mars strong gives courage, initiative, and the power to overcome opposition."
+            isAfflicted -> "Mars afflicted brings conflict, accidents, rash actions, or heated disputes."
+            else -> "Mars brings energy and drive, but watch for impulsive actions."
+        }
+        "Jupiter" -> when {
+            isStrong -> "Jupiter strong expands opportunities, brings fortune and protection."
+            isAfflicted -> "Jupiter afflicted may bring overexpansion, excess, or misplaced optimism."
+            else -> "Jupiter offers growth and blessings, though not without some moderation needed."
+        }
+        "Venus" -> when {
+            isStrong -> "Venus strong brings harmony, pleasure, beneficial relationships, and artistic success."
+            isAfflicted -> "Venus afflicted may cause relationship difficulties, financial strain, or indulgence."
+            else -> "Venus brings pleasure and connection, with some ups and downs."
+        }
+        "Mercury" -> when {
+            isStrong -> "Mercury strong gives clear communication, sharp intellect, and skill in commerce."
+            isAfflicted -> "Mercury afflicted brings misunderstandings, communication issues, or technical problems."
+            else -> "Mercury's influence is variable - adaptability serves well here."
+        }
+        "Sun" -> when {
+            isStrong -> "The Sun strong brings honor, authority, vitality, and recognition."
+            isAfflicted -> "The Sun afflicted may cause ego conflicts, authority challenges, or health issues."
+            else -> "The Sun brings light and presence, though not without some tests."
+        }
+        "Moon" -> when {
+            isStrong -> "The Moon strong brings emotional security, public favor, and responsive intuition."
+            isAfflicted -> "The Moon afflicted causes emotional instability, fluctuating circumstances, or public challenges."
+            else -> "The Moon brings changing conditions - flexibility serves well here."
+        }
+        else -> ""
+    }
 }
 
 /**
@@ -92,228 +195,210 @@ internal fun personalizeByCondition(
 private fun getBasePrediction(ruledHouse: Int, placementHouse: Int): String {
     return when (ruledHouse to placementHouse) {
         // RULER OF I IN XI - Social individuals, health and success
-        (1 to 11) -> """Social individuals, health and success. Ruler of I well placed signifies good health and vitality, but inoperative and beheld by bad stars, it signifies suffering. 
-            
-If Saturn is with the I, he causes suffering through cold, melancholy or chronic conditions. Mars causes harm through fevers, inflammations or accidents. Jupiter brings good health and vitality through proper regimen. Venus causes pleasure and enjoyment. Mercury gives mental agility and sound intellect. The Sun brings honor and vitality. The Moon gives fluctuating health according to her phases."""
+        (1 to 11) -> """The life force and bodily vitality flow into friendships, community, and collective endeavors. The native finds strength and vigor through social connections and group participation. Health improves through belonging to communities, societies, or organizations. The physical body draws energy from being among friends and like-minded individuals. Recognition comes through humanitarian efforts and social causes. The personality shines brightest when working toward shared goals rather than in isolation."""
 
         // RULER OF II IN XI - Expenditures for celebrations, friends and community  
-        (2 to 11) -> """Expenditures for celebrations, friends and the community. If Saturn or Mars are with the II, V, VIII and XI, they harm livelihood and the accumulation of wealth. Loss is signified by the Ruler of the II, especially if inoperative or beheld by bad stars. 
+        (2 to 11) -> """Resources and possessions circulate through social networks, group activities, and community celebrations. Money flows toward collective endeavors, humanitarian causes, and supporting friends. The native gains financially through networking, social connections, and group enterprises. Wealth comes through associations, societies, and collaborative ventures. There is generosity toward friends and the wider community. Financial security is linked to social standing and the support of influential acquaintances. Material success depends upon maintaining good relations with associates and benefactors."""
 
-Saturn causes loss from land, inheritance, old people, tombs, dead or worthless persons. Jupiter causes loss from superiors and public affairs. Mars causes loss from military affairs, wars, fires, lawsuits, fights or robbery. The Sun causes loss from the father, paternal relatives or on account of loans. Venus causes loss from affairs, graceful individuals or women. Mercury causes loss from education, lawsuits, inheritances, deception or separations. The Moon causes loss from the mother, or maternal relatives or suchlike persons."""
+        // RULER OF III IN XI - Siblings and communication
+        (3 to 11) -> """Communication, short journeys, and relationships with siblings intertwine with friendships and community involvement. The native's brothers and sisters become part of their social circle, or friends take on sibling-like importance. Success comes through networking, writing, teaching, or media within group settings. Short travels connect to social purposes or community organizing. Mental pursuits gain strength through collaboration and exchange with associates. The mind works best when engaged with groups, societies, or collective learning environments."""
 
-        // RULER OF III IN XI - Ruler of III well placed
-        (3 to 11) -> """Ruler of III well placed signifies increase of fortune and authority before death, but inoperative and beheld by bad stars, it signifies suffering around that time.
-            
-If with fertile signs (Cancer, Scorpio, Pisces), it signifies many siblings. Conversely, if with infertile images (Aries, Gemini, Leo, Virgo, Sagittarius, Aquarius), it signifies few siblings or grief from such. Angular and with good stars upon the X makes them distinguished. With the VI or XII, it signifies enmity between the siblings or that the siblings are injured."""
+        // RULER OF IV IN VII - Home and partnerships
+        (4 to 7) -> """Home, family, and roots connect deeply to partnerships and marriage. The domestic life becomes centered around the spouse or partner. Family and marriage blend together, with home serving as the foundation of the partnership. Property matters involve the partner or are affected by marriage. The end of life comes through or with the partner. Heritage and ancestry link to the partner's family. Real estate dealings involve legal contracts and binding agreements with others."""
 
-        // RULER OF IV IN VII - Harmony at home, good death
-        (4 to 7) -> """Harmony at home, good death or at home. Ruler of IV in the VII indicates that partnerships affect domestic life and that the end of life comes peacefully. 
-            
-When well placed and angular, it signifies inheritance of property and a peaceful home life. If inoperative and beheld by malefics, it indicates troubles at home, disputes over property, or difficulties with parents. Saturn here causes delays in inheritance or property from elders. Mars indicates disputes over land or home."""
+        // RULER OF V IN XI - Children and pleasure
+        (5 to 11) -> """Children, creativity, and pleasures flow toward friendships and community. The native's children become part of their social circle, or they find joy through creative pursuits within groups. Romantic and social pleasures blend together. Entertainment involves friends and collective gatherings. Creative projects succeed through collaboration and group support. Speculation and risk-taking involve partnerships with friends. The heart finds fulfillment through contributing to community well-being. Pleasure comes from belonging and being valued by groups."""
 
-        // RULER OF V IN XI - Cheerful and social individuals
-        (5 to 11) -> """Cheerful and social individuals, wealth and reputation after death. Ruler of V in XI signifies pleasure derived from friendships and gain through social connections. 
-            
-Ruler of V or Children with Cancer, Scorpio or Pisces with V signifies many children. Conversely, if with infertile images, it signifies few children or grief from such. Angular and with good stars upon the X makes them distinguished. With the VI or XII, it signifies enmity or that the children are injured. If the Lot and the Ruler are in harmony with the Hour-Marker and the Lot of Fortune, the children will be dear to their parents, they will be attractive, inherit the patrimony, but if they are unconfigured or diametrical, they will be quarrelsome, trouble-makers, injurious and will not succeed to their patrimony. When Jupiter, Venus and Mercury are well configured, they signify brotherly affection and mutual respect amongst the children, but if they are unconfigured or diametrical, they will be quarrelsome and scheming."""
+        // RULER OF VI IN XI - Health and service
+        (6 to 11) -> """Health matters, daily work, and service connect to friendships and community. Employment involves working with groups, societies, or humanitarian organizations. The native serves others through community involvement or social causes. Health improves through belonging to supportive groups. Daily routines involve collaboration with associates. Service to others brings recognition within social circles. Work relationships blend with friendships. Physical well-being depends upon social harmony and belonging."""
 
-        // RULER OF VI IN XI - Ruler of VI when inoperative
-        (6 to 11) -> """Ruler of VI when inoperative or beheld by bad stars signifies infirmities and accusations related to the image or the natural significations of the stars - Mars through fevers and lawsuits, Venus because of women, Mercury because of hearing, speech or throat impairments and similarly for the rest. 
-            
-If well placed, it signifies fortune before old age, or good relationship with subordinates. Angular and with good stars indicates service to the community brings honor. With the XII, it signifies hidden enemies amongst servants or subordinates."""
+        // RULER OF VII IN XI - Partnerships and friends
+        (7 to 11) -> """Marriage, partnerships, and close relationships intertwine with friendships and community. The partner becomes a friend, or friends become partners. Business partnerships form through social connections. The native marries someone from within their social circle or community. Romantic opportunities arise through group activities or social gatherings. Partnerships serve collective goals or humanitarian purposes. Close relationships enhance social standing. The spouse or partner brings influential connections. Affairs of the heart and social life blend together seamlessly."""
 
-        // RULER OF VII IN XI - Good affairs and many friendships
-        (7 to 11) -> """Good affairs and many friendships. Ruler of VII in XI signifies that partnerships and friendships are intertwined, and that social connections bring romantic opportunities.
-            
-Ruler of VII, Ruler of Affairs and Venus with changeable or double-bodied images (Gemini, Virgo, Sagittarius, Pisces) signify many affairs. When they are under the beams, it signifies grief from affairs, or it makes them hidden. When well placed with benefics, it indicates fortunate marriages through friends."""
+        // RULER OF VIII IN XI - Inheritance and friends
+        (8 to 11) -> """Death, transformation, and others' resources connect to friendships and community. Legacies and inheritances come through friends, groups, or collective resources. The native benefits financially from the death of friends or community members. Transformation occurs through social causes or group experiences. Shared resources involve friends or community partnerships. Crisis brings support from the social circle. Regeneration happens through belonging to groups. The mysteries of life and death are explored within community contexts."""
 
-        // RULER OF VIII IN XI - Gradual increase of property
-        (8 to 11) -> """Gradual increase of property through inheritance or others' resources. Ruler of VIII in XI indicates inheritances coming through friends or community connections. 
-            
-When well placed, it signifies legacies from friends or gain through the death of associates. If inoperative and beheld by bad stars, it signifies loss through the death of friends or troubles concerning inheritances. Saturn here indicates inheritance from elders or property from the dead."""
+        // RULER OF IX IN VIII - Travel and transformation
+        (9 to 8) -> """Long journeys, higher learning, and wisdom connect to death and transformation. Travel and education bring profound changes, endings, and new beginnings. The native undergoes deep transformation through foreign experiences, higher education, or philosophical study. Wisdom comes through crisis, loss, or encounters with mortality. Understanding deepens through facing the mysteries of life. Educational pursuits involve research into hidden subjects. Travel leads to transformative experiences that alter the course of life."""
 
-        // RULER OF IX IN VIII - Ruler of IX when operative
-        (9 to 8) -> """Ruler of IX when operative and beheld by good stars signifies good education and benefits from travel and foreigners. If inoperative and beheld by bad stars, it signifies misfortune in youth, dangers abroad or harm from foreign matters.
-            
-Death abroad is indicated if the Ruler of IX is afflicted and in the VIII, especially if Mars or Saturn are involved. Jupiter well placed here brings wisdom through transformation. The Sun indicates honor through foreign matters or teaching."""
+        // RULER OF X IN XII - Career and hidden matters
+        (10 to 12) -> """Career, status, and public standing involve hidden work, institutions, or require solitude. Professional life connects to behind-the-scenes activities, research, or work in secluded settings. The native's reputation is built through quiet effort or service in institutions. Authority is exercised through managing hidden resources or working in isolation. Career involves hospitals, prisons, spiritual institutions, or foreign service. Public recognition comes through sacrifice or unseen effort. Status is linked to mastery of hidden arts or service to those in seclusion. The profession serves those who are unseen or in need of care."""
 
-        // RULER OF X IN XII - Toilsome occupation and adulthood
-        (10 to 12) -> """Toilsome occupation and adulthood. Ruler of X in XII indicates a career involving hidden work, institutions, or that requires solitude. 
-            
-When inoperative and beheld by bad stars, it signifies loss of reputation, scandals, or career troubles. When well placed, it indicates success in secretive professions, hospitals, institutions, or foreign service. Saturn here brings authority through patience in hidden matters. Mars indicates military service or work in dangerous institutions."""
+        // RULER OF XI IN XI - Friends and community
+        (11 to 11) -> """Friendships, hopes, and community involvement find their natural home. The native is deeply embedded in social networks and collective endeavors. Hopes and wishes are pursued through group activities and community participation. Benefactors and supporters are abundant. Success comes through collaboration and mutual support. The social circle provides strength and resources. Friends become like family. Collective goals are achieved through sustained effort. The future is built through connections with others who share similar visions."""
 
-        // RULER OF XI IN XII - Injured friends
-        (11 to 12) -> """Injured friends, or those who are harmed from hidden enemies. Ruler of XI in XII indicates that friends may become secret enemies or that friendships involve hidden agendas.
-            
-When inoperative and beheld by bad stars, it signifies betrayal by friends, hidden enemies masquerading as friends, or loss through associations. When well placed with benefics, it indicates charitable work, spiritual friendships, or secret benefactors."""
-
-        // RULER OF XII IN VIII - Ruler of XII when inoperative  
-        (12 to 8) -> """Ruler of XII when inoperative or beheld by bad stars signifies suffering and accusations related to the image or the natural significations of the stars, or from servants, and sometimes it indicates uprisings of the multitudes and the victory of hidden enemies.
-            
-Death may occur in institutions, prisons, or foreign lands. When well placed, it indicates transformation through spiritual work, hidden service to others, or inheritance through institutions."""
+        // RULER OF XI IN XII - Friends and hidden matters
+        (11 to 12) -> """Friends, hopes, and social connections involve hidden matters or require solitude. The native's friends may have private struggles or secret sides. Community work involves behind-the-scenes activities or institutions. Hopes are pursued in isolation or through spiritual groups. Friendships form in quiet, hidden settings. The social circle includes those who work in institutions or secluded environments. Collective endeavors require sacrifice or hidden effort. Dreams are realized through inner work as much as outer connection."""
 
         // Additional key combinations - RULER OF I (Life, Body, Self)
-        (1 to 1) -> """Long life and vitality. The native is self-determined and independent. Ruler of I in its own place gives strong constitution and control over one's destiny."""
+        (1 to 1) -> """The life force finds its natural home, granting long life and vitality. The native is self-determined, independent, and possesses a strong constitution. Identity is clear and self-directed, with the personality shining through without obstruction. Physical vitality supports all endeavors, providing energy and resilience. The body and self are in harmony, allowing the native to project their essence into the world effectively. Self-awareness comes naturally, and decisions are made with confidence in one's own authority."""
         
-        (1 to 2) -> """Gain through own efforts. Financial independence. Money comes through personal merit. The native's resources and self are intertwined, indicating one who profits from their own labor."""
+        (1 to 2) -> """The life force flows into resources and possessions, connecting identity to material security. Financial independence comes through personal merit and self-directed effort. The native profits from their own labor, with money reflecting their initiative and determination. Self-worth is tied to material stability, driving the native to build secure foundations. Physical energy supports the accumulation of wealth through steady, persistent work. The body serves as the instrument through which resources are gathered and maintained."""
         
-        (1 to 3) -> """Profitable journeys. Harmonious relations with those around. Good education, aptitude for study. The native is curious, communicative, and gains through short journeys and siblings."""
+        (1 to 3) -> """The life force extends into communication, learning, and local environment. The native is curious, mentally agile, and gains through short journeys and connections with siblings. The mind serves the self, gathering information that supports personal goals. Communication skills come naturally, helping the native navigate daily interactions successfully. Education is approached with personal interest and practical application. The immediate surroundings provide opportunities for growth and development. Siblings and neighbors become allies in the native's journey."""
         
-        (1 to 4) -> """Peaceful and happy home life. Increase of inheritance from parents. The native is attached to home and family, with strong parental influence on character."""
+        (1 to 4) -> """The life force settles into home, family, and roots, providing a strong foundation for identity. The native is deeply attached to home, finding strength and security in domestic life. Parental influence shapes character significantly, with family heritage supporting self-development. Inheritance from parents or family strengthens position and provides material foundation. The end of life comes peacefully, surrounded by the comforts of home and family. Real estate and property matters connect to personal security and identity. The physical body finds rest and regeneration in the home environment."""
         
-        (1 to 5) -> """Good for speculations, gambling, pleasure. Pleasure on account of children. The native is pleasure-loving, creative, and fortunate in risk-taking."""
+        (1 to 5) -> """The life force flows into creativity, pleasure, and self-expression. The native is pleasure-loving, creative, and finds joy in artistic pursuits and entertainment. Children become a central focus, bringing happiness and creative fulfillment. Speculation and risk-taking are approached with personal confidence and can bring fortunate outcomes. The heart and self are aligned, allowing authentic expression of personality. Games, romance, and creative ventures provide outlets for vital energy. The native shines through creative work and finds recognition for their unique contributions."""
         
-        (1 to 6) -> """Not fortunate for health. Indicates unsatisfactory heredity, chronic disease. The native must pay attention to health and service to others."""
+        (1 to 6) -> """The life force encounters challenges in health, daily work, and service. The native may face unsatisfactory heredity or chronic health conditions that require attention. Physical vitality is directed toward work and service to others, sometimes at the expense of personal well-being. Identity is shaped through dedication to duty, routine, and helping those in need. The body serves as an instrument of work, requiring careful maintenance and health awareness. Service to others becomes a defining feature of the self, with daily routines structuring life. Pets and small animals may provide comfort and connection."""
         
-        (1 to 7) -> """Grave trouble coming through marriage or partners when afflicted. Identity defined through partnerships. The native's self is shaped by relationships, for better or worse."""
+        (1 to 7) -> """The life force extends into partnerships, marriage, and close relationships. The native's identity is deeply shaped by relationships, with the self defined through significant others. Marriage becomes a central life focus, with the partner influencing personal development profoundly. Business partnerships affect the course of life and public standing. The native projects their essence through one-to-one connections, finding themselves reflected in others. Legal matters and contracts involve personal identity and physical presence. The shadow self is encountered through partnerships, revealing hidden aspects of identity."""
         
-        (1 to 8) -> """Short life, or violent death according to the planet when afflicted. A rich marriage when well-placed. The native undergoes deep transformation and may gain through others' resources."""
+        (1 to 8) -> """The life force flows into transformation, crisis, and others' resources. The native undergoes profound personal transformation through encounters with mortality, crisis, and shared resources. Identity is reshaped through loss, inheritance, and deep emotional bonds. Marriage brings access to others' resources, with partnerships involving shared finances and intimate merging. The physical body is sensitive to transformative processes, regenerating through crisis. The end of life involves transformation and legacy. Hidden aspects of the self emerge through intimate connections and shared experiences."""
         
-        (1 to 9) -> """Long journeys. Union with a foreigner. Death in foreign country when afflicted. The native is philosophical, wisdom-seeking, and connected to foreign lands."""
+        (1 to 9) -> """The life force expands into long journeys, higher learning, and foreign connections. The native is philosophical, wisdom-seeking, and finds identity through exploration of distant horizons. Travel to foreign lands shapes character and broadens perspective. Union with foreigners or those from different backgrounds influences life path. Education at higher levels supports self-development and public standing. Beliefs and philosophy become central to identity, guiding life decisions. The physical body may travel extensively or find vitality through exposure to different cultures and ideas."""
         
-        (1 to 10) -> """Very favorable for worldly position. Notable reputation and standing. The native's identity is shaped by public career and honor."""
+        (1 to 10) -> """The life force rises into public standing, career, and honor. The native's identity is shaped by professional achievement and public reputation. Career success brings recognition and authority, with status becoming central to self-definition. Honor and dignity are maintained through public conduct and professional excellence. The physical body serves the demands of career and public life. Parents and authority figures support position and standing. Government and institutional connections strengthen identity. The native is seen by many and recognized for their contributions to society."""
         
-        (1 to 12) -> """Grave troubles in early life, more prosperous ending. Hidden strengths emerge later. The native has a private nature with hidden resilience."""
+        (1 to 12) -> """The life force retreats into hidden matters, institutions, and solitude. The native has a private nature, with much of their strength hidden from public view. Early life may involve challenges or isolation that build inner resilience. Hidden strengths emerge through time, revealing capabilities not initially apparent. The physical body may require periods of retreat or work best in secluded settings. Identity is shaped through inner work, spiritual practice, or service in institutions. Enemies may be hidden, requiring discernment and caution. The end of life may involve withdrawal, spiritual focus, or work in isolation."""
 
         // RULER OF II (Wealth) combinations
-        (2 to 1) -> """Gains and success through native's own merit. Financial independence through initiative. The native profits from their own efforts and identity."""
-        (2 to 2) -> """Easy and rapid acquisition of fortune. Wealthy marriage indicated. Resources accumulate steadily through personal work."""
-        (2 to 3) -> """Family helps create position. Influential and helpful relatives. Profitable journeys. Wealth comes through communication and siblings."""
-        (2 to 4) -> """Father's name or wealth helps native progress. Property and inheritance. Wealth is connected to home and family assets."""
-        (2 to 5) -> """Fortunate speculations. Gain through children, investments, creative ventures. Wealth comes through pleasure and risk-taking."""
-        (2 to 6) -> """Inheritance from uncle or aunt. Occupation carried on in the home. Wealth through service and work."""
-        (2 to 7) -> """Wealthy marriage. Rich partner brings financial benefit. Partnerships increase resources."""
-        (2 to 8) -> """Fortune after inharmonious circumstances. Inheritances and shared resources. Wealth through others' resources and transformation."""
-        (2 to 9) -> """Import or export business. Profitable voyages. Foreign trade. Wealth through foreign connections and travel."""
-        (2 to 10) -> """Comfortable worldly position and rapidly acquired wealth through career. Status brings resources."""
-        (2 to 12) -> """Numerous difficulties in establishing position. If dignified: gains through farming or leases. Hidden sources of income."""
+        (2 to 1) -> """Resources and possessions support personal identity and self-determination. Financial independence comes through initiative and personal effort. The native profits from their own labor, with wealth reflecting individual merit. Money serves the self, providing means for self-expression and personal goals. Income is earned through activities that align with identity. The body and physical presence are instruments for generating resources. Self-worth is directly connected to material success and financial standing."""
+        (2 to 2) -> """Resources find their natural home, bringing easy and rapid acquisition of fortune. Wealthy marriage is indicated, with partners contributing to material security. Money accumulates steadily through persistent work and sound financial management. The native has a natural talent for attracting and maintaining resources. Self-worth is strongly connected to material abundance. Values and possessions align harmoniously, supporting financial growth. Banking, investments, and resource management come naturally."""
+        (2 to 3) -> """Resources flow into communication, short journeys, and family connections. Money is earned through writing, speaking, teaching, or media. Siblings and relatives help create financial position and provide support. Short travels bring profitable opportunities and expand resource networks. The mind serves wealth generation, with ideas and information becoming valuable commodities. Money moves through local networks and daily interactions. Financial success comes through staying informed and connected. Resources support education and intellectual pursuits."""
+        (2 to 4) -> """Resources settle into home, property, and family heritage. Wealth comes through inheritance from parents or family assets. Real estate and land provide material security and foundation. The father's name or wealth helps the native progress in life. Money serves domestic life and family needs. Financial security is tied to home ownership and property investments. Resources support the establishment of a comfortable domestic environment. The end of life brings legacy and inheritance matters to the forefront."""
+        (2 to 5) -> """Resources flow into creativity, pleasure, and speculation. Money comes through investments, creative ventures, and artistic pursuits. Children may bring financial benefit or be a source of resource expenditure. Speculation and risk-taking can bring fortunate outcomes when approached wisely. Wealth supports enjoyment, entertainment, and leisure activities. Financial success comes through following one's heart and taking calculated risks. Resources are invested in creative projects that bring both pleasure and profit. The native's values align with creative expression and joy."""
+        (2 to 6) -> """Resources encounter challenges in health, work, and service. Wealth comes through steady work, service to others, and dedication to duty. Money is earned in the home or through domestic occupations. Inheritance may come from aunts, uncles, or through service-related connections. Financial security requires attention to health and daily routines. Resources support pets, small animals, and those who serve. Money flows from occupations that help others or maintain systems. The body serves as the primary instrument of wealth generation through labor."""
+        (2 to 7) -> """Resources extend into partnerships, marriage, and close relationships. Wealthy marriage brings financial benefit through the partner's resources. Money is earned through business partnerships and joint ventures. Contracts and agreements involve shared resources and financial cooperation. The partner contributes significantly to material security. Financial decisions are made in consultation with others. Resources support legal matters and professional partnerships. Money reflects the values and resources of significant others."""
+        (2 to 8) -> """Resources flow into transformation, crisis, and others' wealth. Fortune comes through inheritance, legacies, and shared financial resources. Money is earned through managing others' resources, crisis management, or financial counseling. Partnerships bring access to resources beyond personal earnings. The native's values are shaped by encounters with loss and transformation. Financial security may come after challenging circumstances. Resources support research, investigation, and hidden matters. Money is invested in transformation, regeneration, and profound change."""
+        (2 to 9) -> """Resources expand into long journeys, foreign connections, and higher learning. Wealth comes through import and export businesses, foreign trade, and international connections. Money is earned through publishing, teaching, or philosophical pursuits. Travel brings profitable opportunities and expands resource networks. The native's values are shaped by exposure to different cultures and belief systems. Financial security comes through broadening horizons and exploring distant markets. Resources support education, travel, and the pursuit of wisdom. Money flows from connecting different peoples and places."""
+        (2 to 10) -> """Resources rise into public standing, career, and honor. Wealth comes through professional achievement and public reputation. Money is earned through career success, government connections, and institutional roles. Status brings financial opportunities and material security. The native's values align with public service and professional excellence. Financial security is tied to career advancement and recognition. Resources support the pursuit of honor and dignified position. Money reflects professional standing and contribution to society."""
+        (2 to 12) -> """Resources retreat into hidden matters, institutions, and solitude. Wealth may come through hidden or secretive means, requiring careful management. Money is earned through work in institutions, behind-the-scenes activities, or secluded settings. Financial challenges may arise from hidden enemies or undisclosed factors. The native's values are shaped by spiritual or contemplative pursuits. Resources support work in hospitals, prisons, or spiritual institutions. Money flows from serving those in isolation or need. Financial security requires discernment and awareness of hidden factors."""
 
         // RULER OF III (Siblings, Journeys)
-        (3 to 1) -> """Investigating mind in search of knowledge. Success in intellectual occupation. Siblings and communication shape identity."""
-        (3 to 2) -> """Fortunate undertakings with brothers and sisters. Profitable journeys. Communication skills bring wealth."""
-        (3 to 3) -> """Harmonious relations with environment. Many short journeys. Strong connection to immediate surroundings."""
-        (3 to 4) -> """Will succeed to father. Many journeys in connection with family matters. Family connections in local area."""
-        (3 to 5) -> """Many journeys for pleasure or business. Communication with children. Pleasant short journeys."""
-        (3 to 6) -> """Chronic illness necessitating treatment or change of residence. Siblings affect health. Work involves communication."""
-        (3 to 7) -> """Lawsuit with parents or neighbors regarding property. Legal troubles with siblings. Communication central to partnerships."""
-        (3 to 8) -> """Journey for gaining possession of inheritance. Change of residence after death. Communication about shared resources."""
-        (3 to 9) -> """Change of residence toward middle age. Traveling to acquire knowledge. Long journeys for learning."""
-        (3 to 10) -> """Numerous journeys, or occupation that necessitates traveling. Career involves communication and travel."""
-        (3 to 12) -> """Legal trouble with written documents. Danger of accident while traveling. Premature death of siblings. Secret communications."""
+        (3 to 1) -> """Communication, learning, and environment serve personal identity and self-expression. The mind investigates in search of knowledge, shaping who the native becomes. Success comes through intellectual occupations and clear communication. Siblings and local connections influence character development. Short journeys expand perspective and support personal growth. The immediate surroundings provide opportunities for self-discovery. Mental agility serves the life force, gathering information that supports vitality."""
+        (3 to 2) -> """Communication and connections serve resource accumulation and material security. Money comes through writing, speaking, media, or information exchange. Siblings and relatives support financial endeavors and provide valuable connections. Short journeys bring profitable opportunities and expand business networks. The mind generates wealth through ideas, information, and communication skills. Money moves through local commerce and daily transactions. Financial success comes through staying informed and connected. Resources support intellectual pursuits and continuous learning."""
+        (3 to 3) -> """Communication, learning, and environment find their natural home. The native has harmonious relations with their immediate surroundings and community. Short journeys are frequent and bring positive experiences. Siblings and neighbors become allies and sources of support. The mind is active, curious, and naturally communicative. Local connections provide a strong foundation for all endeavors. Information flows freely, supporting daily activities and decisions. The immediate environment is a source of strength and comfort."""
+        (3 to 4) -> """Communication and learning serve home, family, and roots. Short journeys connect to family matters and domestic responsibilities. Siblings influence home life and family dynamics. The mind supports domestic activities and household management. Local environment provides foundation for family life. Education is supported by family and pursued close to home. Communication within the family is important for harmony. The native may succeed to the father or inherit family communication patterns."""
+        (3 to 5) -> """Communication and learning serve creativity, pleasure, and children. Short journeys bring enjoyment and expand creative horizons. Siblings and peers support creative pursuits and recreational activities. The mind is imaginative, playful, and naturally expressive. Communication with children is important for their development. Pleasure comes from learning, reading, and intellectual games. Short travels bring joy and creative inspiration. The immediate environment supports artistic expression and entertainment."""
+        (3 to 6) -> """Communication and learning encounter challenges in health, work, and service. Daily routines may involve managing health conditions or supporting others who do. Siblings may have health challenges or be involved in healthcare. Work involves communication, writing, or information management. The mind serves practical tasks and daily responsibilities. Short journeys connect to work or medical appointments. Communication skills are essential for service to others. The environment requires adaptation for health and work needs."""
+        (3 to 7) -> """Communication and learning serve partnerships, marriage, and close relationships. The mind is engaged through dialogue with significant others and partners. Siblings may become business partners or influence marriage choices. Short journeys connect to partner's family or shared activities. Communication is central to relationship success and business partnerships. Legal matters involving neighbors or siblings may require attention. Contracts and agreements depend on clear communication. The environment is shared with partners, requiring mutual understanding."""
+        (3 to 8) -> """Communication and learning serve transformation, crisis, and others' resources. Short journeys may involve inheritance matters or crisis situations. Siblings may share in legacies or face challenges together. The mind investigates hidden matters, research, or secrets. Communication about shared resources, wills, and inheritance is important. The environment changes through loss or transformation. Local connections may involve crisis management or support. Information gathering supports understanding of complex financial or emotional situations."""
+        (3 to 9) -> """Communication and learning expand into long journeys, higher education, and foreign connections. The mind seeks knowledge through travel and exposure to different cultures. Higher education brings opportunities for growth and understanding. Foreign travel expands communication skills and worldview. Siblings may live abroad or connect to international matters. The environment extends beyond local surroundings to distant horizons. Communication bridges different cultures and belief systems. Learning continues throughout life through diverse experiences."""
+        (3 to 10) -> """Communication and learning serve public standing, career, and honor. Career involves writing, speaking, media, or communication professions. Short journeys support professional activities and public engagement. The mind serves career goals and public reputation. Siblings and peers may support professional advancement. The environment includes professional networks and public platforms. Communication skills are central to career success. Public recognition comes through clear expression and intellectual contribution."""
+        (3 to 12) -> """Communication and learning encounter hidden matters, isolation, or challenges. The mind may work with secrets, hidden information, or behind-the-scenes communication. Siblings may face hidden difficulties or require support. Short journeys may involve secluded places or institutions. Communication may need to be private or carefully guarded. The environment includes hidden elements or requires discernment. Writing and documents may involve confidential matters. Learning comes through solitary study or spiritual pursuits."""
 
         // RULER OF IV (Home, Parents)
-        (4 to 1) -> """Increase of inherited property. Gains through real estate transactions. Family and home shape identity."""
-        (4 to 2) -> """Sale and purchase of landed estates. Marriage with someone from country. Family wealth and inheritance."""
-        (4 to 3) -> """Family supports intellectual pursuits. Many journeys regarding family matters. Communication within family."""
-        (4 to 4) -> """Peaceful and happy home life. Strong attachment to roots. Home as place of security."""
-        (4 to 5) -> """Home as place of enjoyment. Children benefit from family support. Pleasure derived from home life."""
-        (4 to 6) -> """Work from home or domestic occupation. Health connected to home. Service to family."""
+        (4 to 1) -> """Home, family, and roots serve personal identity and self-expression. Inheritance of property increases through family connections. Real estate transactions bring gains and strengthen position. The native's character is shaped by home environment and parental influence. Family heritage supports self-development and public standing. The domestic foundation provides security for personal growth. Property ownership reflects and reinforces identity."""
+        (4 to 2) -> """Home and family serve resource accumulation and material security. Sale and purchase of landed estates brings wealth. Marriage connects to family assets or someone from the country. Family wealth provides foundation for financial stability. Real estate and property are central to resource management. The domestic environment supports income generation. Heritage and ancestry contribute to material well-being."""
+        (4 to 3) -> """Home and family serve communication, learning, and local connections. Family supports intellectual pursuits and educational goals. Short journeys connect to family matters and domestic responsibilities. Communication within the family is important for harmony. Siblings influence home life and family dynamics. The local environment provides foundation for family activities. Education is pursued with family support and encouragement."""
+        (4 to 4) -> """Home and family find their natural home, providing peaceful and happy domestic life. The native has strong attachment to roots and finds security at home. Property matters are stable and bring comfort. Family relationships are harmonious and supportive. The end of life comes peacefully, surrounded by family. Real estate provides lasting security and foundation. Heritage and ancestry are honored and preserved."""
+        (4 to 5) -> """Home and family serve creativity, pleasure, and children. The domestic environment becomes a place of enjoyment and recreation. Children benefit from strong family support and nurturing. Pleasure comes from home life, family gatherings, and domestic comfort. Creative activities flourish in the home environment. Entertainment and leisure are centered around family. The heart finds fulfillment through family connections and home-centered joy."""
+        (4 to 6) -> """Home and family encounter practical demands of health, work, and service. Work may be conducted from home or involve domestic occupations. Health is connected to home environment and family care. Service to family members becomes a central responsibility. Daily routines center around household management. The domestic environment requires attention to practical details. Health matters may involve family heredity or home conditions."""
         (4 to 7) -> """Partnership affects home. Marriage brings domestic changes. Home life shaped by partnerships."""
         (4 to 8) -> """Inheritance of property. Changes in home through death. Transformation of home life."""
         (4 to 9) -> """Home in foreign lands. Family supports higher education. Long journeys related to home."""
-        (4 to 10) -> """Career affects home life. Public reputation connects to family. Status influences home."""
-        (4 to 12) -> """Solitude or institutions in home life. Hidden family matters. Secrets within the home."""
+        (4 to 10) -> """Home and family serve public standing, career, and honor. Career affects home life, with professional demands influencing domestic arrangements. Public reputation connects to family background and heritage. Status influences home environment and property choices. Parents may be prominent or supportive of career goals. The domestic foundation supports professional achievement. Government or institutional connections may affect home life."""
+        (4 to 11) -> """Home, family, and roots connect deeply to friendships and community. The domestic life becomes a gathering place for friends and associates. Family and friends blend together, with the home serving as a center for social activities. Property matters involve partnerships with friends or community members. The end of life is surrounded by friends and social connections rather than isolation. Heritage and ancestry link to community traditions or social organizations. Real estate dealings involve partnerships, groups, or collective ownership."""
+        (4 to 12) -> """Home and family encounter hidden matters, solitude, or institutional influences. Home life may involve periods of seclusion or retreat. Hidden family matters require discretion and careful handling. Secrets within the home affect family dynamics. The domestic environment may connect to institutions or secluded settings. The end of life may involve institutional care or isolated circumstances. Family heritage includes hidden elements or spiritual traditions."""
 
         // RULER OF V (Children, Pleasure)
-        (5 to 1) -> """Creative and pleasure-loving nature. Children central to identity. Pleasure shapes self-expression."""
-        (5 to 2) -> """Wealth through speculation. Children affect financial matters. Gain through creative ventures."""
+        (5 to 1) -> """Creativity, pleasure, and children serve personal identity and self-expression. The native has a creative and pleasure-loving nature that defines who they are. Children become central to identity and life purpose. Pleasure and joy shape how the self is expressed to the world. Artistic and creative pursuits are essential to vitality. The heart's desires drive personal decisions and activities. Self-expression comes through creative work and enjoyment."""
+        (5 to 2) -> """Creativity, pleasure, and children serve resource accumulation and material security. Wealth comes through speculation, creative ventures, and artistic pursuits. Children affect financial matters, either as expense or source of support. Money is invested in pleasure, entertainment, and creative activities. Financial success comes through following the heart and taking calculated risks. Resources support creative expression and enjoyment of life. Values align with pleasure and artistic fulfillment."""
         (5 to 3) -> """Pleasant short journeys. Communication with children. Pleasure derived from siblings and local travel."""
         (5 to 4) -> """Home as place of enjoyment. Family supports creativity. Children benefit from home environment."""
         (5 to 5) -> """Good for speculations and pleasure. Children bring joy. Strong creative self-expression."""
-        (5 to 6) -> """Work involves children or creativity. Health affects pleasure. Service through creative work."""
+        (5 to 6) -> """Creativity and pleasure encounter practical demands of health, work, and service. Work involves children, creativity, or entertainment. Health affects capacity for pleasure and enjoyment. Service comes through creative work or helping children. Daily routines balance practical needs with desire for enjoyment. The body requires care to maintain capacity for pleasure. Work environments may involve creative or recreational activities."""
         (5 to 7) -> """Pleasure through partnerships. Romantic relationships prominent. Children through marriage."""
-        (5 to 8) -> """Loss through speculation. Deep transformation through children. Intense creative experiences."""
+        (5 to 8) -> """Creativity, pleasure, and children encounter transformation, crisis, and others' resources. Deep transformation comes through experiences with children or creative pursuits. Intense creative experiences reshape identity and values. Others' resources may support or be affected by creative ventures. Crisis brings profound changes to pleasure and enjoyment. Speculation involves risk that can bring transformation. The mysteries of creation and pleasure are explored deeply."""
         (5 to 9) -> """Creative work has international appeal. Children travel abroad. Pleasure from foreign matters."""
         (5 to 10) -> """Career involves creativity or children. Public recognition for talents. Status through pleasure."""
-        (5 to 12) -> """Pleasures kept hidden. Secret romantic life. Hidden creative work or children."""
+        (5 to 12) -> """Creativity, pleasure, and children encounter hidden matters, solitude, or isolation. Pleasures may be kept hidden or enjoyed in private. Romantic life may involve secrecy or discretion. Creative work may be conducted behind the scenes or in isolation. Children may have hidden needs or private circumstances. The heart's desires are pursued in quiet or secluded settings. Enjoyment comes through inner work or spiritual practice."""
 
         // RULER OF VI (Health, Service)
-        (6 to 1) -> """Health and work central to life. Service-oriented identity. Self shaped by service to others."""
-        (6 to 2) -> """Wealth through work. Health affects resources. Service brings material gain."""
+        (6 to 1) -> """Health, work, and service serve personal identity and self-expression. The native's identity is shaped by dedication to duty and helping others. Service to others becomes central to who they are. Work is not just occupation but expression of self. Health conditions may influence character and life path. Daily routines structure personal identity. The body serves as instrument through which service is provided."""
+        (6 to 2) -> """Health, work, and service serve resource accumulation and material security. Wealth comes through steady work, service, and dedication to duty. Health affects capacity to earn and manage resources. Service to others brings material gain and financial stability. Money is earned through practical skills and helpful activities. Resources support health maintenance and daily needs. Values align with practical service and steady effort."""
         (6 to 3) -> """Work involves communication. Siblings affect health. Short journeys related to work."""
         (6 to 4) -> """Health influenced by home. Work from home. Service to family."""
         (6 to 5) -> """Work involves children or entertainment. Health affects pleasure. Service through creativity."""
         (6 to 6) -> """Not fortunate for health when afflicted. Chronic disease indicated. Good service when well-placed."""
         (6 to 7) -> """Health affected by marriage. Lawsuits with servants or subordinates. Partners bring health matters."""
-        (6 to 8) -> """Dangerous illness indicated. Health crises lead to transformation. Crisis work."""
+        (6 to 8) -> """Health, work, and service encounter transformation, crisis, and others' resources. Health crises lead to profound transformation and regeneration. Dangerous illness may indicate need for deep healing or lifestyle change. Work involves crisis management, healing, or serving those in transformation. Others' resources may support health needs or be affected by illness. Service comes through helping others navigate crisis and change. The body undergoes transformation through health challenges."""
         (6 to 9) -> """Work involves foreign matters. Health affected by travel. Service through teaching."""
         (6 to 10) -> """Career involves service or health. Public reputation through work. Status through service."""
         (6 to 12) -> """Work in institutions. Hidden health factors. Chronic illness. Secret service."""
 
         // RULER OF VII (Marriage, Partnerships)
-        (7 to 1) -> """Grave trouble through marriage when afflicted. Identity defined through partnerships. Self shaped by relationships."""
-        (7 to 2) -> """Wealthy marriage indicated. Partnerships bring resources. Gain through others."""
-        (7 to 3) -> """Lawsuits with partners. Partners are communicative. Siblings involved in partnerships."""
-        (7 to 4) -> """Partnership affects home. Marriage brings domestic changes. Home shaped by relationships."""
-        (7 to 5) -> """Pleasure through partnerships. Romantic relationships bring enjoyment. Children through affairs."""
-        (7 to 6) -> """Servitude indicated. Marriage to servant, or partner of inferior condition. Work with partners."""
-        (7 to 7) -> """Good affairs and friendships when well-placed. Grave trouble, divorce, or lawsuits when afflicted."""
-        (7 to 8) -> """Death of partner indicated when afflicted. Deep emotional bonds. Shared resources in marriage."""
-        (7 to 9) -> """Marriage to foreigner. Partnerships through travel. Legal disputes with foreigners."""
-        (7 to 10) -> """Marriage brings honor or public standing. Career affected by partnerships. Status through marriage."""
-        (7 to 12) -> """Secret relationships. Enemies conspire in secret. Hidden partnerships."""
+        (7 to 1) -> """Partnerships, marriage, and close relationships serve personal identity and self-expression. The native's identity is deeply shaped by significant others and relationships. Marriage becomes a defining feature of who they are. Partnerships influence character development and life path. The self is reflected through one-to-one connections. Business partnerships affect public standing and reputation. Legal matters involving others become personal matters."""
+        (7 to 2) -> """Partnerships, marriage, and relationships serve resource accumulation and material security. Wealthy marriage brings financial benefit and shared resources. Money is earned through business partnerships and joint ventures. Contracts and agreements create financial opportunities. The partner contributes significantly to material well-being. Values are shaped through negotiation and shared financial goals. Resources support legal matters and professional partnerships."""
+        (7 to 3) -> """Partnerships and marriage serve communication, learning, and local connections. Partners are communicative and intellectually engaged. Siblings may become business partners or influence relationship choices. Short journeys connect to partner's activities or shared errands. Communication is central to relationship harmony. Legal matters may involve neighbors or require clear documentation. The local environment includes partners and shared spaces."""
+        (7 to 4) -> """Partnerships, marriage, and relationships serve home, family, and domestic life. Marriage brings changes to home environment and living arrangements. Partners influence family dynamics and household management. Real estate decisions are made together with significant others. The end of life may involve the partner or spouse. Home life centers around relationships and shared domestic space. Family matters involve in-laws and partner's relatives."""
+        (7 to 5) -> """Partnerships and marriage serve creativity, pleasure, and children. Romantic relationships bring joy and creative fulfillment. Children come through marriage or partnerships. Pleasure is found through shared creative activities with partners. Affairs of the heart are prominent and enjoyable. Artistic pursuits may involve collaboration with partners. The heart finds fulfillment through significant relationships."""
+        (7 to 6) -> """Partnerships and marriage encounter practical demands of health, work, and service. Partners may be met through work or service environments. Marriage involves dedication to practical matters and daily routines. Business partnerships require attention to detail and service. Health matters may affect relationships or be shared with partners. Service to others influences partnership dynamics. Work relationships may become personal partnerships."""
+        (7 to 7) -> """Partnerships and marriage find their natural home. Marriage and close relationships are central to life. The native has good affairs and strong partnerships when dignity supports this placement. Business partnerships are favored and bring success. Legal matters proceed with clarity when dignity is strong. Contracts and agreements work smoothly. The shadow side involves potential for conflict when dignity is poor, including disputes or separations."""
+        (7 to 8) -> """Partnerships and marriage encounter transformation, crisis, and others' resources. Marriage involves deep emotional bonds and shared finances. Partners' resources become intertwined with personal wealth. Crisis and transformation affect relationships profoundly. The end of a partner's life may bring profound change. Intimacy involves exploration of hidden emotional depths. Legacies and inheritances connect to partners."""
+        (7 to 9) -> """Partnerships and marriage expand into long journeys, higher learning, and foreign connections. Marriage to a foreigner or someone from a different background. Partnerships form through travel or educational pursuits. Legal matters may involve international connections or foreign laws. Partners share philosophical or religious interests. Travel with partners broadens both perspectives. The partner brings wisdom and expanded worldview."""
+        (7 to 10) -> """Partnerships and marriage serve public standing, career, and honor. Marriage brings honor or enhances public reputation. Career is affected by partnerships and public relationships. Status comes through marriage or business alliances. The partner supports professional advancement. Public recognition connects to relationship success. Business partnerships contribute to career achievement."""
+        (7 to 11) -> """Partnerships and marriage flow into friendships and community. Partners become friends, or friends become partners. Business partnerships form through social connections. The native marries someone from within their social circle or community. Romantic opportunities arise through group activities or social gatherings. Partnerships serve collective goals or humanitarian purposes. Close relationships enhance social standing. The spouse or partner brings influential connections. Affairs of the heart and social life blend together seamlessly."""
+        (7 to 12) -> """Partnerships and marriage encounter hidden matters, solitude, or institutional influences. Secret relationships may need discretion or privacy. Hidden partnerships operate behind the scenes. Enemies may conspire secretly against the native's interests. The partner may have hidden aspects or private struggles. Marriage may involve periods of separation or isolation. Business partnerships require careful discernment of hidden factors."""
 
         // RULER OF VIII (Death, Others' Resources)
-        (8 to 1) -> """Short life or violent death when afflicted. Dangerous illnesses. Transformation shapes identity."""
-        (8 to 2) -> """Wealth through inheritances. Others' resources benefit finances. Gain through death."""
-        (8 to 3) -> """Journeys for inheritance matters. Siblings share in legacies. Communication about resources."""
-        (8 to 4) -> """Inheritance of property. Family transformations through death. Home shaped by inheritance."""
-        (8 to 5) -> """Death of children indicated when afflicted. Transformation through pleasure. Intense experiences."""
-        (8 to 6) -> """Violent or painful death when afflicted. Health crises lead to transformation. Crisis work."""
-        (8 to 7) -> """Death of partner indicated. Partnerships involve shared finances. Marriage brings transformation."""
-        (8 to 8) -> """Gradual increase of property through inheritance when well-placed. Self-transformation."""
-        (8 to 9) -> """Death abroad indicated when afflicted. Transformation through foreign travel. Dangers abroad."""
-        (8 to 10) -> """Honorable death. Career involves crisis management. Status through handling others' resources."""
-        (8 to 12) -> """Hidden enemies cause suffering. Death in institutions. Secret dangers."""
+        (8 to 1) -> """Transformation, crisis, and others' resources serve personal identity and self-expression. The native undergoes profound personal transformation that shapes who they become. Encounters with mortality and crisis influence character. Identity is reshaped through loss and regeneration. The physical body undergoes transformation through health challenges. Self-expression comes through navigating profound change. The mysteries of life and death are central to the self."""
+        (8 to 2) -> """Transformation, crisis, and others' resources serve resource accumulation and material security. Wealth comes through inheritances, legacies, and managing others' resources. Money is earned through financial counseling, crisis management, or handling estates. Others' resources become intertwined with personal finances. Values are shaped by encounters with loss and transformation. Financial security may come after challenging circumstances. Resources support research, investigation, and hidden matters."""
+        (8 to 3) -> """Transformation, crisis, and others' resources serve communication, learning, and local connections. Short journeys may involve inheritance matters or crisis situations. Siblings may share in legacies or face challenges together. Communication about shared resources, wills, and estate matters is important. The mind investigates hidden matters, research, or secrets. Information gathering supports understanding of complex financial or emotional situations. The local environment may involve crisis management or support services."""
+        (8 to 4) -> """Transformation, crisis, and others' resources serve home, family, and roots. Inheritance of property comes through family connections and legacy. Home life undergoes transformation through loss or crisis. Family heritage includes experiences of profound change and regeneration. The domestic environment may involve caring for those in crisis. Real estate matters involve shared resources or inheritance. The end of life brings transformation and legacy matters to the forefront."""
+        (8 to 5) -> """Transformation, crisis, and others' resources serve creativity, pleasure, and children. Deep transformation comes through experiences with children or creative pursuits. Intense creative experiences reshape identity and values. Others' resources may support or be affected by creative ventures. Crisis brings profound changes to pleasure and enjoyment. Speculation involves risk that can bring transformation. The mysteries of creation, pleasure, and transformation are explored deeply."""
+        (8 to 6) -> """Transformation, crisis, and others' resources encounter practical demands of health, work, and service. Health crises lead to profound transformation and regeneration. Dangerous illness may indicate need for deep healing or lifestyle change. Work involves crisis management, healing, or serving those in transformation. Others' resources may support health needs or be affected by illness. Service comes through helping others navigate crisis and change. The body undergoes transformation through health challenges."""
+        (8 to 7) -> """Transformation, crisis, and others' resources serve partnerships, marriage, and close relationships. Marriage involves deep emotional bonds and shared finances. Partners' resources become intertwined with personal wealth. Crisis and transformation affect relationships profoundly. The end of a partner's life may bring profound change. Intimacy involves exploration of hidden emotional depths. Legacies and inheritances connect to partners."""
+        (8 to 8) -> """Transformation, crisis, and others' resources find their natural home. Gradual increase of property comes through inheritance and managing others' resources. The native undergoes profound self-transformation through encounters with crisis and mortality. Shared resources provide material security and foundation. Values are deeply shaped by experiences of loss and regeneration. Financial stability comes through handling others' wealth. The mysteries of life, death, and rebirth are central to existence."""
+        (8 to 9) -> """Transformation, crisis, and others' resources expand into long journeys, higher learning, and foreign connections. Death or profound transformation may occur abroad. Foreign travel brings experiences of crisis and change. Higher education involves research into profound subjects. Others' resources may connect to international matters. Values are transformed through exposure to different cultures. Long journeys bring encounters with mortality and mystery. The unknown is explored through travel and education."""
+        (8 to 10) -> """Transformation, crisis, and others' resources serve public standing, career, and honor. Career involves crisis management, healing, or handling others' resources. Status comes through managing wealth, estates, or institutions. Public recognition comes through navigating profound change. Professional life involves encounters with mortality and transformation. Government or institutional roles may involve crisis response. Honor comes through service to those in profound need."""
+        (8 to 12) -> """Transformation, crisis, and others' resources encounter hidden matters, solitude, or institutional influences. Hidden enemies may cause suffering through secret means. Death or profound change may occur in institutions or secluded settings. Others' resources may involve hidden factors or require careful investigation. Values are shaped by spiritual or contemplative encounters with mortality. Service comes through work in hospitals, prisons, or institutions. The mysteries of life and death are explored in quiet or hidden settings."""
 
         // RULER OF IX (Travel, Religion, Wisdom)
-        (9 to 1) -> """Wisdom-seeking nature. Long journeys. Identity shaped by beliefs and philosophy."""
-        (9 to 2) -> """Wealth through foreign connections. Resources from publishing. Gain through wisdom."""
-        (9 to 3) -> """Short journeys for learning. Siblings share wisdom. Communication about beliefs."""
-        (9 to 4) -> """Home in foreign lands. Family supports education. Home shaped by beliefs."""
-        (9 to 5) -> """Pleasure through travel. Children benefit from wisdom. Creative teaching."""
-        (9 to 6) -> """Work involves teaching or publishing. Health affected by travel. Service through wisdom."""
-        (9 to 7) -> """Marriage to foreigner. Legal disputes involving foreigners. Partners share beliefs."""
-        (9 to 9) -> """Good education and travel when well-placed. Misfortune abroad when afflicted. Deep wisdom."""
-        (9 to 10) -> """Career involves teaching, publishing, or foreign matters. Honor through wisdom."""
-        (9 to 11) -> """Friends from foreign countries. Community supports wisdom. Social connections abroad."""
-        (9 to 12) -> """Secret studies. Hidden wisdom. Work in institutions abroad."""
+        (9 to 1) -> """Long journeys, higher learning, and foreign connections serve personal identity and self-expression. The native is wisdom-seeking and philosophical, with identity shaped by beliefs and worldview. Long journeys broaden perspective and define character. Exposure to different cultures influences self-concept. Higher education supports personal development and public standing. Beliefs and philosophy become central to who the native is. The self is expressed through exploration of distant horizons."""
+        (9 to 2) -> """Long journeys, higher learning, and foreign connections serve resource accumulation and material security. Wealth comes through foreign trade, publishing, or international connections. Money is earned through sharing wisdom, teaching, or writing. Resources support education and travel. Values are shaped by exposure to different cultures and belief systems. Financial security comes through broadening horizons. The mind generates wealth through knowledge and understanding."""
+        (9 to 3) -> """Long journeys, higher learning, and foreign connections serve communication, learning, and local connections. Short journeys expand into longer educational travels. Siblings may share wisdom or connect to learning. Communication involves teaching, publishing, or sharing beliefs. The mind seeks knowledge through diverse sources. Local environment supports intellectual growth. Education is pursued with enthusiasm and dedication."""
+        (9 to 4) -> """Long journeys, higher learning, and foreign connections serve home, family, and roots. Home may be in foreign lands or shaped by different cultures. Family supports higher education and intellectual pursuits. Beliefs and philosophy influence domestic life. The end of life may involve travel or spiritual matters. Heritage includes exposure to different worldviews. Real estate may involve foreign property or educational institutions."""
+        (9 to 5) -> """Long journeys, higher learning, and foreign connections serve creativity, pleasure, and children. Pleasure comes from travel, learning, and exploring new horizons. Children benefit from wisdom and diverse experiences. Creative teaching and sharing knowledge brings joy. Travel with children broadens their perspective. The heart finds fulfillment through exploration and discovery. Artistic expression is influenced by different cultures."""
+        (9 to 6) -> """Long journeys, higher learning, and foreign connections encounter practical demands of health, work, and service. Work involves teaching, publishing, or foreign matters. Health may be affected by travel or exposure to different environments. Service comes through sharing wisdom or helping others learn. Daily routines may involve preparation for travel or study. The body requires care when traveling abroad. Practical skills support educational or foreign service work."""
+        (9 to 7) -> """Long journeys, higher learning, and foreign connections serve partnerships, marriage, and close relationships. Marriage to a foreigner or someone from a different background. Legal matters may involve international connections or foreign laws. Partners share philosophical or religious interests. Travel with partners broadens both perspectives. The partner brings wisdom and expanded worldview. Business partnerships may involve international connections."""
+        (9 to 9) -> """Long journeys, higher learning, and foreign connections find their natural home. Good education and travel bring opportunities for growth. The native seeks wisdom through diverse experiences and higher learning. Foreign travel expands understanding and perspective. Beliefs and philosophy are central to life. The mind is engaged with profound questions and spiritual matters. Wisdom comes through exploration of distant horizons."""
+        (9 to 10) -> """Long journeys, higher learning, and foreign connections serve public standing, career, and honor. Career involves teaching, publishing, or foreign matters. Status comes through sharing wisdom or international connections. Public recognition comes through educational or philosophical contributions. Professional life involves exploration and discovery. Government or institutional roles may connect to education or foreign affairs. Honor comes through pursuit and sharing of knowledge."""
+        (9 to 11) -> """Long journeys, higher learning, and wisdom connect to friendships and community. Foreign travel involves groups, societies, or collective expeditions. Education succeeds through study groups, academic communities, or collaborative learning. Philosophy and religion are explored within social contexts. The native finds wisdom through diverse friendships and cultural exchange. Publishing and teaching involve community platforms. Spiritual growth comes through belonging to meaningful groups. International connections bring knowledge and understanding."""
+        (9 to 12) -> """Long journeys, higher learning, and foreign connections encounter hidden matters, solitude, or isolation. Secret studies or hidden wisdom may be pursued. Work in institutions abroad or secluded educational settings. Spiritual or philosophical exploration occurs in private. Foreign travel may involve secluded locations or spiritual retreats. The mind explores hidden dimensions of knowledge. Wisdom comes through solitary study or mystical pursuits."""
 
         // RULER OF X (Career, Status)
-        (10 to 1) -> """Career shapes identity. Public standing central to self. Self defined by reputation."""
-        (10 to 2) -> """Rapidly acquire wealth through career. Status brings resources. Career income."""
-        (10 to 3) -> """Career involves communication and travel. Public speaking. Siblings help career."""
-        (10 to 4) -> """Career affects home. Family influences profession. Home shaped by status."""
-        (10 to 5) -> """Career involves pleasure or children. Creative profession. Status through creativity."""
-        (10 to 6) -> """Career involves service or health. Work builds reputation. Status through service."""
-        (10 to 7) -> """Partnerships affect career. Marriage influences public standing. Career shaped by relationships."""
-        (10 to 8) -> """Career undergoes transformation. Death of career then rebirth. Crisis management career."""
-        (10 to 9) -> """Career involves foreign matters, teaching, or publishing. Honor through wisdom."""
-        (10 to 10) -> """Very favorable for worldly position when well-placed. High honor. Strong status."""
-        (10 to 12) -> """Hidden work or career in institutions. Secret authority. Status through hidden means."""
+        (10 to 1) -> """Public standing, career, and honor serve personal identity and self-expression. Career shapes identity profoundly, with professional achievement defining who the native becomes. Public standing is central to self-concept and self-worth. Honor and reputation guide personal decisions and conduct. The native is recognized by many for their contributions. Authority and leadership come naturally when dignity supports this placement. The self is expressed through professional excellence and public service."""
+        (10 to 2) -> """Public standing, career, and honor serve resource accumulation and material security. Wealth is rapidly acquired through career success and professional achievement. Status brings financial opportunities and material security. Money comes through career income, government connections, and institutional roles. Resources support the pursuit of honor and dignified position. Financial stability is tied to professional advancement. Values align with public service and professional excellence."""
+        (10 to 3) -> """Public standing, career, and honor serve communication, learning, and local connections. Career involves writing, speaking, media, or communication professions. Public speaking and clear expression support professional advancement. Short journeys support professional activities and public engagement. Siblings and peers may help career development. The mind serves career goals and public reputation. Professional networks and public platforms support success."""
+        (10 to 4) -> """Public standing, career, and honor serve home, family, and roots. Career affects home life, with professional demands influencing domestic arrangements. Family influences profession and career choices. Public reputation connects to family background and heritage. Status influences home environment and property choices. Parents may be prominent or supportive of career goals. The domestic foundation supports professional achievement."""
+        (10 to 5) -> """Public standing, career, and honor serve creativity, pleasure, and children. Career involves creative professions or work with children. Status comes through artistic talent and creative contribution. Public recognition comes through creative work. The heart finds fulfillment through career that brings joy. Children may be involved in or benefit from professional life. Creative expression supports public standing and reputation."""
+        (10 to 6) -> """Public standing, career, and honor encounter practical demands of health, work, and service. Career involves service, health professions, or practical work. Status is built through dedication and helpful activities. Public reputation comes through serving others. Health matters may affect career or be part of professional work. Daily routines structure professional life. The body serves as instrument of career success."""
+        (10 to 7) -> """Public standing, career, and honor serve partnerships, marriage, and close relationships. Partnerships affect career success and public reputation. Marriage influences public standing and professional image. Business partnerships contribute to career achievement. The partner supports professional advancement. Public recognition connects to relationship success. Contracts and agreements support professional goals."""
+        (10 to 8) -> """Public standing, career, and honor encounter transformation, crisis, and others' resources. Career undergoes profound transformation or crisis. Professional life involves managing others' resources or crisis situations. Death of career brings rebirth and regeneration. Status comes through navigating profound change. Public recognition comes through handling crisis. The profession serves those in transformation or crisis."""
+        (10 to 9) -> """Public standing, career, and honor expand into long journeys, higher learning, and foreign connections. Career involves foreign affairs, teaching, publishing, or international matters. Status comes through sharing wisdom or exploration. Public recognition comes through educational or philosophical contributions. Professional life involves travel and discovery. Government or institutional roles may connect to foreign affairs or education. Honor comes through pursuit and sharing of knowledge."""
+        (10 to 10) -> """Public standing, career, and honor find their natural home. Very favorable for worldly position and professional success. High honor comes through public service and achievement. Strong status is achieved through career excellence. The native is recognized by many and holds positions of authority. Government or institutional roles bring prominence. Parents or authority figures support professional standing. Dignity strengthens this fortunate position."""
+        (10 to 11) -> """Career, status, and public standing flow into friendships and community. Professional success comes through networking and social connections. The native's reputation is built within group contexts or collective endeavors. Authority is exercised through leading communities or social organizations. Career involves working with groups, societies, or humanitarian causes. Public recognition comes through service to the community. Status is linked to social standing and influential friendships. The profession serves collective goals or public welfare."""
+        (10 to 12) -> """Public standing, career, and honor encounter hidden matters, solitude, or institutional influences. Career involves hidden work, institutions, or requires solitude. Status is achieved through behind-the-scenes effort or service in secluded settings. Authority is exercised through managing hidden resources. Public recognition comes through sacrifice or unseen effort. Work in hospitals, prisons, or spiritual institutions. The profession serves those who are unseen or in need of care."""
 
         // RULER OF XI (Friends, Hopes)
-        (11 to 1) -> """Identity defined through friendships. Social nature brings success. Self shaped by community."""
-        (11 to 2) -> """Friends support financial goals. Wealth through community connections. Gain through friends."""
-        (11 to 3) -> """Friends in different places. Siblings become friends. Communication with friends."""
-        (11 to 4) -> """Home as gathering place. Family friends support position. Home shaped by community."""
-        (11 to 5) -> """Cheerful and social pleasure. Children through community. Pleasure with friends."""
-        (11 to 6) -> """Friends connected to work. Service to community. Health supported by friends."""
-        (11 to 7) -> """Partners become friends. Good affairs through social connections. Marriage through friends."""
-        (11 to 9) -> """Friends from foreign countries. Wisdom through community. Foreign social connections."""
-        (11 to 10) -> """Friends support professional goals. Career benefits from community. Status through friends."""
-        (11 to 11) -> """Influential and numerous acquaintances when well-placed. Strong community position."""
+        (11 to 1) -> """Friendships, hopes, and community serve personal identity and self-expression. Identity is defined through friendships and social connections. The native's social nature brings success and fulfillment. Self is shaped by community involvement and collective endeavors. Friends become like family and provide essential support. Hopes and wishes are pursued through group activities. The future is built through connections with others who share similar visions."""
+        (11 to 2) -> """Friendships, hopes, and community serve resource accumulation and material security. Friends support financial goals and business endeavors. Wealth comes through community connections and group enterprises. Money is earned through networking and social circles. Resources are shared within the community. Values are shaped by collective goals and humanitarian purposes. Financial success comes through collaboration and mutual support."""
+        (11 to 3) -> """Friendships, hopes, and community serve communication, learning, and local connections. Friends are found in different places and connected through communication. Siblings may become friends or allies. The mind is engaged with social networks and group discussions. Local connections provide a foundation for community involvement. Communication skills support social success. Information flows through the social network."""
+        (11 to 4) -> """Friendships, hopes, and community serve home, family, and roots. Home becomes a gathering place for friends and community. Family friends support position and provide assistance. Home life is shaped by community involvement. The domestic environment welcomes others and supports social connections. Heritage includes community traditions and social organizations. Real estate may involve group ownership or collective spaces."""
+        (11 to 5) -> """Friendships, hopes, and community serve creativity, pleasure, and children. Cheerful and social pleasure comes through community involvement. Children are supported by the wider community. Pleasure is found through friendship and group activities. Creative pursuits succeed through collaboration. The heart finds fulfillment through belonging to groups. Joy comes from shared experiences and collective endeavors."""
+        (11 to 6) -> """Friendships, hopes, and community encounter practical demands of health, work, and service. Friends are connected to work or serve together. Service to the community becomes a shared endeavor. Health is supported by belonging to supportive groups. Daily routines involve collaboration with friends and associates. Work relationships blend with friendships. Physical well-being is enhanced through social harmony."""
+        (11 to 7) -> """Friendships, hopes, and community serve partnerships, marriage, and close relationships. Partners become friends, or friends become partners. Good affairs and romantic connections form through social networks. Marriage often comes through friendship or community connections. Business partnerships are supported by the social circle. Close relationships enhance social standing. The spouse or partner is also a friend and ally."""
+        (11 to 8) -> """Friendships, hopes, and community encounter transformation, crisis, and others' resources. Gain comes through friends' resources and shared wealth. Inheritance may come from community connections or collective resources. Hidden support is provided by associates and friends. Crisis brings the community together. Transformation occurs through social causes or group experiences. The social circle provides strength during difficult times."""
+        (11 to 9) -> """Friendships, hopes, and community expand into long journeys, higher learning, and foreign connections. Friends come from foreign countries or different backgrounds. Wisdom is gained through community and collective learning. Foreign social connections broaden perspective. The community includes diverse perspectives and cultures. Spiritual growth comes through belonging to meaningful groups. International connections bring knowledge and understanding."""
+        (11 to 10) -> """Friendships, hopes, and community serve public standing, career, and honor. Friends support professional goals and career advancement. Career benefits from community connections and social networks. Status comes through influential friendships and social standing. Public recognition is enhanced by community involvement. Professional life is supported by the social circle. The profession serves collective goals or public welfare."""
+        (11 to 11) -> """Friendships, hopes, and community find their natural home. Influential and numerous acquaintances provide support and opportunity. Strong community position brings fulfillment and success. The native is deeply embedded in social networks and collective endeavors. Benefactors and supporters are abundant. Hopes and wishes are achieved through collaboration. The future is bright through connections with others."""
 
         // RULER OF XII (Enemies, Hidden Matters)
-        (12 to 1) -> """Grave troubles in early life. Hidden enemies undermine identity. Secret self."""
-        (12 to 2) -> """Numerous difficulties in establishing position. Hidden losses. Secret resources."""
-        (12 to 3) -> """Secret communications. Hidden matters with siblings. Dangerous journeys."""
-        (12 to 4) -> """Home involves solitude or institutions. Hidden family matters. Secrets at home."""
-        (12 to 5) -> """Pleasures kept hidden. Secret romantic life. Loss through pleasure."""
-        (12 to 6) -> """Work in institutions. Hidden health factors. Chronic illness. Secret service."""
-        (12 to 7) -> """Secret enemies through marriage. Hidden partnerships. Enemies in relationships."""
-        (12 to 9) -> """Secret spiritual work. Hidden wisdom. Foreign institutions."""
-        (12 to 10) -> """Career involves hidden work. Secret authority. Status through hidden means."""
-        (12 to 12) -> """Deep focus on hidden matters. Work in institutions. Hidden enemies multiply. Secrets abound."""
+        (12 to 1) -> """Hidden matters, institutions, and solitude serve personal identity and self-expression. Grave troubles in early life may shape character profoundly. Hidden enemies undermine identity and require discernment. The secret self is known only to the native. Identity is shaped through inner work and spiritual practice. The physical body may be sensitive to hidden factors. Self-expression comes through private or secluded means."""
+        (12 to 2) -> """Hidden matters, institutions, and solitude serve resource accumulation and material security. Numerous difficulties may be encountered in establishing position. Hidden losses require careful management. Secret resources may provide unseen support. Wealth comes through hidden or behind-the-scenes means. Values are shaped by spiritual or contemplative pursuits. Financial security requires discernment and awareness of hidden factors."""
+        (12 to 3) -> """Hidden matters, institutions, and solitude serve communication, learning, and local connections. Secret communications may be necessary or carefully guarded. Hidden matters involve siblings or close associates. Dangerous journeys may lead to secluded places or institutions. The mind works with secrets or confidential information. Short journeys may involve isolated locations. Communication requires privacy and discernment."""
+        (12 to 4) -> """Hidden matters, institutions, and solitude serve home, family, and roots. Home involves solitude, retreat, or institutional connections. Hidden family matters require discretion and careful handling. Secrets at home affect family dynamics. The domestic environment may connect to spiritual or secluded settings. The end of life may involve institutional care or isolated circumstances. Family heritage includes hidden elements or spiritual traditions."""
+        (12 to 5) -> """Hidden matters, institutions, and solitude serve creativity, pleasure, and children. Pleasures are kept hidden or enjoyed in private. Secret romantic life requires discretion. Loss may come through pleasure or hidden indulgence. Creative work is conducted behind the scenes or in isolation. Children may have hidden needs or private circumstances. The heart's desires are pursued in quiet or secluded settings."""
+        (12 to 6) -> """Hidden matters, institutions, and solitude encounter practical demands of health, work, and service. Work occurs in institutions, hospitals, or secluded settings. Hidden health factors affect well-being. Chronic illness may require care in isolated environments. Secret service is provided behind the scenes. Daily routines involve private or confidential activities. The body may require retreat for health maintenance. Service comes through helping those in seclusion."""
+        (12 to 7) -> """Hidden matters, institutions, and solitude serve partnerships, marriage, and close relationships. Secret enemies may emerge through marriage or partnerships. Hidden partnerships operate behind the scenes. Enemies in relationships require discernment and caution. The partner may have hidden aspects or private struggles. Marriage may involve periods of separation or isolation. Business partnerships require careful investigation of hidden factors."""
+        (12 to 8) -> """Hidden enemies, secrets, and suffering connect to death and others' resources. Institutions and hidden matters intertwine with transformation and legacies. Death may occur in institutions, hospitals, or secluded places. Hidden service relates to others' resources. Secret enemies affect inheritances. The native's undoing connects to shared resources or transformation. Suffering in secret or through institutions leads to profound change. Hidden work with those near death or in crisis."""
+        (12 to 9) -> """Hidden matters, institutions, and solitude expand into long journeys, higher learning, and foreign connections. Secret spiritual work is pursued in private or secluded settings. Hidden wisdom comes through solitary study or mystical pursuits. Foreign institutions or distant locations provide isolation for spiritual work. The mind explores hidden dimensions of knowledge. Wisdom comes through inner work as much as outer study."""
+        (12 to 10) -> """Hidden matters, institutions, and solitude serve public standing, career, and honor. Career involves hidden work, research, or service in secluded settings. Secret authority is exercised behind the scenes. Status comes through hidden means or managing confidential matters. Public recognition comes through sacrifice or unseen effort. Work in hospitals, prisons, or spiritual institutions. The profession serves those who are unseen or in need of care."""
+        (12 to 11) -> """Hidden matters, institutions, and solitude serve friendships, hopes, and community. Hidden enemies may be found among friends, requiring discernment. Secret alliances form within the community. Suffering may come through social connections when dignity is poor. Friends may have hidden struggles or require support. Community work involves behind-the-scenes activities. Hopes are pursued in isolation or through spiritual groups."""
+        (12 to 12) -> """Hidden matters, institutions, and solitude find their natural home. Deep focus on hidden matters comes naturally. Work in institutions, hospitals, or secluded settings is favored. Hidden enemies may multiply, requiring constant discernment. Secrets abound and must be carefully managed. The native is deeply introspective and spiritually inclined. Service comes through helping others in isolation or crisis."""
 
         else -> "Ruler of ${toRomanNumerals(ruledHouse)} house in ${toRomanNumerals(placementHouse)} house."
     }

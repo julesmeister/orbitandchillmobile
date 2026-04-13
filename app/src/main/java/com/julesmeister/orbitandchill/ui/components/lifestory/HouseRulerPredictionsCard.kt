@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
@@ -50,7 +51,7 @@ internal fun HouseRulerPredictionsCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "House ruler techniques from ancient astrology",
+                        text = "Neither exceptional difficulty nor special ease - consistent effort brings progress",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -85,34 +86,14 @@ internal fun HouseRulerPredictionsCard(
                 predictions.eighthHousePrediction
             ) + predictions.otherSignificantRulers
             
-            allRulers.sortedBy { it.ruledHouse }.forEach { prediction ->
+            val sortedRulers = allRulers.sortedBy { it.ruledHouse }
+            sortedRulers.forEachIndexed { index, prediction ->
                 PredictionSection(
                     prediction = prediction,
                     icon = getHouseIcon(prediction.ruledHouse),
-                    iconColor = getHouseColor(prediction.ruledHouse)
+                    iconColor = getHouseColor(prediction.ruledHouse),
+                    isLast = index == sortedRulers.lastIndex
                 )
-            }
-
-            // Traditional advice
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFFFA000).copy(alpha = 0.1f)
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = null,
-                        tint = Color(0xFFFFA000)
-                    )
-                    Text(
-                        text = predictions.traditionalAdvice,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF7C2D12)
-                    )
-                }
             }
         }
     }
@@ -122,7 +103,8 @@ internal fun HouseRulerPredictionsCard(
 private fun PredictionSection(
     prediction: HouseRulerPredictionInfo,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    iconColor: Color
+    iconColor: Color,
+    isLast: Boolean = false
 ) {
     val conditionColor = when (prediction.condition) {
         RulerCondition.VERY_STRONG -> Color(0xFF10B981)
@@ -199,11 +181,17 @@ private fun PredictionSection(
             )
         }
 
-        HorizontalDivider(
-            modifier = Modifier.padding(top = 8.dp),
-            thickness = 1.dp,
-            color = Color(0xFFF5EAC1) // Same as container (0xFFFFF8E1) but darker
-        )
+        // Wavy separator - only show if not the last item
+        if (!isLast) {
+            WavyLine(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                color = Color(0xFFF5EAC1), // Same as container (0xFFFFF8E1) but darker
+                amplitude = 3.dp,
+                wavelength = 20.dp
+            )
+        }
     }
 }
 
@@ -258,5 +246,44 @@ private fun getHouseColor(houseNum: Int): Color {
         11 -> Color(0xFF42A5F5) // Blue - Friends
         12 -> Color(0xFF546E7A) // Dark Blue - Hidden
         else -> Color(0xFF9E9E9E)
+    }
+}
+
+/**
+ * Wavy line separator - decorative curvy line between house ruler predictions
+ */
+@Composable
+private fun WavyLine(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+    amplitude: androidx.compose.ui.unit.Dp = 3.dp,
+    wavelength: androidx.compose.ui.unit.Dp = 20.dp,
+    strokeWidth: androidx.compose.ui.unit.Dp = 1.5.dp
+) {
+    val amplitudePx = with(androidx.compose.ui.platform.LocalDensity.current) { amplitude.toPx() }
+    val wavelengthPx = with(androidx.compose.ui.platform.LocalDensity.current) { wavelength.toPx() }
+    val strokeWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { strokeWidth.toPx() }
+    
+    androidx.compose.foundation.Canvas(modifier = modifier.height((amplitude * 2) + 4.dp)) {
+        val width = size.width
+        val height = size.height
+        val centerY = height / 2
+        
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(0f, centerY)
+            
+            var x = 0f
+            while (x < width) {
+                val y = centerY + kotlin.math.sin((x / wavelengthPx) * 2 * kotlin.math.PI).toFloat() * amplitudePx
+                lineTo(x, y)
+                x += 5f // Step size for smooth curve
+            }
+        }
+        
+        drawPath(
+            path = path,
+            color = color,
+            style = Stroke(width = strokeWidthPx)
+        )
     }
 }
