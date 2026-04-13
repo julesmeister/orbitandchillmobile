@@ -279,4 +279,21 @@ data class RulerPlacementInfo(
     val angularType: AngularType
 )
 
+/**
+ * Timeline event for house ruler activation
+ */
+data class RulerTimelineEvent(
+    val age: Int,
+    val title: String,
+    val subtitle: String,
+    val description: String,
+    val theme: String,
+    val significance: Int, // 1-5, higher = more important
+    val isPast: Boolean,
+    val isCurrent: Boolean,
+    val isUpcoming: Boolean,
+    val condition: RulerCondition,
+    val prediction: String
+)
+
 // AngularType and RulerCondition are defined in HouseRulerModels.kt

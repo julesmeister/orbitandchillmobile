@@ -44,6 +44,7 @@ object LifeStoryService {
         val houseRulerPredictions = calculateHouseRulerPredictions(chartData, essentialDignities)
         
         // Calculate ruler timeline events for integration with LifeChapters
+        // Note: Profection events disabled - showing planet returns and ruler placements only
         val rulerTimelineEvents = RulerTimelineEventsCalculator.calculateRulerTimelineEvents(
             houseRulerPredictions, person
         )

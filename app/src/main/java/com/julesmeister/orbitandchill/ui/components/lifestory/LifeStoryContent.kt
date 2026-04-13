@@ -78,7 +78,7 @@ fun LifeStoryContent(
         // NEW: Fate vs Fortune Houses Analysis
         FateFortuneHousesCard(fateFortune = lifeStory.fateFortuneHouses)
 
-        // NEW: Unique Chart Placements - What makes you distinctive
+        // NEW: Unique Chart Placements - What makes you distinctive (includes energy concentrations/stelliums)
         UniquePlacementsCard(uniquePlacements = lifeStory.uniquePlacements)
 
         // NEW: Philosophy/Fate Orientation - Your relationship with fate
@@ -86,6 +86,9 @@ fun LifeStoryContent(
 
         // NEW: Essential Dignities - Traditional planetary strength assessment
         EssentialDignitiesCard(essentialDignities = lifeStory.essentialDignities)
+
+        // NEW: House Ruler Predictions - Classical "Ruler of X in Y" interpretations
+        HouseRulerPredictionsCard(predictions = lifeStory.houseRulerPredictions)
 
         // NEW: Enhanced 2nd Saturn Return (for ages 55-62)
         EnhancedSaturnReturnCard(enhancedChapters = lifeStory.enhancedChapters)
@@ -100,10 +103,10 @@ fun LifeStoryContent(
             }
         }
 
-        // Timeline with Life Chapters and House Ruler Events integrated
+        // Timeline with Life Chapters only (ruler predictions now shown in cards above)
         LifeChaptersTimeline(
             chapters = lifeStory.lifeChapters,
-            rulerEvents = lifeStory.rulerTimelineEvents
+            rulerEvents = emptyList()
         )
 
         // Stelliums Section

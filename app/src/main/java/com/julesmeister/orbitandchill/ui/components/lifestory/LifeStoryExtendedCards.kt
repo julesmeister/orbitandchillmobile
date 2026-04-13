@@ -486,7 +486,10 @@ internal fun FateFortuneHousesCard(fateFortune: FateFortuneAnalysis) {
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f) // Faint, matches container
+            )
 
             // Overall Pattern
             Surface(

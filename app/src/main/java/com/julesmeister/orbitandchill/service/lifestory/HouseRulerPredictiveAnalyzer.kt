@@ -50,16 +50,16 @@ object HouseRulerPredictiveAnalyzer {
         dignityMap: Map<String, PlanetDignity>
     ): HouseRulerPrediction {
         val ruler = getRulerOfHouse(houseNum, chartData)
-        val rulerPlanet = chartData.planets.find { it.name == ruler }
+        val rulerPlanet = chartData.planets.find { it.name.equals(ruler, ignoreCase = true) }
         val placement = getRulerPlacement(rulerPlanet, dignityMap, houseNum)
         val condition = assessRulerCondition(placement, chartData, ruler)
-        
+
         // Get the core prediction based on ruler + placement
         val corePrediction = generateCorePrediction(houseNum, ruler, placement.house)
-        
+
         // Modify based on condition (dignity/aspects)
         val personalizedPrediction = personalizeByCondition(corePrediction, condition, ruler, placement, chartData)
-        
+
         return HouseRulerPrediction(
             ruledHouse = houseNum,
             ruledHouseName = getHouseNameWithSignification(houseNum),

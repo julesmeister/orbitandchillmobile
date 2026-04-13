@@ -87,43 +87,8 @@ object RulerTimelineEventsCalculator {
             }
         }
 
-        // Add activation events at key profection years
-        val profectionAges = when (ruledHouse) {
-            1 -> listOf(12, 24, 36, 48, 60, 72, 84) // 1st house profection years
-            2 -> listOf(13, 25, 37, 49, 61, 73, 85)
-            3 -> listOf(14, 26, 38, 50, 62, 74, 86)
-            4 -> listOf(15, 27, 39, 51, 63, 75, 87)
-            5 -> listOf(16, 28, 40, 52, 64, 76, 88)
-            6 -> listOf(17, 29, 41, 53, 65, 77, 89)
-            7 -> listOf(18, 30, 42, 54, 66, 78, 90)
-            8 -> listOf(19, 31, 43, 55, 67, 79)
-            9 -> listOf(20, 32, 44, 56, 68, 80)
-            10 -> listOf(21, 33, 45, 57, 69, 81)
-            11 -> listOf(22, 34, 46, 58, 70, 82)
-            12 -> listOf(23, 35, 47, 59, 71, 83)
-            else -> emptyList()
-        }
-
-        // Add profection activation events if not already covered by returns
-        profectionAges.forEach { age ->
-            if (age <= 90 && returnAges.none { it in age-1..age+1 }) {
-                events.add(
-                    RulerTimelineEvent(
-                        age = age,
-                        title = "House ${ruledHouse} Profection",
-                        subtitle = "Year of ${prediction.ruledHouseName.split("(").first().trim()}",
-                        description = buildProfectionDescription(prediction),
-                        theme = "Profection year activation",
-                        significance = calculateSignificance(prediction.condition) - 1,
-                        isPast = age < currentAge,
-                        isCurrent = age == currentAge,
-                        isUpcoming = age > currentAge && (age - currentAge) <= 3,
-                        condition = prediction.condition,
-                        prediction = prediction.predictions.firstOrNull() ?: ""
-                    )
-                )
-            }
-        }
+        // Profection events disabled - user requested focus on ruler placements, not profection cycles
+        // The ruler placement predictions (Ruler of X in Y house) are shown in the predictive cards instead
 
         return events
     }
@@ -151,11 +116,6 @@ object RulerTimelineEventsCalculator {
         return baseText + conditionText
     }
 
-    private fun buildProfectionDescription(prediction: HouseRulerPredictionInfo): String {
-        return prediction.predictions.firstOrNull() 
-            ?: "This profection year activates ${prediction.ruledHouseName.split("(").first().trim().lowercase()} matters"
-    }
-
     private fun calculateSignificance(condition: RulerCondition): Int {
         return when (condition) {
             RulerCondition.VERY_STRONG -> 5
@@ -166,20 +126,3 @@ object RulerTimelineEventsCalculator {
         }
     }
 }
-
-/**
- * Timeline event for house ruler activation
- */
-data class RulerTimelineEvent(
-    val age: Int,
-    val title: String,
-    val subtitle: String,
-    val description: String,
-    val theme: String,
-    val significance: Int, // 1-5, higher = more important
-    val isPast: Boolean,
-    val isCurrent: Boolean,
-    val isUpcoming: Boolean,
-    val condition: RulerCondition,
-    val prediction: String
-)

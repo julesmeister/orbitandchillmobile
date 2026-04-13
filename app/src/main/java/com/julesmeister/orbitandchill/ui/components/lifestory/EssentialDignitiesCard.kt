@@ -75,7 +75,10 @@ internal fun EssentialDignitiesCard(
                 }
             }
 
-            HorizontalDivider()
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = Color(0xFFE8E8E8) // Match container (0xFFF5F5F5) but darker
+            )
 
             // Summary section
             Surface(

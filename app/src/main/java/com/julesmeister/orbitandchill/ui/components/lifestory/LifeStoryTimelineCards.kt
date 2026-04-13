@@ -96,11 +96,8 @@ private fun mergeTimelineItems(
         items.add(TimelineItem.ChapterItem(chapter))
     }
     
-    // Add ruler events that don't conflict with chapter ages
-    val chapterAges = chapters.map { it.age }.toSet()
+    // Add ruler events - show all events
     rulerEvents
-        .filter { it.significance >= 4 } // Only high significance events
-        .filter { it.age !in chapterAges } // Don't conflict with chapter ages
         .distinctBy { it.age } // One event per age
         .forEach { event ->
             items.add(TimelineItem.RulerEventItem(event))

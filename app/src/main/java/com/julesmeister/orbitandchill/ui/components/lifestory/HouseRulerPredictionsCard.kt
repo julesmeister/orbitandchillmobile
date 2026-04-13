@@ -72,47 +72,26 @@ internal fun HouseRulerPredictionsCard(
                 }
             }
 
-            HorizontalDivider()
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = Color(0xFFF5EAC1) // Faint divider matching container
+            )
 
-            // Summary
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            ) {
-                Text(
-                    text = predictions.summaryPrediction,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(16.dp)
+            // All 12 house ruler predictions (Ruler of X in Y)
+            val allRulers = listOf(
+                predictions.thirdHousePrediction,
+                predictions.seventhHousePrediction,
+                predictions.ninthHousePrediction,
+                predictions.eighthHousePrediction
+            ) + predictions.otherSignificantRulers
+            
+            allRulers.sortedBy { it.ruledHouse }.forEach { prediction ->
+                PredictionSection(
+                    prediction = prediction,
+                    icon = getHouseIcon(prediction.ruledHouse),
+                    iconColor = getHouseColor(prediction.ruledHouse)
                 )
             }
-
-            // 3rd House - Death/Travel prediction (most important)
-            PredictionSection(
-                prediction = predictions.thirdHousePrediction,
-                icon = Icons.Default.Flight,
-                iconColor = Color(0xFF3B82F6)
-            )
-
-            // 7th House - Marriage/Partnership
-            PredictionSection(
-                prediction = predictions.seventhHousePrediction,
-                icon = Icons.Default.Favorite,
-                iconColor = Color(0xFFEC4899)
-            )
-
-            // 9th House - Foreigners/Religion
-            PredictionSection(
-                prediction = predictions.ninthHousePrediction,
-                icon = Icons.Default.Public,
-                iconColor = Color(0xFF8B5CF6)
-            )
-
-            // 8th House - Death/Transformation
-            PredictionSection(
-                prediction = predictions.eighthHousePrediction,
-                icon = Icons.Default.Transform,
-                iconColor = Color(0xFF6B7280)
-            )
 
             // Traditional advice
             Surface(
@@ -161,95 +140,123 @@ private fun PredictionSection(
         RulerCondition.AFFLICTED -> "Afflicted"
     }
 
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = conditionColor.copy(alpha = 0.08f)
+    // Compact inline layout - no container, minimal spacing
+    Column(
+        modifier = Modifier.padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        // Header row with icon, house name, and condition badge
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Header
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Column {
-                        Text(
-                            text = prediction.ruledHouseName,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = "Ruler: ${prediction.rulerPlanet} in ${prediction.rulerPlacement.houseName}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = conditionColor.copy(alpha = 0.15f)
-                ) {
-                    Text(
-                        text = conditionLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = conditionColor,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconColor,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = "Ruler of ${toRoman(prediction.ruledHouse)} in ${toRoman(prediction.rulerPlacement.house)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
-            // Single personalized prediction (traditional format)
-            prediction.predictions.firstOrNull()?.let { predText ->
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
-                    Text(
-                        text = predText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
+            // Compact condition badge
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = conditionColor.copy(alpha = 0.12f)
+            ) {
+                Text(
+                    text = conditionLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = conditionColor,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
             }
+        }
 
-            // Traditional quote if present
-            prediction.traditionalQuote?.let { quote ->
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFF8B5CF6).copy(alpha = 0.1f)
-                ) {
-                    Text(
-                        text = "\"$quote\"",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                        color = Color(0xFF6B21A8),
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
-            }
+        // Ruler info inline
+        Text(
+            text = "${prediction.rulerPlanet} in ${prediction.rulerPlacement.sign} • ${prediction.rulerPlacement.houseName}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
-            // Timing note
+        // Prediction text - inline, no container
+        prediction.predictions.firstOrNull()?.let { predText ->
             Text(
-                text = prediction.timingNotes,
-                style = MaterialTheme.typography.labelMedium,
-                color = conditionColor,
-                fontWeight = FontWeight.Medium
+                text = predText,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 2.dp)
             )
         }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(top = 8.dp),
+            thickness = 1.dp,
+            color = Color(0xFFF5EAC1) // Same as container (0xFFFFF8E1) but darker
+        )
+    }
+}
+
+private fun toRoman(num: Int): String {
+    return when (num) {
+        1 -> "I"
+        2 -> "II"
+        3 -> "III"
+        4 -> "IV"
+        5 -> "V"
+        6 -> "VI"
+        7 -> "VII"
+        8 -> "VIII"
+        9 -> "IX"
+        10 -> "X"
+        11 -> "XI"
+        12 -> "XII"
+        else -> num.toString()
+    }
+}
+
+private fun getHouseIcon(houseNum: Int): androidx.compose.ui.graphics.vector.ImageVector {
+    return when (houseNum) {
+        1 -> Icons.Default.Person
+        2 -> Icons.Default.AttachMoney
+        3 -> Icons.Default.Chat
+        4 -> Icons.Default.Home
+        5 -> Icons.Default.Favorite
+        6 -> Icons.Default.Work
+        7 -> Icons.Default.People
+        8 -> Icons.Default.Transform
+        9 -> Icons.Default.Public
+        10 -> Icons.Default.Star
+        11 -> Icons.Default.Groups
+        12 -> Icons.Default.VisibilityOff
+        else -> Icons.Default.AutoAwesome
+    }
+}
+
+private fun getHouseColor(houseNum: Int): Color {
+    return when (houseNum) {
+        1 -> Color(0xFFE53935) // Red - Self
+        2 -> Color(0xFF43A047) // Green - Money
+        3 -> Color(0xFFFB8C00) // Orange - Communication
+        4 -> Color(0xFF7E57C2) // Purple - Home
+        5 -> Color(0xFFF06292) // Pink - Pleasure
+        6 -> Color(0xFF26A69A) // Teal - Health
+        7 -> Color(0xFFAB47BC) // Violet - Partnership
+        8 -> Color(0xFF78909C) // Blue Grey - Death
+        9 -> Color(0xFF5C6BC0) // Indigo - Travel
+        10 -> Color(0xFFFFB300) // Amber - Career
+        11 -> Color(0xFF42A5F5) // Blue - Friends
+        12 -> Color(0xFF546E7A) // Dark Blue - Hidden
+        else -> Color(0xFF9E9E9E)
     }
 }
