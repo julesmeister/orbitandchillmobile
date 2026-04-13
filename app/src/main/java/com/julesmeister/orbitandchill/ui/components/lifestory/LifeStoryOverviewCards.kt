@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.service.lifestory.LifeStoryService
+import com.julesmeister.orbitandchill.service.lifestory.*
 
 // ═════════════════════════════════════════════════════════════════════════════
 // OVERVIEW CARDS
@@ -199,7 +199,7 @@ internal fun ChartSectCard(
 
 @Composable
 internal fun EclipseBirthCard(
-    eclipse: LifeStoryService.EclipseBirthInfo
+    eclipse: EnhancedEclipseInfo
 ) {
     val eclipseColor = when (eclipse.eclipseType) {
         "Solar" -> Color(0xFFF59E0B)

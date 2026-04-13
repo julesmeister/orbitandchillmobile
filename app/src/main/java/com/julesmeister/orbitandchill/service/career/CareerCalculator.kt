@@ -79,6 +79,13 @@ internal object CareerCalculator {
     fun analyzeMoonCareer(chartData: NatalChartData): MoonCareerAnalysis =
         CareerAdvancedCalculator.analyzeMoonCareer(chartData)
 
+    // Podcast-derived extensions - delegated to CareerPodcastExtensionsCalculator
+    fun analyzeSaturnCareerHouses(chartData: NatalChartData, isNightChart: Boolean): SaturnCareerHousesAnalysis =
+        CareerPodcastExtensionsCalculator.analyzeSaturnCareerHouses(chartData, isNightChart)
+
+    fun analyzeRecoveryCalling(chartData: NatalChartData): RecoveryCallingAnalysis =
+        CareerPodcastExtensionsCalculator.analyzeRecoveryCalling(chartData)
+
     fun analyzeSaturn(chartData: NatalChartData): SaturnAnalysis =
         CareerAdvancedCalculator.analyzeSaturn(chartData)
 

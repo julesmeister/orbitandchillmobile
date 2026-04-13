@@ -94,6 +94,11 @@ object CareerService {
         val moonCareer = analyzeMoonCareer(chartData).withInterpretation()
         val saturnAnalysis = analyzeSaturn(chartData).withInterpretation()
 
+        // NEW: Podcast-derived analyses
+        val isNightChart = determineIfNightChart(chartData)
+        val saturnCareerHouses = CareerCalculator.analyzeSaturnCareerHouses(chartData, isNightChart)
+        val recoveryCalling = CareerCalculator.analyzeRecoveryCalling(chartData)
+
         return CareerResult(
             house2 = house2Analysis,
             house6 = house6Analysis,
@@ -110,6 +115,8 @@ object CareerService {
             saturnAnalysis = saturnAnalysis,
             partOfFortuneCareer = partOfFortuneCareer,
             jupiterCareer = jupiterCareer,
+            saturnCareerHouses = saturnCareerHouses,
+            recoveryCalling = recoveryCalling,
             careerSummary = buildSummary(house10Analysis, careerRuler, elementalProfile),
             strengths = buildStrengths(careerRuler, elementalProfile, clusters),
             challenges = buildChallenges(house10Analysis, careerRuler, elementalProfile),
@@ -123,6 +130,12 @@ object CareerService {
         val today = LocalDate.now()
         val period = Period.between(birthDate, today)
         return period.years + period.months / 12.0
+    }
+
+    // Helper function to determine if chart is night chart (Sun below horizon)
+    private fun determineIfNightChart(chartData: NatalChartData): Boolean {
+        val sun = chartData.planets.find { it.name.equals("Sun", ignoreCase = true) }
+        return sun?.let { it.house in 1..6 } ?: false
     }
 
     // Extension functions to add interpretations to calculated data

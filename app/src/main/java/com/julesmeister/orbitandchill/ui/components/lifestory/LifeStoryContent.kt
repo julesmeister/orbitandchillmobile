@@ -18,7 +18,11 @@ import com.julesmeister.orbitandchill.ui.utils.ScreenSpacing
  * Shows:
  * - Life narrative summary card
  * - Chart sect (day/night) analysis
- * - Eclipse birth indicator (if applicable)
+ * - Life Role Synthesis (avatar narrative)
+ * - Angular Planets analysis
+ * - House Ruler Derivations (house connections)
+ * - Fate vs Fortune houses
+ * - Enhanced Eclipse birth indicator
  * - Timeline of life chapters
  * - Natal insights in organized sections
  */
@@ -61,9 +65,33 @@ fun LifeStoryContent(
             interpretation = lifeStory.chartSect.interpretation
         )
 
+        // NEW: Angular Planets Analysis - Most visible/prominent planets
+        AngularPlanetsCard(angularPlanets = lifeStory.angularPlanets)
+
+        // NEW: House Ruler Derivations - How houses connect through rulers
+        if (lifeStory.houseRulerDerivations.isNotEmpty()) {
+            HouseRulerDerivationsCard(derivations = lifeStory.houseRulerDerivations)
+        }
+
+        // NEW: Fate vs Fortune Houses Analysis
+        FateFortuneHousesCard(fateFortune = lifeStory.fateFortuneHouses)
+
+        // NEW: Unique Chart Placements - What makes you distinctive
+        UniquePlacementsCard(uniquePlacements = lifeStory.uniquePlacements)
+
+        // NEW: Philosophy/Fate Orientation - Your relationship with fate
+        PhilosophyOrientationCard(philosophy = lifeStory.philosophyOrientation)
+
+        // NEW: Enhanced 2nd Saturn Return (for ages 55-62)
+        EnhancedSaturnReturnCard(enhancedChapters = lifeStory.enhancedChapters)
+
+        // NEW: Memoir/Storytelling Potential (for all ages with potential)
+        MemoirPotentialCard(enhancedChapters = lifeStory.enhancedChapters)
+
+        // Enhanced Eclipse Birth Card (replaces old EclipseBirthCard)
         lifeStory.eclipseBirth?.let { eclipse ->
             if (eclipse.isEclipseBirth || eclipse.eclipseType.startsWith("Near")) {
-                EclipseBirthCard(eclipse = eclipse)
+                EnhancedEclipseBirthCard(eclipse = eclipse)
             }
         }
 

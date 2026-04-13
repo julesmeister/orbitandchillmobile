@@ -21,6 +21,9 @@ data class CareerResult(
     val saturnAnalysis: SaturnAnalysis, // NEW
     val partOfFortuneCareer: PartOfFortuneCareer, // NEW
     val jupiterCareer: JupiterCareerAnalysis, // NEW - Tier 2 (Tier 1 if MC ruler)
+    // NEW: Podcast-derived extensions
+    val saturnCareerHouses: SaturnCareerHousesAnalysis,
+    val recoveryCalling: RecoveryCallingAnalysis,
     val careerSummary: String,
     val strengths: List<String>,
     val challenges: List<String>,
@@ -176,4 +179,54 @@ data class JupiterCareerAnalysis(
     val careerExpansionAreas: List<String>,
     val timingRelevance: String,
     val jupiterReturnStatus: JupiterReturnStatus
+)
+
+// ═════════════════════════════════════════════════════════════════════════════
+// PODCAST-DERIVED EXTENSIONS
+// ═════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Saturn in Career Houses Analysis
+ * Special handling for Saturn in 10th (career) or 6th (work/health)
+ * Source: Charlie Sheens Birth Chart.log
+ */
+data class SaturnCareerHousesAnalysis(
+    val saturnInTenth: SaturnInTenthAnalysis?,
+    val saturnInSixth: SaturnInSixthAnalysis?,
+    val hasCareerHouseSaturn: Boolean,
+    val careerTrajectoryPattern: String,
+    val publicReputationRisk: String,
+    val redemptionArcPotential: String
+)
+
+data class SaturnInTenthAnalysis(
+    val isNightChart: Boolean,
+    val severity: String, // "High", "Moderate", "Mitigated"
+    val pattern: String, // "PeakFall", "SteadyClimb", "DelayedSuccess"
+    val careerPeakIndicator: String,
+    val downfallRisk: String,
+    val recoveryPotential: String,
+    val guidance: String
+)
+
+data class SaturnInSixthAnalysis(
+    val workHealthChallenges: String,
+    val serviceOrientation: String,
+    val dailyRoutineObstacles: String,
+    val masteryThroughService: String
+)
+
+/**
+ * Addiction/Recovery Calling Analysis
+ * Saturn-Neptune aspects indicating helping profession potential
+ * Source: saturn and neptune.log, Charlie Sheen chart
+ */
+data class RecoveryCallingAnalysis(
+    val hasSaturnNeptuneAspect: Boolean,
+    val aspectType: String, // "Conjunction", "Opposition", "Square", "None"
+    val vulnerabilityIndicator: String,
+    val helpingProfessionPotential: String,
+    val treatmentCounselingCalling: String,
+    val livedExperienceValue: String,
+    val guidance: String
 )

@@ -46,7 +46,7 @@ object LifeRoleSynthesis {
     fun synthesizeLifeRole(
         chartData: NatalChartData,
         insights: NatalInsightsService.NatalInsights,
-        sectInfo: LifeStoryService.ChartSectInfo
+        sectInfo: ChartSectInfo
     ): LifeRole {
         val ruler = insights.chartRuler
         val isDayChart = sectInfo.isDayChart
@@ -98,7 +98,7 @@ object LifeRoleSynthesis {
     fun findSynthesizedThemes(
         chartData: NatalChartData,
         insights: NatalInsightsService.NatalInsights,
-        sectInfo: LifeStoryService.ChartSectInfo
+        sectInfo: ChartSectInfo
     ): List<SynthesizedTheme> {
         val themes = mutableListOf<SynthesizedTheme>()
         
@@ -432,7 +432,7 @@ object LifeRoleSynthesis {
         stellium: NatalInsightsService.Stellium,
         house: Int,
         ruler: String,
-        sectInfo: LifeStoryService.ChartSectInfo
+        sectInfo: ChartSectInfo
     ): SynthesizedTheme {
         val themeName = when (house) {
             7 -> "The Connector"
@@ -455,7 +455,7 @@ object LifeRoleSynthesis {
     private fun synthesizeAngularRulerTheme(
         house: Int,
         ruler: ChartRulerService.ChartRulerInfo?,
-        sectInfo: LifeStoryService.ChartSectInfo
+        sectInfo: ChartSectInfo
     ): SynthesizedTheme {
         val (themeName, manifestation) = when (house) {
             1 -> "The Self-Defined" to "Your identity is front and center - you lead with your authentic self"
