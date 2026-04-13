@@ -18,8 +18,8 @@ import com.julesmeister.orbitandchill.ui.components.MatrixInterpretationList
 import com.julesmeister.orbitandchill.ui.components.MatrixOfDestinyCanvas
 import com.julesmeister.orbitandchill.ui.components.profections.ProfectionsContent
 import com.julesmeister.orbitandchill.ui.components.career.CareerContent
+import com.julesmeister.orbitandchill.ui.components.lifestory.LifeStoryContent
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
-import com.julesmeister.orbitandchill.service.NatalInsightsService
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
 import com.julesmeister.orbitandchill.ui.components.humandesign.HumanDesignContent
@@ -173,17 +173,8 @@ fun renderTabContent(
                 }
 
                 5 -> {
-                    val insights = remember(chartData) {
-                        NatalInsightsService.generateInsights(chartData)
-                    }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        NatalInsightsContent(insights)
-                    }
+                    // Life Story - redesigned with timeline design
+                    LifeStoryContent(person = person, chartData = chartData)
                 }
 
                 6 -> {
