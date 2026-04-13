@@ -193,4 +193,29 @@ object TransitService {
 
     fun getPlanetGlyph(planetName: String): String =
         TransitAspectCalculator.getPlanetGlyph(planetName)
+
+    // ═════════════════════════════════════════════════════════════════════════════
+    // Mars Transit Injury Tracker - Podcast-derived feature
+    // ═════════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Analyze Mars transit injury risk for a person
+     * Source: 1st House Birth Chart Readings Livestream.log
+     */
+    fun analyzeMarsInjuryRisk(
+        natalChart: NatalChartData,
+        dateTime: LocalDateTime = LocalDateTime.now()
+    ): MarsInjuryAnalysis {
+        val currentTransits = getCurrentTransits(dateTime)
+        return MarsInjuryTracker.analyzeMarsInjuryRisk(natalChart, currentTransits, dateTime)
+    }
+
+    /**
+     * Predict upcoming Mars transit windows to 1st house
+     */
+    fun predictUpcomingMarsTransits(
+        natalChart: NatalChartData,
+        startDate: LocalDateTime = LocalDateTime.now()
+    ): List<FutureMarsTransit> =
+        MarsInjuryTracker.predictUpcomingMarsTransits(natalChart, startDate)
 }
