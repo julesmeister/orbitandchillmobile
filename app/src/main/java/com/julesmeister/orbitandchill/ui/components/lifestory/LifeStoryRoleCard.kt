@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package com.julesmeister.orbitandchill.ui.components.lifestory
 
@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.LifeRoleSynthesis
@@ -202,63 +201,25 @@ internal fun LifeRoleCard(lifeRole: LifeRoleSynthesis.LifeRole) {
     }
 }
 
-// Simple wrapped chips layout for themes
+// Wrapped chips layout for themes using FlowRow
 @Composable
 private fun ThemeChips(themes: List<String>) {
-    val density = LocalDensity.current
-    
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxWidth()
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        val maxWidth = constraints.maxWidth
-        
-        // Simple row-by-row layout using subcompose
-        val rows = mutableListOf<List<String>>()
-        var currentRow = mutableListOf<String>()
-        var currentRowWidth = 0
-        val chipPadding = with(density) { 28.dp.toPx().toInt() } // Approximate chip width with padding
-        val gap = with(density) { 8.dp.toPx().toInt() }
-        
         themes.forEach { theme ->
-            val themeWidth = theme.length * 8 + chipPadding // rough estimate
-            
-            if (currentRow.isNotEmpty() && currentRowWidth + gap + themeWidth > maxWidth) {
-                rows.add(currentRow.toList())
-                currentRow.clear()
-                currentRowWidth = 0
-            }
-            
-            currentRow.add(theme)
-            currentRowWidth += if (currentRow.size == 1) themeWidth else gap + themeWidth
-        }
-        
-        if (currentRow.isNotEmpty()) {
-            rows.add(currentRow.toList())
-        }
-        
-        // Render rows
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            rows.forEach { rowThemes ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    rowThemes.forEach { theme ->
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
-                        ) {
-                            Text(
-                                text = theme,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                Text(
+                    text = theme,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
             }
         }
     }
