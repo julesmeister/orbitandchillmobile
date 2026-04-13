@@ -22,52 +22,6 @@ import com.julesmeister.orbitandchill.data.PlanetPosition
  */
 object HouseRulerPredictiveAnalyzer {
 
-    /**
-     * Complete predictive analysis from house rulers
-     */
-    data class RulerPredictions(
-        val thirdHousePrediction: HouseRulerPrediction,
-        val seventhHousePrediction: HouseRulerPrediction,
-        val ninthHousePrediction: HouseRulerPrediction,
-        val eighthHousePrediction: HouseRulerPrediction,
-        val otherSignificantRulers: List<HouseRulerPrediction>,
-        val summaryPrediction: String,
-        val traditionalAdvice: String
-    )
-
-    /**
-     * Prediction for a specific house ruler
-     */
-    data class HouseRulerPrediction(
-        val ruledHouse: Int,
-        val ruledHouseName: String,
-        val rulerPlanet: String,
-        val rulerPlacement: RulerPlacement,
-        val condition: RulerCondition,
-        val predictions: List<String>,
-        val timingNotes: String,
-        val traditionalQuote: String? = null
-    )
-
-    /**
-     * Where the ruler is placed
-     */
-    data class RulerPlacement(
-        val house: Int,
-        val houseName: String,
-        val sign: String,
-        val dignityScore: Int, // From EssentialDignityCalculator
-        val angularType: AngularType
-    )
-
-    enum class AngularType {
-        ANGULAR, SUCCEDENT, CADENT
-    }
-
-    enum class RulerCondition {
-        VERY_STRONG, STRONG, MODERATE, WEAK, AFFLICTED
-    }
-
     // House significations for context
     private val houseSignifications = mapOf(
         1 to "Self, body, vitality",

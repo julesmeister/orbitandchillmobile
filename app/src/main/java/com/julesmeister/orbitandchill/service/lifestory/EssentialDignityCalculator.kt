@@ -20,44 +20,6 @@ import com.julesmeister.orbitandchill.data.Person
  */
 object EssentialDignityCalculator {
 
-    /**
-     * Complete dignity analysis result for a chart
-     */
-    data class DignityAnalysis(
-        val planetDignities: List<PlanetDignity>,
-        val mostDignifiedPlanet: PlanetDignity?,
-        val mostChallengedPlanet: PlanetDignity?,
-        val dignitySummary: String,
-        val predictiveAdvice: String
-    )
-
-    /**
-     * Individual planet dignity assessment
-     */
-    data class PlanetDignity(
-        val planet: String,
-        val sign: String,
-        val degree: Double,
-        val totalScore: Int,
-        val dignities: List<IndividualDignity>,
-        val debilities: List<IndividualDignity>,
-        val strengthInterpretation: String
-    )
-
-    /**
-     * Single dignity/debility entry
-     */
-    data class IndividualDignity(
-        val type: DignityType,
-        val score: Int,
-        val description: String
-    )
-
-    enum class DignityType {
-        DOMICILE, EXALTATION, TRIPLICITY_DAY, TRIPLICITY_NIGHT, 
-        TERM, FACE, DETRIMENT, FALL
-    }
-
     // ═════════════════════════════════════════════════════════════════════════════
     // DOMICILE MAP (Rulership) - Planet in its home sign: +5
     // ═════════════════════════════════════════════════════════════════════════════
@@ -93,12 +55,6 @@ object EssentialDignityCalculator {
         "Earth" to TripleRulers("Venus", "Moon", "Mars"),
         "Air" to TripleRulers("Saturn", "Mercury", "Jupiter"),
         "Water" to TripleRulers("Venus", "Mars", "Moon")
-    )
-
-    data class TripleRulers(
-        val dayRuler: String,
-        val nightRuler: String,
-        val participating: String
     )
 
     // ═════════════════════════════════════════════════════════════════════════════
@@ -190,12 +146,6 @@ object EssentialDignityCalculator {
             TermRuler(19.0, 28.0, "Mars"),
             TermRuler(28.0, 30.0, "Saturn")
         )
-    )
-
-    data class TermRuler(
-        val startDegree: Double,
-        val endDegree: Double,
-        val ruler: String
     )
 
     // ═════════════════════════════════════════════════════════════════════════════

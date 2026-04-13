@@ -26,14 +26,15 @@ import com.julesmeister.orbitandchill.service.career.CareerResult
 
 @Composable
 internal fun SaturnCareerHousesCard(
-    hasSaturnInTenth: Boolean,
-    hasSaturnInSixth: Boolean,
-    saturnTenthAnalysis: CareerResult.SaturnCareerHousesAnalysis.SaturnTenthAnalysis?,
-    saturnSixthAnalysis: CareerResult.SaturnCareerHousesAnalysis.SaturnSixthAnalysis?,
-    isNightChart: Boolean
+    analysis: com.julesmeister.orbitandchill.service.career.SaturnCareerHousesAnalysis
 ) {
     // Only show if there's something to display
-    if (!hasSaturnInTenth && !hasSaturnInSixth) return
+    if (!analysis.hasCareerHouseSaturn) return
+    
+    val hasSaturnInTenth = analysis.saturnInTenth != null
+    val hasSaturnInSixth = analysis.saturnInSixth != null
+    val saturnInTenth = analysis.saturnInTenth
+    val saturnInSixth = analysis.saturnInSixth
 
     val saturnColor = Color(0xFF455A64)
     val warningColor = Color(0xFFE65100)
@@ -74,8 +75,14 @@ internal fun SaturnCareerHousesCard(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    val houseText = when {
+                        hasSaturnInTenth && hasSaturnInSixth -> "10th & 6th Houses"
+                        hasSaturnInTenth -> "10th House"
+                        hasSaturnInSixth -> "6th House"
+                        else -> "Career House"
+                    }
                     Text(
-                        text = "Saturn in Career House${if (hasSaturnInTenth && hasSaturnInSixth) "s" else ""}",
+                        text = "Saturn in $houseText",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -83,7 +90,7 @@ internal fun SaturnCareerHousesCard(
             }
 
             // Saturn in 10th analysis
-            saturnTenthAnalysis?.let { analysis ->
+            saturnInTenth?.let { tenthAnalysis ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = warningColor.copy(alpha = 0.08f)
@@ -103,20 +110,20 @@ internal fun SaturnCareerHousesCard(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "10th House Pattern: ${analysis.pattern}",
+                                text = "10th House Pattern: ${tenthAnalysis.pattern}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = warningColor
                             )
                         }
                         Text(
-                            text = analysis.description,
+                            text = "${tenthAnalysis.careerPeakIndicator} | Downfall Risk: ${tenthAnalysis.downfallRisk}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = MaterialTheme.typography.bodySmall.lineHeight
                         )
                         Text(
-                            text = "Recovery: ${analysis.recoveryPotential}",
+                            text = "Recovery: ${tenthAnalysis.recoveryPotential}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Medium,
@@ -127,7 +134,7 @@ internal fun SaturnCareerHousesCard(
             }
 
             // Saturn in 6th analysis
-            saturnSixthAnalysis?.let { analysis ->
+            saturnInSixth?.let { sixthAnalysis ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = saturnColor.copy(alpha = 0.12f)
@@ -147,20 +154,20 @@ internal fun SaturnCareerHousesCard(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "6th House Pattern: ${analysis.pattern}",
+                                text = "6th House: Work & Health Patterns",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = saturnColor
                             )
                         }
                         Text(
-                            text = analysis.description,
+                            text = sixthAnalysis.workHealthChallenges,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = MaterialTheme.typography.bodySmall.lineHeight
                         )
                         Text(
-                            text = "Recovery: ${analysis.recoveryPotential}",
+                            text = "Mastery: ${sixthAnalysis.masteryThroughService}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Medium,
@@ -193,11 +200,7 @@ internal fun SaturnCareerHousesCard(
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF2E7D32)
                         )
-                        val recoveryText = when {
-                            hasSaturnInTenth -> saturnTenthAnalysis?.recoveryPotential ?: "Focus on rebuilding reputation through consistent work"
-                            hasSaturnInSixth -> saturnSixthAnalysis?.recoveryPotential ?: "Health and routine improvements support career recovery"
-                            else -> "Consistent effort leads to career stabilization"
-                        }
+                        val recoveryText = analysis.redemptionArcPotential
                         Text(
                             text = recoveryText,
                             style = MaterialTheme.typography.bodySmall,
@@ -208,7 +211,7 @@ internal fun SaturnCareerHousesCard(
                 }
             }
 
-            if (isNightChart) {
+            if (saturnInTenth?.isNightChart == true) {
                 Text(
                     text = "Note: Night chart with Saturn in career house - this pattern is more manageable and often leads to wisdom through experience.",
                     style = MaterialTheme.typography.bodySmall,
@@ -226,14 +229,9 @@ internal fun SaturnCareerHousesCard(
 
 @Composable
 internal fun RecoveryCallingCard(
-    hasSaturnNeptuneContact: Boolean,
-    aspectType: String,
-    callingLevel: String,
-    helpingProfessions: List<String>,
-    personalRecoveryConnection: String,
-    isDayChart: Boolean
+    analysis: com.julesmeister.orbitandchill.service.career.RecoveryCallingAnalysis
 ) {
-    if (!hasSaturnNeptuneContact) return
+    if (!analysis.hasSaturnNeptuneAspect) return
 
     val neptuneColor = Color(0xFF5E35B1)
     val saturnColor = Color(0xFF455A64)
@@ -276,7 +274,7 @@ internal fun RecoveryCallingCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "$callingLevel • Saturn-Neptune $aspectType",
+                        text = "Saturn-Neptune ${analysis.aspectType} • ${analysis.helpingProfessionPotential}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -298,7 +296,7 @@ internal fun RecoveryCallingCard(
                         color = callingColor
                     )
                     Text(
-                        text = personalRecoveryConnection,
+                        text = analysis.livedExperienceValue,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = MaterialTheme.typography.bodySmall.lineHeight
@@ -306,85 +304,101 @@ internal fun RecoveryCallingCard(
                 }
             }
 
-            if (helpingProfessions.isNotEmpty()) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = callingColor.copy(alpha = 0.12f)
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = callingColor.copy(alpha = 0.12f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Work,
-                                contentDescription = null,
-                                tint = callingColor,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = "Aligned Career Paths",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = callingColor
-                            )
-                        }
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            helpingProfessions.forEach { profession ->
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = callingColor.copy(alpha = 0.15f)
-                                ) {
-                                    Text(
-                                        text = profession,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Medium,
-                                        color = callingColor,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Work,
+                            contentDescription = null,
+                            tint = callingColor,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Helping Profession Potential",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = callingColor
+                        )
                     }
+                    Text(
+                        text = analysis.treatmentCounselingCalling,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                    )
                 }
             }
 
-            if (isDayChart) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = neptuneColor.copy(alpha = 0.08f)
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = neptuneColor.copy(alpha = 0.08f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Lightbulb,
-                            contentDescription = null,
-                            tint = neptuneColor,
-                            modifier = Modifier.size(20.dp)
+                    Icon(
+                        imageVector = Icons.Default.Lightbulb,
+                        contentDescription = null,
+                        tint = neptuneColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
+                        Text(
+                            text = "Vulnerability Awareness",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = neptuneColor
                         )
-                        Column {
-                            Text(
-                                text = "Day Chart Pattern",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = neptuneColor
-                            )
-                            Text(
-                                text = "Saturn-Neptune contact in a day chart creates strong drive to help others through structured, disciplined service. Your challenges become your teaching tools.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                lineHeight = MaterialTheme.typography.bodySmall.lineHeight
-                            )
-                        }
+                        Text(
+                            text = analysis.vulnerabilityIndicator,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                        )
+                    }
+                }
+            }
+            
+            // Guidance section
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
+                        Text(
+                            text = "Guidance",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = analysis.guidance,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                        )
                     }
                 }
             }
