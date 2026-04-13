@@ -16,11 +16,11 @@ This document maps insights from Chris Brennan's Astrology Podcast transcripts t
 - [x] **Enhanced 2nd Saturn Return** - Age 58-59 life review guidance
 
 ### CAREER TAB (Priority: MEDIUM - Extend Existing)
-- [ ] **Saturn in Career Houses Analysis** - Career downfall/recovery patterns
-- [ ] **Addiction/Recovery Calling** - Saturn-Neptune helping profession indicators
+- [x] **Saturn in Career Houses Analysis** - Career downfall/recovery patterns
+- [x] **Addiction/Recovery Calling** - Saturn-Neptune helping profession indicators
 
 ### LOVE TAB (Priority: MEDIUM - Extend Existing)
-- [ ] **5th House Deep Analysis** - Children, pleasure, sexuality, creativity in romance
+- [x] **5th House Deep Analysis** - Children, pleasure, sexuality, creativity in romance
 
 ### TRANSITS TAB (Priority: MEDIUM - Extend Existing)
 - [ ] **Mars Transit Injury Tracker** - Accident-prone transit windows
