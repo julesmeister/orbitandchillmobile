@@ -28,7 +28,9 @@ object NatalInsightsService {
         val modalityBalance: ModalitySummary,
         val unaspectedPlanets: List<String>,
         val chironWound: ChironInsight?,
-        val nodePurpose: NodeInsight?
+        val nodePurpose: NodeInsight?,
+        // NEW: Planetary Joys - Traditional astrology feature
+        val planetaryJoys: List<PlanetaryJoy>
     )
 
     data class Stellium(
@@ -73,6 +75,22 @@ object NatalInsightsService {
         val purposeSummary: String
     )
 
+    /**
+     * Planetary Joys - Traditional astrology concept
+     * Based on: 3rd House and 5th House podcast episodes
+     *
+     * Certain planets "rejoice" or function especially well in specific houses.
+     * This creates natural strength and positive manifestation for those planets.
+     */
+    data class PlanetaryJoy(
+        val planet: String,
+        val houseOfJoy: Int,
+        val isInHouseOfJoy: Boolean,
+        val houseActuallyIn: Int,
+        val joyMeaning: String,
+        val manifestation: String
+    )
+
     private val majorPlanets = listOf("sun", "moon", "mercury", "venus", "mars",
         "jupiter", "saturn", "uranus", "neptune", "pluto")
 
@@ -105,7 +123,8 @@ object NatalInsightsService {
             modalityBalance = analyzeModalities(planets, chartPointSigns),
             unaspectedPlanets = findUnaspectedPlanets(chartData),
             chironWound = getChironInsight(chartData),
-            nodePurpose = getNodeInsight(chartData)
+            nodePurpose = getNodeInsight(chartData),
+            planetaryJoys = calculatePlanetaryJoys(chartData)
         )
     }
 
@@ -316,6 +335,107 @@ object NatalInsightsService {
             "libra" -> "Aries"; "scorpio" -> "Taurus"; "sagittarius" -> "Gemini"
             "capricorn" -> "Cancer"; "aquarius" -> "Leo"; "pisces" -> "Virgo"
             else -> sign
+        }
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════════
+    // Planetary Joys Calculation - Traditional Astrology Feature
+    // ═════════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Calculate Planetary Joys for all major planets
+     * Based on traditional planetary joys scheme:
+     * - Mercury rejoices in 1st (identity, communication)
+     * - Moon rejoices in 3rd (daily life, siblings, communication)
+     * - Venus rejoices in 5th (pleasure, love, creativity)
+     * - Mars rejoices in 6th (work, service, overcoming challenges)
+     * - Jupiter rejoices in 11th (friends, hopes, community)
+     * - Saturn rejoices in 12th (solitude, spiritual work, hidden matters)
+     * - Sun rejoices in 9th (wisdom, teaching, travel)
+     */
+    private fun calculatePlanetaryJoys(chartData: NatalChartData): List<PlanetaryJoy> {
+        val joys = mutableListOf<PlanetaryJoy>()
+
+        // Define the planetary joys scheme
+        val planetaryJoys = mapOf(
+            "Mercury" to 1,
+            "Moon" to 3,
+            "Venus" to 5,
+            "Mars" to 6,
+            "Jupiter" to 11,
+            "Saturn" to 12,
+            "Sun" to 9
+        )
+
+        planetaryJoys.forEach { (planetName, houseOfJoy) ->
+            val planet = chartData.planets.find { it.name.equals(planetName, ignoreCase = true) }
+            if (planet != null) {
+                val isInHouseOfJoy = planet.house == houseOfJoy
+                joys.add(PlanetaryJoy(
+                    planet = planetName,
+                    houseOfJoy = houseOfJoy,
+                    isInHouseOfJoy = isInHouseOfJoy,
+                    houseActuallyIn = planet.house,
+                    joyMeaning = getJoyMeaning(planetName, houseOfJoy),
+                    manifestation = getJoyManifestation(planetName, isInHouseOfJoy, planet.house)
+                ))
+            }
+        }
+
+        return joys
+    }
+
+    private fun getJoyMeaning(planet: String, houseOfJoy: Int): String {
+        return when (planet) {
+            "Mercury" -> "Mercury rejoices in the 1st house - mental clarity and communication flow naturally to serve your identity and self-expression"
+            "Moon" -> "The Moon rejoices in the 3rd house - emotional intelligence and daily rhythms support your communication and close connections"
+            "Venus" -> "Venus rejoices in the 5th house - love, beauty, and pleasure are sources of joy and creative fulfillment in your life"
+            "Mars" -> "Mars rejoices in the 6th house - energy and drive are channeled productively into work, service, and health routines"
+            "Jupiter" -> "Jupiter rejoices in the 11th house - expansion and blessing come through friends, community, and pursuit of your hopes"
+            "Saturn" -> "Saturn rejoices in the 12th house - discipline and wisdom develop through solitude, spiritual practice, and working behind the scenes"
+            "Sun" -> "The Sun rejoices in the 9th house - your core identity shines through wisdom, teaching, exploration, and higher learning"
+            else -> "$planet has its joy in house $houseOfJoy"
+        }
+    }
+
+    private fun getJoyManifestation(planet: String, isInHouseOfJoy: Boolean, actualHouse: Int): String {
+        return if (isInHouseOfJoy) {
+            when (planet) {
+                "Mercury" -> "Your mind serves your identity powerfully - communication is a natural strength that defines who you are"
+                "Moon" -> "Your emotions naturally support daily life and communication - instinctive understanding of siblings and neighbors"
+                "Venus" -> "Love and beauty are core to your joy - romantic and creative expression comes effortlessly and brings fulfillment"
+                "Mars" -> "Your energy is constructively channeled into work and service - overcoming challenges is your natural mode"
+                "Jupiter" -> "Blessings flow through friends and community - your hopes are supported by your social network"
+                "Saturn" -> "Wisdom develops through solitude and spiritual practice - you find strength in working behind the scenes"
+                "Sun" -> "Your identity is expressed through wisdom and exploration - teaching and higher learning are natural arenas for you"
+                else -> "$planet operates with special strength in its house of joy"
+            }
+        } else {
+            val distanceFromJoy = getDistanceFromJoy(actualHouse, getHouseOfJoyForPlanet(planet))
+            "${planet} operates from House $actualHouse - $distanceFromJoy from its optimal house of joy"
+        }
+    }
+
+    private fun getHouseOfJoyForPlanet(planet: String): Int {
+        return when (planet) {
+            "Mercury" -> 1
+            "Moon" -> 3
+            "Venus" -> 5
+            "Mars" -> 6
+            "Jupiter" -> 11
+            "Saturn" -> 12
+            "Sun" -> 9
+            else -> 1
+        }
+    }
+
+    private fun getDistanceFromJoy(actualHouse: Int, houseOfJoy: Int): String {
+        val diff = kotlin.math.abs(actualHouse - houseOfJoy)
+        return when {
+            diff == 0 -> "exactly positioned"
+            diff <= 2 -> "very close to"
+            diff <= 4 -> "moderately distant from"
+            else -> "distant from"
         }
     }
 }
