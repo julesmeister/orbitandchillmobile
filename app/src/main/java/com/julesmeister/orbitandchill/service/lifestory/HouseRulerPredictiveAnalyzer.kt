@@ -56,7 +56,7 @@ object HouseRulerPredictiveAnalyzer {
     /**
      * Analyze all house rulers for predictive outcomes
      */
-    fun analyzeHouseRulers(chartData: NatalChartData, dignityAnalysis: EssentialDignityCalculator.DignityAnalysis): RulerPredictions {
+    fun analyzeHouseRulers(chartData: NatalChartData, dignityAnalysis: DignityAnalysis): RulerPredictions {
         // Calculate dignity map for quick lookup
         val dignityMap = dignityAnalysis.planetDignities.associateBy { it.planet }
 
@@ -93,7 +93,7 @@ object HouseRulerPredictiveAnalyzer {
      */
     private fun analyzeThirdHouseRuler(
         chartData: NatalChartData,
-        dignityMap: Map<String, EssentialDignityCalculator.PlanetDignity>
+        dignityMap: Map<String, PlanetDignity>
     ): HouseRulerPrediction {
         val ruler = getRulerOfHouse(3, chartData)
         val rulerPlanet = chartData.planets.find { it.name == ruler }
@@ -166,7 +166,7 @@ object HouseRulerPredictiveAnalyzer {
      */
     private fun analyzeSeventhHouseRuler(
         chartData: NatalChartData,
-        dignityMap: Map<String, EssentialDignityCalculator.PlanetDignity>
+        dignityMap: Map<String, PlanetDignity>
     ): HouseRulerPrediction {
         val ruler = getRulerOfHouse(7, chartData)
         val rulerPlanet = chartData.planets.find { it.name == ruler }
@@ -234,7 +234,7 @@ object HouseRulerPredictiveAnalyzer {
      */
     private fun analyzeNinthHouseRuler(
         chartData: NatalChartData,
-        dignityMap: Map<String, EssentialDignityCalculator.PlanetDignity>
+        dignityMap: Map<String, PlanetDignity>
     ): HouseRulerPrediction {
         val ruler = getRulerOfHouse(9, chartData)
         val rulerPlanet = chartData.planets.find { it.name == ruler }
@@ -303,7 +303,7 @@ object HouseRulerPredictiveAnalyzer {
      */
     private fun analyzeEighthHouseRuler(
         chartData: NatalChartData,
-        dignityMap: Map<String, EssentialDignityCalculator.PlanetDignity>
+        dignityMap: Map<String, PlanetDignity>
     ): HouseRulerPrediction {
         val ruler = getRulerOfHouse(8, chartData)
         val rulerPlanet = chartData.planets.find { it.name == ruler }
@@ -362,7 +362,7 @@ object HouseRulerPredictiveAnalyzer {
      */
     private fun analyzeOtherSignificantRulers(
         chartData: NatalChartData,
-        dignityMap: Map<String, EssentialDignityCalculator.PlanetDignity>,
+        dignityMap: Map<String, PlanetDignity>,
         excludedHouses: Set<Int>
     ): List<HouseRulerPrediction> {
         val significantHouses = listOf(1, 2, 4, 5, 6, 10, 11).filter { it !in excludedHouses }
@@ -434,7 +434,7 @@ object HouseRulerPredictiveAnalyzer {
      */
     private fun getRulerPlacement(
         rulerPlanet: PlanetPosition?,
-        dignityMap: Map<String, EssentialDignityCalculator.PlanetDignity>,
+        dignityMap: Map<String, PlanetDignity>,
         originalHouse: Int
     ): RulerPlacement {
         if (rulerPlanet == null) {

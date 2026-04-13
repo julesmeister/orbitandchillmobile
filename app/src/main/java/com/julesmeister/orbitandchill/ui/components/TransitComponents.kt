@@ -161,11 +161,10 @@ fun TransitsContent(
         Spacer(modifier = Modifier.height(16.dp))
 
         // Mars Transit Injury Tracker (NEW: Podcast-derived feature)
-        val marsInjuryAnalysis = remember(chartData, currentTransits) {
+        val marsInjuryAnalysis = remember(chartData, selectedDateTime) {
             com.julesmeister.orbitandchill.service.TransitService.analyzeMarsInjuryRisk(
                 natalChart = chartData,
-                currentTransits = currentTransits,
-                currentTime = selectedDateTime
+                dateTime = selectedDateTime
             )
         }
         MarsInjuryTrackerCard(analysis = marsInjuryAnalysis)

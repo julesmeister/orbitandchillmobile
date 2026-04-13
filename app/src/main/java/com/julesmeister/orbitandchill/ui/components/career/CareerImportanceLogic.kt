@@ -186,7 +186,7 @@ internal fun calculateFactorImportance(careerResult: CareerResult): List<CareerF
     ))
 
     // NEW: Saturn in Career Houses (if applicable)
-    if (careerResult.saturnCareerHouses.hasSaturnInTenth || careerResult.saturnCareerHouses.hasSaturnInSixth) {
+    if (careerResult.saturnCareerHouses.saturnInTenth != null || careerResult.saturnCareerHouses.saturnInSixth != null) {
         factors.add(CareerFactor(
             name = "Saturn Career Houses",
             importance = 0.6f,
@@ -195,7 +195,7 @@ internal fun calculateFactorImportance(careerResult: CareerResult): List<CareerF
     }
 
     // NEW: Recovery Calling (if applicable)
-    if (careerResult.recoveryCalling.hasSaturnNeptuneContact) {
+    if (careerResult.recoveryCalling.hasSaturnNeptuneAspect) {
         factors.add(CareerFactor(
             name = "Recovery Calling",
             importance = 0.5f,

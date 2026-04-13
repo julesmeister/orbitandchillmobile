@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.service.love.LoveModels
+import com.julesmeister.orbitandchill.service.love.House5DeepAnalysis
 
 // ═════════════════════════════════════════════════════════════════════════════
 // DEEP 5TH HOUSE ANALYSIS CARD
@@ -24,7 +24,7 @@ import com.julesmeister.orbitandchill.service.love.LoveModels
 
 @Composable
 internal fun House5DeepAnalysisCard(
-    deepAnalysis: LoveModels.House5DeepAnalysis
+    deepAnalysis: House5DeepAnalysis
 ) {
     val venusColor = Color(0xFFE91E63)
 

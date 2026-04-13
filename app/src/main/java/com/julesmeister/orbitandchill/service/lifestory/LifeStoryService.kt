@@ -114,16 +114,16 @@ object LifeStoryService {
         )
     }
 
-    private fun convertDignityType(type: EssentialDignityCalculator.DignityType): DignityType {
+    private fun convertDignityType(type: DignityType): DignityType {
         return when (type) {
-            EssentialDignityCalculator.DignityType.DOMICILE -> DignityType.DOMICILE
-            EssentialDignityCalculator.DignityType.EXALTATION -> DignityType.EXALTATION
-            EssentialDignityCalculator.DignityType.TRIPLICITY_DAY -> DignityType.TRIPLICITY_DAY
-            EssentialDignityCalculator.DignityType.TRIPLICITY_NIGHT -> DignityType.TRIPLICITY_NIGHT
-            EssentialDignityCalculator.DignityType.TERM -> DignityType.TERM
-            EssentialDignityCalculator.DignityType.FACE -> DignityType.FACE
-            EssentialDignityCalculator.DignityType.DETRIMENT -> DignityType.DETRIMENT
-            EssentialDignityCalculator.DignityType.FALL -> DignityType.FALL
+            DignityType.DOMICILE -> DignityType.DOMICILE
+            DignityType.EXALTATION -> DignityType.EXALTATION
+            DignityType.TRIPLICITY_DAY -> DignityType.TRIPLICITY_DAY
+            DignityType.TRIPLICITY_NIGHT -> DignityType.TRIPLICITY_NIGHT
+            DignityType.TERM -> DignityType.TERM
+            DignityType.FACE -> DignityType.FACE
+            DignityType.DETRIMENT -> DignityType.DETRIMENT
+            DignityType.FALL -> DignityType.FALL
         }
     }
 
@@ -136,22 +136,22 @@ object LifeStoryService {
     ): HouseRulerPredictions {
         val dignityMap = essentialDignities.planetDignities.associateBy { it.planet }
         val predictiveResult = HouseRulerPredictiveAnalyzer.analyzeHouseRulers(chartData, 
-            EssentialDignityCalculator.DignityAnalysis(
+            DignityAnalysis(
                 planetDignities = essentialDignities.planetDignities.map { 
-                    EssentialDignityCalculator.PlanetDignity(
+                    PlanetDignity(
                         planet = it.planet,
                         sign = it.sign,
                         degree = it.degree,
                         totalScore = it.totalScore,
                         dignities = it.dignities.map { d ->
-                            EssentialDignityCalculator.IndividualDignity(
+                            IndividualDignity(
                                 type = convertBackDignityType(d.type),
                                 score = d.score,
                                 description = d.description
                             )
                         },
                         debilities = it.debilities.map { d ->
-                            EssentialDignityCalculator.IndividualDignity(
+                            IndividualDignity(
                                 type = convertBackDignityType(d.type),
                                 score = d.score,
                                 description = d.description
@@ -178,20 +178,20 @@ object LifeStoryService {
         )
     }
 
-    private fun convertBackDignityType(type: DignityType): EssentialDignityCalculator.DignityType {
+    private fun convertBackDignityType(type: DignityType): DignityType {
         return when (type) {
-            DignityType.DOMICILE -> EssentialDignityCalculator.DignityType.DOMICILE
-            DignityType.EXALTATION -> EssentialDignityCalculator.DignityType.EXALTATION
-            DignityType.TRIPLICITY_DAY -> EssentialDignityCalculator.DignityType.TRIPLICITY_DAY
-            DignityType.TRIPLICITY_NIGHT -> EssentialDignityCalculator.DignityType.TRIPLICITY_NIGHT
-            DignityType.TERM -> EssentialDignityCalculator.DignityType.TERM
-            DignityType.FACE -> EssentialDignityCalculator.DignityType.FACE
-            DignityType.DETRIMENT -> EssentialDignityCalculator.DignityType.DETRIMENT
-            DignityType.FALL -> EssentialDignityCalculator.DignityType.FALL
+            DignityType.DOMICILE -> DignityType.DOMICILE
+            DignityType.EXALTATION -> DignityType.EXALTATION
+            DignityType.TRIPLICITY_DAY -> DignityType.TRIPLICITY_DAY
+            DignityType.TRIPLICITY_NIGHT -> DignityType.TRIPLICITY_NIGHT
+            DignityType.TERM -> DignityType.TERM
+            DignityType.FACE -> DignityType.FACE
+            DignityType.DETRIMENT -> DignityType.DETRIMENT
+            DignityType.FALL -> DignityType.FALL
         }
     }
 
-    private fun convertPrediction(pred: HouseRulerPredictiveAnalyzer.HouseRulerPrediction): HouseRulerPredictionInfo {
+    private fun convertPrediction(pred: HouseRulerPrediction): HouseRulerPredictionInfo {
         return HouseRulerPredictionInfo(
             ruledHouse = pred.ruledHouse,
             ruledHouseName = pred.ruledHouseName,
@@ -202,17 +202,17 @@ object LifeStoryService {
                 sign = pred.rulerPlacement.sign,
                 dignityScore = pred.rulerPlacement.dignityScore,
                 angularType = when (pred.rulerPlacement.angularType) {
-                    HouseRulerPredictiveAnalyzer.AngularType.ANGULAR -> AngularType.ANGULAR
-                    HouseRulerPredictiveAnalyzer.AngularType.SUCCEDENT -> AngularType.SUCCEDENT
-                    HouseRulerPredictiveAnalyzer.AngularType.CADENT -> AngularType.CADENT
+                    AngularType.ANGULAR -> AngularType.ANGULAR
+                    AngularType.SUCCEDENT -> AngularType.SUCCEDENT
+                    AngularType.CADENT -> AngularType.CADENT
                 }
             ),
             condition = when (pred.condition) {
-                HouseRulerPredictiveAnalyzer.RulerCondition.VERY_STRONG -> RulerCondition.VERY_STRONG
-                HouseRulerPredictiveAnalyzer.RulerCondition.STRONG -> RulerCondition.STRONG
-                HouseRulerPredictiveAnalyzer.RulerCondition.MODERATE -> RulerCondition.MODERATE
-                HouseRulerPredictiveAnalyzer.RulerCondition.WEAK -> RulerCondition.WEAK
-                HouseRulerPredictiveAnalyzer.RulerCondition.AFFLICTED -> RulerCondition.AFFLICTED
+                RulerCondition.VERY_STRONG -> RulerCondition.VERY_STRONG
+                RulerCondition.STRONG -> RulerCondition.STRONG
+                RulerCondition.MODERATE -> RulerCondition.MODERATE
+                RulerCondition.WEAK -> RulerCondition.WEAK
+                RulerCondition.AFFLICTED -> RulerCondition.AFFLICTED
             },
             predictions = pred.predictions,
             timingNotes = pred.timingNotes,

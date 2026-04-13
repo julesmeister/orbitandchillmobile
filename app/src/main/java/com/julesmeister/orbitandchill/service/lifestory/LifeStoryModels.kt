@@ -241,20 +241,12 @@ data class DignityEntry(
     val description: String
 )
 
-enum class DignityType {
-    DOMICILE,           // +5: Planet in its home sign
-    EXALTATION,         // +4: Planet at peak strength
-    TRIPLICITY_DAY,     // +3: Day triplicity lord
-    TRIPLICITY_NIGHT,   // +3: Night triplicity lord
-    TERM,               // +3: In own terms/bounds (degree-based)
-    FACE,               // +1: Decan ruler
-    DETRIMENT,          // -5: Opposite of domicile
-    FALL                // -4: Opposite of exaltation
-}
-
 // ═════════════════════════════════════════════════════════════════════════════
 // HOUSE RULER PREDICTIONS
 // Traditional predictive techniques from house ruler analysis
+// Note: DignityType, AngularType, and RulerCondition are defined in:
+// - EssentialDignityModels.kt (DignityType)
+// - HouseRulerModels.kt (AngularType, RulerCondition)
 // ═════════════════════════════════════════════════════════════════════════════
 
 data class HouseRulerPredictions(
@@ -286,16 +278,4 @@ data class RulerPlacementInfo(
     val angularType: AngularType
 )
 
-enum class AngularType {
-    ANGULAR,    // Houses 1, 4, 7, 10 - strongest
-    SUCCEDENT,  // Houses 2, 5, 8, 11 - moderate
-    CADENT      // Houses 3, 6, 9, 12 - weakest
-}
-
-enum class RulerCondition {
-    VERY_STRONG,  // Angular + high dignity
-    STRONG,       // Angular or high dignity
-    MODERATE,     // Succedent + neutral dignity
-    WEAK,         // Cadent or low dignity
-    AFFLICTED     // Cadent + debilitated or afflicted by malefics
-}
+// AngularType and RulerCondition are defined in HouseRulerModels.kt
