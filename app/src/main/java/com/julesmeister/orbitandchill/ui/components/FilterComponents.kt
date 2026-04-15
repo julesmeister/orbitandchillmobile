@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.chart.AspectShapeIcon
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
@@ -279,9 +280,7 @@ fun ToneFilterButtons(
                             ) {
                                 Text(
                                     text = count.toString(),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = androidx.compose.ui.unit.TextUnit.Unspecified
-                                    ),
+                                    fontSize = 9.sp,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                     color = if (selectedTone == toneValue)
                                         MaterialTheme.colorScheme.onSurface
