@@ -138,6 +138,44 @@ object AspectArchetypeService {
     }
 
     /**
+     * Test function to verify sign conditional logic
+     * Returns diagnostic info about which signs were detected and matched
+     */
+    fun testSignConditionals(
+        planetPositions: Map<String, PlanetPosition>
+    ): Map<String, Any> {
+        val presentSigns = planetPositions.values.map { it.sign.lowercase() }.toSet()
+
+        val results = mutableMapOf<String, Any>()
+        results["presentSigns"] = presentSigns
+        results["planetSigns"] = planetPositions.mapValues { it.value.sign }
+
+        val testArchetypes = listOf("Hermit", "Scammer", "Artist", "Genius")
+        val archetypeResults = mutableMapOf<String, Map<String, Any>>()
+
+        testArchetypes.forEach { archetypeName ->
+            val archetype = allArchetypes.find { it.name == archetypeName }
+            if (archetype != null) {
+                val matchedSigns = mutableListOf<String>()
+                archetype.signSpecificDescriptions.forEach { (sign, description) ->
+                    val isPresent = presentSigns.contains(sign.lowercase())
+                    if (isPresent) {
+                        matchedSigns.add(sign)
+                    }
+                }
+                archetypeResults[archetypeName] = mapOf(
+                    "signSpecificKeys" to archetype.signSpecificDescriptions.keys.toList(),
+                    "matchedSigns" to matchedSigns,
+                    "signCount" to archetype.signSpecificDescriptions.size
+                )
+            }
+        }
+        results["archetypeTests"] = archetypeResults
+
+        return results
+    }
+
+    /**
      * Calculate multiplier based on orb tightness
      * Tighter orbs get higher multipliers
      */
