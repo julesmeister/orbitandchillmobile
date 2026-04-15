@@ -91,11 +91,15 @@ fun AspectsTable(
 
             // Aspect patterns and scored aspects list
             val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
+            val planetPositions = remember(chartData) {
+                chartData.planets.associateBy { it.name.lowercase() }
+            }
             AspectsListLayout(
                 isTablet = isTablet,
                 hasPatterns = hasPatterns,
                 aspectPatterns = chartData.aspectPatterns,
                 scoredAspects = scoredAspects,
+                planetPositions = planetPositions,
                 onAspectClick = { selectedAspect = it },
                 onPatternClick = { selectedPattern = it }
             )

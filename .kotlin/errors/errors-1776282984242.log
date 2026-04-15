@@ -1,0 +1,840 @@
+kotlin version: 2.0.21
+error message: org.jetbrains.kotlin.codegen.CompilationException: Back-end (JVM) Internal error: Couldn't transform method node:
+AspectScoreBubble (Lcom/julesmeister/orbitandchill/data/ChartAspect;ILjava/lang/String;ZLandroidx/compose/runtime/Composer;I)V:
+  @Landroidx/compose/runtime/Composable;() // invisible
+  @Landroidx/compose/runtime/ComposableTarget;(applier="androidx.compose.ui.UiComposable") // invisible
+    // annotable parameter count: 6 (visible)
+    // annotable parameter count: 6 (invisible)
+    @Lorg/jetbrains/annotations/NotNull;() // invisible, parameter 0
+    @Lorg/jetbrains/annotations/NotNull;() // invisible, parameter 2
+    @Lorg/jetbrains/annotations/Nullable;() // invisible, parameter 4
+   L0
+    ALOAD 0
+    LDC "aspect"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullParameter (Ljava/lang/Object;Ljava/lang/String;)V
+    ALOAD 2
+    LDC "interpretation"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullParameter (Ljava/lang/Object;Ljava/lang/String;)V
+   L1
+    LINENUMBER 27 L1
+    ALOAD 4
+    LDC 561576422
+    INVOKEINTERFACE androidx/compose/runtime/Composer.startRestartGroup (I)Landroidx/compose/runtime/Composer; (itf)
+    ASTORE 4
+    ALOAD 4
+    LDC "C(AspectScoreBubble)P(!1,2)80@3784L1186,74@3468L1502:AspectScoreBubble.kt#aymffq"
+    INVOKESTATIC androidx/compose/runtime/ComposerKt.sourceInformation (Landroidx/compose/runtime/Composer;Ljava/lang/String;)V
+    ILOAD 5
+    ISTORE 6
+   L2
+    ILOAD 5
+    BIPUSH 6
+    IAND
+    IFNE L3
+    ILOAD 6
+    ALOAD 4
+    ALOAD 0
+    INVOKEINTERFACE androidx/compose/runtime/Composer.changed (Ljava/lang/Object;)Z (itf)
+    IFEQ L4
+    ICONST_4
+    GOTO L5
+   L4
+    ICONST_2
+   L5
+    IOR
+    ISTORE 6
+   L3
+    ILOAD 5
+    BIPUSH 48
+    IAND
+    IFNE L6
+    ILOAD 6
+    ALOAD 4
+    ILOAD 1
+    INVOKEINTERFACE androidx/compose/runtime/Composer.changed (I)Z (itf)
+    IFEQ L7
+    BIPUSH 32
+    GOTO L8
+   L7
+    BIPUSH 16
+   L8
+    IOR
+    ISTORE 6
+   L6
+    ILOAD 5
+    SIPUSH 384
+    IAND
+    IFNE L9
+    ILOAD 6
+    ALOAD 4
+    ALOAD 2
+    INVOKEINTERFACE androidx/compose/runtime/Composer.changed (Ljava/lang/Object;)Z (itf)
+    IFEQ L10
+    SIPUSH 256
+    GOTO L11
+   L10
+    SIPUSH 128
+   L11
+    IOR
+    ISTORE 6
+   L9
+    ILOAD 5
+    SIPUSH 3072
+    IAND
+    IFNE L12
+    ILOAD 6
+    ALOAD 4
+    ILOAD 3
+    INVOKEINTERFACE androidx/compose/runtime/Composer.changed (Z)Z (itf)
+    IFEQ L13
+    SIPUSH 2048
+    GOTO L14
+   L13
+    SIPUSH 1024
+   L14
+    IOR
+    ISTORE 6
+   L12
+    ILOAD 6
+    SIPUSH 1171
+    IAND
+    SIPUSH 1170
+    IF_ICMPNE L15
+    ALOAD 4
+    INVOKEINTERFACE androidx/compose/runtime/Composer.getSkipping ()Z (itf)
+    IFNE L16
+   L15
+    INVOKESTATIC androidx/compose/runtime/ComposerKt.isTraceInProgress ()Z
+    IFEQ L17
+    LDC 561576422
+    ILOAD 6
+    ICONST_M1
+    LDC "com.julesmeister.orbitandchill.ui.components.aspectdialog.AspectScoreBubble (AspectScoreBubble.kt:26)"
+    INVOKESTATIC androidx/compose/runtime/ComposerKt.traceEventStart (IIILjava/lang/String;)V
+   L17
+    LINENUMBER 28 L17
+    ILOAD 1
+    NOP
+    NOP
+    IFLE L18
+    ICONST_1
+    GOTO L19
+   L18
+    ICONST_0
+   L19
+    ISTORE 7
+   L20
+    LINENUMBER 29 L20
+    NOP
+    NEW java/lang/StringBuilder
+    DUP
+    INVOKESPECIAL java/lang/StringBuilder.<init> ()V
+    ASTORE 9
+    ALOAD 9
+    ASTORE 10
+   L21
+    ICONST_0
+    ISTORE 11
+   L22
+    LINENUMBER 30 L22
+    ALOAD 10
+    LDC "This aspect scores "
+    INVOKEVIRTUAL java/lang/StringBuilder.append (Ljava/lang/String;)Ljava/lang/StringBuilder;
+    POP
+   L23
+    LINENUMBER 31 L23
+    ILOAD 7
+    IFEQ L24
+   L25
+    LINENUMBER 32 L25
+    ALOAD 10
+    ILOAD 1
+    INVOKEDYNAMIC makeConcatWithConstants(I)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "+\u0001 points, indicating a harmonious influence. "
+    ]
+    INVOKEVIRTUAL java/lang/StringBuilder.append (Ljava/lang/String;)Ljava/lang/StringBuilder;
+    GOTO L26
+   L24
+    LINENUMBER 34 L24
+    ALOAD 10
+    ILOAD 1
+    INVOKEDYNAMIC makeConcatWithConstants(I)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "\u0001 points, indicating a challenging influence. "
+    ]
+    INVOKEVIRTUAL java/lang/StringBuilder.append (Ljava/lang/String;)Ljava/lang/StringBuilder;
+   L26
+    POP
+   L27
+    LINENUMBER 38 L27
+    ALOAD 10
+    LDC "The score is based on: "
+    INVOKEVIRTUAL java/lang/StringBuilder.append (Ljava/lang/String;)Ljava/lang/StringBuilder;
+    POP
+   L28
+    LINENUMBER 41 L28
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getAspect ()Ljava/lang/String;
+    GETSTATIC java/util/Locale.ROOT : Ljava/util/Locale;
+    INVOKEVIRTUAL java/lang/String.toLowerCase (Ljava/util/Locale;)Ljava/lang/String;
+    DUP
+    LDC "toLowerCase(...)"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue (Ljava/lang/Object;Ljava/lang/String;)V
+    GOTO L29
+   L29
+    LINENUMBER 41 L29
+    ASTORE 12
+    ALOAD 12
+    INVOKEVIRTUAL java/lang/String.hashCode ()I
+    LOOKUPSWITCH
+      -1056466043: L30
+      -894674659: L31
+      -161794550: L32
+      110629026: L33
+      663029462: L34
+      1989635092: L35
+      default: L36
+   L31
+    ALOAD 12
+    LDC "square"
+    INVOKEVIRTUAL java/lang/String.equals (Ljava/lang/Object;)Z
+    IFNE L37
+    GOTO L36
+   L32
+    ALOAD 12
+    LDC "opposition"
+    INVOKEVIRTUAL java/lang/String.equals (Ljava/lang/Object;)Z
+    IFNE L38
+    GOTO L36
+   L30
+    ALOAD 12
+    LDC "quincunx"
+    INVOKEVIRTUAL java/lang/String.equals (Ljava/lang/Object;)Z
+    IFNE L39
+    GOTO L36
+   L34
+    ALOAD 12
+    LDC "conjunction"
+    INVOKEVIRTUAL java/lang/String.equals (Ljava/lang/Object;)Z
+    IFNE L40
+    GOTO L36
+   L35
+    ALOAD 12
+    LDC "sextile"
+    INVOKEVIRTUAL java/lang/String.equals (Ljava/lang/Object;)Z
+    IFNE L41
+    GOTO L36
+   L33
+    ALOAD 12
+    LDC "trine"
+    INVOKEVIRTUAL java/lang/String.equals (Ljava/lang/Object;)Z
+    IFNE L42
+    GOTO L36
+   L40
+    LINENUMBER 42 L40
+    LDC "Conjunction is a powerful merging aspect"
+    GOTO L43
+   L42
+    LINENUMBER 43 L42
+    LDC "Trine is a strong harmonious aspect"
+    GOTO L43
+   L41
+    LINENUMBER 44 L41
+    LDC "Sextile is a moderate harmonious aspect"
+    GOTO L43
+   L37
+    LINENUMBER 45 L37
+    LDC "Square is a strong challenging aspect"
+    GOTO L43
+   L38
+    LINENUMBER 46 L38
+    LDC "Opposition is a very strong polarizing aspect"
+    GOTO L43
+   L39
+    LINENUMBER 47 L39
+    LDC "Quincunx is a mild challenging aspect"
+    GOTO L43
+   L36
+    LINENUMBER 48 L36
+    ILOAD 7
+    IFEQ L44
+    LDC "harmonious"
+    GOTO L45
+   L44
+    LDC "challenging"
+   L45
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "This aspect type has \u0001 energy"
+    ]
+   L43
+    LINENUMBER 41 L43
+    ASTORE 13
+   L46
+    LINENUMBER 50 L46
+    ALOAD 10
+    ALOAD 13
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "(1) \u0001. "
+    ]
+    INVOKEVIRTUAL java/lang/StringBuilder.append (Ljava/lang/String;)Ljava/lang/StringBuilder;
+    POP
+   L47
+    LINENUMBER 53 L47
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getOrb ()D
+    DCONST_1
+    DCMPG
+    IFGE L48
+   L49
+    LINENUMBER 54 L49
+    GETSTATIC kotlin/jvm/internal/StringCompanionObject.INSTANCE : Lkotlin/jvm/internal/StringCompanionObject;
+    POP
+    LDC "%.1f"
+    ASTORE 14
+    ICONST_1
+    ANEWARRAY java/lang/Object
+    ASTORE 15
+    ALOAD 15
+    ICONST_0
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getOrb ()D
+    INVOKESTATIC java/lang/Double.valueOf (D)Ljava/lang/Double;
+    AASTORE
+    ALOAD 15
+    ASTORE 15
+    ALOAD 14
+    ALOAD 15
+    ALOAD 15
+    ARRAYLENGTH
+    INVOKESTATIC java/util/Arrays.copyOf ([Ljava/lang/Object;I)[Ljava/lang/Object;
+    INVOKESTATIC java/lang/String.format (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    DUP
+    LDC "format(...)"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue (Ljava/lang/Object;Ljava/lang/String;)V
+    GOTO L50
+   L50
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "The orb is very tight (\u0001\u00b0), making it especially significant"
+    ]
+    GOTO L51
+   L48
+    LINENUMBER 55 L48
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getOrb ()D
+    LDC 3.0
+    DCMPG
+    IFGE L52
+   L53
+    LINENUMBER 56 L53
+    GETSTATIC kotlin/jvm/internal/StringCompanionObject.INSTANCE : Lkotlin/jvm/internal/StringCompanionObject;
+    POP
+    LDC "%.1f"
+    ASTORE 14
+    ICONST_1
+    ANEWARRAY java/lang/Object
+    ASTORE 15
+    ALOAD 15
+    ICONST_0
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getOrb ()D
+    INVOKESTATIC java/lang/Double.valueOf (D)Ljava/lang/Double;
+    AASTORE
+    ALOAD 15
+    ASTORE 15
+    ALOAD 14
+    ALOAD 15
+    ALOAD 15
+    ARRAYLENGTH
+    INVOKESTATIC java/util/Arrays.copyOf ([Ljava/lang/Object;I)[Ljava/lang/Object;
+    INVOKESTATIC java/lang/String.format (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    DUP
+    LDC "format(...)"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue (Ljava/lang/Object;Ljava/lang/String;)V
+    GOTO L54
+   L54
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "The orb is quite tight (\u0001\u00b0), giving it strong influence"
+    ]
+    GOTO L51
+   L52
+    LINENUMBER 57 L52
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getOrb ()D
+    LDC 6.0
+    DCMPG
+    IFGE L55
+   L56
+    LINENUMBER 58 L56
+    GETSTATIC kotlin/jvm/internal/StringCompanionObject.INSTANCE : Lkotlin/jvm/internal/StringCompanionObject;
+    POP
+    LDC "%.1f"
+    ASTORE 14
+    ICONST_1
+    ANEWARRAY java/lang/Object
+    ASTORE 15
+    ALOAD 15
+    ICONST_0
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getOrb ()D
+    INVOKESTATIC java/lang/Double.valueOf (D)Ljava/lang/Double;
+    AASTORE
+    ALOAD 15
+    ASTORE 15
+    ALOAD 14
+    ALOAD 15
+    ALOAD 15
+    ARRAYLENGTH
+    INVOKESTATIC java/util/Arrays.copyOf ([Ljava/lang/Object;I)[Ljava/lang/Object;
+    INVOKESTATIC java/lang/String.format (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    DUP
+    LDC "format(...)"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue (Ljava/lang/Object;Ljava/lang/String;)V
+    GOTO L57
+   L57
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "The orb is moderate (\u0001\u00b0), with noticeable influence"
+    ]
+    GOTO L51
+   L55
+    LINENUMBER 60 L55
+    GETSTATIC kotlin/jvm/internal/StringCompanionObject.INSTANCE : Lkotlin/jvm/internal/StringCompanionObject;
+    POP
+    LDC "%.1f"
+    ASTORE 14
+    ICONST_1
+    ANEWARRAY java/lang/Object
+    ASTORE 15
+    ALOAD 15
+    ICONST_0
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getOrb ()D
+    INVOKESTATIC java/lang/Double.valueOf (D)Ljava/lang/Double;
+    AASTORE
+    ALOAD 15
+    ASTORE 15
+    ALOAD 14
+    ALOAD 15
+    ALOAD 15
+    ARRAYLENGTH
+    INVOKESTATIC java/util/Arrays.copyOf ([Ljava/lang/Object;I)[Ljava/lang/Object;
+    INVOKESTATIC java/lang/String.format (Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    DUP
+    LDC "format(...)"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue (Ljava/lang/Object;Ljava/lang/String;)V
+    GOTO L58
+   L58
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "The orb is wide (\u0001\u00b0), giving it gentler influence"
+    ]
+   L51
+    LINENUMBER 53 L51
+    ASTORE 12
+   L59
+    LINENUMBER 62 L59
+    ALOAD 10
+    ALOAD 12
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "(2) \u0001. "
+    ]
+    INVOKEVIRTUAL java/lang/StringBuilder.append (Ljava/lang/String;)Ljava/lang/StringBuilder;
+    POP
+   L60
+    LINENUMBER 65 L60
+    ICONST_5
+    ANEWARRAY java/lang/String
+    ASTORE 14
+    ALOAD 14
+    ICONST_0
+    LDC "sun"
+    AASTORE
+    ALOAD 14
+    ICONST_1
+    LDC "moon"
+    AASTORE
+    ALOAD 14
+    ICONST_2
+    LDC "mercury"
+    AASTORE
+    ALOAD 14
+    ICONST_3
+    LDC "venus"
+    AASTORE
+    ALOAD 14
+    ICONST_4
+    LDC "mars"
+    AASTORE
+    ALOAD 14
+    INVOKESTATIC kotlin/collections/CollectionsKt.listOf ([Ljava/lang/Object;)Ljava/util/List;
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getPlanet1 ()Ljava/lang/String;
+    GETSTATIC java/util/Locale.ROOT : Ljava/util/Locale;
+    INVOKEVIRTUAL java/lang/String.toLowerCase (Ljava/util/Locale;)Ljava/lang/String;
+    DUP
+    LDC "toLowerCase(...)"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue (Ljava/lang/Object;Ljava/lang/String;)V
+    GOTO L61
+   L61
+    LINENUMBER 65 L61
+    INVOKEINTERFACE java/util/List.contains (Ljava/lang/Object;)Z (itf)
+    ISTORE 16
+   L62
+    LINENUMBER 66 L62
+    ICONST_5
+    ANEWARRAY java/lang/String
+    ASTORE 15
+    ALOAD 15
+    ICONST_0
+    LDC "sun"
+    AASTORE
+    ALOAD 15
+    ICONST_1
+    LDC "moon"
+    AASTORE
+    ALOAD 15
+    ICONST_2
+    LDC "mercury"
+    AASTORE
+    ALOAD 15
+    ICONST_3
+    LDC "venus"
+    AASTORE
+    ALOAD 15
+    ICONST_4
+    LDC "mars"
+    AASTORE
+    ALOAD 15
+    INVOKESTATIC kotlin/collections/CollectionsKt.listOf ([Ljava/lang/Object;)Ljava/util/List;
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getPlanet2 ()Ljava/lang/String;
+    GETSTATIC java/util/Locale.ROOT : Ljava/util/Locale;
+    INVOKEVIRTUAL java/lang/String.toLowerCase (Ljava/util/Locale;)Ljava/lang/String;
+    DUP
+    LDC "toLowerCase(...)"
+    INVOKESTATIC kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue (Ljava/lang/Object;Ljava/lang/String;)V
+    GOTO L63
+   L63
+    LINENUMBER 66 L63
+    INVOKEINTERFACE java/util/List.contains (Ljava/lang/Object;)Z (itf)
+    ISTORE 14
+   L64
+    LINENUMBER 67 L64
+    NOP
+   L65
+    LINENUMBER 68 L65
+    ILOAD 16
+    IFEQ L66
+    ILOAD 14
+    IFEQ L66
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getPlanet1 ()Ljava/lang/String;
+    INVOKESTATIC com/julesmeister/orbitandchill/ui/utils/StringExtensionsKt.capitalizedFirst (Ljava/lang/String;)Ljava/lang/String;
+    ALOAD 0
+    INVOKEVIRTUAL com/julesmeister/orbitandchill/data/ChartAspect.getPlanet2 ()Ljava/lang/String;
+    INVOKESTATIC com/julesmeister/orbitandchill/ui/utils/StringExtensionsKt.capitalizedFirst (Ljava/lang/String;)Ljava/lang/String;
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "\u0001 and \u0001 are both personal planets, making this highly relevant to your daily life and personality"
+    ]
+    GOTO L67
+   L66
+    LINENUMBER 69 L66
+    ILOAD 16
+    IFNE L68
+    ILOAD 14
+    IFEQ L69
+   L68
+    LDC "One of these planets is a personal planet, giving this aspect personal significance"
+    GOTO L67
+   L69
+    LINENUMBER 70 L69
+    LDC "These outer planets create generational themes that manifest uniquely in your life"
+   L67
+    LINENUMBER 67 L67
+    ASTORE 15
+   L70
+    LINENUMBER 72 L70
+    ALOAD 10
+    ALOAD 15
+    INVOKEDYNAMIC makeConcatWithConstants(Ljava/lang/String;)Ljava/lang/String; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/StringConcatFactory.makeConcatWithConstants(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      "(3) \u0001."
+    ]
+    INVOKEVIRTUAL java/lang/StringBuilder.append (Ljava/lang/String;)Ljava/lang/StringBuilder;
+    POP
+   L71
+    LINENUMBER 73 L71
+    GOTO L72
+   L72
+    NOP
+   L73
+    LINENUMBER 29 L73
+    NOP
+    ALOAD 9
+    INVOKEVIRTUAL java/lang/StringBuilder.toString ()Ljava/lang/String;
+    GOTO L74
+   L74
+    LINENUMBER 29 L74
+    ASTORE 8
+   L75
+    LINENUMBER 76 L75
+    GETSTATIC androidx/compose/ui/Modifier.Companion : Landroidx/compose/ui/Modifier$Companion;
+    CHECKCAST androidx/compose/ui/Modifier
+    FCONST_0
+    ICONST_1
+    ACONST_NULL
+    INVOKESTATIC androidx/compose/foundation/layout/SizeKt.fillMaxWidth$default (Landroidx/compose/ui/Modifier;FILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+   L76
+    LINENUMBER 77 L76
+    ILOAD 7
+    IFEQ L77
+    LDC 4292146397
+    INVOKESTATIC androidx/compose/ui/graphics/ColorKt.Color (J)J
+    GOTO L78
+   L77
+    LDC 4294960342
+    INVOKESTATIC androidx/compose/ui/graphics/ColorKt.Color (J)J
+   L78
+    LINENUMBER 78 L78
+    NOP
+    ALOAD 2
+    CHECKCAST java/lang/CharSequence
+    INVOKEINTERFACE java/lang/CharSequence.length ()I (itf)
+    IFLE L79
+    ICONST_1
+    GOTO L80
+   L79
+    ICONST_0
+   L80
+    GOTO L81
+   L81
+    LINENUMBER 78 L81
+    IFEQ L82
+    LDC 200
+    GOTO L83
+   L82
+    LDC 100
+   L83
+    LINENUMBER 79 L83
+    NOP
+    ALOAD 2
+    CHECKCAST java/lang/CharSequence
+    INVOKEINTERFACE java/lang/CharSequence.length ()I (itf)
+    IFLE L84
+    ICONST_1
+    GOTO L85
+   L84
+    ICONST_0
+   L85
+    GOTO L86
+   L86
+    LINENUMBER 79 L86
+    IFEQ L87
+    ICONST_1
+    GOTO L88
+   L87
+    ICONST_0
+   L88
+    LINENUMBER 80 L88
+    ILOAD 3
+   L89
+    LINENUMBER 81 L89
+    LDC -80090681
+    ICONST_1
+    NEW com/julesmeister/orbitandchill/ui/components/aspectdialog/AspectScoreBubbleKt$AspectScoreBubble$1
+    DUP
+    ILOAD 7
+    ALOAD 8
+    ILOAD 1
+    INVOKESPECIAL com/julesmeister/orbitandchill/ui/components/aspectdialog/AspectScoreBubbleKt$AspectScoreBubble$1.<init> (ZLjava/lang/String;I)V
+    ALOAD 4
+    BIPUSH 54
+    INVOKESTATIC androidx/compose/runtime/internal/ComposableLambdaKt.rememberComposableLambda (IZLjava/lang/Object;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/internal/ComposableLambda;
+    CHECKCAST kotlin/jvm/functions/Function2
+    ALOAD 4
+    LDC 196614
+    LDC 57344
+    ILOAD 6
+    ICONST_3
+    ISHL
+    IAND
+    IOR
+    ICONST_0
+   L90
+    LINENUMBER 75 L90
+    INVOKESTATIC com/julesmeister/orbitandchill/ui/components/BubbleComponentsKt.AnimatedBubble-OadGlvw (Landroidx/compose/ui/Modifier;JJZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+    INVOKESTATIC androidx/compose/runtime/ComposerKt.isTraceInProgress ()Z
+    IFEQ L91
+    INVOKESTATIC androidx/compose/runtime/ComposerKt.traceEventEnd ()V
+   L91
+    GOTO L92
+   L16
+    LINENUMBER 108 L16
+    ALOAD 4
+    INVOKEINTERFACE androidx/compose/runtime/Composer.skipToGroupEnd ()V (itf)
+   L92
+    ALOAD 4
+    INVOKEINTERFACE androidx/compose/runtime/Composer.endRestartGroup ()Landroidx/compose/runtime/ScopeUpdateScope; (itf)
+    DUP
+    IFNULL L93
+    ALOAD 0
+    ILOAD 1
+    ALOAD 2
+    ILOAD 3
+    ILOAD 5
+    INVOKEDYNAMIC invoke(Lcom/julesmeister/orbitandchill/data/ChartAspect;ILjava/lang/String;ZI)Lkotlin/jvm/functions/Function2; [
+      // handle kind 0x6 : INVOKESTATIC
+      java/lang/invoke/LambdaMetafactory.metafactory(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+      // arguments:
+      (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;, 
+      // handle kind 0x6 : INVOKESTATIC
+      com/julesmeister/orbitandchill/ui/components/aspectdialog/AspectScoreBubbleKt.AspectScoreBubble$lambda$1(Lcom/julesmeister/orbitandchill/data/ChartAspect;ILjava/lang/String;ZILandroidx/compose/runtime/Composer;I)Lkotlin/Unit;, 
+      (Landroidx/compose/runtime/Composer;Ljava/lang/Integer;)Lkotlin/Unit;
+    ]
+    INVOKEINTERFACE androidx/compose/runtime/ScopeUpdateScope.updateScope (Lkotlin/jvm/functions/Function2;)V (itf)
+    GOTO L94
+   L93
+    POP
+    NOP
+   L94
+    RETURN
+   L95
+    LOCALVARIABLE $i$a$-buildString-AspectScoreBubbleKt$AspectScoreBubble$scoreExplanation$1\1\29\0 I L22 L72 11
+    LOCALVARIABLE aspectTypeExplanation\1 Ljava/lang/String; L46 L72 13
+    LOCALVARIABLE orbTightness\1 Ljava/lang/String; L59 L72 12
+    LOCALVARIABLE isPersonalPlanet1\1 Z L62 L72 16
+    LOCALVARIABLE isPersonalPlanet2\1 Z L64 L72 14
+    LOCALVARIABLE planetSignificance\1 Ljava/lang/String; L70 L72 15
+    LOCALVARIABLE $this$AspectScoreBubble_u24lambda_u240\1 Ljava/lang/StringBuilder; L21 L72 10
+    LOCALVARIABLE isHarmonious Z L20 L91 7
+    LOCALVARIABLE scoreExplanation Ljava/lang/String; L75 L91 8
+    LOCALVARIABLE $dirty I L2 L95 6
+    LOCALVARIABLE aspect Lcom/julesmeister/orbitandchill/data/ChartAspect; L0 L95 0
+    LOCALVARIABLE score I L0 L95 1
+    LOCALVARIABLE interpretation Ljava/lang/String; L0 L95 2
+    LOCALVARIABLE visible Z L0 L95 3
+    LOCALVARIABLE $composer Landroidx/compose/runtime/Composer; L0 L95 4
+    LOCALVARIABLE $changed I L0 L95 5
+    MAXSTACK = 15
+    MAXLOCALS = 17
+
+File is unknown
+The root cause java.lang.OutOfMemoryError was thrown at: org.jetbrains.org.objectweb.asm.tree.analysis.SmallSet.iterator(SmallSet.java:90)
+	at org.jetbrains.kotlin.codegen.TransformationMethodVisitor.visitEnd(TransformationMethodVisitor.kt:89)
+	at org.jetbrains.org.objectweb.asm.MethodVisitor.visitEnd(MethodVisitor.java:783)
+	at org.jetbrains.org.objectweb.asm.tree.MethodNode.accept(MethodNode.java:772)
+	at org.jetbrains.kotlin.backend.jvm.codegen.ClassCodegen.generateMethod(ClassCodegen.kt:453)
+	at org.jetbrains.kotlin.backend.jvm.codegen.ClassCodegen.generate(ClassCodegen.kt:168)
+	at org.jetbrains.kotlin.backend.jvm.FileCodegen.lower(JvmPhases.kt:39)
+	at org.jetbrains.kotlin.backend.common.phaser.PhaseFactoriesKt.createFilePhase$lambda$4(PhaseFactories.kt:71)
+	at org.jetbrains.kotlin.backend.common.phaser.PhaseBuildersKt$createSimpleNamedCompilerPhase$1.phaseBody(PhaseBuilders.kt:69)
+	at org.jetbrains.kotlin.backend.common.phaser.SimpleNamedCompilerPhase.phaseBody(CompilerPhase.kt:226)
+	at org.jetbrains.kotlin.backend.common.phaser.AbstractNamedCompilerPhase.invoke(CompilerPhase.kt:113)
+	at org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase.invokeSequential(performByIrFile.kt:62)
+	at org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase.invoke(performByIrFile.kt:52)
+	at org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase.invoke(performByIrFile.kt:38)
+	at org.jetbrains.kotlin.backend.common.phaser.NamedCompilerPhase.phaseBody(CompilerPhase.kt:166)
+	at org.jetbrains.kotlin.backend.common.phaser.AbstractNamedCompilerPhase.invoke(CompilerPhase.kt:113)
+	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:27)
+	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:14)
+	at org.jetbrains.kotlin.backend.common.phaser.NamedCompilerPhase.phaseBody(CompilerPhase.kt:166)
+	at org.jetbrains.kotlin.backend.common.phaser.AbstractNamedCompilerPhase.invoke(CompilerPhase.kt:113)
+	at org.jetbrains.kotlin.backend.common.phaser.CompilerPhaseKt.invokeToplevel(CompilerPhase.kt:62)
+	at org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory.invokeCodegen(JvmIrCodegenFactory.kt:371)
+	at org.jetbrains.kotlin.codegen.CodegenFactory.generateModule(CodegenFactory.kt:47)
+	at org.jetbrains.kotlin.backend.jvm.JvmIrCodegenFactory.generateModuleInFrontendIRMode(JvmIrCodegenFactory.kt:433)
+	at org.jetbrains.kotlin.cli.jvm.compiler.pipeline.JvmCompilerPipelineKt.generateCodeFromIr(jvmCompilerPipeline.kt:246)
+	at org.jetbrains.kotlin.cli.jvm.compiler.pipeline.JvmCompilerPipelineKt.compileModulesUsingFrontendIrAndLightTree(jvmCompilerPipeline.kt:142)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecute(K2JVMCompiler.kt:148)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecute(K2JVMCompiler.kt:43)
+	at org.jetbrains.kotlin.cli.common.CLICompiler.execImpl(CLICompiler.kt:103)
+	at org.jetbrains.kotlin.cli.common.CLICompiler.execImpl(CLICompiler.kt:49)
+	at org.jetbrains.kotlin.cli.common.CLITool.exec(CLITool.kt:101)
+	at org.jetbrains.kotlin.incremental.IncrementalJvmCompilerRunner.runCompiler(IncrementalJvmCompilerRunner.kt:464)
+	at org.jetbrains.kotlin.incremental.IncrementalJvmCompilerRunner.runCompiler(IncrementalJvmCompilerRunner.kt:73)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.doCompile(IncrementalCompilerRunner.kt:506)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileImpl(IncrementalCompilerRunner.kt:423)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileNonIncrementally(IncrementalCompilerRunner.kt:301)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compile(IncrementalCompilerRunner.kt:129)
+	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.execIncrementalCompiler(CompileServiceImpl.kt:675)
+	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.access$execIncrementalCompiler(CompileServiceImpl.kt:92)
+	at org.jetbrains.kotlin.daemon.CompileServiceImpl.compile(CompileServiceImpl.kt:1660)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.rmi/sun.rmi.server.UnicastServerRef.dispatch(UnicastServerRef.java:360)
+	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:200)
+	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:197)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:714)
+	at java.rmi/sun.rmi.transport.Transport.serviceCall(Transport.java:196)
+	at java.rmi/sun.rmi.transport.tcp.TCPTransport.handleMessages(TCPTransport.java:598)
+	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run0(TCPTransport.java:844)
+	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.lambda$run$0(TCPTransport.java:721)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run(TCPTransport.java:720)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at org.jetbrains.org.objectweb.asm.tree.analysis.SmallSet.iterator(SmallSet.java:90)
+	at org.jetbrains.kotlin.codegen.optimization.boxing.PopBackwardPropagationTransformer$Transformer.markAsDontTouch(PopBackwardPropagationTransformer.kt:204)
+	at org.jetbrains.kotlin.codegen.optimization.boxing.PopBackwardPropagationTransformer$Transformer.access$markAsDontTouch(PopBackwardPropagationTransformer.kt:45)
+	at org.jetbrains.kotlin.codegen.optimization.boxing.PopBackwardPropagationTransformer$Transformer$HazardsTrackingInterpreter.unaryOperation(PopBackwardPropagationTransformer.kt:111)
+	at org.jetbrains.kotlin.codegen.optimization.boxing.PopBackwardPropagationTransformer$Transformer$HazardsTrackingInterpreter.unaryOperation(PopBackwardPropagationTransformer.kt:97)
+	at org.jetbrains.org.objectweb.asm.tree.analysis.Frame.execute(Frame.java:584)
+	at org.jetbrains.kotlin.codegen.optimization.common.FastAnalyzer.analyzeInstruction(FastAnalyzer.kt:111)
+	at org.jetbrains.kotlin.codegen.optimization.common.FastAnalyzer.analyzeMainLoop(FastAnalyzer.kt:74)
+	at org.jetbrains.kotlin.codegen.optimization.common.FastAnalyzer.analyze(FastAnalyzer.kt:53)
+	at org.jetbrains.kotlin.codegen.optimization.boxing.PopBackwardPropagationTransformer$Transformer.transform(PopBackwardPropagationTransformer.kt:58)
+	at org.jetbrains.kotlin.codegen.optimization.boxing.PopBackwardPropagationTransformer.transform(PopBackwardPropagationTransformer.kt:41)
+	at org.jetbrains.kotlin.codegen.optimization.transformer.CompositeMethodTransformer.transform(CompositeMethodTransformer.kt:25)
+	at org.jetbrains.kotlin.codegen.optimization.OptimizationMethodVisitor.performTransformations(OptimizationMethodVisitor.kt:74)
+	at org.jetbrains.kotlin.codegen.TransformationMethodVisitor.visitEnd(TransformationMethodVisitor.kt:67)
+	at org.jetbrains.org.objectweb.asm.MethodVisitor.visitEnd(MethodVisitor.java:783)
+	at org.jetbrains.org.objectweb.asm.tree.MethodNode.accept(MethodNode.java:772)
+	at org.jetbrains.kotlin.backend.jvm.codegen.ClassCodegen.generateMethod(ClassCodegen.kt:453)
+	at org.jetbrains.kotlin.backend.jvm.codegen.ClassCodegen.generate(ClassCodegen.kt:168)
+	at org.jetbrains.kotlin.backend.jvm.FileCodegen.lower(JvmPhases.kt:39)
+	at org.jetbrains.kotlin.backend.common.phaser.PhaseFactoriesKt.createFilePhase$lambda$4(PhaseFactories.kt:71)
+	at org.jetbrains.kotlin.backend.common.phaser.PhaseFactoriesKt$$Lambda/0x0000022db8134000.invoke(Unknown Source)
+	at org.jetbrains.kotlin.backend.common.phaser.PhaseBuildersKt$createSimpleNamedCompilerPhase$1.phaseBody(PhaseBuilders.kt:69)
+	at org.jetbrains.kotlin.backend.common.phaser.SimpleNamedCompilerPhase.phaseBody(CompilerPhase.kt:226)
+	at org.jetbrains.kotlin.backend.common.phaser.AbstractNamedCompilerPhase.invoke(CompilerPhase.kt:113)
+	at org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase.invokeSequential(performByIrFile.kt:62)
+	at org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase.invoke(performByIrFile.kt:52)
+	at org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase.invoke(performByIrFile.kt:38)
+	at org.jetbrains.kotlin.backend.common.phaser.NamedCompilerPhase.phaseBody(CompilerPhase.kt:166)
+	at org.jetbrains.kotlin.backend.common.phaser.AbstractNamedCompilerPhase.invoke(CompilerPhase.kt:113)
+	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:27)
+	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:14)
+	at org.jetbrains.kotlin.backend.common.phaser.NamedCompilerPhase.phaseBody(CompilerPhase.kt:166)
+
+

@@ -8,13 +8,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.data.ChartAspect
+import com.julesmeister.orbitandchill.data.PlanetPosition
+import com.julesmeister.orbitandchill.service.AspectArchetypeService
+import com.julesmeister.orbitandchill.service.DetectedArchetype
 import com.julesmeister.orbitandchill.service.ChartScoringService
 import com.julesmeister.orbitandchill.ui.components.AspectPatternRow
 import com.julesmeister.orbitandchill.ui.components.AspectRow
+import com.julesmeister.orbitandchill.ui.components.aspectdialog.ArchetypeDetailDialog
+import com.julesmeister.orbitandchill.ui.components.aspectdialog.AspectArchetypeCard
 
 /**
  * Displays aspect patterns and scored aspects in adaptive layout.
  * Uses two-column grid on tablet, single column on phone.
+ * Now includes aspect archetype detection for personality/career signatures.
  */
 @Composable
 fun AspectsListLayout(
@@ -22,6 +28,7 @@ fun AspectsListLayout(
     hasPatterns: Boolean,
     aspectPatterns: List<AspectPattern>,
     scoredAspects: List<ChartScoringService.ScoredAspect>,
+    planetPositions: Map<String, PlanetPosition>? = null,
     onAspectClick: (ChartAspect) -> Unit,
     onPatternClick: (AspectPattern) -> Unit
 ) {
@@ -35,21 +42,53 @@ fun AspectsListLayout(
         return
     }
 
-    if (isTablet) {
-        TabletAspectsLayout(
-            hasPatterns = hasPatterns,
-            aspectPatterns = aspectPatterns,
-            scoredAspects = scoredAspects,
-            onAspectClick = onAspectClick,
-            onPatternClick = onPatternClick
-        )
-    } else {
-        PhoneAspectsLayout(
-            hasPatterns = hasPatterns,
-            aspectPatterns = aspectPatterns,
-            scoredAspects = scoredAspects,
-            onAspectClick = onAspectClick,
-            onPatternClick = onPatternClick
+    // Detect archetypes from aspects
+    val allAspects = scoredAspects.map { it.aspect }
+    val detectedArchetypes = remember(allAspects, planetPositions) {
+        AspectArchetypeService.getTopArchetypes(allAspects, planetPositions, limit = 5)
+    } as List<DetectedArchetype>
+
+    // State for archetype detail dialog
+    var selectedArchetype by remember { mutableStateOf<DetectedArchetype?>(null) }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // Display archetypes first (before individual aspects)
+        if (detectedArchetypes.isNotEmpty()) {
+            AspectArchetypeCard(
+                archetypes = detectedArchetypes,
+                onArchetypeClick = { selectedArchetype = it }
+            )
+        }
+
+        // Show patterns and aspects below archetypes
+        if (isTablet) {
+            TabletAspectsLayout(
+                hasPatterns = hasPatterns,
+                aspectPatterns = aspectPatterns,
+                scoredAspects = scoredAspects,
+                onAspectClick = onAspectClick,
+                onPatternClick = onPatternClick
+            )
+        } else {
+            PhoneAspectsLayout(
+                hasPatterns = hasPatterns,
+                aspectPatterns = aspectPatterns,
+                scoredAspects = scoredAspects,
+                onAspectClick = onAspectClick,
+                onPatternClick = onPatternClick
+            )
+        }
+    }
+
+    // Archetype detail dialog
+    selectedArchetype?.let { archetype ->
+        ArchetypeDetailDialog(
+            archetype = archetype,
+            planetPositions = planetPositions,
+            onDismiss = { selectedArchetype = null }
         )
     }
 }
