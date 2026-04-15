@@ -273,5 +273,72 @@ val challengingArchetypes: List<ArchetypeDefinition> = listOf(
             "scorpio" to "Scorpio placements intensify your desire to transform situations dramatically.",
             "gemini" to "Gemini placements make you stir trouble through words and gossip."
         )
+    ),
+
+    // VICTIM/SELF-SABOTAGE ARCHETYPES
+    ArchetypeDefinition(
+        name = "Victim",
+        category = ArchetypeCategory.CHALLENGING,
+        description = "You tend to see yourself as a victim of circumstances and others. Saturn-Neptune makes you feel helpless and misunderstood, while Moon-Neptune creates emotional confusion that others take advantage of.",
+        patterns = listOf(
+            ArchetypeAspectPattern("saturn", "neptune", listOf("conjunction", "square", "opposition"), weight = 4),
+            ArchetypeAspectPattern("moon", "neptune", listOf("square", "opposition"), weight = 4),
+            ArchetypeAspectPattern("sun", "neptune", listOf("square", "opposition"), weight = 3),
+            ArchetypeAspectPattern("mercury", "neptune", listOf("square", "opposition"), weight = 2)
+        ),
+        signSpecificDescriptions = mapOf(
+            "pisces" to "Pisces placements make you dissolve boundaries and play the victim naturally.",
+            "cancer" to "Cancer placements make you emotionally manipulative as a victim.",
+            "libra" to "Libra placements make you play victim to avoid confrontation."
+        )
+    ),
+    ArchetypeDefinition(
+        name = "Addict",
+        category = ArchetypeCategory.CHALLENGING,
+        description = "You're prone to escapism and addiction. Neptune afflictions to personal planets make you seek escape through substances, fantasy, or destructive behaviors.",
+        patterns = listOf(
+            ArchetypeAspectPattern("venus", "neptune", listOf("conjunction", "square", "opposition"), weight = 4),
+            ArchetypeAspectPattern("moon", "neptune", listOf("conjunction", "square", "opposition"), weight = 4),
+            ArchetypeAspectPattern("sun", "neptune", listOf("conjunction", "square", "opposition"), weight = 3),
+            ArchetypeAspectPattern("mars", "neptune", listOf("conjunction", "square", "opposition"), weight = 3),
+            ArchetypeAspectPattern("jupiter", "neptune", listOf("conjunction", "square", "opposition"), weight = 2)
+        ),
+        signSpecificDescriptions = mapOf(
+            "pisces" to "Pisces placements intensify your tendency toward addiction and escapism.",
+            "scorpio" to "Scorpio placements make your addictions more intense and secretive.",
+            "sagittarius" to "Sagittarius placements lead to excess through overindulgence."
+        )
+    ),
+    ArchetypeDefinition(
+        name = "Seducer",
+        category = ArchetypeCategory.CHALLENGING,
+        description = "You use sexuality and charm to manipulate and control others. Venus-Pluto makes you magnetic and sexually dominant, while Venus-Neptune creates an alluring but deceptive romantic facade.",
+        patterns = listOf(
+            ArchetypeAspectPattern("venus", "pluto", listOf("conjunction", "trine", "sextile"), weight = 4),
+            ArchetypeAspectPattern("venus", "neptune", listOf("conjunction", "trine", "sextile"), weight = 3),
+            ArchetypeAspectPattern("mars", "venus", listOf("conjunction", "trine"), weight = 3),
+            ArchetypeAspectPattern("venus", "uranus", listOf("conjunction", "trine"), weight = 2)
+        ),
+        signSpecificDescriptions = mapOf(
+            "scorpio" to "Scorpio placements make your seduction intense and sexually magnetic.",
+            "libra" to "Libra placements make your seduction charming and socially graceful.",
+            "leo" to "Leo placements make you seductive through dramatic displays and attention."
+        )
+    ),
+    ArchetypeDefinition(
+        name = "Martyr",
+        category = ArchetypeCategory.CHALLENGING,
+        description = "You sacrifice yourself for others to the point of self-destruction. Saturn-Neptune makes you take on burdens that aren't yours, while Chiron aspects create a pattern of suffering for others' benefit.",
+        patterns = listOf(
+            ArchetypeAspectPattern("saturn", "neptune", listOf("conjunction", "square", "opposition"), weight = 4),
+            ArchetypeAspectPattern("chiron", "sun", listOf("square", "opposition"), weight = 3),
+            ArchetypeAspectPattern("chiron", "moon", listOf("square", "opposition"), weight = 3),
+            ArchetypeAspectPattern("saturn", "venus", listOf("conjunction", "square", "opposition"), weight = 2)
+        ),
+        signSpecificDescriptions = mapOf(
+            "pisces" to "Pisces placements make you sacrifice yourself for others unconditionally.",
+            "virgo" to "Virgo placements make you serve others to the point of burnout.",
+            "cancer" to "Cancer placements make you martyr yourself for family and loved ones."
+        )
     )
 )

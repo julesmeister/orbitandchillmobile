@@ -4,6 +4,11 @@ import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.PlanetPosition
 
 /**
+ * Combined list of all archetypes from category-specific files
+ */
+val allArchetypes: List<ArchetypeDefinition> = challengingArchetypes + socialArchetypes + creativeArchetypes
+
+/**
  * Aspect Archetype Service
  *
  * Groups individual aspects into meaningful archetypes/qualities like "Painter", "Scammer", "Healer"
@@ -30,7 +35,7 @@ object AspectArchetypeService {
             emptySet()
         }
 
-        archetypes.forEach { archetype ->
+        allArchetypes.forEach { archetype ->
             var totalScore = 0.0
             val matchingAspects = mutableListOf<ChartAspect>()
             val contributingPatterns = mutableListOf<String>()
