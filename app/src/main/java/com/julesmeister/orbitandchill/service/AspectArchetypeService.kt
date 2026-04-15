@@ -28,6 +28,14 @@ object AspectArchetypeService {
     ): List<DetectedArchetype> {
         val detected = mutableListOf<DetectedArchetype>()
 
+        // DEBUG: Log incoming data
+        android.util.Log.d("ArchetypeDebug", "=== detectArchetypes called ===")
+        android.util.Log.d("ArchetypeDebug", "Aspects count: ${aspects.size}")
+        android.util.Log.d("ArchetypeDebug", "PlanetPositions: ${planetPositions?.keys}")
+        planetPositions?.forEach { (name, pos) ->
+            android.util.Log.d("ArchetypeDebug", "  $name: sign='${pos.sign}', house=${pos.house}")
+        }
+
         // Get all signs present in the chart
         val presentSigns = if (planetPositions != null) {
             planetPositions.values.map { 
@@ -36,6 +44,7 @@ object AspectArchetypeService {
         } else {
             emptySet()
         }
+        android.util.Log.d("ArchetypeDebug", "Extracted present signs: $presentSigns")
 
         allArchetypes.forEach { archetype ->
             var totalScore = 0.0
