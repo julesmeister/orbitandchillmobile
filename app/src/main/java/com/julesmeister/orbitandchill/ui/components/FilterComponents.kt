@@ -275,8 +275,7 @@ fun ToneFilterButtons(
                                         else
                                             MaterialTheme.colorScheme.surfaceVariant,
                                         shape = CircleShape
-                                    ),
-                                contentAlignment = androidx.compose.ui.Alignment.Center
+                                    )
                             ) {
                                 Text(
                                     text = count.toString(),
@@ -285,7 +284,8 @@ fun ToneFilterButtons(
                                     color = if (selectedTone == toneValue)
                                         MaterialTheme.colorScheme.onSurface
                                     else
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.align(androidx.compose.ui.Alignment.Center)
                                 )
                             }
                         }
