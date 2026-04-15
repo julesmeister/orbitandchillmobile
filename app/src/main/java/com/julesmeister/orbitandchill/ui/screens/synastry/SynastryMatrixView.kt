@@ -17,6 +17,7 @@ import com.julesmeister.orbitandchill.service.MatrixCompatibilityService
 import com.julesmeister.orbitandchill.ui.components.MatrixInterpretationList
 import com.julesmeister.orbitandchill.ui.components.MatrixOfDestinyCanvas
 import kotlinx.coroutines.launch
+import java.time.format.DateTimeFormatter
 
 /**
  * Synastry Matrix View - Side by side comparison of two people's Matrix of Destiny
@@ -98,8 +99,13 @@ fun SynastryMatrixView(
                     modifier = Modifier.weight(1f),
                     isCompact = screenWidthDp < 700,
                     onPositionClick = { position ->
-                        selectedPerson = person1
-                        scrollToPosition = position
+                        if (selectedPerson == person1) {
+                            selectedPerson = null
+                            scrollToPosition = null
+                        } else {
+                            selectedPerson = person1
+                            scrollToPosition = position
+                        }
                     }
                 )
                 
@@ -108,8 +114,13 @@ fun SynastryMatrixView(
                     modifier = Modifier.weight(1f),
                     isCompact = screenWidthDp < 700,
                     onPositionClick = { position ->
-                        selectedPerson = person2
-                        scrollToPosition = position
+                        if (selectedPerson == person2) {
+                            selectedPerson = null
+                            scrollToPosition = null
+                        } else {
+                            selectedPerson = person2
+                            scrollToPosition = position
+                        }
                     }
                 )
             }
@@ -125,8 +136,13 @@ fun SynastryMatrixView(
                     modifier = Modifier.fillMaxWidth(),
                     isCompact = false,
                     onPositionClick = { position ->
-                        selectedPerson = person1
-                        scrollToPosition = position
+                        if (selectedPerson == person1) {
+                            selectedPerson = null
+                            scrollToPosition = null
+                        } else {
+                            selectedPerson = person1
+                            scrollToPosition = position
+                        }
                     }
                 )
                 
@@ -135,8 +151,13 @@ fun SynastryMatrixView(
                     modifier = Modifier.fillMaxWidth(),
                     isCompact = false,
                     onPositionClick = { position ->
-                        selectedPerson = person2
-                        scrollToPosition = position
+                        if (selectedPerson == person2) {
+                            selectedPerson = null
+                            scrollToPosition = null
+                        } else {
+                            selectedPerson = person2
+                            scrollToPosition = position
+                        }
                     }
                 )
             }
@@ -175,7 +196,9 @@ fun SynastryMatrixView(
                         birthDate = birthDate,
                         modifier = Modifier.fillMaxWidth(),
                         scrollToPosition = scrollToPosition,
-                        onScrollComplete = { scrollToPosition = null }
+                        onScrollComplete = { scrollToPosition = null },
+                        showHeader = false,
+                        cardPadding = false
                     )
                 }
             }
@@ -282,7 +305,7 @@ private fun MatrixCard(
             )
             
             Text(
-                text = person.birthDateTime.toLocalDate().toString(),
+                text = person.birthDateTime.toLocalDate().format(DateTimeFormatter.ofPattern("MMMM dd yyyy")),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1

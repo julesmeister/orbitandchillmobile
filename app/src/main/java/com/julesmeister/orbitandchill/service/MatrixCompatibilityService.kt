@@ -42,6 +42,8 @@ object MatrixCompatibilityService {
         val positionName: String,
         val person1Value: Int,
         val person2Value: Int,
+        val person1PositionLabel: String,
+        val person2PositionLabel: String,
         val matchType: MatchType,
         val score: Int,
         val description: String,
@@ -63,40 +65,40 @@ object MatrixCompatibilityService {
     ): MatrixCompatibilityResult {
         val lifePurposeCompat = analyzePositionCompatibility(
             "Life Purpose",
-            matrix1.basePoints.aPoint,
-            matrix2.basePoints.aPoint,
-            MatrixCompatibilityInterpreter.getArcanaName(matrix1.basePoints.aPoint),
-            MatrixCompatibilityInterpreter.getArcanaName(matrix2.basePoints.aPoint),
+            matrix1.basePoints.cPoint,
+            matrix2.basePoints.cPoint,
+            "Life Purpose",
+            "Life Purpose",
             person1Name,
             person2Name
         )
 
         val loveStyleCompat = analyzePositionCompatibility(
             "Love Style",
-            matrix1.basePoints.bPoint,
-            matrix2.basePoints.bPoint,
-            MatrixCompatibilityInterpreter.getArcanaName(matrix1.basePoints.bPoint),
-            MatrixCompatibilityInterpreter.getArcanaName(matrix2.basePoints.bPoint),
+            matrix1.additionalPositions.mPoint,
+            matrix2.additionalPositions.mPoint,
+            "Love Formula",
+            "Love Formula",
             person1Name,
             person2Name
         )
 
         val moneyCompat = analyzePositionCompatibility(
             "Money Energy",
-            matrix1.straightSquare.fPoint,
-            matrix2.straightSquare.fPoint,
-            MatrixCompatibilityInterpreter.getArcanaName(matrix1.straightSquare.fPoint),
-            MatrixCompatibilityInterpreter.getArcanaName(matrix2.straightSquare.fPoint),
+            matrix1.additionalPositions.kPoint,
+            matrix2.additionalPositions.kPoint,
+            "Money Flow",
+            "Money Flow",
             person1Name,
             person2Name
         )
 
         val destinyCompat = analyzePositionCompatibility(
             "Destiny Line",
-            matrix1.basePoints.cPoint,
-            matrix2.basePoints.cPoint,
-            MatrixCompatibilityInterpreter.getArcanaName(matrix1.basePoints.cPoint),
-            MatrixCompatibilityInterpreter.getArcanaName(matrix2.basePoints.cPoint),
+            matrix1.innerCircle.earthPurpose,
+            matrix2.innerCircle.earthPurpose,
+            "Material Goals",
+            "Material Goals",
             person1Name,
             person2Name
         )
@@ -105,8 +107,8 @@ object MatrixCompatibilityService {
             "Personal Center",
             matrix1.centerPoints.ePoint,
             matrix2.centerPoints.ePoint,
-            MatrixCompatibilityInterpreter.getArcanaName(matrix1.centerPoints.ePoint),
-            MatrixCompatibilityInterpreter.getArcanaName(matrix2.centerPoints.ePoint),
+            "Comfort Zone",
+            "Comfort Zone",
             person1Name,
             person2Name
         )
@@ -165,8 +167,8 @@ object MatrixCompatibilityService {
         positionName: String,
         value1: Int,
         value2: Int,
-        name1: String,
-        name2: String,
+        positionLabel1: String,
+        positionLabel2: String,
         person1Name: String,
         person2Name: String
     ): PositionCompatibility {
@@ -177,10 +179,12 @@ object MatrixCompatibilityService {
             positionName = positionName,
             person1Value = value1,
             person2Value = value2,
+            person1PositionLabel = positionLabel1,
+            person2PositionLabel = positionLabel2,
             matchType = matchType,
             score = score,
             description = MatrixCompatibilityInterpreter.generatePositionDescription(
-                positionName, matchType, name1, name2, value1, value2
+                positionName, matchType, person1Name, person2Name, value1, value2
             ),
             dynamic = MatrixCompatibilityInterpreter.generatePositionDynamic(
                 positionName, matchType, person1Name, person2Name

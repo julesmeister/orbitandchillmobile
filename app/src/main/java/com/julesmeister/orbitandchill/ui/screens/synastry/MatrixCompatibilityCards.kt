@@ -27,9 +27,7 @@ fun OverallMatrixCompatibilityCard(
     }
     
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = scoreColor.copy(alpha = 0.1f)
         )
@@ -174,7 +172,7 @@ fun PositionCompatibilityCard(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
-                        text = "Arcana ${compatibility.person1Value}",
+                        text = "${compatibility.person1PositionLabel}: Arcana ${compatibility.person1Value}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -193,7 +191,7 @@ fun PositionCompatibilityCard(
                     color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Text(
-                        text = "Arcana ${compatibility.person2Value}",
+                        text = "${compatibility.person2PositionLabel}: Arcana ${compatibility.person2Value}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,

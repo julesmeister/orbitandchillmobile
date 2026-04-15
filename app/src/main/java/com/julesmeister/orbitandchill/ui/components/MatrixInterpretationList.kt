@@ -23,7 +23,9 @@ fun MatrixInterpretationList(
     scrollState: androidx.compose.foundation.ScrollState? = null,
     coroutineScope: kotlinx.coroutines.CoroutineScope? = null,
     scrollToPosition: String? = null,
-    onScrollComplete: () -> Unit = {}
+    onScrollComplete: () -> Unit = {},
+    showHeader: Boolean = true,
+    cardPadding: Boolean = true
 ) {
     // Track Y position of the MatrixInterpretationList container itself
     var listStartY by remember { mutableStateOf(0f) }
@@ -77,23 +79,25 @@ fun MatrixInterpretationList(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header
-        Text(
-            text = "Matrix Interpretations",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        if (showHeader) {
+            Text(
+                text = "Matrix Interpretations",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
 
-        // Description
-        Text(
-            text = "Discover the cosmic blueprint of your life through each position in your Matrix of Destiny",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+            // Description
+            Text(
+                text = "Discover the cosmic blueprint of your life through each position in your Matrix of Destiny",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         // Display all interpretations (no animation for accurate positioning)
         interpretations.forEach { section ->
@@ -101,6 +105,7 @@ fun MatrixInterpretationList(
             key(sectionKey) {
                 MatrixSectionCard(
                     section = section,
+                    cardPadding = cardPadding,
                     modifier = Modifier.onGloballyPositioned { coordinates ->
                         // Track card position relative to list start
                         cardOffsets[sectionKey] = coordinates.positionInParent().y

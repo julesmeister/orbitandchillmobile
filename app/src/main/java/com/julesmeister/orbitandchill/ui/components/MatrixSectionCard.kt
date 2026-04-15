@@ -20,7 +20,8 @@ import com.julesmeister.orbitandchill.service.matrix.FunMatrixInterpretationServ
 @Composable
 fun MatrixSectionCard(
     section: InterpretationSection,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cardPadding: Boolean = true
 ) {
     // Cache color calculation to avoid recomputation
     val vibrantColor = remember(section.arcanaNumbers) {
@@ -35,7 +36,7 @@ fun MatrixSectionCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .then(if (cardPadding) Modifier.padding(horizontal = 16.dp) else Modifier),
         colors = CardDefaults.cardColors(
             containerColor = vibrantColor.copy(alpha = 0.18f)
         ),
