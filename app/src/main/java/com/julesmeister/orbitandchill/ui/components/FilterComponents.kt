@@ -267,7 +267,7 @@ fun ToneFilterButtons(
                         if (count > 0) {
                             Box(
                                 modifier = Modifier
-                                    .size(22.dp)
+                                    .size(16.dp)
                                     .background(
                                         color = if (selectedTone == toneValue)
                                             color.copy(alpha = 0.6f)
@@ -279,7 +279,9 @@ fun ToneFilterButtons(
                             ) {
                                 Text(
                                     text = count.toString(),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = androidx.compose.ui.unit.TextUnit.Unspecified
+                                    ),
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                     color = if (selectedTone == toneValue)
                                         MaterialTheme.colorScheme.onSurface
