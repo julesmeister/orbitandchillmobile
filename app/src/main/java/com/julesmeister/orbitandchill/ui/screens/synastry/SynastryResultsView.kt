@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 
 /**
- * Main synastry results view with tab selector (Compatibility / Aspects / Composite)
+ * Main synastry results view with tab selector (Compatibility / Aspects / Composite / Matrix)
  */
 @Composable
 fun SynastryResultsView(
@@ -154,6 +154,13 @@ fun SynastryResultsView(
                     )
                 }
             }
+            3 -> {
+                // Matrix comparison view
+                SynastryMatrixView(
+                    person1 = person1,
+                    person2 = person2
+                )
+            }
         }
     }
 
@@ -181,7 +188,7 @@ fun SynastryResultsView(
 }
 
 /**
- * Tab selector component - Compatibility / Aspects / Composite
+ * Tab selector component - Compatibility / Aspects / Composite / Matrix
  */
 @Composable
 private fun TabSelector(
@@ -189,13 +196,16 @@ private fun TabSelector(
     onTabSelected: (Int) -> Unit,
     hasCompositeChart: Boolean
 ) {
+    // Determine the number of visible tabs
+    val tabCount = if (hasCompositeChart) 4 else 3
+    
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        // Compatibility tab
+        // Compatibility tab (index 0)
         Surface(
             onClick = { onTabSelected(0) },
             modifier = Modifier.weight(1f),
@@ -229,15 +239,15 @@ private fun TabSelector(
             }
         }
 
-        // Aspects tab
+        // Aspects tab (index 1)
         Surface(
             onClick = { onTabSelected(1) },
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(
                 topStart = 4.dp,
                 bottomStart = 4.dp,
-                topEnd = if (hasCompositeChart) 4.dp else 16.dp,
-                bottomEnd = if (hasCompositeChart) 4.dp else 16.dp
+                topEnd = 4.dp,
+                bottomEnd = 4.dp
             ),
             color = if (selectedTabIndex == 1)
                 MaterialTheme.colorScheme.primaryContainer
@@ -263,7 +273,7 @@ private fun TabSelector(
             }
         }
 
-        // Composite tab (only show if meeting exists)
+        // Composite tab (index 2) - only show if meeting exists
         if (hasCompositeChart) {
             Surface(
                 onClick = { onTabSelected(2) },
@@ -271,8 +281,8 @@ private fun TabSelector(
                 shape = RoundedCornerShape(
                     topStart = 4.dp,
                     bottomStart = 4.dp,
-                    topEnd = 16.dp,
-                    bottomEnd = 16.dp
+                    topEnd = 4.dp,
+                    bottomEnd = 4.dp
                 ),
                 color = if (selectedTabIndex == 2)
                     MaterialTheme.colorScheme.primaryContainer
@@ -296,6 +306,42 @@ private fun TabSelector(
                             MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+        }
+
+        // Matrix tab (index 3, or index 2 if no composite)
+        val matrixIndex = if (hasCompositeChart) 3 else 2
+        val isLastTab = true
+        Surface(
+            onClick = { onTabSelected(matrixIndex) },
+            modifier = Modifier.weight(1f),
+            shape = RoundedCornerShape(
+                topStart = 4.dp,
+                bottomStart = 4.dp,
+                topEnd = 16.dp,
+                bottomEnd = 16.dp
+            ),
+            color = if (selectedTabIndex == matrixIndex)
+                MaterialTheme.colorScheme.primaryContainer
+            else
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = if (selectedTabIndex == matrixIndex) 2.dp else 0.dp
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Matrix",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selectedTabIndex == matrixIndex) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selectedTabIndex == matrixIndex)
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
