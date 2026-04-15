@@ -76,10 +76,13 @@ object AspectArchetypeService {
 
             if (totalScore > 0) {
                 // Build dynamic description with sign-specific parts
+                // Pass matching aspects to check planets involved in the pattern, not all planets
                 val dynamicDescription = buildDynamicDescription(
                     archetype.description,
                     archetype.signSpecificDescriptions,
-                    presentSigns
+                    presentSigns,
+                    matchingAspects,
+                    planetPositions
                 )
 
                 detected.add(
@@ -101,23 +104,41 @@ object AspectArchetypeService {
 
     /**
      * Build dynamic description by appending sign-specific parts if those signs are present
+     * Only checks signs of planets INVOLVED IN THE MATCHING ASPECTS, not all chart placements
      */
     private fun buildDynamicDescription(
         baseDescription: String,
         signSpecificDescriptions: Map<String, String>,
-        presentSigns: Set<String>
+        presentSigns: Set<String>,
+        matchingAspects: List<ChartAspect>,
+        planetPositions: Map<String, PlanetPosition>?
     ): String {
         val signSpecificParts = mutableListOf<String>()
 
+        // Get signs of ONLY the planets involved in matching aspects
+        val relevantPlanetSigns = if (planetPositions != null && matchingAspects.isNotEmpty()) {
+            matchingAspects.flatMap { listOf(it.planet1, it.planet2) }
+                .distinct()
+                .mapNotNull { planetName ->
+                    planetPositions[planetName.lowercase()]?.sign?.trim()?.lowercase()
+                }
+                .toSet()
+        } else {
+            emptySet()
+        }
+
         // DEBUG: Log what we're checking
-        android.util.Log.d("ArchetypeDebug", "Checking archetype with present signs: $presentSigns")
+        android.util.Log.d("ArchetypeDebug", "All chart signs: $presentSigns")
+        android.util.Log.d("ArchetypeDebug", "Relevant planet signs (from matching aspects): $relevantPlanetSigns")
+        android.util.Log.d("ArchetypeDebug", "Matching aspects planets: ${matchingAspects.flatMap { listOf(it.planet1, it.planet2) }.distinct()}")
         android.util.Log.d("ArchetypeDebug", "Sign-specific keys: ${signSpecificDescriptions.keys}")
 
         signSpecificDescriptions.forEach { (sign, description) ->
             val signLower = sign.lowercase()
-            val isPresent = presentSigns.contains(signLower)
-            android.util.Log.d("ArchetypeDebug", "  Checking sign '$sign' (lowercase: '$signLower'): present=$isPresent")
-            if (isPresent) {
+            // Only show conditional if sign is in the RELEVANT planets (from matching aspects)
+            val isRelevant = relevantPlanetSigns.contains(signLower)
+            android.util.Log.d("ArchetypeDebug", "  Checking sign '$sign': relevant=$isRelevant (in $relevantPlanetSigns)")
+            if (isRelevant) {
                 signSpecificParts.add(description)
             }
         }

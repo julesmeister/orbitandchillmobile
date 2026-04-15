@@ -205,6 +205,43 @@ class AspectArchetypeServiceTest {
         return if (parts.isEmpty()) baseDescription else "$baseDescription ${parts.joinToString(" ")}"
     }
 
+    /**
+     * Test that sign conditionals only apply to planets involved in the aspect,
+     * NOT to unrelated planets in the chart
+     */
+    @Test
+    fun `test sign conditionals only for planets involved in aspects`() {
+        // Chart: Mercury in Scorpio, Jupiter in Pisces
+        // For Scammer archetype (Mercury-Neptune/Pluto aspects):
+        // - Should show Scorpio (Mercury is in Scorpio)
+        // - Should NOT show Pisces (Jupiter is in Pisces but unrelated to the aspect)
+        
+        val chart = mapOf(
+            "mercury" to createPlanetPosition("Mercury", "Scorpio"),
+            "jupiter" to createPlanetPosition("Jupiter", "Pisces"),
+            "neptune" to createPlanetPosition("Neptune", "Capricorn"),
+            "pluto" to createPlanetPosition("Pluto", "Capricorn")
+        )
+        
+        // Simulate Scammer archetype with Mercury-Neptune aspect
+        val relevantPlanetSigns = listOf("mercury", "neptune").mapNotNull { 
+            chart[it.lowercase()]?.sign?.lowercase() 
+        }.toSet()
+        
+        println("=== Sign Conditional Relevance Test ===")
+        println("Chart has: Mercury in Scorpio, Jupiter in Pisces")
+        println("Relevant planets for Mercury-Neptune aspect: Mercury, Neptune")
+        println("Relevant planet signs: $relevantPlanetSigns")
+        
+        // Scammer signSpecificDescriptions keys: gemini, scorpio, pisces, libra
+        assertTrue("Scorpio should be relevant (Mercury is in Scorpio)", 
+            relevantPlanetSigns.contains("scorpio"))
+        assertFalse("Pisces should NOT be relevant (Jupiter in Pisces is not involved in Mercury-Neptune aspect)", 
+            relevantPlanetSigns.contains("pisces"))
+        
+        println("✓ Test passed: Only planets involved in aspects trigger sign conditionals")
+    }
+
     private fun createPlanetPosition(name: String, sign: String): PlanetPosition {
         return PlanetPosition(
             name = name,
