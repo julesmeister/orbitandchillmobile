@@ -30,7 +30,9 @@ object AspectArchetypeService {
 
         // Get all signs present in the chart
         val presentSigns = if (planetPositions != null) {
-            planetPositions.values.map { it.sign.lowercase() }.toSet()
+            planetPositions.values.map { 
+                it.sign.trim().lowercase() 
+            }.toSet()
         } else {
             emptySet()
         }
@@ -98,17 +100,27 @@ object AspectArchetypeService {
     ): String {
         val signSpecificParts = mutableListOf<String>()
 
+        // DEBUG: Log what we're checking
+        android.util.Log.d("ArchetypeDebug", "Checking archetype with present signs: $presentSigns")
+        android.util.Log.d("ArchetypeDebug", "Sign-specific keys: ${signSpecificDescriptions.keys}")
+
         signSpecificDescriptions.forEach { (sign, description) ->
-            if (presentSigns.contains(sign.lowercase())) {
+            val signLower = sign.lowercase()
+            val isPresent = presentSigns.contains(signLower)
+            android.util.Log.d("ArchetypeDebug", "  Checking sign '$sign' (lowercase: '$signLower'): present=$isPresent")
+            if (isPresent) {
                 signSpecificParts.add(description)
             }
         }
 
-        return if (signSpecificParts.isEmpty()) {
+        val result = if (signSpecificParts.isEmpty()) {
             baseDescription
         } else {
             "$baseDescription ${signSpecificParts.joinToString(" ")}"
         }
+
+        android.util.Log.d("ArchetypeDebug", "Final description: $result")
+        return result
     }
 
     /**

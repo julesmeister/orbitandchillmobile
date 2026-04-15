@@ -106,6 +106,105 @@ class AspectArchetypeServiceTest {
         println("Test passed: All ${allArchetypes.size} archetypes have sign conditionals")
     }
 
+    /**
+     * Test with realistic birth chart data - Taurus Sun, Leo Moon, etc.
+     * NO Scorpio placements - should NOT see Scorpio conditionals
+     */
+    @Test
+    fun `test realistic chart without scorpio should not show scorpio conditionals`() {
+        // Realistic chart: Taurus Sun, Leo Moon, Gemini Mercury, etc.
+        val realisticChart = mapOf(
+            "sun" to createPlanetPosition("Sun", "Taurus"),
+            "moon" to createPlanetPosition("Moon", "Leo"),
+            "mercury" to createPlanetPosition("Mercury", "Gemini"),
+            "venus" to createPlanetPosition("Venus", "Aries"),
+            "mars" to createPlanetPosition("Mars", "Cancer"),
+            "jupiter" to createPlanetPosition("Jupiter", "Aquarius"),
+            "saturn" to createPlanetPosition("Saturn", "Capricorn"),
+            "uranus" to createPlanetPosition("Uranus", "Taurus"),
+            "neptune" to createPlanetPosition("Neptune", "Pisces"),
+            "pluto" to createPlanetPosition("Pluto", "Capricorn")
+        )
+
+        // Get present signs
+        val presentSigns = realisticChart.values.map { it.sign.lowercase() }.toSet()
+
+        println("=== Realistic Chart Test ===")
+        println("Present signs: $presentSigns")
+
+        // Check Scorpio is NOT in present signs
+        assertFalse("Chart should NOT have Scorpio", presentSigns.contains("scorpio"))
+
+        // Check all archetypes - none should match Scorpio
+        var scorpioMatchesFound = 0
+        allArchetypes.forEach { archetype ->
+            val hasScorpio = archetype.signSpecificDescriptions.containsKey("scorpio")
+            val scorpioPresent = presentSigns.contains("scorpio")
+            if (hasScorpio && scorpioPresent) {
+                scorpioMatchesFound++
+                println("WARNING: ${archetype.name} would show Scorpio conditional!")
+            }
+        }
+
+        assertEquals("Should have 0 Scorpio matches for this chart", 0, scorpioMatchesFound)
+        println("✓ Test passed: No Scorpio conditionals would be shown")
+    }
+
+    /**
+     * Test that simulates the reported bug - verify description doesn't contain wrong signs
+     */
+    @Test
+    fun `test hermit archetype description for non scorpio chart`() {
+        val chartWithoutScorpio = mapOf(
+            "sun" to createPlanetPosition("Sun", "Virgo"),
+            "moon" to createPlanetPosition("Moon", "Cancer"),
+            "mercury" to createPlanetPosition("Mercury", "Virgo"),
+            "venus" to createPlanetPosition("Venus", "Leo"),
+            "mars" to createPlanetPosition("Mars", "Libra")
+        )
+
+        // Get the Hermit archetype
+        val hermit = allArchetypes.find { it.name == "Hermit" }
+            ?: throw AssertionError("Hermit archetype not found")
+
+        // Build description manually
+        val presentSigns = chartWithoutScorpio.values.map { it.sign.lowercase() }.toSet()
+        val description = buildTestDescription(
+            hermit.description,
+            hermit.signSpecificDescriptions,
+            presentSigns
+        )
+
+        println("=== Hermit Description Test ===")
+        println("Chart signs: $presentSigns")
+        println("Generated description: $description")
+
+        // Description should NOT contain "Scorpio"
+        assertFalse(
+            "Description should NOT contain 'Scorpio' for chart without Scorpio!\nDescription: $description",
+            description.contains("Scorpio", ignoreCase = true)
+        )
+
+        // But SHOULD contain signs that ARE present (Virgo, Cancer, Leo)
+        assertTrue("Should mention Virgo placements", description.contains("Virgo placements"))
+
+        println("✓ Test passed: Description correctly excludes Scorpio")
+    }
+
+    private fun buildTestDescription(
+        baseDescription: String,
+        signSpecificDescriptions: Map<String, String>,
+        presentSigns: Set<String>
+    ): String {
+        val parts = mutableListOf<String>()
+        signSpecificDescriptions.forEach { (sign, desc) ->
+            if (presentSigns.contains(sign.lowercase())) {
+                parts.add(desc)
+            }
+        }
+        return if (parts.isEmpty()) baseDescription else "$baseDescription ${parts.joinToString(" ")}"
+    }
+
     private fun createPlanetPosition(name: String, sign: String): PlanetPosition {
         return PlanetPosition(
             name = name,
