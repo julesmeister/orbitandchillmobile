@@ -1,8 +1,6 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.TrendingUp
@@ -39,7 +37,6 @@ fun SynastryMatrixView(
     val isLandscape = screenWidthDp > screenHeightDp
     val useSideBySide = isTabletOrWide || (isLandscape && screenWidthDp >= 500)
     
-    val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
     
     var scrollToPosition by remember { mutableStateOf<String?>(null) }
@@ -62,9 +59,7 @@ fun SynastryMatrixView(
     }
     
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(scrollState),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OverallMatrixCompatibilityCard(
@@ -105,9 +100,6 @@ fun SynastryMatrixView(
                     onPositionClick = { position ->
                         selectedPerson = person1
                         scrollToPosition = position
-                        coroutineScope.launch {
-                            scrollState.animateScrollTo(scrollState.maxValue)
-                        }
                     }
                 )
                 
@@ -118,9 +110,6 @@ fun SynastryMatrixView(
                     onPositionClick = { position ->
                         selectedPerson = person2
                         scrollToPosition = position
-                        coroutineScope.launch {
-                            scrollState.animateScrollTo(scrollState.maxValue)
-                        }
                     }
                 )
             }
@@ -185,8 +174,6 @@ fun SynastryMatrixView(
                         matrix = matrix,
                         birthDate = birthDate,
                         modifier = Modifier.fillMaxWidth(),
-                        scrollState = scrollState,
-                        coroutineScope = coroutineScope,
                         scrollToPosition = scrollToPosition,
                         onScrollComplete = { scrollToPosition = null }
                     )
@@ -197,6 +184,14 @@ fun SynastryMatrixView(
         CombinedInterpretationCard(
             interpretation = compatibility.combinedInterpretation,
             modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        
+        HigherPurposeCard(
+            purpose = compatibility.higherPurpose
+        )
+        
+        KarmaCompatibilityCard(
+            karma = compatibility.karmaCompatibility
         )
         
         PositionCompatibilityCard(
@@ -217,6 +212,14 @@ fun SynastryMatrixView(
         PositionCompatibilityCard(
             title = "Destiny Line Connection",
             compatibility = compatibility.destinyCompatibility
+        )
+        
+        DangerZoneCard(
+            dangers = compatibility.dangerZone
+        )
+        
+        SharedAbundanceCard(
+            abundance = compatibility.sharedAbundance
         )
         
         InsightsListCard(

@@ -4,7 +4,7 @@ import com.julesmeister.orbitandchill.service.MatrixCompatibilityService.MatchTy
 import com.julesmeister.orbitandchill.service.MatrixCompatibilityService.PositionCompatibility
 
 /**
- * Interpretation generators for Matrix of Destiny compatibility
+ * Core interpretation generators for Matrix of Destiny compatibility
  */
 object MatrixCompatibilityInterpreter {
 

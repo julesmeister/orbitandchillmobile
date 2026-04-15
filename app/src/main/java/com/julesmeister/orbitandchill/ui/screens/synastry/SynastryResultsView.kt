@@ -105,13 +105,16 @@ fun SynastryResultsView(
             hasCompositeChart = compositeChart != null
         )
 
-        // Meeting info button
-        MeetingInfoButton(
-            currentRelationship = currentRelationship,
-            onClick = { showMeetingDialog = true }
-        )
+        // Meeting info button (only for Compatibility and Composite tabs)
+        if (selectedTabIndex != (if (compositeChart != null) 3 else 2)) {
+            MeetingInfoButton(
+                currentRelationship = currentRelationship,
+                onClick = { showMeetingDialog = true }
+            )
+        }
 
         // Tab content
+        val matrixIndex = if (compositeChart != null) 3 else 2
         when (selectedTabIndex) {
             0 -> {
                 // Compatibility view
@@ -145,17 +148,22 @@ fun SynastryResultsView(
                 )
             }
             2 -> {
-                // Composite chart view (only if meeting exists)
+                // Composite chart view (if meeting exists) or Matrix (if no meeting)
                 if (compositeChart != null) {
                     CompositeAspectsView(
                         person1 = person1,
                         person2 = person2,
                         compositeChart = compositeChart
                     )
+                } else {
+                    SynastryMatrixView(
+                        person1 = person1,
+                        person2 = person2
+                    )
                 }
             }
             3 -> {
-                // Matrix comparison view
+                // Matrix comparison view (only if composite exists)
                 SynastryMatrixView(
                     person1 = person1,
                     person2 = person2

@@ -20,7 +20,22 @@ object MatrixCompatibilityService {
         val combinedInterpretation: String,
         val keyStrengths: List<String>,
         val potentialChallenges: List<String>,
-        val growthAreas: List<String>
+        val growthAreas: List<String>,
+        val karmaCompatibility: KarmaCompatibility,
+        val higherPurpose: String,
+        val karmicResolution: String,
+        val dangerZone: List<String>,
+        val sharedAbundance: String
+    )
+
+    data class KarmaCompatibility(
+        val karmicTailMatch: Boolean,
+        val karmicTailInterpretation: String,
+        val energeticSuppression: Boolean,
+        val energeticSuppressionDescription: String,
+        val ancestralInterference: Boolean,
+        val ancestralInterferenceDescription: String,
+        val unionKarma: String
     )
 
     data class PositionCompatibility(
@@ -104,6 +119,20 @@ object MatrixCompatibilityService {
             centerCompat.score
         ).average().toInt()
 
+        val karmaCompat = calculateKarmaCompatibility(matrix1, matrix2, person1Name, person2Name)
+        val higherPurpose = MatrixKarmaInterpreter.generateHigherPurpose(
+            lifePurposeCompat, loveStyleCompat, destinyCompat, person1Name, person2Name
+        )
+        val karmicResolution = MatrixKarmaInterpreter.generateKarmicResolution(
+            matrix1.karmicTail, matrix2.karmicTail, person1Name, person2Name
+        )
+        val dangerZone = MatrixKarmaInterpreter.generateDangerZone(
+            moneyCompat, loveStyleCompat, lifePurposeCompat
+        )
+        val sharedAbundance = MatrixKarmaInterpreter.generateSharedAbundance(
+            moneyCompat, destinyCompat, centerCompat
+        )
+
         return MatrixCompatibilityResult(
             overallScore = overallScore,
             overallDescription = MatrixCompatibilityInterpreter.getOverallDescription(overallScore, person1Name, person2Name),
@@ -123,7 +152,12 @@ object MatrixCompatibilityService {
             ),
             growthAreas = MatrixCompatibilityInterpreter.generateGrowthAreas(
                 lifePurposeCompat, loveStyleCompat, moneyCompat, destinyCompat
-            )
+            ),
+            karmaCompatibility = karmaCompat,
+            higherPurpose = higherPurpose,
+            karmicResolution = karmicResolution,
+            dangerZone = dangerZone,
+            sharedAbundance = sharedAbundance
         )
     }
 
@@ -180,5 +214,82 @@ object MatrixCompatibilityService {
             MatchType.NEUTRAL -> MatrixCompatibilityConstants.NEUTRAL_SCORE
             MatchType.CHALLENGING -> MatrixCompatibilityConstants.CHALLENGING_SCORE
         }
+    }
+
+    private fun calculateKarmaCompatibility(
+        matrix1: MatrixCalculation,
+        matrix2: MatrixCalculation,
+        person1Name: String,
+        person2Name: String
+    ): KarmaCompatibility {
+        // Check if karmic tails match (using d1 as the primary karmic indicator)
+        val tail1 = matrix1.karmicTail
+        val tail2 = matrix2.karmicTail
+        val karmicTailMatch = tail1.d1 == tail2.d1
+        
+        // Check for energetic suppression (arcana 4 or 11 in key positions)
+        val suppressionArcana = setOf(4, 11)
+        val hasSuppression = hasEnergeticSuppression(matrix1, matrix2)
+        val p1HasSuppression = suppressionArcana.contains(matrix1.basePoints.aPoint) ||
+                               suppressionArcana.contains(matrix1.basePoints.bPoint) ||
+                               suppressionArcana.contains(matrix1.centerPoints.ePoint)
+        val p2HasSuppression = suppressionArcana.contains(matrix2.basePoints.aPoint) ||
+                               suppressionArcana.contains(matrix2.basePoints.bPoint) ||
+                               suppressionArcana.contains(matrix2.centerPoints.ePoint)
+        
+        // Check for ancestral interference (same family patterns)
+        val hasAncestralInterference = hasAncestralInterference(matrix1, matrix2)
+        
+        return KarmaCompatibility(
+            karmicTailMatch = karmicTailMatch,
+            karmicTailInterpretation = MatrixKarmaInterpreter.generateKarmicTailInterpretation(
+                tail1.d1, tail2.d1, karmicTailMatch, person1Name, person2Name
+            ),
+            energeticSuppression = hasSuppression,
+            energeticSuppressionDescription = MatrixKarmaInterpreter.generateEnergeticSuppressionDescription(
+                hasSuppression, p1HasSuppression, p2HasSuppression, person1Name, person2Name
+            ),
+            ancestralInterference = hasAncestralInterference,
+            ancestralInterferenceDescription = MatrixKarmaInterpreter.generateAncestralInterferenceDescription(
+                hasAncestralInterference, person1Name, person2Name
+            ),
+            unionKarma = MatrixKarmaInterpreter.generateUnionKarma(
+                tail1.d1, tail2.d1, person1Name, person2Name
+            )
+        )
+    }
+
+    private fun hasEnergeticSuppression(matrix1: MatrixCalculation, matrix2: MatrixCalculation): Boolean {
+        // Check for arcana 4 (Emperor) or 11 (Strength) in key positions
+        val suppressionArcana = setOf(4, 11)
+        
+        val person1HasSuppression = suppressionArcana.contains(matrix1.basePoints.aPoint) ||
+                                   suppressionArcana.contains(matrix1.basePoints.bPoint) ||
+                                   suppressionArcana.contains(matrix1.centerPoints.ePoint)
+        
+        val person2HasSuppression = suppressionArcana.contains(matrix2.basePoints.aPoint) ||
+                                   suppressionArcana.contains(matrix2.basePoints.bPoint) ||
+                                   suppressionArcana.contains(matrix2.centerPoints.ePoint)
+        
+        // If one has suppression arcana and the other doesn't, creates dynamic
+        return person1HasSuppression xor person2HasSuppression
+    }
+
+    private fun hasAncestralInterference(matrix1: MatrixCalculation, matrix2: MatrixCalculation): Boolean {
+        // Check if both have same challenging arcana patterns (suggests family karma)
+        val challengingArcana = setOf(15, 22, 13, 16)
+        
+        val person1ChallengingCount = listOf(
+            matrix1.basePoints.aPoint, matrix1.basePoints.bPoint, matrix1.basePoints.cPoint,
+            matrix1.straightSquare.fPoint, matrix1.straightSquare.gPoint
+        ).count { it in challengingArcana }
+        
+        val person2ChallengingCount = listOf(
+            matrix2.basePoints.aPoint, matrix2.basePoints.bPoint, matrix2.basePoints.cPoint,
+            matrix2.straightSquare.fPoint, matrix2.straightSquare.gPoint
+        ).count { it in challengingArcana }
+        
+        // If both have multiple challenging arcana, suggests ancestral patterns
+        return person1ChallengingCount >= 2 && person2ChallengingCount >= 2
     }
 }
