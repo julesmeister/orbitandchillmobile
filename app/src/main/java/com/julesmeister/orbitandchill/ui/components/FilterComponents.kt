@@ -286,8 +286,8 @@ fun ToneFilterButtons(
                                         MaterialTheme.colorScheme.onSurface
                                     else
                                         MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    lineHeight = 9.sp,
+                                    modifier = Modifier.offset(y = (-0.5).dp)
                                 )
                             }
                         }
