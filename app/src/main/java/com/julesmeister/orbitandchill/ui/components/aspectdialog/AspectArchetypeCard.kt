@@ -220,6 +220,12 @@ fun ArchetypeDetailDialog(
                         trackColor = categoryColor.copy(alpha = 0.2f),
                         strokeCap = StrokeCap.Round
                     )
+                    Text(
+                        text = "Based on ${archetype.matchingAspects.size} matching aspect${if (archetype.matchingAspects.size != 1) "s" else ""} in your chart. Score weighted by: pattern importance, orb tightness (tighter = higher), applying vs separating, aspect type (conjunction/square/opposition > trine/sextile), planet dignity (ruling/exaltation boost, detriment/fall reduce), and house placement (certain houses amplify/diminish). Higher strength = stronger, more precise aspect support.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 14.sp
+                    )
                 }
 
                 WavyLine(
