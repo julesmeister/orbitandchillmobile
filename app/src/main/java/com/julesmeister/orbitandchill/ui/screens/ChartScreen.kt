@@ -138,11 +138,12 @@ fun ChartScreen(
             OrbitAppBarZone {
                 TopAppBar(
                     title = {
+                        val personName = selectedPerson?.name
                         OrbitAppBarTitle(
                             "Natal Chart",
                             when {
                                 isCurrentDayChartMode -> "Current"
-                                selectedPerson != null -> selectedPerson.name
+                                personName != null -> personName
                                 else -> "Select a person"
                             }
                         )
@@ -245,9 +246,16 @@ fun ChartScreen(
                     onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps, matrixBitmap ->
                         captureChartForPdf = false
                         // Export to PDF with all captured screenshots
+                        val exportPerson = selectedPerson
+                        if (exportPerson == null) {
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Cannot export: no person selected")
+                            }
+                            return@ChartContentView
+                        }
                         chartViewModel.exportToPdf(
                             context = context,
-                            person = selectedPerson!!,
+                            person = exportPerson,
                             chartData = state.chartData,
                             headerBitmap = headerBitmap,
                             chartBitmap = chartBitmap,

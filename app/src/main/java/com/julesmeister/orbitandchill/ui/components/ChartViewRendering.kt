@@ -24,7 +24,7 @@ import com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView
 @Composable
 fun renderChartView(
     showMatrixView: Boolean,
-    person: Person,
+    person: Person?,
     scrollState: androidx.compose.foundation.ScrollState,
     coroutineScope: kotlinx.coroutines.CoroutineScope,
     matrixGraphicsLayer: androidx.compose.ui.graphics.layer.GraphicsLayer,
@@ -41,7 +41,8 @@ fun renderChartView(
     onTransitAspectClick: (String, String, String) -> Unit,
     onNatalAspectClick: (ChartAspect?) -> Unit
 ) {
-    if (showMatrixView) {
+    // Matrix view requires a person (birth date) - skip if in Current Day mode
+    if (showMatrixView && person != null) {
         // State for matrix position click
         var scrollToPosition by remember { mutableStateOf<String?>(null) }
 
@@ -82,6 +83,20 @@ fun renderChartView(
                 coroutineScope = coroutineScope,
                 scrollToPosition = scrollToPosition,
                 onScrollComplete = { scrollToPosition = null }
+            )
+        }
+    } else if (person == null && showMatrixView) {
+        // Current Day mode - show placeholder instead of Matrix
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(32.dp),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            androidx.compose.material3.Text(
+                text = "Matrix of Destiny requires a birth date",
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     } else {
