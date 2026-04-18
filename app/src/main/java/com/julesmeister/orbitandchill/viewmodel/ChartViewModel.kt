@@ -52,6 +52,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     val isCurrentDayChartMode: StateFlow<Boolean> = _isCurrentDayChartMode
 
     private var _currentDayChartInfo: CurrentDayChartInfo? = null
+    private var _previousPersonBeforeCurrentDay: Person? = null
 
     private val gson = Gson()
     private val personDao = AppDatabase.getDatabase(application).personDao()
@@ -150,6 +151,11 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
         // Save to SharedPreferences
         UserPreferences.saveLastSelectedPersonId(getApplication(), person?.id)
+
+        // Exit current day mode when selecting a person
+        if (_isCurrentDayChartMode.value) {
+            _isCurrentDayChartMode.value = false
+        }
 
         if (person != null) {
             calculateChart(person)
@@ -399,13 +405,16 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         _isCurrentDayChartMode.value = newMode
 
         if (newMode) {
-            // Enable current day mode - calculate chart for now
+            // Enable current day mode - save previous person, clear selected person, and calculate chart for now
+            _previousPersonBeforeCurrentDay = _selectedPerson.value
+            _selectedPerson.value = null
             calculateCurrentDayChart()
         } else {
-            // Disable current day mode - restore person's chart
-            val person = _selectedPerson.value
-            if (person != null) {
-                calculateChart(person)
+            // Disable current day mode - restore previous person if available
+            val personToRestore = _selectedPerson.value ?: _previousPersonBeforeCurrentDay
+            if (personToRestore != null) {
+                _selectedPerson.value = personToRestore
+                calculateChart(personToRestore)
             } else {
                 _chartUiState.value = ChartUiState.Empty
             }
