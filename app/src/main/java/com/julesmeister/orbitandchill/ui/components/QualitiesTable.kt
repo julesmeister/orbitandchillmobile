@@ -139,15 +139,15 @@ fun QualitiesTable(chartData: NatalChartData) {
         Column(
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Planetary Joys Card (NEW: Traditional astrology feature)
-            val planetaryJoys = remember(chartData) {
-                com.julesmeister.orbitandchill.service.NatalInsightsService.generateInsights(chartData).planetaryJoys
-            }
-            if (planetaryJoys.isNotEmpty()) {
-                PlanetaryJoysCard(planetaryJoys = planetaryJoys)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
+            // Planetary Joys Card - DISABLED (moved to separate feature)
+            // val planetaryJoys = remember(chartData) {
+            //     com.julesmeister.orbitandchill.service.NatalInsightsService.generateInsights(chartData).planetaryJoys
+            // }
+            // if (planetaryJoys.isNotEmpty()) {
+            //     PlanetaryJoysCard(planetaryJoys = planetaryJoys)
+            // }
+            //
+            // Spacer(modifier = Modifier.height(16.dp))
 
             // Split button style tabs (only show if Life Guidance is enabled)
             if (enableLifeGuidance) {

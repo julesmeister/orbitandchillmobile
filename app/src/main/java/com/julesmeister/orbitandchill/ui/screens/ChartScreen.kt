@@ -68,6 +68,7 @@ fun ChartScreen(
     val persons by personsViewModel.persons.collectAsState()
     val selectedPerson by chartViewModel.selectedPerson.collectAsState()
     val chartUiState by chartViewModel.chartUiState.collectAsState()
+    val isCurrentDayChartMode by chartViewModel.isCurrentDayChartMode.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
 
@@ -136,7 +137,16 @@ fun ChartScreen(
         topBar = {
             OrbitAppBarZone {
                 TopAppBar(
-                    title = { OrbitAppBarTitle("Natal Chart", selectedPerson?.name ?: "Select a person") },
+                    title = {
+                        OrbitAppBarTitle(
+                            "Natal Chart",
+                            when {
+                                isCurrentDayChartMode -> "Current"
+                                selectedPerson != null -> selectedPerson.name
+                                else -> "Select a person"
+                            }
+                        )
+                    },
                     actions = {
                         ChartAppBarActionsMobile(
                             chartUiState = chartUiState,
@@ -187,7 +197,9 @@ fun ChartScreen(
                                     pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Exporting
                                     isExportingCareerImage = true
                                 }
-                            }
+                            },
+                            isCurrentDayChartMode = isCurrentDayChartMode,
+                            onToggleCurrentDayChart = { chartViewModel.toggleCurrentDayChartMode() }
                         )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -217,8 +229,15 @@ fun ChartScreen(
                 LoadingState(modifier = Modifier.padding(paddingValues))
             }
             is ChartUiState.Success -> {
+                // For current day chart mode, person can be null
+                // Otherwise, require a selected person
+                val displayPerson = selectedPerson ?: if (isCurrentDayChartMode) {
+                    null
+                } else {
+                    return@Scaffold
+                }
                 ChartContentView(
-                    person = selectedPerson!!,
+                    person = displayPerson,
                     paddingValues = paddingValues,
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true },

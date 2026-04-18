@@ -1,34 +1,43 @@
 package com.julesmeister.orbitandchill.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.ui.components.splitbutton.SplitButtonOverflowMenu
+import com.julesmeister.orbitandchill.ui.components.splitbutton.SplitButtonPersonSelector
 
 /**
  * Split Button Component
  *
  * A unified button split into two parts with a subtle divider:
  * - Left side: Person selector dropdown
- * - Right side: Overflow menu (PDF export, refresh)
+ * - Right side: Overflow menu (PDF export, refresh, Current Day toggle)
  *
  * Visual design:
  * ┌──────────────────┬───┐
  * │ 👤 Person Name ▼ │ ⋮ │
  * └──────────────────┴───┘
+ *
+ * Modular components extracted to splitbutton/ subdirectory:
+ * - SplitButtonPersonSelector.kt
+ * - SplitButtonOverflowMenu.kt
  */
 @Composable
 fun AppBarSplitButton(
@@ -43,6 +52,8 @@ fun AppBarSplitButton(
     onExportCareerPdf: () -> Unit = {},
     onExportCareerImage: () -> Unit = {},
     onRefreshChart: () -> Unit,
+    isCurrentDayChartMode: Boolean = false,
+    onToggleCurrentDayChart: () -> Unit = {},
     showMoreMenu: Boolean = true,
     moreMenuEnabled: Boolean = true,
     onDisabledMenuTap: () -> Unit = {},
@@ -53,7 +64,7 @@ fun AppBarSplitButton(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left side: Person selector - rounded on left, minimal curve on right
+        // Left side: Person selector
         Surface(
             shape = RoundedCornerShape(
                 topStart = 20.dp,
@@ -67,13 +78,14 @@ fun AppBarSplitButton(
             SplitButtonPersonSelector(
                 persons = persons,
                 selectedPerson = selectedPerson,
+                isCurrentDayChartMode = isCurrentDayChartMode,
                 expanded = personSelectorExpanded,
                 onExpandChange = onPersonSelectorExpandChange,
                 onPersonSelected = onPersonSelected
             )
         }
 
-        // Right side: Overflow menu - minimal curve on left, rounded on right
+        // Right side: Overflow menu
         if (showMoreMenu) {
             Surface(
                 shape = RoundedCornerShape(
@@ -95,244 +107,34 @@ fun AppBarSplitButton(
                         onExportPdf = onExportPdf,
                         onExportCareerPdf = onExportCareerPdf,
                         onExportCareerImage = onExportCareerImage,
-                        onRefreshChart = onRefreshChart
+                        onRefreshChart = onRefreshChart,
+                        isCurrentDayChartMode = isCurrentDayChartMode,
+                        onToggleCurrentDayChart = onToggleCurrentDayChart
                     )
                 } else {
-                    IconButton(
-                        onClick = onDisabledMenuTap,
-                        modifier = Modifier
-                            .height(40.dp)
-                            .width(44.dp),
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f)
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "More options",
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    DisabledMenuButton(onDisabledMenuTap)
                 }
             }
         }
     }
 }
 
-/**
- * Person selector for split button - transparent background, integrated into parent surface.
- * Reuses shared PersonSelectorLabel and PersonDropdownMenu from PersonSelector.kt.
- */
 @Composable
-private fun SplitButtonPersonSelector(
-    persons: List<Person>,
-    selectedPerson: Person?,
-    expanded: Boolean,
-    onExpandChange: (Boolean) -> Unit,
-    onPersonSelected: (Person) -> Unit
-) {
-    Box {
-        TextButton(
-            onClick = { if (persons.isNotEmpty()) onExpandChange(true) },
-            modifier = Modifier.height(40.dp),
-            colors = ButtonDefaults.textButtonColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ),
-            contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
-        ) {
-            PersonSelectorLabel(selectedPerson)
-        }
-
-        if (persons.isNotEmpty()) {
-            PersonDropdownMenu(
-                persons = persons,
-                selectedPerson = selectedPerson,
-                expanded = expanded,
-                onExpandChange = onExpandChange,
-                onPersonSelected = onPersonSelected,
-            )
-        }
-    }
-}
-
-/**
- * Overflow menu for split button - transparent background, integrated into parent surface
- */
-@Composable
-private fun SplitButtonOverflowMenu(
-    expanded: Boolean,
-    onExpandChange: (Boolean) -> Unit,
-    onExportPdf: () -> Unit,
-    onExportCareerPdf: () -> Unit,
-    onExportCareerImage: () -> Unit,
-    onRefreshChart: () -> Unit
-) {
-    Box {
-        // Transparent icon button - background provided by parent Surface
-        IconButton(
-            onClick = { onExpandChange(true) },
-            modifier = Modifier
-                .height(40.dp)
-                .width(44.dp),
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        ) {
-            Icon(
-                imageVector = Icons.Default.MoreVert,
-                contentDescription = "More options",
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        // Dropdown menu
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { onExpandChange(false) },
-            offset = DpOffset(x = 0.dp, y = 4.dp),
-            modifier = Modifier
-                .widthIn(min = 200.dp)
-                .background(
-                    color = androidx.compose.ui.graphics.Color(0xFF1C1B1F),
-                    shape = RoundedCornerShape(20.dp)
-                ),
-            shape = RoundedCornerShape(20.dp)
-        ) {
-            // Export to PDF option
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = "Export Chart to PDF",
-                        fontWeight = FontWeight.Medium,
-                        color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.PictureAsPdf,
-                        contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color(0xFF938F99),
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                onClick = {
-                    onExpandChange(false)
-                    onExportPdf()
-                },
-                colors = MenuDefaults.itemColors(
-                    textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                ),
-                modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(14.dp)),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 14.dp
-                )
-            )
-
-            // Export Career to PDF option
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = "Export Career to PDF",
-                        fontWeight = FontWeight.Medium,
-                        color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.PictureAsPdf,
-                        contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color(0xFF938F99),
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                onClick = {
-                    onExpandChange(false)
-                    onExportCareerPdf()
-                },
-                colors = MenuDefaults.itemColors(
-                    textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                ),
-                modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(14.dp)),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 14.dp
-                )
-            )
-
-            // Export Career as Image option
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = "Export Career as Image",
-                        fontWeight = FontWeight.Medium,
-                        color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Image,
-                        contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color(0xFF938F99),
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                onClick = {
-                    onExpandChange(false)
-                    onExportCareerImage()
-                },
-                colors = MenuDefaults.itemColors(
-                    textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                ),
-                modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(14.dp)),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 14.dp
-                )
-            )
-
-            // Refresh Chart option
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = "Refresh Chart",
-                        fontWeight = FontWeight.Medium,
-                        color = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        tint = androidx.compose.ui.graphics.Color(0xFF938F99),
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                onClick = {
-                    onExpandChange(false)
-                    onRefreshChart()
-                },
-                colors = MenuDefaults.itemColors(
-                    textColor = androidx.compose.ui.graphics.Color(0xFFE6E1E5)
-                ),
-                modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(14.dp)),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 14.dp
-                )
-            )
-
-        }
+private fun DisabledMenuButton(onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .height(40.dp)
+            .width(44.dp),
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f)
+        )
+    ) {
+        Icon(
+            imageVector = Icons.Default.MoreVert,
+            contentDescription = "More options",
+            modifier = Modifier.size(20.dp)
+        )
     }
 }

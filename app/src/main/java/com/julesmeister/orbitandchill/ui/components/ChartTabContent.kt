@@ -4,12 +4,21 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
@@ -35,7 +44,7 @@ fun renderTabContent(
     selectedTabIndex: Int,
     captureChartForPdf: Boolean,
     chartData: NatalChartData,
-    person: Person,
+    person: Person?,
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel,
     selectedTransitDateTime: java.time.LocalDateTime,
     selectedTimeSpan: TimeSpan,
@@ -155,94 +164,114 @@ fun renderTabContent(
                 }
 
                 3 -> {
-                    TransitsContent(
-                        person = person,
-                        chartData = chartData,
-                        selectedDateTime = selectedTransitDateTime,
-                        onDateTimeChange = onDateTimeChange,
-                        selectedTimeSpan = selectedTimeSpan,
-                        onTimeSpanChange = onTimeSpanChange,
-                        externalSelectedAspects = selectedAspects,
-                        showCelestialAspects = showCelestialAspects,
-                        onHealthForecastClick = onHealthForecastClick
-                    )
+                    if (person != null) {
+                        TransitsContent(
+                            person = person,
+                            chartData = chartData,
+                            selectedDateTime = selectedTransitDateTime,
+                            onDateTimeChange = onDateTimeChange,
+                            selectedTimeSpan = selectedTimeSpan,
+                            onTimeSpanChange = onTimeSpanChange,
+                            externalSelectedAspects = selectedAspects,
+                            showCelestialAspects = showCelestialAspects,
+                            onHealthForecastClick = onHealthForecastClick
+                        )
+                    } else {
+                        CurrentDayTabPlaceholder("Transits require a person's birth chart")
+                    }
                 }
 
                 4 -> {
-                    ProfectionsContent(person = person, chartData = chartData)
+                    if (person != null) {
+                        ProfectionsContent(person = person, chartData = chartData)
+                    } else {
+                        CurrentDayTabPlaceholder("Profections require a person's birth chart")
+                    }
                 }
 
                 5 -> {
                     // Life Story - redesigned with timeline design
-                    LifeStoryContent(person = person, chartData = chartData)
+                    if (person != null) {
+                        LifeStoryContent(person = person, chartData = chartData)
+                    } else {
+                        CurrentDayTabPlaceholder("Life Story requires a person's birth chart")
+                    }
                 }
 
                 6 -> {
                     // Career content with capture support
-                    // Uses SubcomposeLayout to measure and render at full intrinsic height for capture
-                    if (careerGraphicsLayer != null) {
-                        androidx.compose.ui.layout.SubcomposeLayout(
-                            modifier = Modifier.fillMaxWidth()
-                        ) { constraints ->
-                            // Use a reasonable max height for both display and capture
-                            // This prevents verticalScroll from seeing infinite constraints
-                            val maxContentHeight = 10000 // Reasonable max for career content
+                    if (person != null) {
+                        // Uses SubcomposeLayout to measure and render at full intrinsic height for capture
+                        if (careerGraphicsLayer != null) {
+                            androidx.compose.ui.layout.SubcomposeLayout(
+                                modifier = Modifier.fillMaxWidth()
+                            ) { constraints ->
+                                // Use a reasonable max height for both display and capture
+                                // This prevents verticalScroll from seeing infinite constraints
+                                val maxContentHeight = 10000 // Reasonable max for career content
 
-                            // Subcompose for display (bounded height)
-                            val displayMeasurables = subcompose("display") {
-                                CareerContent(person = person, chartData = chartData)
-                            }
-                            val safeConstraints = constraints.copy(
-                                maxHeight = if (constraints.maxHeight == Constraints.Infinity) maxContentHeight else constraints.maxHeight
-                            )
-                            val displayPlaceables = displayMeasurables.map { it.measure(safeConstraints) }
-                            val displayHeight = displayPlaceables.sumOf { it.height }
-
-                            // Subcompose for capture (also bounded to prevent scroll issues)
-                            val captureMeasurables = subcompose("capture") {
-                                Box(
-                                    modifier = Modifier
-                                        .drawWithContent {
-                                            careerGraphicsLayer.record {
-                                                this@drawWithContent.drawContent()
-                                            }
-                                        }
-                                ) {
+                                // Subcompose for display (bounded height)
+                                val displayMeasurables = subcompose("display") {
                                     CareerContent(person = person, chartData = chartData)
                                 }
-                            }
-                            captureMeasurables.forEach { it.measure(safeConstraints) }
+                                val safeConstraints = constraints.copy(
+                                    maxHeight = if (constraints.maxHeight == Constraints.Infinity) maxContentHeight else constraints.maxHeight
+                                )
+                                val displayPlaceables = displayMeasurables.map { it.measure(safeConstraints) }
+                                val displayHeight = displayPlaceables.sumOf { it.height }
 
-                            val layoutWidth = constraints.maxWidth.coerceAtMost(0xFFFFFF)
-                            layout(layoutWidth, displayHeight) {
-                                var y = 0
-                                displayPlaceables.forEach { placeable ->
-                                    placeable.placeRelative(0, y)
-                                    y += placeable.height
+                                // Subcompose for capture (also bounded to prevent scroll issues)
+                                val captureMeasurables = subcompose("capture") {
+                                    Box(
+                                        modifier = Modifier
+                                            .drawWithContent {
+                                                careerGraphicsLayer.record {
+                                                    this@drawWithContent.drawContent()
+                                                }
+                                            }
+                                    ) {
+                                        CareerContent(person = person, chartData = chartData)
+                                    }
                                 }
-                                // Don't place capture placeables - they're only for graphics layer recording
+                                captureMeasurables.forEach { it.measure(safeConstraints) }
+
+                                val layoutWidth = constraints.maxWidth.coerceAtMost(0xFFFFFF)
+                                layout(layoutWidth, displayHeight) {
+                                    var y = 0
+                                    displayPlaceables.forEach { placeable ->
+                                        placeable.placeRelative(0, y)
+                                        y += placeable.height
+                                    }
+                                    // Don't place capture placeables - they're only for graphics layer recording
+                                }
+                            }
+                        } else {
+                            // Normal display mode
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                CareerContent(person = person, chartData = chartData)
                             }
                         }
                     } else {
-                        // Normal display mode
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            CareerContent(person = person, chartData = chartData)
-                        }
+                        CurrentDayTabPlaceholder("Career Analysis requires a person's birth chart")
                     }
                 }
 
                 7 -> {
                     // Love content - similar structure to Career
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        com.julesmeister.orbitandchill.ui.components.love.LoveContent(
-                            person = person,
-                            chartData = chartData
-                        )
+                    if (person != null) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            com.julesmeister.orbitandchill.ui.components.love.LoveContent(
+                                person = person,
+                                chartData = chartData
+                            )
+                        }
+                    } else {
+                        CurrentDayTabPlaceholder("Love Analysis requires a person's birth chart")
                     }
                 }
 
                 8 -> {
-                    if (scrollState != null && coroutineScope != null) {
+                    if (person != null && scrollState != null && coroutineScope != null) {
                         val birthDate = person.birthDateTime.toLocalDate()
                         val matrix = remember(birthDate) {
                             com.julesmeister.orbitandchill.service.MatrixCalculationService.calculateMatrix(birthDate)
@@ -271,22 +300,78 @@ fun renderTabContent(
                                 onScrollComplete = { scrollToPosition = null }
                             )
                         }
+                    } else if (person == null) {
+                        CurrentDayTabPlaceholder("Matrix of Destiny requires a person's birth chart")
                     }
                 }
 
                 9 -> {
-                    val hdChart = remember(chartData, person.id) {
-                        HumanDesignCalculationService.calculateChart(person, chartData)
-                    }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        HumanDesignContent(hdChart)
+                    if (person != null) {
+                        val hdChart = remember(chartData, person.id) {
+                            HumanDesignCalculationService.calculateChart(person, chartData)
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            HumanDesignContent(hdChart)
+                        }
+                    } else {
+                        CurrentDayTabPlaceholder("Human Design requires a person's birth chart")
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Placeholder shown when Current Day Chart mode is active and user tries to access
+ * tabs that require person-specific data (Transits, Career, Love, etc.)
+ */
+@Composable
+private fun CurrentDayTabPlaceholder(message: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(48.dp)
+                )
+                Text(
+                    text = "Person Chart Required",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "Select a person to access this feature.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

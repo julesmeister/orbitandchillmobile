@@ -37,7 +37,7 @@ private val TABS_HIDING_CHART = setOf(5, 6, 7, 8, 9)          // Life Story, Car
  */
 @Composable
 fun ChartContentView(
-    person: Person,
+    person: Person?,
     paddingValues: PaddingValues,
     chartData: NatalChartData? = null,
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
@@ -67,25 +67,26 @@ fun ChartContentView(
     var selectedTransitAspectInfo by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var selectedNatalAspect by remember { mutableStateOf<ChartAspect?>(null) }
 
-    // Transit time slider state
-    var selectedTransitDateTime by remember(person.id) {
-        mutableStateOf(person.selectedTransitDateTime ?: java.time.LocalDateTime.now())
+    // Transit time slider state - use person ID if available, otherwise use chart data hash
+    val rememberKey = person?.id ?: chartData?.hashCode() ?: 0
+    var selectedTransitDateTime by remember(rememberKey) {
+        mutableStateOf(person?.selectedTransitDateTime ?: java.time.LocalDateTime.now())
     }
-    var selectedTimeSpan by remember(person.id) {
+    var selectedTimeSpan by remember(rememberKey) {
         mutableStateOf(
             try {
-                TimeSpan.valueOf(person.selectedTransitTimeSpan ?: "ONE_MONTH")
+                TimeSpan.valueOf(person?.selectedTransitTimeSpan ?: "ONE_MONTH")
             } catch (e: Exception) {
                 TimeSpan.ONE_MONTH
             }
         )
     }
 
-    // Birth time navigator state
-    var overrideBirthDateTime by remember(person.id) {
+    // Birth time navigator state - only relevant when person is not null
+    var overrideBirthDateTime by remember(rememberKey) {
         mutableStateOf<LocalDateTime?>(null)
     }
-    var natalTimeSpan by remember(person.id) {
+    var natalTimeSpan by remember(rememberKey) {
         mutableStateOf(TimeSpan.ONE_MONTH)
     }
 
@@ -107,8 +108,9 @@ fun ChartContentView(
     }
 
     // Pre-compute visibility flags with derivedStateOf to avoid recomposition churn
+    // Birth navigator only shows when person is not null (not in current day mode)
     val showBirthNavigator by remember {
-        derivedStateOf { chartData != null && selectedTabIndex !in TABS_HIDING_NAVIGATOR }
+        derivedStateOf { person != null && chartData != null && selectedTabIndex !in TABS_HIDING_NAVIGATOR }
     }
     val showAspectFilters by remember {
         derivedStateOf { chartData != null && selectedTabIndex !in TABS_HIDING_FILTERS }
@@ -140,8 +142,8 @@ fun ChartContentView(
         onCaptureComplete = onChartCaptured
     )
 
-    // Career export effect - handles both PDF and Image export
-    if (chartData != null) {
+    // Career export effect - handles both PDF and Image export (only when person is available)
+    if (chartData != null && person != null) {
         com.julesmeister.orbitandchill.ui.components.career.CareerExportEffect(
             isExportingPdf = isExportingCareerPdf,
             isExportingImage = isExportingCareerImage,
@@ -181,33 +183,35 @@ fun ChartContentView(
             }
 
             // Birth time navigator (animated slide in/out)
-            AnimatedVisibility(
-                visible = showBirthNavigator,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                Column {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    NatalTimeNavigator(
-                        selectedDateTime = overrideBirthDateTime ?: person.birthDateTime,
-                        originalBirthDateTime = person.birthDateTime,
-                        onDateTimeChange = { newDateTime ->
-                            overrideBirthDateTime = newDateTime
-                            viewModel.calculateChartWithDateTime(newDateTime)
-                        },
-                        onReset = {
-                            overrideBirthDateTime = null
-                            viewModel.resetChart()
-                        },
-                        onSave = {
-                            val dateTimeToSave = overrideBirthDateTime ?: return@NatalTimeNavigator
-                            viewModel.updateBirthDateTime(dateTimeToSave)
-                            overrideBirthDateTime = null
-                        },
-                        selectedTimeSpan = natalTimeSpan,
-                        onTimeSpanChange = { natalTimeSpan = it }
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
+            if (person != null) {
+                AnimatedVisibility(
+                    visible = showBirthNavigator,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        NatalTimeNavigator(
+                            selectedDateTime = overrideBirthDateTime ?: person.birthDateTime,
+                            originalBirthDateTime = person.birthDateTime,
+                            onDateTimeChange = { newDateTime ->
+                                overrideBirthDateTime = newDateTime
+                                viewModel.calculateChartWithDateTime(newDateTime)
+                            },
+                            onReset = {
+                                overrideBirthDateTime = null
+                                viewModel.resetChart()
+                            },
+                            onSave = {
+                                val dateTimeToSave = overrideBirthDateTime ?: return@NatalTimeNavigator
+                                viewModel.updateBirthDateTime(dateTimeToSave)
+                                overrideBirthDateTime = null
+                            },
+                            selectedTimeSpan = natalTimeSpan,
+                            onTimeSpanChange = { natalTimeSpan = it }
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
                 }
             }
 

@@ -92,6 +92,8 @@ fun ChartAppBarActionsMobile(
     onExportCareerPdf: () -> Unit = {},
     onExportCareerImage: () -> Unit = {},
     onDisabledMenuTap: () -> Unit = {},
+    isCurrentDayChartMode: Boolean = false,
+    onToggleCurrentDayChart: () -> Unit = {},
 ) {
     AppBarSplitButton(
         persons = persons,
@@ -105,6 +107,8 @@ fun ChartAppBarActionsMobile(
         onExportCareerPdf = onExportCareerPdf,
         onExportCareerImage = onExportCareerImage,
         onRefreshChart = onRefreshChart,
+        isCurrentDayChartMode = isCurrentDayChartMode,
+        onToggleCurrentDayChart = onToggleCurrentDayChart,
         showMoreMenu = true,
         moreMenuEnabled = chartUiState is ChartUiState.Success,
         onDisabledMenuTap = onDisabledMenuTap,

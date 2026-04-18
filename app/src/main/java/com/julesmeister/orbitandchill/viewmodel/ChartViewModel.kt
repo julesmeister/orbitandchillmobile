@@ -31,12 +31,27 @@ sealed class ChartUiState {
     data class Error(val message: String) : ChartUiState()
 }
 
+/**
+ * Data class representing current day chart info
+ */
+data class CurrentDayChartInfo(
+    val chartData: NatalChartData,
+    val dateTime: java.time.LocalDateTime,
+    val location: Pair<Double, Double> // latitude, longitude
+)
+
 class ChartViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedPerson = MutableStateFlow<Person?>(null)
     val selectedPerson: StateFlow<Person?> = _selectedPerson
 
     private val _chartUiState = MutableStateFlow<ChartUiState>(ChartUiState.Empty)
     val chartUiState: StateFlow<ChartUiState> = _chartUiState
+
+    // Current Day Chart Mode
+    private val _isCurrentDayChartMode = MutableStateFlow(false)
+    val isCurrentDayChartMode: StateFlow<Boolean> = _isCurrentDayChartMode
+
+    private var _currentDayChartInfo: CurrentDayChartInfo? = null
 
     private val gson = Gson()
     private val personDao = AppDatabase.getDatabase(application).personDao()
@@ -374,4 +389,70 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+
+    /**
+     * Toggle Current Day Chart Mode
+     * When enabled, shows the current day's planetary positions without person details
+     */
+    fun toggleCurrentDayChartMode() {
+        val newMode = !_isCurrentDayChartMode.value
+        _isCurrentDayChartMode.value = newMode
+
+        if (newMode) {
+            // Enable current day mode - calculate chart for now
+            calculateCurrentDayChart()
+        } else {
+            // Disable current day mode - restore person's chart
+            val person = _selectedPerson.value
+            if (person != null) {
+                calculateChart(person)
+            } else {
+                _chartUiState.value = ChartUiState.Empty
+            }
+        }
+    }
+
+    /**
+     * Calculate chart for current day/time at a default location (Greenwich/UTC)
+     * This shows the current planetary positions without requiring a person
+     */
+    private fun calculateCurrentDayChart() {
+        viewModelScope.launch {
+            try {
+                _chartUiState.value = ChartUiState.Loading
+
+                val now = java.time.LocalDateTime.now(java.time.ZoneId.of("UTC"))
+                val astroTime = io.github.cosinekitty.astronomy.Time(
+                    now.year,
+                    now.monthValue,
+                    now.dayOfMonth,
+                    now.hour,
+                    now.minute,
+                    now.second.toDouble()
+                )
+
+                // Use Greenwich as default location (0, 0) for current day chart
+                val chartData = calculatePlanetaryPositions(
+                    astroTime = astroTime,
+                    latitude = 51.4769, // Greenwich Royal Observatory
+                    longitude = -0.0005
+                )
+
+                _currentDayChartInfo = CurrentDayChartInfo(
+                    chartData = chartData,
+                    dateTime = now,
+                    location = Pair(51.4769, -0.0005)
+                )
+
+                _chartUiState.value = ChartUiState.Success(chartData)
+            } catch (e: Exception) {
+                _chartUiState.value = ChartUiState.Error(e.message ?: "Failed to calculate current day chart")
+            }
+        }
+    }
+
+    /**
+     * Get the current day chart info
+     */
+    fun getCurrentDayChartInfo(): CurrentDayChartInfo? = _currentDayChartInfo
 }
