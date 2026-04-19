@@ -31,15 +31,6 @@ sealed class ChartUiState {
     data class Error(val message: String) : ChartUiState()
 }
 
-/**
- * Data class representing current day chart info
- */
-data class CurrentDayChartInfo(
-    val chartData: NatalChartData,
-    val dateTime: java.time.LocalDateTime,
-    val location: Pair<Double, Double> // latitude, longitude
-)
-
 class ChartViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedPerson = MutableStateFlow<Person?>(null)
     val selectedPerson: StateFlow<Person?> = _selectedPerson
@@ -185,56 +176,15 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun calculateChart(person: Person, forceRecalculate: Boolean = false) {
         viewModelScope.launch {
-            try {
-                _chartUiState.value = ChartUiState.Loading
-
-                // Try to load from cache first (unless force recalculate)
-                val cachedChartData = if (!forceRecalculate) {
-                    loadCachedChartData(person)
-                } else {
-                    null
-                }
-
-                val chartData = if (cachedChartData != null) {
-                    cachedChartData
-                } else {
-                    // Convert LocalDateTime to UTC for astronomy calculations
-                    // The astronomy Time constructor expects UTC time, not local time
-                    val zoneId = try {
-                        ZoneId.of(person.timezone)
-                    } catch (e: Exception) {
-                        ZoneId.of("UTC")
-                    }
-
-                    // Convert local birth time to UTC
-                    val zonedDateTime = person.birthDateTime.atZone(zoneId)
-                    val utcDateTime = zonedDateTime.withZoneSameInstant(ZoneId.of("UTC"))
-
-                    // Create astronomy Time with UTC values
-                    val astroTime = io.github.cosinekitty.astronomy.Time(
-                        utcDateTime.year,
-                        utcDateTime.monthValue,
-                        utcDateTime.dayOfMonth,
-                        utcDateTime.hour,
-                        utcDateTime.minute,
-                        utcDateTime.second.toDouble()
-                    )
-
-                    // Calculate natal chart using astronomy Time directly
-                    val newChartData = calculatePlanetaryPositions(
-                        astroTime = astroTime,
-                        latitude = person.latitude,
-                        longitude = person.longitude
-                    )
-
-                    // Save to cache for next time
-                    saveCachedChartData(person, newChartData)
-
-                    newChartData
-                }
-
+            _chartUiState.value = ChartUiState.Loading
+            calculateChartInternal(
+                person = person,
+                forceRecalculate = forceRecalculate,
+                loadCachedChartData = { p -> loadCachedChartData(p) },
+                saveCachedChartData = { p, data -> saveCachedChartData(p, data) }
+            ).onSuccess { chartData ->
                 _chartUiState.value = ChartUiState.Success(chartData)
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
             }
         }
@@ -249,33 +199,12 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         val person = _selectedPerson.value ?: return
 
         viewModelScope.launch {
-            try {
-                val zoneId = try {
-                    ZoneId.of(person.timezone)
-                } catch (e: Exception) {
-                    ZoneId.of("UTC")
-                }
-
-                val zonedDateTime = overrideDateTime.atZone(zoneId)
-                val utcDateTime = zonedDateTime.withZoneSameInstant(ZoneId.of("UTC"))
-
-                val astroTime = io.github.cosinekitty.astronomy.Time(
-                    utcDateTime.year,
-                    utcDateTime.monthValue,
-                    utcDateTime.dayOfMonth,
-                    utcDateTime.hour,
-                    utcDateTime.minute,
-                    utcDateTime.second.toDouble()
-                )
-
-                val newChartData = calculatePlanetaryPositions(
-                    astroTime = astroTime,
-                    latitude = person.latitude,
-                    longitude = person.longitude
-                )
-
-                _chartUiState.value = ChartUiState.Success(newChartData)
-            } catch (e: Exception) {
+            calculateChartWithDateTimeInternal(
+                person = person,
+                overrideDateTime = overrideDateTime
+            ).onSuccess { chartData ->
+                _chartUiState.value = ChartUiState.Success(chartData)
+            }.onFailure {
                 // Keep current state on error - don't disrupt the UI
             }
         }
@@ -360,38 +289,20 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         onError: (String) -> Unit
     ) {
         viewModelScope.launch {
-            try {
-                if (headerBitmap == null || chartBitmap == null ||
-                    qualitiesBitmap == null || housesBitmap == null || aspectsBitmaps.isEmpty()) {
-                    withContext(Dispatchers.Main) {
-                        onError("Failed to capture chart images")
-                    }
-                    return@launch
-                }
-
-                withContext(Dispatchers.IO) {
-                    // Generate PDF with all screenshots (including Matrix if available)
-                    val pdfPath = PdfExportService.exportChartToPdf(
-                        context = context,
-                        person = person,
-                        chartData = chartData,
-                        headerBitmap = headerBitmap,
-                        chartBitmap = chartBitmap,
-                        qualitiesBitmap = qualitiesBitmap,
-                        housesBitmap = housesBitmap,
-                        aspectsBitmaps = aspectsBitmaps,
-                        matrixBitmap = matrixBitmap
-                    )
-
-                    // Call success callback on main thread
-                    withContext(Dispatchers.Main) {
-                        onSuccess(pdfPath)
-                    }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    onError(e.message ?: "Unknown error occurred")
-                }
+            exportChartToPdfInternal(
+                context = context,
+                person = person,
+                chartData = chartData,
+                headerBitmap = headerBitmap,
+                chartBitmap = chartBitmap,
+                qualitiesBitmap = qualitiesBitmap,
+                housesBitmap = housesBitmap,
+                aspectsBitmaps = aspectsBitmaps,
+                matrixBitmap = matrixBitmap
+            ).onSuccess { pdfPath ->
+                onSuccess(pdfPath)
+            }.onFailure { e ->
+                onError(e.message ?: "Failed to export PDF")
             }
         }
     }
@@ -427,34 +338,11 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
      */
     private fun calculateCurrentDayChart() {
         viewModelScope.launch {
-            try {
-                _chartUiState.value = ChartUiState.Loading
-
-                val now = java.time.LocalDateTime.now(java.time.ZoneId.of("UTC"))
-                val astroTime = io.github.cosinekitty.astronomy.Time(
-                    now.year,
-                    now.monthValue,
-                    now.dayOfMonth,
-                    now.hour,
-                    now.minute,
-                    now.second.toDouble()
-                )
-
-                // Use Greenwich as default location (0, 0) for current day chart
-                val chartData = calculatePlanetaryPositions(
-                    astroTime = astroTime,
-                    latitude = 51.4769, // Greenwich Royal Observatory
-                    longitude = -0.0005
-                )
-
-                _currentDayChartInfo = CurrentDayChartInfo(
-                    chartData = chartData,
-                    dateTime = now,
-                    location = Pair(51.4769, -0.0005)
-                )
-
-                _chartUiState.value = ChartUiState.Success(chartData)
-            } catch (e: Exception) {
+            _chartUiState.value = ChartUiState.Loading
+            calculateCurrentDayChartInternal().onSuccess { info ->
+                _currentDayChartInfo = info
+                _chartUiState.value = ChartUiState.Success(info.chartData)
+            }.onFailure { e ->
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Failed to calculate current day chart")
             }
         }

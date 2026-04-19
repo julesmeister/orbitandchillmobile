@@ -4,13 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Today
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,9 +20,12 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.service.MoonTransitService
+import com.julesmeister.orbitandchill.service.calculateElementalBalance
+import com.julesmeister.orbitandchill.service.getElementEmoji
+import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.ui.components.chartheader.TabletChartHeader
 import com.julesmeister.orbitandchill.ui.components.chartheader.PhoneChartHeader
-import com.julesmeister.orbitandchill.ui.components.qualities.getZodiacSign
 
 /**
  * Main chart header component - responsive layout for tablet and phone
@@ -77,85 +80,212 @@ fun ChartHeader(person: Person?, chartData: NatalChartData?) {
 
 @Composable
 private fun CurrentDayChartHeader(chartData: NatalChartData?) {
-    val now = java.time.LocalDateTime.now()
-    val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy")
+    val now = java.time.LocalDateTime.now(java.time.ZoneId.of("UTC"))
+    val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy")
     val timeFormatter = java.time.format.DateTimeFormatter.ofPattern("h:mm a")
+    val date = now.format(dateFormatter)
+    val time = now.format(timeFormatter)
+    val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
+    val currentMoonPhase = remember { MoonTransitService.getCurrentMoonPhase(now) }
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = Modifier.fillMaxWidth()
     ) {
-        // Title row
+        // Compact top row: Title and Sun Sign
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.Today,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(24.dp)
-            )
             Text(
-                text = "Current Planetary Positions",
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        // Date and time
-        Text(
-            text = now.format(dateFormatter) + " at " + now.format(timeFormatter) + " UTC",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.8f)
-        )
-
-        // Location
-        Text(
-            text = "Calculated for Greenwich (UTC+0)",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.6f)
-        )
-
-        // Chart summary if available
-        if (chartData != null) {
-            val sunSign = chartData.planets.find { it.name.equals("Sun", ignoreCase = true) }?.sign ?: "Unknown"
-            val moonSign = chartData.planets.find { it.name.equals("Moon", ignoreCase = true) }?.sign ?: "Unknown"
-            val ascendant = getZodiacSign(chartData.ascendant)
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 12.dp),
-                color = Color.White.copy(alpha = 0.2f)
+                text = "Today's Chart",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
 
+            // Sun Sign and Moon Phase
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CurrentDayHeaderItem("Sun", sunSign)
-                CurrentDayHeaderItem("Moon", moonSign)
-                CurrentDayHeaderItem("ASC", ascendant)
+                // Sun Sign
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.WbSunny,
+                        contentDescription = null,
+                        tint = AppColors.SunGold,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = sunSign,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                }
+                // Moon Phase
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = currentMoonPhase.emoji,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = currentMoonPhase.phaseName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                }
             }
         }
-    }
-}
 
-@Composable
-private fun CurrentDayHeaderItem(label: String, value: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.7f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyLarge,
-            color = Color.White,
-            fontWeight = FontWeight.Medium
-        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Date and time in one compact row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = date,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+            Text(
+                text = "\u2022",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.5f)
+            )
+            Text(
+                text = time + " UTC",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Location with house system badge
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Greenwich (UTC+0)",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Normal,
+                color = Color.White.copy(alpha = 0.7f)
+            )
+
+            // House System Badge
+            chartData?.houseSystem?.let { houseSystem ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Color.White.copy(alpha = 0.15f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = houseSystem.abbreviation,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                }
+            }
+        }
+
+        // Elemental Balance (compact) - if chart data available
+        chartData?.let {
+            val balance = remember(chartData) { calculateElementalBalance(chartData) }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Single compact row with dominant/lacking and counts
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Dominant and lacking in compact format
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Dominant
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = getElementEmoji(balance.dominant),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            text = balance.dominant,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+
+                    // Lacking (if any)
+                    balance.lacking?.let { lacking ->
+                        Text(
+                            text = "\u2022",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.5f)
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                text = getElementEmoji(lacking),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Text(
+                                text = "lacks $lacking",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Normal,
+                                color = Color.White.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                }
+
+                // Element counts (compact)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "\uD83D\uDD25${balance.fire}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                    Text(
+                        text = "\uD83C\uDF0D${balance.earth}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                    Text(
+                        text = "\uD83D\uDCA8${balance.air}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                    Text(
+                        text = "\uD83D\uDCA7${balance.water}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                }
+            }
+        }
     }
 }
