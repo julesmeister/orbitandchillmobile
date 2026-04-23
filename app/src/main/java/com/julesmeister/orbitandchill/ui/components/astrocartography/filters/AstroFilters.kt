@@ -13,7 +13,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -183,10 +182,10 @@ fun FilterSection(
             }
         }
 
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant,
-            thickness = 1.dp,
-            modifier = Modifier.padding(vertical = 8.dp)
+        // Wavy separator between planets and line types
+        WavyDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+            modifier = Modifier.padding(vertical = 12.dp)
         )
 
         // Line type filters - matching chart style
@@ -232,5 +231,45 @@ fun FilterSection(
                 )
             }
         }
+    }
+}
+
+/**
+ * Wavy divider composable - draws a sinusoidal wave line
+ */
+@Composable
+fun WavyDivider(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+    strokeWidth: Float = 2f,
+    amplitude: Float = 6f,
+    frequency: Float = 4f
+) {
+    androidx.compose.foundation.Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height((amplitude * 2 + strokeWidth).dp)
+    ) {
+        val path = androidx.compose.ui.graphics.Path().apply {
+            val width = size.width
+            val height = size.height
+            val centerY = height / 2
+            val step = 4f
+
+            moveTo(0f, centerY)
+
+            var x = 0f
+            while (x <= width) {
+                val y = centerY + amplitude * kotlin.math.sin((x / width * frequency * Math.PI * 2).toFloat())
+                lineTo(x, y)
+                x += step
+            }
+        }
+
+        drawPath(
+            path = path,
+            color = color,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth)
+        )
     }
 }
