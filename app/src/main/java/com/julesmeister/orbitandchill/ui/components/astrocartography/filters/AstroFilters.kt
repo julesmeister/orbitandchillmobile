@@ -236,40 +236,42 @@ fun FilterSection(
 
 /**
  * Wavy divider composable - draws a sinusoidal wave line
+ * Matches LifeStory styling: amplitude=3.dp, wavelength=20.dp
  */
 @Composable
 fun WavyDivider(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-    strokeWidth: Float = 2f,
-    amplitude: Float = 6f,
-    frequency: Float = 4f
+    amplitude: androidx.compose.ui.unit.Dp = 3.dp,
+    wavelength: androidx.compose.ui.unit.Dp = 20.dp,
+    strokeWidth: androidx.compose.ui.unit.Dp = 1.5.dp
 ) {
+    val amplitudePx = with(androidx.compose.ui.platform.LocalDensity.current) { amplitude.toPx() }
+    val wavelengthPx = with(androidx.compose.ui.platform.LocalDensity.current) { wavelength.toPx() }
+    val strokeWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { strokeWidth.toPx() }
+    
     androidx.compose.foundation.Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height((amplitude * 2 + strokeWidth).dp)
+        modifier = modifier.height((amplitude * 2) + 4.dp)
     ) {
+        val width = size.width
+        val height = size.height
+        val centerY = height / 2
+        
         val path = androidx.compose.ui.graphics.Path().apply {
-            val width = size.width
-            val height = size.height
-            val centerY = height / 2
-            val step = 4f
-
             moveTo(0f, centerY)
-
+            
             var x = 0f
-            while (x <= width) {
-                val y = centerY + amplitude * kotlin.math.sin((x / width * frequency * Math.PI * 2).toFloat())
+            while (x < width) {
+                val y = centerY + kotlin.math.sin((x / wavelengthPx) * 2 * kotlin.math.PI).toFloat() * amplitudePx
                 lineTo(x, y)
-                x += step
+                x += 5f // Step size for smooth curve
             }
         }
-
+        
         drawPath(
             path = path,
             color = color,
-            style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth)
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidthPx)
         )
     }
 }
