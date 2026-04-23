@@ -28,16 +28,23 @@ object AstrocartographyService {
         chartData: NatalChartData,
         birthLat: Double,
         birthLng: Double,
-        birthDateTime: LocalDateTime? = null
+        birthDateTime: LocalDateTime? = null,
+        birthTimezone: String = "UTC"
     ): AstrocartographyResult {
+        // Convert local birth time to UTC for astronomy calculations
         val time = birthDateTime?.let {
+            val zoneId = java.time.ZoneId.of(birthTimezone)
+            val zonedDateTime = it.atZone(zoneId)
+            val utcInstant = zonedDateTime.toInstant()
+            val utcDateTime = java.time.LocalDateTime.ofInstant(utcInstant, java.time.ZoneOffset.UTC)
+            
             Time(
-                it.year,
-                it.monthValue,
-                it.dayOfMonth,
-                it.hour,
-                it.minute,
-                it.second.toDouble()
+                utcDateTime.year,
+                utcDateTime.monthValue,
+                utcDateTime.dayOfMonth,
+                utcDateTime.hour,
+                utcDateTime.minute,
+                utcDateTime.second.toDouble()
             )
         } ?: Time(2000, 1, 1, 12, 0, 0.0)
 

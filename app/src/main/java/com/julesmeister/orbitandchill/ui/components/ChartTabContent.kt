@@ -332,7 +332,8 @@ fun renderTabContent(
                             birthLat = person.latitude,
                             birthLng = person.longitude,
                             birthPlace = person.birthPlace,
-                            birthDateTime = person.birthDateTime
+                            birthDateTime = person.birthDateTime,
+                            birthTimezone = person.timezone
                         )
                     } else {
                         CurrentDayTabPlaceholder("Astrocartography requires a person's birth chart")

@@ -2,24 +2,20 @@ package com.julesmeister.orbitandchill.ui.components.astrocartography.filters
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
+import com.julesmeister.orbitandchill.ui.components.FilterSpacing
 
 /**
  * Filter components for Astrocartography
@@ -37,14 +34,14 @@ import com.julesmeister.orbitandchill.data.*
 fun BirthLocationCard(
     lat: Double,
     lng: Double,
-    birthPlace: String? = null,
-    onAnalyzeClick: (() -> Unit)? = null
+    birthPlace: String? = null
 ) {
-    ElevatedCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
+        colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -89,29 +86,11 @@ fun BirthLocationCard(
                     )
                 }
             }
-
-            // Analyze button
-            onAnalyzeClick?.let { onClick ->
-                Button(
-                    onClick = onClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Analyze My Birth City")
-                }
-            }
         }
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FilterSection(
     selectedPlanets: Set<String>,
@@ -119,104 +98,138 @@ fun FilterSection(
     selectedLineTypes: Set<AstroLineType>,
     onLineTypeToggle: (AstroLineType) -> Unit
 ) {
-    val planets = listOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
+    // Planet colors matching chart filter style
+    val planetData = listOf(
+        "Sun" to Color(0xFFFDD835),
+        "Moon" to Color(0xFFE0E0E0),
+        "Mercury" to Color(0xFF4FC3F7),
+        "Venus" to Color(0xFFFF80AB),
+        "Mars" to Color(0xFFEF5350),
+        "Jupiter" to Color(0xFFBA68C8),
+        "Saturn" to Color(0xFF90A4AE),
+        "Uranus" to Color(0xFF4DD0E1),
+        "Neptune" to Color(0xFF7E57C2),
+        "Pluto" to Color(0xFFAB47BC)
+    )
 
-    OutlinedCard(
+    val lineTypes = listOf(
+        AstroLineType.MC to "MC (Career)",
+        AstroLineType.IC to "IC (Home)",
+        AstroLineType.AC to "AC (Self)",
+        AstroLineType.DC to "DC (Relationships)"
+    )
+
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = androidx.compose.foundation.BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant
-        )
+        verticalArrangement = Arrangement.spacedBy(FilterSpacing.betweenGroups)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        // Planet filters - matching chart style
+        Text(
+            text = "Planets",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = FilterSpacing.labelBottom)
+        )
+
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+            verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
         ) {
-            // Planet filters
-            Text(
-                text = "Show Planets",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
+            // Clear All button
+            FilterChip(
+                selected = false,
+                onClick = {
+                    // Select default set instead of clearing
+                    val defaults = setOf("Sun", "Moon", "Venus", "Mars", "Jupiter", "Saturn")
+                    defaults.forEach { onPlanetToggle(it) }
+                },
+                modifier = Modifier.height(FilterSpacing.chipHeight),
+                label = { Text("Reset", style = MaterialTheme.typography.labelMedium) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = null
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                planets.forEach { planet ->
-                    val isSelected = planet in selectedPlanets
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { onPlanetToggle(planet) },
-                        label = { Text(planet, style = MaterialTheme.typography.labelSmall) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = PlanetColors.getColor(planet),
-                            selectedLabelColor = Color.White,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                        ),
-                        leadingIcon = if (isSelected) {
-                            {
-                                Icon(
-                                    imageVector = Icons.Default.Place,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = Color.White
-                                )
-                            }
-                        } else null
-                    )
-                }
+            planetData.forEach { (planetName, planetColor) ->
+                FilterChip(
+                    selected = planetName in selectedPlanets,
+                    onClick = { onPlanetToggle(planetName) },
+                    modifier = Modifier.height(FilterSpacing.chipHeight),
+                    label = { Text(planetName, style = MaterialTheme.typography.labelMedium) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = planetColor.copy(alpha = 0.3f),
+                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                        containerColor = Color.Transparent,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    border = if (planetName in selectedPlanets) {
+                        FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = true,
+                            borderColor = planetColor
+                        )
+                    } else null
+                )
             }
+        }
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                thickness = 1.dp
-            )
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+            thickness = 1.dp,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
 
-            // Line type filters
-            Text(
-                text = "Line Types",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+        // Line type filters - matching chart style
+        Text(
+            text = "Line Types",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = FilterSpacing.labelBottom)
+        )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AstroLineType.values().forEach { type ->
-                    val isSelected = type in selectedLineTypes
-                    val typeColors = when (type) {
-                        AstroLineType.MC -> FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                        AstroLineType.IC -> FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.tertiary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onTertiary
-                        )
-                        AstroLineType.AC -> FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onSecondary
-                        )
-                        AstroLineType.DC -> FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.error,
-                            selectedLabelColor = MaterialTheme.colorScheme.onError
-                        )
-                    }
-
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { onLineTypeToggle(type) },
-                        label = { Text(LineTypeInfo.getShortName(type), style = MaterialTheme.typography.labelSmall) },
-                        colors = if (isSelected) typeColors else FilterChipDefaults.filterChipColors()
-                    )
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+            verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
+        ) {
+            lineTypes.forEach { (type, label) ->
+                val isSelected = type in selectedLineTypes
+                val typeColor = when (type) {
+                    AstroLineType.MC -> Color(0xFF4CAF50) // Green
+                    AstroLineType.IC -> Color(0xFF2196F3) // Blue
+                    AstroLineType.AC -> Color(0xFFFF9800) // Orange
+                    AstroLineType.DC -> Color(0xFF9C27B0) // Purple
                 }
+
+                FilterChip(
+                    selected = isSelected,
+                    onClick = { onLineTypeToggle(type) },
+                    modifier = Modifier.height(FilterSpacing.chipHeight),
+                    label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = typeColor.copy(alpha = 0.2f),
+                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                        containerColor = Color.Transparent,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    border = if (isSelected) {
+                        FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = true,
+                            borderColor = typeColor
+                        )
+                    } else null
+                )
             }
         }
     }

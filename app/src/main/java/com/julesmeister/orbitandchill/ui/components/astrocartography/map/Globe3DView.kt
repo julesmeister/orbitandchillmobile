@@ -5,10 +5,12 @@ import android.view.ViewGroup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.MapLibre
+import org.maplibre.android.WellKnownTileServer
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
@@ -31,20 +33,21 @@ fun Globe3DView(
 ) {
     val context = LocalContext.current
     
-    // Initialize MapLibre once
-    DisposableEffect(Unit) {
-        try {
-            MapLibre.getInstance(context.applicationContext)
-        } catch (e: Exception) {
-            // Already initialized or error
-        }
-        onDispose { }
-    }
-    
     AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { ctx ->
-            // Create MapView programmatically
+            // CRITICAL: Initialize MapLibre BEFORE creating MapView
+            try {
+                MapLibre.getInstance(
+                    ctx.applicationContext,
+                    null, // No API key needed for free tiles
+                    WellKnownTileServer.MapLibre
+                )
+            } catch (e: Exception) {
+                // Already initialized
+            }
+            
+            // Now create MapView (after MapLibre is initialized)
             val mapView = MapView(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -53,21 +56,27 @@ fun Globe3DView(
             }
             
             mapView.getMapAsync { map ->
-                // Use default style
-                map.setStyle(Style.getPredefinedStyle("MapLibre")) { style ->
-                    // Configure for globe-like view
+                // Use OpenStreetMap style with labels via Carto (free, no API key needed)
+                map.setStyle("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json") { style ->
+                    // Mercator projection at low zoom gives globe-like appearance
+                    // Note: True 3D globe requires newer MapLibre version or different SDK
+                    
+                    // Configure for globe-like view - zoomed out to see the whole world
                     map.cameraPosition = CameraPosition.Builder()
                         .target(LatLng(20.0, 0.0))
-                        .zoom(1.0) // Low zoom for globe effect
+                        .zoom(0.6) // Very zoomed out for globe effect
+                        .bearing(0.0)
                         .tilt(0.0)
                         .build()
                     
-                    // Enable rotation and gestures
+                    // Enable all gestures for better interaction
                     map.uiSettings.isCompassEnabled = true
                     map.uiSettings.isRotateGesturesEnabled = true
                     map.uiSettings.isTiltGesturesEnabled = true
                     map.uiSettings.isZoomGesturesEnabled = true
-                    map.uiSettings.isScrollGesturesEnabled = true
+                    map.uiSettings.isScrollGesturesEnabled = true // Enable panning
+                    map.uiSettings.isDoubleTapGesturesEnabled = true
+                    map.uiSettings.isQuickZoomGesturesEnabled = true
                     
                     onMapReady(mapView)
                 }
@@ -132,8 +141,8 @@ fun addPlanetaryLine(
         setProperties(
             PropertyFactory.lineColor(color),
             PropertyFactory.lineWidth(width),
-            PropertyFactory.lineOpacity(0.8f),
-            PropertyFactory.lineBlur(0.5f) // Slight glow effect
+            PropertyFactory.lineOpacity(0.85f),
+            PropertyFactory.lineBlur(0.3f) // Slight glow effect
         )
     }
     style.addLayer(lineLayer)

@@ -1,13 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -20,11 +13,8 @@ import com.julesmeister.orbitandchill.service.astrocartography.ParanCalculator
 import com.julesmeister.orbitandchill.ui.components.astrocartography.analysis.LocationAnalysisSheet
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.BirthLocationCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
-import com.julesmeister.orbitandchill.ui.components.astrocartography.interpretations.InterpretationsSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.map.Globe3DMapCard
-import com.julesmeister.orbitandchill.ui.components.astrocartography.search.CitySearch
-import com.julesmeister.orbitandchill.ui.components.astrocartography.search.QuickCityChips
 
 /**
  * Astrocartography Content - World map with planetary lines for relocation astrology
@@ -36,16 +26,16 @@ fun AstrocartographyContent(
     birthLat: Double,
     birthLng: Double,
     birthPlace: String? = null,
-    birthDateTime: java.time.LocalDateTime? = null
+    birthDateTime: java.time.LocalDateTime? = null,
+    birthTimezone: String = "UTC"
 ) {
-    val scrollState = rememberScrollState()
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val isTablet = screenWidthDp >= 600
 
     // Calculate astrocartography data with parans
-    val astroData = remember(chartData, birthLat, birthLng, birthDateTime) {
+    val astroData = remember(chartData, birthLat, birthLng, birthDateTime, birthTimezone) {
         val baseData = AstrocartographyService.calculateAstrocartography(
-            chartData, birthLat, birthLng, birthDateTime
+            chartData, birthLat, birthLng, birthDateTime, birthTimezone
         )
         val parans = ParanCalculator.calculateParans(baseData.planets)
         AstrocartographyResultExtended(
@@ -59,7 +49,6 @@ fun AstrocartographyContent(
     // State for filters
     var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Venus", "Mars", "Jupiter", "Saturn")) }
     var selectedLineTypes by remember { mutableStateOf(setOf(AstroLineType.MC, AstroLineType.AC)) }
-    var showInterpretations by remember { mutableStateOf(true) }
     // State for location analysis dialog
     var clickedLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var searchedCity by remember { mutableStateOf<WorldCity?>(null) }
@@ -67,7 +56,7 @@ fun AstrocartographyContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(scrollState)
+            // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -90,36 +79,11 @@ fun AstrocartographyContent(
             ParansIndicator(astroData.parans.size)
         }
 
-        // City Search
-        CitySearch(
-            onCitySelected = { city ->
-                searchedCity = city
-                clickedLocation = Pair(city.latitude, city.longitude)
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Quick city chips
-        QuickCityChips(
-            onCitySelected = { city ->
-                searchedCity = city
-                clickedLocation = Pair(city.latitude, city.longitude)
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Birth location indicator with analyze button
+        // Birth location indicator (no shadow, simple display)
         BirthLocationCard(
             lat = birthLat,
             lng = birthLng,
-            birthPlace = birthPlace,
-            onAnalyzeClick = {
-                clickedLocation = Pair(birthLat, birthLng)
-            }
+            birthPlace = birthPlace
         )
 
         // Filters
@@ -142,7 +106,7 @@ fun AstrocartographyContent(
             }
         )
 
-        // 3D Globe Map with planetary lines
+        // Full Screen 3D Globe Map with planetary lines
         Globe3DMapCard(
             astroData = astroData,
             selectedPlanets = selectedPlanets,
@@ -150,26 +114,12 @@ fun AstrocartographyContent(
             onMapTap = { lat, lng ->
                 clickedLocation = Pair(lat, lng)
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            fullScreen = true
         )
 
         // Legend
         LegendSection(astroData.planets, selectedPlanets)
-
-        // Interpretations toggle and section
-        InterpretationsToggle(
-            showInterpretations = showInterpretations,
-            onToggle = { showInterpretations = !showInterpretations }
-        )
-
-        if (showInterpretations) {
-            InterpretationsSection(
-                astroData = astroData,
-                selectedPlanets = selectedPlanets,
-                selectedLineTypes = selectedLineTypes,
-                isTablet = isTablet
-            )
-        }
 
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -206,30 +156,3 @@ private fun ParansIndicator(count: Int) {
     }
 }
 
-@Composable
-private fun InterpretationsToggle(
-    showInterpretations: Boolean,
-    onToggle: () -> Unit
-) {
-    androidx.compose.foundation.layout.Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onToggle() }
-            .padding(vertical = 8.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-    ) {
-        androidx.compose.material3.Text(
-            text = "Line Interpretations",
-            style = MaterialTheme.typography.titleMedium
-        )
-        androidx.compose.material3.Icon(
-            imageVector = if (showInterpretations) {
-                androidx.compose.material.icons.Icons.Default.KeyboardArrowUp
-            } else {
-                androidx.compose.material.icons.Icons.Default.KeyboardArrowDown
-            },
-            contentDescription = if (showInterpretations) "Hide" else "Show"
-        )
-    }
-}
