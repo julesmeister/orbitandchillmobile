@@ -168,7 +168,8 @@ val H = acos(cosH)
 
 ---
 
-### 6. Paran Intersection Calculation
+### 6. Paran Intersection Calculation ✅ FIXED
+
 **Problem:** Paran coordinates may be incorrectly calculated due to longitude wrapping.
 
 **Evidence:**
@@ -185,9 +186,20 @@ calculateSegmentIntersection() uses linear interpolation
 
 **Impact:** Paran locations may be offset significantly, especially near the Pacific Ocean
 
-**Fix Required:**
-- Normalize longitudes before segment intersection calculations
-- Handle antimeridian wraparound in the `couldIntersect` function
+**✅ FIX IMPLEMENTED:**
+**File:** `ParanCalculator.kt`
+
+**Functions Modified:**
+1. `couldIntersect()` - Now uses `segmentsOverlapInLongitude()` with antimeridian handling
+2. `calculateSegmentIntersection()` - Now uses `prepareSegmentForIntersection()` to unwrap coordinates
+3. New `segmentsOverlapInLongitude()` - Handles antimeridian wraparound for bounds checking
+4. New `prepareSegmentForIntersection()` - Unwraps coordinates when they cross ±180°
+
+**Changes:**
+- Segments crossing antimeridian are now properly detected and handled
+- Linear interpolation works correctly across the -180°/+180° boundary
+- Intersection results are normalized back to -180..+180 range
+- Added debug logging to track paran calculation results
 
 ---
 

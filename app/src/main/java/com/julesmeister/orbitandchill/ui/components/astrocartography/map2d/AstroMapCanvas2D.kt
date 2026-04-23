@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.map
 
+import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -288,6 +289,13 @@ private fun DrawScope.drawParans(
     // Only show parans where both planets are selected
     val visibleParans = parans.filter { paran ->
         (paran.planet1 in selectedPlanets) && (paran.planet2 in selectedPlanets)
+    }
+
+    // Debug logging
+    Log.d("AstroMap", "Total parans: ${parans.size}, Visible: ${visibleParans.size}")
+    Log.d("AstroMap", "Selected planets: $selectedPlanets")
+    visibleParans.take(3).forEach { paran ->
+        Log.d("AstroMap", "Drawing paran: ${paran.planet1}-${paran.planet2} ${paran.crossingType} at (${paran.latitude}, ${paran.longitude})")
     }
 
     visibleParans.forEach { paran ->

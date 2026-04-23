@@ -1,11 +1,13 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography
 
+import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
@@ -15,6 +17,7 @@ import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.Bir
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.map.Globe3DMapCard
+import com.julesmeister.orbitandchill.util.UserPreferences
 
 /**
  * Astrocartography Content - World map with planetary lines for relocation astrology
@@ -32,6 +35,8 @@ fun AstrocartographyContent(
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val isTablet = screenWidthDp >= 600
 
+    val context = LocalContext.current
+
     // Calculate astrocartography data with parans
     val astroData = remember(chartData, birthLat, birthLng, birthDateTime, birthTimezone) {
         val baseData = AstrocartographyService.calculateAstrocartography(
@@ -46,9 +51,28 @@ fun AstrocartographyContent(
         )
     }
 
-    // State for filters
-    var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Venus", "Mars", "Jupiter", "Saturn")) }
-    var selectedLineTypes by remember { mutableStateOf(setOf(AstroLineType.MC, AstroLineType.AC)) }
+    // State for filters - load from preferences
+    var selectedPlanets by remember {
+        mutableStateOf(UserPreferences.getAstroSelectedPlanets(context))
+    }
+    var selectedLineTypes by remember {
+        mutableStateOf(UserPreferences.getAstroSelectedLineTypes(context))
+    }
+    var showParans by remember {
+        mutableStateOf(UserPreferences.getAstroShowParans(context))
+    }
+
+    // Save preferences when filters change
+    LaunchedEffect(selectedPlanets) {
+        UserPreferences.saveAstroSelectedPlanets(context, selectedPlanets)
+    }
+    LaunchedEffect(selectedLineTypes) {
+        UserPreferences.saveAstroSelectedLineTypes(context, selectedLineTypes)
+    }
+    LaunchedEffect(showParans) {
+        UserPreferences.saveAstroShowParans(context, showParans)
+    }
+
     // State for location analysis dialog
     var clickedLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var searchedCity by remember { mutableStateOf<WorldCity?>(null) }
@@ -103,7 +127,9 @@ fun AstrocartographyContent(
                 } else {
                     selectedLineTypes + type
                 }
-            }
+            },
+            showParans = showParans,
+            onShowParansToggle = { showParans = !showParans }
         )
 
         // Full Screen 3D Globe Map with planetary lines
@@ -115,6 +141,7 @@ fun AstrocartographyContent(
                 clickedLocation = Pair(lat, lng)
             },
             modifier = Modifier.fillMaxWidth(),
+            showParans = showParans,
             fullScreen = true
         )
 

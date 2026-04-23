@@ -96,7 +96,9 @@ fun FilterSection(
     selectedPlanets: Set<String>,
     onPlanetToggle: (String) -> Unit,
     selectedLineTypes: Set<AstroLineType>,
-    onLineTypeToggle: (AstroLineType) -> Unit
+    onLineTypeToggle: (AstroLineType) -> Unit,
+    showParans: Boolean = true,
+    onShowParansToggle: () -> Unit = {}
 ) {
     // Planet colors matching chart filter style
     val planetData = listOf(
@@ -185,7 +187,8 @@ fun FilterSection(
 
         // Wavy separator between planets and line types
         WavyDivider(
-            modifier = Modifier.padding(vertical = 12.dp)
+            modifier = Modifier.padding(vertical = 12.dp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
         )
 
         // Line type filters - matching chart style
@@ -230,6 +233,28 @@ fun FilterSection(
                     } else null
                 )
             }
+
+            // Show Parans toggle chip
+            val paranColor = Color(0xFFFFD700) // Gold color for parans
+            FilterChip(
+                selected = showParans,
+                onClick = onShowParansToggle,
+                modifier = Modifier.height(FilterSpacing.chipHeight),
+                label = { Text("Show Parans", style = MaterialTheme.typography.labelMedium) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = paranColor.copy(alpha = 0.2f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = if (showParans) {
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = true,
+                        borderColor = paranColor
+                    )
+                } else null
+            )
         }
     }
 }

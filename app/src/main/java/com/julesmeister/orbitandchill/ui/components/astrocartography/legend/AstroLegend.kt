@@ -66,7 +66,8 @@ fun LegendSection(
 
         // Wavy separator between planets and line types
         WavyDivider(
-            modifier = Modifier.padding(vertical = 8.dp)
+            modifier = Modifier.padding(vertical = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
         )
 
         // Line types legend - compact row

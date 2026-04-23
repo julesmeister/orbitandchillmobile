@@ -111,7 +111,7 @@ fun OrbitIconBox(
 @Composable
 fun WavyDivider(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
     amplitude: Dp = 3.dp,
     wavelength: Dp = 20.dp,
     strokeWidth: Dp = 2.dp

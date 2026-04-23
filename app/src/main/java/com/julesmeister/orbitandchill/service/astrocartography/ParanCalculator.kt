@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.service.astrocartography
 
+import android.util.Log
 import com.julesmeister.orbitandchill.data.*
 import kotlin.math.abs
 import kotlin.math.max
@@ -27,6 +28,14 @@ object ParanCalculator {
                 val intersections = findLineIntersections(planet1, planet2)
                 parans.addAll(intersections)
             }
+        }
+
+        // Log paran summary for debugging
+        val typeCounts = parans.groupingBy { it.crossingType }.eachCount()
+        Log.d("ParanCalc", "Total parans found: ${parans.size}")
+        Log.d("ParanCalc", "By type: $typeCounts")
+        parans.take(5).forEachIndexed { index, paran ->
+            Log.d("ParanCalc", "Paran $index: ${paran.planet1}-${paran.planet2} ${paran.crossingType} at (${paran.latitude}, ${paran.longitude})")
         }
 
         // Sort by absolute latitude (distance from equator)
@@ -208,6 +217,7 @@ object ParanCalculator {
 
     /**
      * Check if two line segments could intersect (rough bounds check)
+     * Handles antimeridian wraparound correctly
      */
     private fun couldIntersect(
         seg1Start: AstroLinePoint,
@@ -215,16 +225,76 @@ object ParanCalculator {
         seg2Start: AstroLinePoint,
         seg2End: AstroLinePoint
     ): Boolean {
-        val minLng1 = minOf(seg1Start.lng, seg1End.lng)
-        val maxLng1 = maxOf(seg1Start.lng, seg1End.lng)
-        val minLng2 = minOf(seg2Start.lng, seg2End.lng)
-        val maxLng2 = maxOf(seg2Start.lng, seg2End.lng)
+        // Check latitude overlap first (simpler, no wraparound)
+        val minLat1 = minOf(seg1Start.lat, seg1End.lat)
+        val maxLat1 = maxOf(seg1Start.lat, seg1End.lat)
+        val minLat2 = minOf(seg2Start.lat, seg2End.lat)
+        val maxLat2 = maxOf(seg2Start.lat, seg2End.lat)
 
-        return maxLng1 >= minLng2 && maxLng2 >= minLng1
+        if (maxLat1 < minLat2 || maxLat2 < minLat1) {
+            return false  // No latitude overlap
+        }
+
+        // Check longitude overlap with antimeridian handling
+        return segmentsOverlapInLongitude(seg1Start.lng, seg1End.lng, seg2Start.lng, seg2End.lng)
+    }
+
+    /**
+     * Check if two line segments overlap in longitude, handling antimeridian wraparound
+     */
+    private fun segmentsOverlapInLongitude(lng1Start: Double, lng1End: Double, lng2Start: Double, lng2End: Double): Boolean {
+        // Normalize all longitudes to -180..+180
+        val s1 = normalizeLongitude(lng1Start)
+        val e1 = normalizeLongitude(lng1End)
+        val s2 = normalizeLongitude(lng2Start)
+        val e2 = normalizeLongitude(lng2End)
+
+        // Check if segment 1 crosses antimeridian
+        val seg1CrossesAntimeridian = abs(s1 - e1) > 180
+        // Check if segment 2 crosses antimeridian
+        val seg2CrossesAntimeridian = abs(s2 - e2) > 180
+
+        return when {
+            // Neither crosses antimeridian - simple check
+            !seg1CrossesAntimeridian && !seg2CrossesAntimeridian -> {
+                val min1 = minOf(s1, e1)
+                val max1 = maxOf(s1, e1)
+                val min2 = minOf(s2, e2)
+                val max2 = maxOf(s2, e2)
+                max1 >= min2 && max2 >= min1
+            }
+            // Segment 1 crosses antimeridian
+            seg1CrossesAntimeridian && !seg2CrossesAntimeridian -> {
+                // Split seg1 into two parts: [s1, 180] and [-180, e1]
+                val seg1Part1Min = minOf(s1, 180.0)
+                val seg1Part1Max = maxOf(s1, 180.0)
+                val seg1Part2Min = minOf(-180.0, e1)
+                val seg1Part2Max = maxOf(-180.0, e1)
+                val min2 = minOf(s2, e2)
+                val max2 = maxOf(s2, e2)
+                (seg1Part1Max >= min2 && max2 >= seg1Part1Min) ||
+                (seg1Part2Max >= min2 && max2 >= seg1Part2Min)
+            }
+            // Segment 2 crosses antimeridian
+            !seg1CrossesAntimeridian && seg2CrossesAntimeridian -> {
+                // Split seg2 into two parts
+                val seg2Part1Min = minOf(s2, 180.0)
+                val seg2Part1Max = maxOf(s2, 180.0)
+                val seg2Part2Min = minOf(-180.0, e2)
+                val seg2Part2Max = maxOf(-180.0, e2)
+                val min1 = minOf(s1, e1)
+                val max1 = maxOf(s1, e1)
+                (seg2Part1Max >= min1 && max1 >= seg2Part1Min) ||
+                (seg2Part2Max >= min1 && max1 >= seg2Part2Min)
+            }
+            // Both cross antimeridian - they might overlap
+            else -> true  // Conservative: assume they might intersect
+        }
     }
 
     /**
      * Calculate intersection point of two line segments
+     * Handles antimeridian wraparound correctly
      */
     private fun calculateSegmentIntersection(
         p1: AstroLinePoint,
@@ -232,19 +302,13 @@ object ParanCalculator {
         p3: AstroLinePoint,
         p4: AstroLinePoint
     ): AstroLinePoint? {
-        // Line 1: p1 to p2
-        val x1 = p1.lng
-        val y1 = p1.lat
-        val x2 = p2.lng
-        val y2 = p2.lat
+        // Line 1: p1 to p2 - handle antimeridian wraparound
+        val (x1, y1, x2, y2) = prepareSegmentForIntersection(p1, p2)
 
-        // Line 2: p3 to p4
-        val x3 = p3.lng
-        val y3 = p3.lat
-        val x4 = p4.lng
-        val y4 = p4.lat
+        // Line 2: p3 to p4 - handle antimeridian wraparound
+        val (x3, y3, x4, y4) = prepareSegmentForIntersection(p3, p4)
 
-        // Calculate intersection
+        // Calculate intersection using line-line intersection formula
         val denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
 
         if (abs(denom) < 0.0001) return null  // Lines are parallel
@@ -254,13 +318,44 @@ object ParanCalculator {
 
         // Check if intersection is within both segments
         if (t in 0.0..1.0 && u in 0.0..1.0) {
-            val intersectLng = x1 + t * (x2 - x1)
+            val intersectLngRaw = x1 + t * (x2 - x1)
             val intersectLat = y1 + t * (y2 - y1)
+            // Normalize the result longitude back to -180..+180
+            val intersectLng = normalizeLongitude(intersectLngRaw)
             return AstroLinePoint(intersectLat, intersectLng)
         }
 
         return null
     }
+
+    /**
+     * Prepare segment coordinates for intersection calculation
+     * Handles antimeridian wraparound by unwrapping longitudes if needed
+     */
+    private fun prepareSegmentForIntersection(
+        p1: AstroLinePoint,
+        p2: AstroLinePoint
+    ): SegmentCoords {
+        var x1 = p1.lng
+        val y1 = p1.lat
+        var x2 = p2.lng
+        val y2 = p2.lat
+
+        // Check if segment crosses antimeridian
+        if (abs(x1 - x2) > 180) {
+            // Unwrap the coordinates to make calculation work
+            // Move the point that's on the "other side" to be continuous
+            if (x1 < 0) {
+                x1 += 360  // Make x1 the "unwrapped" positive version
+            } else {
+                x2 += 360  // Make x2 the "unwrapped" positive version
+            }
+        }
+
+        return SegmentCoords(x1, y1, x2, y2)
+    }
+
+    private data class SegmentCoords(val x1: Double, val y1: Double, val x2: Double, val y2: Double)
 
     /**
      * Check if a value is between two other values (with wraparound for longitude)
