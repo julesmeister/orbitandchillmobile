@@ -50,7 +50,7 @@ object AstrocartographyService {
 
         val planetaryData = PLANETS.mapNotNull { body ->
             try {
-                calculatePlanetaryLines(body, time, birthLat)
+                calculatePlanetaryLines(body, time, birthLat, birthLng)
             } catch (e: Exception) {
                 null
             }
@@ -69,12 +69,13 @@ object AstrocartographyService {
     private fun calculatePlanetaryLines(
         body: Body,
         time: Time,
-        birthLat: Double
+        birthLat: Double,
+        birthLng: Double
     ): PlanetaryAstroData? {
         val planetName = getPlanetName(body)
         
-        // Get equatorial coordinates (RA/Dec)
-        val equatorial = getEquatorialCoordinates(body, time)
+        // Get equatorial coordinates (RA/Dec) using birth location as observer
+        val equatorial = getEquatorialCoordinates(body, time, birthLat, birthLng)
             ?: return null
 
         val color = PlanetColors.getColor(planetName)
@@ -102,11 +103,12 @@ object AstrocartographyService {
 
     /**
      * Get equatorial coordinates (Right Ascension and Declination) for a planet
+     * Uses birth location as observer to match web version calculation
      */
-    private fun getEquatorialCoordinates(body: Body, time: Time): EquatorialPosition? {
+    private fun getEquatorialCoordinates(body: Body, time: Time, birthLat: Double, birthLng: Double): EquatorialPosition? {
         return try {
-            // Use the correct API: equator() function with observer at North Pole to get pure RA/Dec
-            val observer = Observer(90.0, 0.0, 0.0) // North pole observer
+            // Use birth location as observer (matching web version behavior)
+            val observer = Observer(birthLat, birthLng, 0.0)
             val equator = equator(body, time, observer, EquatorEpoch.OfDate, Aberration.Corrected)
             
             EquatorialPosition(
