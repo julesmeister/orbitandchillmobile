@@ -137,7 +137,7 @@ private fun updatePlanetaryLines(
         // MC Line - Career/Public (meridian line at MC longitude)
         if (AstroLineType.MC in selectedLineTypes && planet.mcLine != null) {
             val mcPoints = planet.mcLine.coordinates.map { it.lat to it.lng }
-            addPlanetaryLine(
+            addPlanetaryLineSafe(
                 style = style,
                 sourceId = "planet_line_${planet.planet}_mc",
                 lineCoordinates = mcPoints,
@@ -149,7 +149,7 @@ private fun updatePlanetaryLines(
         // IC Line - Home/Private (meridian line at IC longitude, opposite MC)
         if (AstroLineType.IC in selectedLineTypes && planet.icLine != null) {
             val icPoints = planet.icLine.coordinates.map { it.lat to it.lng }
-            addPlanetaryLine(
+            addPlanetaryLineSafe(
                 style = style,
                 sourceId = "planet_line_${planet.planet}_ic",
                 lineCoordinates = icPoints,
@@ -161,7 +161,7 @@ private fun updatePlanetaryLines(
         // AC Line - Self/Identity (curved horizon line where planet rises)
         if (AstroLineType.AC in selectedLineTypes && planet.acLine != null) {
             val acPoints = planet.acLine.coordinates.map { it.lat to it.lng }
-            addPlanetaryLine(
+            addPlanetaryLineSafe(
                 style = style,
                 sourceId = "planet_line_${planet.planet}_ac",
                 lineCoordinates = acPoints,
@@ -173,7 +173,7 @@ private fun updatePlanetaryLines(
         // DC Line - Relationships (curved horizon line where planet sets)
         if (AstroLineType.DC in selectedLineTypes && planet.dcLine != null) {
             val dcPoints = planet.dcLine.coordinates.map { it.lat to it.lng }
-            addPlanetaryLine(
+            addPlanetaryLineSafe(
                 style = style,
                 sourceId = "planet_line_${planet.planet}_dc",
                 lineCoordinates = dcPoints,
@@ -193,6 +193,100 @@ private fun updatePlanetaryLines(
         majorParans.forEachIndexed { index, paran ->
             addParanMarker(style, paran, index)
         }
+    }
+}
+
+/**
+ * Split a line at the antimeridian (180°/-180° boundary) for proper MapLibre rendering.
+ * Lines crossing the antimeridian must be split into two segments to render correctly.
+ */
+private fun splitLineAtAntimeridian(coordinates: List<Pair<Double, Double>>): List<List<Pair<Double, Double>>> {
+    if (coordinates.isEmpty()) return emptyList()
+
+    val segments = mutableListOf<MutableList<Pair<Double, Double>>>()
+    var currentSegment = mutableListOf<Pair<Double, Double>>()
+    var prevPoint: Pair<Double, Double>? = null
+
+    coordinates.forEach { point ->
+        if (prevPoint != null) {
+            val deltaLng = kotlin.math.abs(point.second - prevPoint.second)
+
+            // If longitude jump is > 180°, we've crossed the antimeridian
+            if (deltaLng > 180.0) {
+                // Calculate interpolation factor to find exact crossing point
+                val prevLng = prevPoint.second
+                val currLng = point.second
+
+                // Calculate the interpolation to the antimeridian
+                val t = if (prevLng > 0) {
+                    // Going from positive to negative (crossing 180°)
+                    (180.0 - prevLng) / ((180.0 - prevLng) + (currLng + 180.0))
+                } else {
+                    // Going from negative to positive (crossing -180°)
+                    (-180.0 - prevLng) / ((-180.0 - prevLng) + (currLng - 180.0))
+                }
+
+                val crossLat = prevPoint.first + t * (point.first - prevPoint.first)
+                val crossLng = if (prevLng > 0) 180.0 else -180.0
+
+                // Add crossing point to current segment
+                currentSegment.add(crossLat to crossLng)
+                segments.add(currentSegment)
+
+                // Start new segment from opposite side of antimeridian
+                currentSegment = mutableListOf()
+                currentSegment.add(crossLat to -crossLng)
+            }
+        }
+        currentSegment.add(point)
+        prevPoint = point
+    }
+
+    segments.add(currentSegment)
+    return segments.filter { it.isNotEmpty() }
+}
+
+/**
+ * Add a line to the map, automatically handling antimeridian crossings
+ */
+private fun addPlanetaryLineSafe(
+    style: Style,
+    sourceId: String,
+    lineCoordinates: List<Pair<Double, Double>>,
+    color: String,
+    width: Float = 2f
+) {
+    // Check if line crosses antimeridian
+    var crossesAntimeridian = false
+    for (i in 1 until lineCoordinates.size) {
+        val deltaLng = kotlin.math.abs(lineCoordinates[i].second - lineCoordinates[i-1].second)
+        if (deltaLng > 180.0) {
+            crossesAntimeridian = true
+            break
+        }
+    }
+
+    if (crossesAntimeridian) {
+        // Split and add as multiple segments
+        val segments = splitLineAtAntimeridian(lineCoordinates)
+        segments.forEachIndexed { index, segment ->
+            addPlanetaryLine(
+                style = style,
+                sourceId = "${sourceId}_seg${index}",
+                lineCoordinates = segment,
+                color = color,
+                width = width
+            )
+        }
+    } else {
+        // Normal line - add directly
+        addPlanetaryLine(
+            style = style,
+            sourceId = sourceId,
+            lineCoordinates = lineCoordinates,
+            color = color,
+            width = width
+        )
     }
 }
 

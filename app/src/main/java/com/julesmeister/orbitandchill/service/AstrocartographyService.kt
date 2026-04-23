@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.service
 
+import android.util.Log
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.astrocartography.AstrocartographyInterpretations
 import io.github.cosinekitty.astronomy.*
@@ -155,14 +156,17 @@ object AstrocartographyService {
         color: androidx.compose.ui.graphics.Color
     ): Pair<AstroLine?, AstroLine?> {
         val gmst = calculateGMST(time)
-        
+
         // MC longitude calculation
         val mcLongitude = 15.0 * (planetRA - gmst)
         val normalizedMC = normalizeLongitude(mcLongitude)
-        
+
         // IC is opposite MC
         val icLongitude = if (normalizedMC > 0) normalizedMC - 180 else normalizedMC + 180
         val normalizedIC = normalizeLongitude(icLongitude)
+
+        // DEBUG: Log calculations for positioning verification
+        Log.d("AstroCarto", "Planet: $planetName | RA: ${"%.4f".format(planetRA)}h | GMST: ${"%.4f".format(gmst)}h | MC: ${"%.2f".format(normalizedMC)}° | IC: ${"%.2f".format(normalizedIC)}°")
 
         // Generate meridian line coordinates (vertical line from pole to pole)
         val mcCoordinates = generateMeridianCoordinates(normalizedMC)

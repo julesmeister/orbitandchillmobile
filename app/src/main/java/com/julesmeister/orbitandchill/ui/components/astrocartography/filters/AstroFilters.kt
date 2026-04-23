@@ -184,7 +184,7 @@ fun FilterSection(
 
         // Wavy separator between planets and line types
         WavyDivider(
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
             modifier = Modifier.padding(vertical = 12.dp)
         )
 

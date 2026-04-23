@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,10 +63,10 @@ fun LegendSection(
             }
         }
 
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant,
-            thickness = 1.dp,
-            modifier = Modifier.padding(vertical = 4.dp)
+        // Wavy separator between planets and line types
+        com.julesmeister.orbitandchill.ui.components.astrocartography.filters.WavyDivider(
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
+            modifier = Modifier.padding(vertical = 8.dp)
         )
 
         // Line types legend - compact row
