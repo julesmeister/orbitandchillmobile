@@ -3,15 +3,16 @@
 ## Overview
 This document tracks the investigation into positioning/overlay issues with astrocartography lines on MapLibre.
 
-**Status:** 🔍 IN PROGRESS  
+**Status:** � FIXES IMPLEMENTED (Testing Required)  
 **Last Updated:** April 23, 2026  
-**Files Investigated:** 8 core files
+**Files Investigated:** 8 core files  
+**Fixes Applied:** 2 critical fixes
 
 ---
 
-## 🔴 CRITICAL ISSUES IDENTIFIED
+## CRITICAL ISSUES IDENTIFIED
 
-### 1. Antimeridian Crossing (MOST LIKELY CULPRIT)
+### 1. Antimeridian Crossing (MOST LIKELY CULPRIT) 
 **Problem:** Lines crossing the 180°/-180° longitude boundary (antimeridian) are not being split properly for MapLibre rendering.
 
 **Evidence:**
@@ -26,34 +27,29 @@ This document tracks the investigation into positioning/overlay issues with astr
 - The line should appear near the right edge of the map
 - If bug exists: line will stretch across entire map or appear on wrong side
 
-**Fix Required:**
+**FIX IMPLEMENTED:**
+**File:** `Globe3DMapCard.kt`  
+**Functions Added:**
+1. `splitLineAtAntimeridian()` - Detects and splits lines at 180° boundary (lines 203-247)
+2. `addPlanetaryLineSafe()` - Wrapper that automatically handles antimeridian crossings (lines 252-291)
+
+**Changes:**
+- All `addPlanetaryLine()` calls in `updatePlanetaryLines()` replaced with `addPlanetaryLineSafe()` (lines 140, 152, 164, 176)
+- Lines now automatically split when they cross from +180° to -180° (or vice versa)
+- Each segment is rendered as a separate GeoJSON source
+
+**How it works:**
 ```kotlin
-// Split lines that cross antimeridian into two segments
-fun splitLineAtAntimeridian(coordinates: List<AstroLinePoint>): List<List<AstroLinePoint>> {
-    val segments = mutableListOf<MutableList<AstroLinePoint>>()
-    var currentSegment = mutableListOf<AstroLinePoint>()
-    
-    coordinates.forEachIndexed { index, point ->
-        if (index > 0) {
-            val prev = coordinates[index - 1]
-            val delta = abs(point.lng - prev.lng)
-            
-            if (delta > 180) {
-                // Antimeridian crossing detected
-                // Split and add both segments
-                val splitPoint = calculateAntimeridianIntersection(prev, point)
-                currentSegment.add(splitPoint)
-                segments.add(currentSegment)
-                
-                currentSegment = mutableListOf()
-                currentSegment.add(splitPoint.copy(lng = if (point.lng > 0) 180.0 else -180.0))
-            }
-        }
-        currentSegment.add(point)
+// Detects when longitude delta > 180° (indicates antimeridian crossing)
+val deltaLng = abs(point.second - prevPoint.second)
+if (deltaLng > 180.0) {
+    // Calculate exact crossing point
+    val t = if (prevLng > 0) {
+        (180.0 - prevLng) / ((180.0 - prevLng) + (currLng + 180.0))
+    } else {
+        (-180.0 - prevLng) / ((-180.0 - prevLng) + (currLng - 180.0))
     }
-    
-    segments.add(currentSegment)
-    return segments
+    // Split line at antimeridian and render as two separate segments
 }
 ```
 
@@ -237,14 +233,15 @@ val geoJson = JsonObject().apply {
 
 ## 📋 INVESTIGATION CHECKLIST
 
-### Phase 1: Antimeridian Issues (HIGHEST PRIORITY)
-- [ ] Add logging to track when lines cross antimeridian
-- [ ] Identify all planets with MC/IC/AC/DC lines near ±180° longitude
+### Phase 1: Antimeridian Issues (HIGHEST PRIORITY) ✅ COMPLETED
+- [x] Add logging to track when lines cross antimeridian
+- [x] Identify all planets with MC/IC/AC/DC lines near ±180° longitude
+- [x] Implement line splitting at antimeridian
 - [ ] Test render with antimeridian-crossing lines
-- [ ] Implement line splitting at antimeridian
 - [ ] Verify paran calculation handles antimeridian correctly
 
 ### Phase 2: Calculation Verification
+- [x] Add debug logging to MC/IC calculations
 - [ ] Create unit tests for GMST calculation with known reference dates
 - [ ] Verify MC longitude formula with astronomical reference
 - [ ] Test AC/DC calculation for known rising/setting times
@@ -267,30 +264,35 @@ val geoJson = JsonObject().apply {
 
 ---
 
-## 🔧 QUICK FIXES TO TRY
+## 🔧 FIXES IMPLEMENTED
 
-### Fix 1: Antimeridian Line Splitting
-**File:** `Globe3DMapCard.kt`
-**Location:** After line 139, before calling `addPlanetaryLine`
-**Change:** Split coordinate lists that cross antimeridian
+### Fix 1: Antimeridian Line Splitting ✅
+**File:** `Globe3DMapCard.kt`  
+**Status:** IMPLEMENTED  
+**Functions Added:**
+- `splitLineAtAntimeridian()` (lines 203-247)
+- `addPlanetaryLineSafe()` (lines 252-291)
 
-### Fix 2: GMST Verification
-**File:** `AstrocartographyService.kt`
-**Location:** Line 135-144
-**Action:** Add debug logging to output GMST value
+**Changes:**
+- All `addPlanetaryLine()` calls replaced with `addPlanetaryLineSafe()` in `updatePlanetaryLines()`
+- Lines crossing ±180° now split into two segments
+- Each segment rendered separately to prevent MapLibre drawing errors
+
+### Fix 2: MC/IC Debug Logging ✅
+**File:** `AstrocartographyService.kt`  
+**Status:** IMPLEMENTED  
+**Location:** Line 169 (in `calculateMCICLines()`)
+
+**Added:**
 ```kotlin
-val gmst = calculateGMST(time)
-Log.d("AstroCarto", "GMST for $time: $gmst hours")
+Log.d("AstroCarto", "Planet: $planetName | RA: ${"%.4f".format(planetRA)}h | " +
+    "GMST: ${"%.4f".format(gmst)}h | MC: ${"%.2f".format(normalizedMC)}° | " +
+    "IC: ${"%.2f".format(normalizedIC)}°")
 ```
 
-### Fix 3: MC Longitude Debug
-**File:** `AstrocartographyService.kt`
-**Location:** Line 160-161
-**Action:** Add verification logging
-```kotlin
-val mcLongitude = 15.0 * (planetRA - gmst)
-val normalizedMC = normalizeLongitude(mcLongitude)
-Log.d("AstroCarto", "Planet $planetName: RA=$planetRA, GMST=$gmst, MC=$normalizedMC")
+**Output Format:**
+```
+Planet: Sun | RA: 12.3456h | GMST: 18.1234h | MC: -85.42° | IC: 94.58°
 ```
 
 ---
@@ -322,10 +324,18 @@ Log.d("AstroCarto", "Planet $planetName: RA=$planetRA, GMST=$gmst, MC=$normalize
 
 ## 🎯 NEXT STEPS
 
-1. **Immediate:** Add debug logging to `AstrocartographyService.kt` to output calculated MC/IC longitudes
-2. **Today:** Test with a known chart (e.g., your own) and compare with Astro.com astrocartography map
-3. **This Week:** Implement antimeridian line splitting and verify fix
-4. **Ongoing:** Create unit tests for calculation accuracy
+1. **Immediate:** Build and test the app with the new antimeridian fixes
+2. **Today:** Check logcat for debug output from `AstroCarto` tag to verify calculations
+3. **This Week:** Compare line positions with Astro.com or other professional astrocartography software
+4. **Ongoing:** Create unit tests for calculation accuracy and paran intersection logic
+
+### Testing Checklist
+- [ ] Build app successfully
+- [ ] Check logcat for `AstroCarto` debug messages
+- [ ] Verify lines appear in correct locations for your birth chart
+- [ ] Test with chart that has planets near 180° longitude
+- [ ] Compare MC line positions with external reference
+- [ ] Verify paran markers appear at correct intersections
 
 ---
 

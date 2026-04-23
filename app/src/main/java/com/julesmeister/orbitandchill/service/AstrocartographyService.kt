@@ -4,6 +4,7 @@ import android.util.Log
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.astrocartography.AstrocartographyInterpretations
 import io.github.cosinekitty.astronomy.*
+import io.github.cosinekitty.astronomy.siderealTime
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -155,7 +156,8 @@ object AstrocartographyService {
         planetName: String,
         color: androidx.compose.ui.graphics.Color
     ): Pair<AstroLine?, AstroLine?> {
-        val gmst = calculateGMST(time)
+        // Use astronomy library's sidereal time calculation (more accurate than custom formula)
+        val gmst = siderealTime(time)
 
         // MC longitude calculation
         val mcLongitude = 15.0 * (planetRA - gmst)

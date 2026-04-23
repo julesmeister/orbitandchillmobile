@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.PlanetaryAstroData
 import com.julesmeister.orbitandchill.data.PlanetColors
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Legend components for Astrocartography map
@@ -64,8 +65,7 @@ fun LegendSection(
         }
 
         // Wavy separator between planets and line types
-        com.julesmeister.orbitandchill.ui.components.astrocartography.filters.WavyDivider(
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
+        WavyDivider(
             modifier = Modifier.padding(vertical = 8.dp)
         )
 
