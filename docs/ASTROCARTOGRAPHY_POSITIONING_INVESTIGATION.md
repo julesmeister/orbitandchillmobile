@@ -69,12 +69,12 @@ if (deltaLng > 180.0) {
 
 ---
 
-### 3. GMST (Greenwich Mean Sidereal Time) Calculation
+### 3. GMST (Greenwich Mean Sidereal Time) Calculation ✅ FIXED
 **Problem:** The simplified GMST formula may not match standard astronomical calculations.
 
 **Evidence:**
 ```kotlin
-// AstrocartographyService.kt:135-144
+// OLD CODE (AstrocartographyService.kt:135-144)
 var gmst = 280.46061837 +
            360.98564736629 * (jd - 2451545.0) +
            0.000387933 * T * T -
@@ -86,16 +86,29 @@ gmst = gmst % 360.0
 1. Formula doesn't account for nutation corrections
 2. No DUT1 (UT1-UTC) correction
 3. Returns hours (division by 15.0) but used directly in degree calculations
+4. **MISMATCH with HouseSystemService which uses `siderealTime()` from astronomy library**
 
-**Verification Steps:**
-1. Compare GMST output with known astronomical almanac values
-2. Test with J2000.0 epoch (should give known reference value)
-3. Check if `gmst % 360` normalization preserves correct sign
+**✅ FIX IMPLEMENTED:**
+**File:** `AstrocartographyService.kt`
+**Changes:**
+- Replaced custom `calculateGMST()` function with astronomy library's `siderealTime()`
+- Updated both `calculateMCICLines()` and `calculateACDCLines()` to use `siderealTime(time)`
+- Now matches the same calculation method used in `HouseSystemService.kt`
 
-**Test Case:**
-- Date: January 1, 2000, 12:00 UTC (J2000.0)
-- Expected GMST: ~18.6974 hours (or ~280.46 degrees)
-- Actual: Check debug output
+**New Code:**
+```kotlin
+import io.github.cosinekitty.astronomy.siderealTime
+
+private fun calculateMCICLines(...) {
+    val gmst = siderealTime(time)  // More accurate than custom formula
+    // ... rest of calculation
+}
+```
+
+**Impact:** This should significantly improve calculation accuracy since:
+- `HouseSystemService` already uses this method successfully for house calculations
+- The astronomy library's implementation includes proper nutation corrections
+- Consistent calculation method across the entire app
 
 ---
 
@@ -280,20 +293,43 @@ val geoJson = JsonObject().apply {
 
 ### Fix 2: MC/IC Debug Logging ✅
 **File:** `AstrocartographyService.kt`  
-**Status:** IMPLEMENTED  
-**Location:** Line 169 (in `calculateMCICLines()`)
+**Status:** IMPLEMENTED
 
-**Added:**
-```kotlin
-Log.d("AstroCarto", "Planet: $planetName | RA: ${"%.4f".format(planetRA)}h | " +
-    "GMST: ${"%.4f".format(gmst)}h | MC: ${"%.2f".format(normalizedMC)}° | " +
-    "IC: ${"%.2f".format(normalizedIC)}°")
-```
+**Debug Logs Added:**
+1. **Timezone conversion** (line 45):
+   ```
+   TZ Conversion: Local(Asia/Manila)=1990-06-15T14:30 -> UTC=1990-06-15T06:30
+   ```
+
+2. **Equatorial coordinates** (line 124):
+   ```
+   Planet: Sun | RA: 12.3456h | Dec: 23.45°
+   ```
+
+3. **MC/IC calculation** (line 172):
+   ```
+   Planet: Sun | RA: 12.3456h | GMST: 18.1234h | MC: -85.42° | IC: 94.58°
+   ```
 
 **Output Format:**
 ```
 Planet: Sun | RA: 12.3456h | GMST: 18.1234h | MC: -85.42° | IC: 94.58°
 ```
+
+### Fix 3: GMST Calculation Accuracy ✅
+**File:** `AstrocartographyService.kt`  
+**Status:** IMPLEMENTED  
+**Lines:** 7, 160, 205
+
+**Changes:**
+- Imported `siderealTime` from astronomy library
+- Replaced `calculateGMST(time)` with `siderealTime(time)` in both MC/IC and AC/DC calculations
+- Now matches `HouseSystemService.kt` calculation method
+
+**Why this matters:**
+- Custom GMST formula didn't account for nutation
+- Library's `siderealTime()` includes full IAU 2000 model
+- Consistent with house calculations that already work correctly
 
 ---
 

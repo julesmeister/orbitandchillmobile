@@ -40,7 +40,10 @@ object AstrocartographyService {
             val zonedDateTime = it.atZone(zoneId)
             val utcInstant = zonedDateTime.toInstant()
             val utcDateTime = java.time.LocalDateTime.ofInstant(utcInstant, java.time.ZoneOffset.UTC)
-            
+
+            // DEBUG: Log timezone conversion
+            Log.d("AstroCarto", "TZ Conversion: Local($birthTimezone)=$it -> UTC=$utcDateTime")
+
             Time(
                 utcDateTime.year,
                 utcDateTime.monthValue,
@@ -49,7 +52,9 @@ object AstrocartographyService {
                 utcDateTime.minute,
                 utcDateTime.second.toDouble()
             )
-        } ?: Time(2000, 1, 1, 12, 0, 0.0)
+        } ?: Time(2000, 1, 1, 12, 0, 0.0).also {
+            Log.d("AstroCarto", "Using default time (no birth datetime provided)")
+        }
 
         val planetaryData = PLANETS.mapNotNull { body ->
             try {
@@ -113,9 +118,13 @@ object AstrocartographyService {
             // Use birth location as observer (matching web version behavior)
             val observer = Observer(birthLat, birthLng, 0.0)
             val equator = equator(body, time, observer, EquatorEpoch.OfDate, Aberration.Corrected)
-            
+
+            val planetName = getPlanetName(body)
+            // DEBUG: Log equatorial coordinates
+            Log.d("AstroCarto", "Planet: $planetName | RA: ${"%.4f".format(equator.ra)}h | Dec: ${"%.2f".format(equator.dec)}°")
+
             EquatorialPosition(
-                planet = getPlanetName(body),
+                planet = planetName,
                 rightAscension = equator.ra,  // hours (0-24)
                 declination = equator.dec     // degrees (-90 to +90)
             )
@@ -202,7 +211,7 @@ object AstrocartographyService {
         planetName: String,
         color: androidx.compose.ui.graphics.Color
     ): Pair<AstroLine?, AstroLine?> {
-        val gmst = calculateGMST(time)
+        val gmst = siderealTime(time)
         val acCoordinates = mutableListOf<AstroLinePoint>()
         val dcCoordinates = mutableListOf<AstroLinePoint>()
 
