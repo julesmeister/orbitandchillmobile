@@ -1,0 +1,364 @@
+package com.julesmeister.orbitandchill.ui.components.astrocartography.analysis
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.data.*
+import com.julesmeister.orbitandchill.service.AstrocartographyService
+import com.julesmeister.orbitandchill.service.astrocartography.AstrocartographyCalculator
+import java.text.DecimalFormat
+
+/**
+ * Bottom sheet dialog showing location analysis
+ * Appears when user taps on the astrocartography map
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LocationAnalysisSheet(
+    location: Pair<Double, Double>?,  // lat, lng
+    astroData: AstrocartographyResultExtended,
+    onDismiss: () -> Unit
+) {
+    if (location == null) return
+
+    val (lat, lng) = location
+
+    // Calculate analysis
+    val analysis = remember(lat, lng, astroData) {
+        AstrocartographyCalculator.analyzeLocation(lat, lng, astroData)
+    }
+
+    val df = DecimalFormat("#.##")
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(),
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            // Header with close button
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Location Analysis",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = "Close")
+                }
+            }
+
+            // Coordinates
+            Text(
+                text = "${df.format(lat)}°${if (lat >= 0) "N" else "S"}, ${df.format(lng)}°${if (lng >= 0) "E" else "W"}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+
+            // Summary card
+            AnalysisSummaryCard(analysis.summary)
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Parans section (if any)
+            if (analysis.paransWithinOrb.isNotEmpty()) {
+                ParansSection(analysis.paransWithinOrb)
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // Nearby lines section
+            NearbyLinesSection(analysis.nearbyLines)
+
+            Spacer(modifier = Modifier.height(32.dp))
+        }
+    }
+}
+
+@Composable
+private fun AnalysisSummaryCard(summary: String) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Summary",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+    }
+}
+
+@Composable
+private fun ParansSection(parans: List<ParanProximity>) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Planetary Crossings (Parans)",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        parans.take(3).forEach { paranProx ->
+            val paran = paranProx.paran
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        // Planet indicators
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .background(PlanetColors.getColor(paran.planet1), CircleShape)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .background(PlanetColors.getColor(paran.planet2), CircleShape)
+                        )
+                        Text(
+                            text = "${paran.planet1} + ${paran.planet2}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = "${paranProx.distanceMiles.toInt()} mi",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+
+                    Text(
+                        text = ParanInterpretations.getCrossingTypeName(paran.crossingType),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+
+                    Text(
+                        text = paran.combinedEnergy,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+        }
+
+        if (parans.size > 3) {
+            Text(
+                text = "+ ${parans.size - 3} more paran(s)",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun NearbyLinesSection(lines: List<LineProximityResult>) {
+    var showAll by remember { mutableStateOf(false) }
+    val displayedLines = if (showAll) lines else lines.take(6)
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Nearby Planetary Lines",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "${lines.size} found",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        // Direct/Strong influence warning
+        val directLines = lines.filter { it.influenceLevel == InfluenceLevel.DIRECT }
+        if (directLines.isNotEmpty()) {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Text(
+                        text = "${directLines.size} line(s) within 75 miles - strong influence!",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+        }
+
+        // Line cards
+        displayedLines.forEach { line ->
+            LineProximityCard(line)
+        }
+
+        // Show more/less button
+        if (lines.size > 6) {
+            TextButton(
+                onClick = { showAll = !showAll },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(if (showAll) "Show Less" else "Show All ${lines.size} Lines")
+            }
+        }
+    }
+}
+
+@Composable
+private fun LineProximityCard(line: LineProximityResult) {
+    val color = PlanetColors.getColor(line.planet)
+    val interpretation = remember(line.planet, line.lineType) {
+        AstrocartographyService.getLineInterpretation(line.planet, line.lineType)
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Header row
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(color, CircleShape)
+                )
+                Text(
+                    text = interpretation.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = color
+                )
+                Spacer(modifier = Modifier.weight(1f))
+
+                // Distance chip
+                val chipColor = when (line.influenceLevel) {
+                    InfluenceLevel.DIRECT -> Color(0xFF4CAF50)
+                    InfluenceLevel.STRONG -> Color(0xFF8BC34A)
+                    InfluenceLevel.MODERATE -> Color(0xFFFFC107)
+                    InfluenceLevel.WEAK -> Color(0xFFFF9800)
+                    InfluenceLevel.DISTANT -> Color(0xFF9E9E9E)
+                }
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(chipColor.copy(alpha = 0.2f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "${line.distanceMiles.toInt()} mi",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = chipColor,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+
+            // Description
+            Text(
+                text = interpretation.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            // Influence level indicator
+            Text(
+                text = "Influence: ${line.influenceLevel.name.lowercase().replaceFirstChar { it.uppercase() }}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}

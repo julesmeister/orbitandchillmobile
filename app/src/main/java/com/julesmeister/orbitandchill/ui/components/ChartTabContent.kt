@@ -32,6 +32,7 @@ import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
 import com.julesmeister.orbitandchill.ui.components.humandesign.HumanDesignContent
+import com.julesmeister.orbitandchill.ui.components.astrocartography.AstrocartographyContent
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -320,6 +321,21 @@ fun renderTabContent(
                         }
                     } else {
                         CurrentDayTabPlaceholder("Human Design requires a person's birth chart")
+                    }
+                }
+
+                10 -> {
+                    // Astrocartography content
+                    if (person != null) {
+                        AstrocartographyContent(
+                            chartData = chartData,
+                            birthLat = person.latitude,
+                            birthLng = person.longitude,
+                            birthPlace = person.birthPlace,
+                            birthDateTime = person.birthDateTime
+                        )
+                    } else {
+                        CurrentDayTabPlaceholder("Astrocartography requires a person's birth chart")
                     }
                 }
             }

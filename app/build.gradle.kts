@@ -68,6 +68,9 @@ dependencies {
     // Astronomy Engine for celestial calculations (major planets)
     implementation("com.github.cosinekitty:astronomy:v2.1.19")
 
+    // MapLibre Native for 3D globe visualization
+    implementation("org.maplibre.gl:android-sdk:11.11.0")
+
     // Google Places Compose for location autocomplete
     implementation("com.google.maps.android:places-compose:0.1.3")
     implementation("com.google.android.libraries.places:places:4.1.0")
