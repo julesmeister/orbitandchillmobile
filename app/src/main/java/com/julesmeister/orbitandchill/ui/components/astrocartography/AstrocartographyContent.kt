@@ -167,9 +167,10 @@ fun AstrocartographyContent(
             onShowParansToggle = { showParans = !showParans }
         )
 
-        // Best Places Summary - Mathematical ranking of cities
+        // Best Places Summary - Energy-based city ranking (filtered by selected planets)
         BestPlacesSummaryCard(
             astroData = astroData,
+            selectedPlanets = selectedPlanets,
             onCityClick = { city ->
                 // Zoom map to selected city
                 searchedCity = city

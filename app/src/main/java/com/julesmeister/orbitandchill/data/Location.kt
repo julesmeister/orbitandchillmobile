@@ -262,6 +262,143 @@ object LocationData {
         )
     )
 
+    val portugal = Location(
+        name = "Portugal",
+        latitude = 39.3999,
+        longitude = -8.2245,
+        type = LocationType.COUNTRY,
+        children = listOf(
+            Location(
+                name = "Lisbon Region",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Lisbon", 38.7223, -9.1393, LocationType.CITY),
+                    Location("Sintra", 38.7969, -9.3905, LocationType.CITY),
+                    Location("Cascais", 38.6970, -9.4210, LocationType.CITY),
+                    Location("Amadora", 38.7576, -9.2249, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Porto Region",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Porto", 41.1579, -8.6291, LocationType.CITY),
+                    Location("Vila Nova de Gaia", 41.1333, -8.6167, LocationType.CITY),
+                    Location("Braga", 41.5454, -8.4265, LocationType.CITY),
+                    Location("Guimarães", 41.4425, -8.2918, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Central Portugal",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Coimbra", 40.2033, -8.4103, LocationType.CITY),
+                    Location("Aveiro", 40.6405, -8.6538, LocationType.CITY),
+                    Location("Leiria", 39.7444, -8.8072, LocationType.CITY),
+                    Location("Figueira da Foz", 40.1508, -8.8618, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Algarve",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Faro", 37.0194, -7.9322, LocationType.CITY),
+                    Location("Portimão", 37.1363, -8.5377, LocationType.CITY),
+                    Location("Lagos", 37.1020, -8.6733, LocationType.CITY),
+                    Location("Albufeira", 37.0882, -8.2503, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Madeira & Azores",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Funchal", 32.6669, -16.9241, LocationType.CITY),
+                    Location("Ponta Delgada", 37.7484, -25.6663, LocationType.CITY),
+                )
+            ),
+        )
+    )
+
+    val spain = Location(
+        name = "Spain",
+        latitude = 40.4637,
+        longitude = -3.7492,
+        type = LocationType.COUNTRY,
+        children = listOf(
+            Location(
+                name = "Madrid Region",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Madrid", 40.4168, -3.7038, LocationType.CITY),
+                    Location("Móstoles", 40.3223, -3.8649, LocationType.CITY),
+                    Location("Alcalá de Henares", 40.4818, -3.3641, LocationType.CITY),
+                    Location("Getafe", 40.3083, -3.7327, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Catalonia",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Barcelona", 41.3851, 2.1734, LocationType.CITY),
+                    Location("L'Hospitalet de Llobregat", 41.3594, 2.0994, LocationType.CITY),
+                    Location("Girona", 41.9794, 2.8214, LocationType.CITY),
+                    Location("Tarragona", 41.1189, 1.2445, LocationType.CITY),
+                    Location("Terrassa", 41.5600, 2.0080, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Andalusia",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Seville", 37.3891, -5.9845, LocationType.CITY),
+                    Location("Málaga", 36.7213, -4.4214, LocationType.CITY),
+                    Location("Granada", 37.1773, -3.5986, LocationType.CITY),
+                    Location("Córdoba", 37.8882, -4.7794, LocationType.CITY),
+                    Location("Almería", 36.8381, -2.4597, LocationType.CITY),
+                    Location("Jaén", 37.7796, -3.7849, LocationType.CITY),
+                    Location("Cádiz", 36.5290, -6.2940, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Valencian Community",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Valencia", 39.4699, -0.3763, LocationType.CITY),
+                    Location("Alicante", 38.3452, -0.4810, LocationType.CITY),
+                    Location("Elche", 38.2655, -0.6988, LocationType.CITY),
+                    Location("Castellón de la Plana", 39.9857, -0.0493, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Basque Country",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Bilbao", 43.2630, -2.9350, LocationType.CITY),
+                    Location("San Sebastián", 43.3183, -1.9812, LocationType.CITY),
+                    Location("Vitoria-Gasteiz", 42.8467, -2.6716, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Galicia",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Santiago de Compostela", 42.8782, -8.5448, LocationType.CITY),
+                    Location("A Coruña", 43.3623, -8.4115, LocationType.CITY),
+                    Location("Vigo", 42.2406, -8.7207, LocationType.CITY),
+                    Location("Pontevedra", 42.4310, -8.6443, LocationType.CITY),
+                )
+            ),
+            Location(
+                name = "Canary Islands",
+                type = LocationType.REGION,
+                children = listOf(
+                    Location("Las Palmas de Gran Canaria", 28.1235, -15.4366, LocationType.CITY),
+                    Location("Santa Cruz de Tenerife", 28.4636, -16.2518, LocationType.CITY),
+                )
+            ),
+        )
+    )
+
     val allCountries = listOf(
         philippines,
         unitedStates,
@@ -271,5 +408,7 @@ object LocationData {
         Location("Japan", 35.6762, 139.6503, LocationType.COUNTRY),
         Location("South Korea", 37.5665, 126.9780, LocationType.COUNTRY),
         Location("Singapore", 1.3521, 103.8198, LocationType.COUNTRY),
+        portugal,
+        spain,
     )
 }
