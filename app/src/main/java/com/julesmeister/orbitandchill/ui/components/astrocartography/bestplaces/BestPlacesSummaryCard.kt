@@ -1,12 +1,17 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -15,8 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.astrocartography.BestPlacesCalculator
 import kotlinx.coroutines.Dispatchers
@@ -24,10 +31,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Best Places Summary Card - Shows top ranked cities by category
- * Mathematical scoring visualization with color-coded recommendations
+ * Best Places Summary Card - M3 Style
+ * No shadows, tonal badges for planetary influences
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BestPlacesSummaryCard(
     astroData: AstrocartographyResultExtended,
@@ -51,18 +58,35 @@ fun BestPlacesSummaryCard(
         }
     }
     
+    // Animation values
+    val alpha = remember { Animatable(0f) }
+    val translationY = remember { Animatable(24f) }
+    
+    LaunchedEffect(Unit) {
+        alpha.animateTo(1f, tween(300))
+        translationY.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
+    }
+    
+    // M3 Card - No elevation, white background
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                this.alpha = alpha.value
+                this.translationY = translationY.value
+            },
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        shape = RoundedCornerShape(16.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header
+            // Header with icon
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -72,16 +96,25 @@ fun BestPlacesSummaryCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.EmojiEvents,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    // Tonal badge icon container
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .padding(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.EmojiEvents,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    
                     Text(
                         text = "Best Places For You",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -90,12 +123,13 @@ fun BestPlacesSummaryCard(
                 if (isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
             
-            // Category selector chips
+            // Category selector chips - M3 style
             if (!isLoading && bestPlaces != null) {
                 CategorySelector(
                     selectedCategory = selectedCategory,
@@ -103,23 +137,34 @@ fun BestPlacesSummaryCard(
                 )
             }
             
-            // Expand/Collapse button
+            // Expand/Collapse button - tonal style
             if (!isLoading && bestPlaces != null) {
-                OutlinedButton(
+                Surface(
                     onClick = { isExpanded = !isExpanded },
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ) {
-                    Icon(
-                        imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        if (isExpanded) "Show Less" else "Show All Rankings",
-                        style = MaterialTheme.typography.labelLarge
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            if (isExpanded) "Show Less" else "Show All Rankings",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
             
@@ -138,14 +183,12 @@ fun BestPlacesSummaryCard(
                     }
                     
                     if (isExpanded) {
-                        // Expanded view with all cities
                         ExpandedCityList(
                             cities = citiesToShow,
                             category = selectedCategory,
                             onCityClick = onCityClick
                         )
                     } else {
-                        // Compact view - top 3
                         CompactCityList(
                             cities = citiesToShow.take(3),
                             onCityClick = onCityClick
@@ -170,46 +213,60 @@ private fun CategorySelector(
         PlaceCategory.GROWTH to Icons.Default.TrendingUp
     )
     
-    ScrollableTabRow(
-        selectedTabIndex = categories.indexOfFirst { it.first == selectedCategory },
+    // M3 Segmented selector style - no elevation
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        edgePadding = 0.dp,
-        indicator = { tabPositions ->
-            val selectedIndex = categories.indexOfFirst { it.first == selectedCategory }
-            if (selectedIndex < tabPositions.size) {
-                TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.fillMaxWidth()
-                        .wrapContentWidth()
-                        .padding(horizontal = tabPositions[selectedIndex].left),
-                    height = 3.dp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     ) {
-        categories.forEach { (category, icon) ->
-            Tab(
-                selected = selectedCategory == category,
-                onClick = { onCategorySelected(category) },
-                text = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            categories.forEach { (category, icon) ->
+                val isSelected = selectedCategory == category
+                
+                Surface(
+                    onClick = { onCategorySelected(category) },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        Color.Transparent
+                    }
+                ) {
                     Row(
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp),
+                            tint = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                         Text(
                             category.displayName(),
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                     }
-                },
-                selectedContentColor = MaterialTheme.colorScheme.primary,
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                }
+            }
         }
     }
 }
@@ -232,6 +289,7 @@ private fun CompactCityList(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CompactCityItem(
     rank: Int,
@@ -241,58 +299,167 @@ private fun CompactCityItem(
     val score = cityScore.overallScore.toDisplayScore()
     val scoreColor = getScoreColor(score.toDouble())
     
-    Card(
+    // M3 Surface - no elevation
+    Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(12.dp)
         ) {
-            // Rank badge
-            RankBadge(rank = rank)
-            
-            // City info
-            Column(
-                modifier = Modifier.weight(1f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = cityScore.city.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = cityScore.city.country,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                // Rank badge
+                RankBadge(rank = rank)
+                
+                // City info
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = cityScore.city.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = cityScore.city.country,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                
+                // Score with color
+                Column(
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text(
+                        text = "$score",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = scoreColor
+                    )
+                    Text(
+                        text = "Score",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             
-            // Score with color
-            Column(
-                horizontalAlignment = Alignment.End
-            ) {
-                Text(
-                    text = "$score",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = scoreColor
-                )
-                Text(
-                    text = "Score",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            // Planetary influence badges row
+            if (cityScore.bestLine != null || cityScore.paranCount > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    // Best line badge
+                    cityScore.bestLine?.let { line ->
+                        PlanetaryBadge(
+                            planet = line.planet,
+                            lineType = line.lineType,
+                            isPositive = true
+                        )
+                    }
+                    
+                    // Paran badge
+                    if (cityScore.paranCount > 0) {
+                        ParanBadge(count = cityScore.paranCount)
+                    }
+                    
+                    // Challenging line badge (if close)
+                    cityScore.challengingLine?.let { line ->
+                        if (line.distanceKm < 500) {
+                            PlanetaryBadge(
+                                planet = line.planet,
+                                lineType = line.lineType,
+                                isPositive = false
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+/**
+ * Planetary Influence Badge - M3 Tonal Style
+ */
+@Composable
+private fun PlanetaryBadge(
+    planet: String,
+    lineType: AstroLineType,
+    isPositive: Boolean
+) {
+    val planetColor = PlanetColors.getColor(planet)
+    val backgroundColor = if (isPositive) {
+        planetColor.copy(alpha = 0.12f)
+    } else {
+        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
+    }
+    val textColor = if (isPositive) planetColor else MaterialTheme.colorScheme.error
+    
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(backgroundColor)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        // Small color dot
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(planetColor)
+        )
+        Text(
+            text = "$planet ${lineType.name}",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = textColor,
+            fontSize = 10.sp
+        )
+    }
+}
+
+/**
+ * Paran Badge - M3 Tonal Style
+ */
+@Composable
+private fun ParanBadge(count: Int) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color(0xFFFFD700).copy(alpha = 0.15f))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Star,
+            contentDescription = null,
+            modifier = Modifier.size(10.dp),
+            tint = Color(0xFFB8860B)
+        )
+        Text(
+            text = "$count crossing${if (count == 1) "" else "s"}",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = Color(0xFFB8860B),
+            fontSize = 10.sp
+        )
     }
 }
 
@@ -337,13 +504,12 @@ private fun ExpandedCityCard(
     
     var showDetails by remember { mutableStateOf(false) }
     
-    Card(
+    // M3 Surface - no elevation
+    Surface(
         onClick = { showDetails = !showDetails },
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -392,24 +558,36 @@ private fun ExpandedCityCard(
                 }
             }
             
-            // Paran indicator
-            if (cityScore.paranCount > 0) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = Color(0xFFFFD700),
-                        modifier = Modifier.size(14.dp)
+            // Planetary influence badges
+            Spacer(modifier = Modifier.height(8.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                // Best line badge
+                cityScore.bestLine?.let { line ->
+                    PlanetaryBadge(
+                        planet = line.planet,
+                        lineType = line.lineType,
+                        isPositive = true
                     )
-                    Text(
-                        text = "${cityScore.paranCount} planetary crossing${if (cityScore.paranCount == 1) "" else "s"}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFB8860B)
-                    )
+                }
+                
+                // Paran badge
+                if (cityScore.paranCount > 0) {
+                    ParanBadge(count = cityScore.paranCount)
+                }
+                
+                // Challenging line badge (if close)
+                cityScore.challengingLine?.let { line ->
+                    if (line.distanceKm < 500) {
+                        PlanetaryBadge(
+                            planet = line.planet,
+                            lineType = line.lineType,
+                            isPositive = false
+                        )
+                    }
                 }
             }
             
