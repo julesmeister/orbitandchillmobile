@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.map
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -13,6 +14,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import kotlinx.coroutines.launch
@@ -44,6 +49,16 @@ fun Globe3DMapCard(
     val displayedLines = remember { mutableStateMapOf<String, Boolean>() }
     val coroutineScope = rememberCoroutineScope()
     
+    // Create a nested scroll connection that prevents parent scrolling when interacting with map
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                // Consume all scroll events to prevent parent from scrolling
+                return available
+            }
+        }
+    }
+
     // Rounded container without card elevation - full screen or compact mode
     Box(
         modifier = modifier
@@ -51,6 +66,22 @@ fun Globe3DMapCard(
             .height(if (fullScreen) 500.dp else 350.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .nestedScroll(nestedScrollConnection)
+            .pointerInput(Unit) {
+                // Detect any touch to prevent parent scrolling
+                detectTapGestures(
+                    onPress = { _ ->
+                        // Consume press events - this prevents parent scroll
+                        awaitPointerEventScope {
+                            // Wait for all pointer events to complete
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                if (event.changes.all { !it.pressed }) break
+                            }
+                        }
+                    }
+                )
+            }
     ) {
         // Map takes full container
         Globe3DView(
