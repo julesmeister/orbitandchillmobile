@@ -1,7 +1,9 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.map
 
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -14,10 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import kotlinx.coroutines.launch
@@ -47,17 +45,6 @@ fun Globe3DMapCard(
 
     // Track which lines are currently displayed
     val displayedLines = remember { mutableStateMapOf<String, Boolean>() }
-    val coroutineScope = rememberCoroutineScope()
-    
-    // Create a nested scroll connection that prevents parent scrolling when interacting with map
-    val nestedScrollConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: NestedScrollSource): androidx.compose.ui.geometry.Offset {
-                // Consume all scroll events to prevent parent from scrolling
-                return available
-            }
-        }
-    }
 
     // Rounded container without card elevation - full screen or compact mode
     Box(
@@ -66,47 +53,50 @@ fun Globe3DMapCard(
             .height(if (fullScreen) 500.dp else 350.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-            .nestedScroll(nestedScrollConnection)
-            .pointerInput(Unit) {
-                // Detect any touch to prevent parent scrolling
-                detectTapGestures(
-                    onPress = { _ ->
-                        // Consume press events - this prevents parent scroll
-                        awaitPointerEventScope {
-                            // Wait for all pointer events to complete
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                if (event.changes.all { !it.pressed }) break
-                            }
-                        }
-                    }
-                )
-            }
     ) {
-        // Map takes full container
-        Globe3DView(
-            modifier = Modifier.fillMaxSize(),
-                    onMapTap = { lat, lng ->
-                        onMapTap(lat, lng)
-                    },
-                    onMapReady = { mv ->
-                        mapView = mv
-                        mv.getMapAsync { map ->
-                            mapInstance = map
-                            map.getStyle { s ->
-                                style = s
-                                // Initial line draw
-                                updatePlanetaryLines(
-                                    s,
-                                    astroData,
-                                    selectedPlanets,
-                                    selectedLineTypes,
-                                    showParans
-                                )
+        // Map takes full container - wrapped in touch-intercepting container
+        val mapContainerModifier = Modifier.fillMaxSize()
+
+        Box(modifier = mapContainerModifier) {
+            Globe3DView(
+                modifier = Modifier.fillMaxSize(),
+                        onMapTap = { lat, lng ->
+                            onMapTap(lat, lng)
+                        },
+                        onMapReady = { mv ->
+                            mapView = mv
+                            // Set up touch interception on the MapView itself
+                            mv.setOnTouchListener { view, event ->
+                                when (event.action) {
+                                    MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                                        // Prevent parent from intercepting touch events
+                                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                                    }
+                                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                        // Allow parent to intercept again when touch ends
+                                        view.parent?.requestDisallowInterceptTouchEvent(false)
+                                    }
+                                }
+                                // Return false to allow the map to handle the event normally
+                                false
+                            }
+                            mv.getMapAsync { map ->
+                                mapInstance = map
+                                map.getStyle { s ->
+                                    style = s
+                                    // Initial line draw
+                                    updatePlanetaryLines(
+                                        s,
+                                        astroData,
+                                        selectedPlanets,
+                                        selectedLineTypes,
+                                        showParans
+                                    )
+                                }
                             }
                         }
-                    }
-        )
+            )
+        }
         
         // Overlay: Globe indicator
         Box(

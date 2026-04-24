@@ -17,6 +17,7 @@ import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.ParanCalculator
 import com.julesmeister.orbitandchill.ui.components.astrocartography.analysis.LocationAnalysisSheet
+import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.BirthLocationCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
@@ -164,6 +165,16 @@ fun AstrocartographyContent(
             },
             showParans = showParans,
             onShowParansToggle = { showParans = !showParans }
+        )
+
+        // Best Places Summary - Mathematical ranking of cities
+        BestPlacesSummaryCard(
+            astroData = astroData,
+            onCityClick = { city ->
+                // Zoom map to selected city
+                searchedCity = city
+                // Could also trigger map zoom here if we had the callback
+            }
         )
 
         // Full Screen 3D Globe Map with planetary lines
