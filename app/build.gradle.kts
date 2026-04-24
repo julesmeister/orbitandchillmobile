@@ -75,6 +75,9 @@ dependencies {
     implementation("com.google.maps.android:places-compose:0.1.3")
     implementation("com.google.android.libraries.places:places:4.1.0")
 
+    // Google Play Services Location for current location
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+
     // Room Database
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")

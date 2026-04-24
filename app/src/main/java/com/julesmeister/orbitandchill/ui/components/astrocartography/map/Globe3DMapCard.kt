@@ -3,6 +3,10 @@ package com.julesmeister.orbitandchill.ui.components.astrocartography.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -11,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
+import kotlinx.coroutines.launch
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 
@@ -26,13 +33,16 @@ fun Globe3DMapCard(
     onMapTap: (Double, Double) -> Unit,
     modifier: Modifier = Modifier,
     showParans: Boolean = true,
-    fullScreen: Boolean = false
+    fullScreen: Boolean = false,
+    onMapReadyForLocation: ((Double, Double) -> Unit) -> Unit = {}
 ) {
     var mapView by remember { mutableStateOf<MapView?>(null) }
+    var mapInstance by remember { mutableStateOf<org.maplibre.android.maps.MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
-    
+
     // Track which lines are currently displayed
     val displayedLines = remember { mutableStateMapOf<String, Boolean>() }
+    val coroutineScope = rememberCoroutineScope()
     
     // Rounded container without card elevation - full screen or compact mode
     Box(
@@ -51,6 +61,7 @@ fun Globe3DMapCard(
                     onMapReady = { mv ->
                         mapView = mv
                         mv.getMapAsync { map ->
+                            mapInstance = map
                             map.getStyle { s ->
                                 style = s
                                 // Initial line draw
@@ -84,11 +95,38 @@ fun Globe3DMapCard(
             )
         }
         
-        // Tap hint at bottom
+        // My Location FAB
+        FloatingActionButton(
+            onClick = {
+                // Invoke the callback - parent handles permission and location fetching
+                // then calls zoomToLocation callback to animate camera
+                onMapReadyForLocation { lat, lng ->
+                    mapInstance?.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(lat, lng),
+                            8.0 // Zoom level 8 = city view
+                        ),
+                        1000 // 1 second animation
+                    )
+                }
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ) {
+            Icon(
+                imageVector = Icons.Default.MyLocation,
+                contentDescription = "Go to my location"
+            )
+        }
+
+        // Tap hint at bottom (moved left to accommodate FAB)
         Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 12.dp)
+                .align(Alignment.BottomStart)
+                .padding(start = 16.dp, bottom = 16.dp, end = 80.dp)
                 .background(
                     MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
                     RoundedCornerShape(8.dp)

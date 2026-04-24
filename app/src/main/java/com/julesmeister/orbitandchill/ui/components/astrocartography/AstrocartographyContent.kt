@@ -1,8 +1,12 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography
 
+import android.Manifest
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,7 +21,9 @@ import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.Bir
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.map.Globe3DMapCard
+import com.julesmeister.orbitandchill.util.LocationHelper
 import com.julesmeister.orbitandchill.util.UserPreferences
+import kotlinx.coroutines.launch
 
 /**
  * Astrocartography Content - World map with planetary lines for relocation astrology
@@ -36,6 +42,8 @@ fun AstrocartographyContent(
     val isTablet = screenWidthDp >= 600
 
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     // Calculate astrocartography data with parans
     val astroData = remember(chartData, birthLat, birthLng, birthDateTime, birthTimezone) {
@@ -76,6 +84,32 @@ fun AstrocartographyContent(
     // State for location analysis dialog
     var clickedLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var searchedCity by remember { mutableStateOf<WorldCity?>(null) }
+
+    // State for current location
+    var currentLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var showLocationDeniedMessage by remember { mutableStateOf(false) }
+
+    // Permission launcher
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val hasFineLocation = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val hasCoarseLocation = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+
+        if (hasFineLocation || hasCoarseLocation) {
+            // Permission granted, fetch location
+            coroutineScope.launch {
+                val location = LocationHelper.getCurrentLocation(context)
+                if (location != null) {
+                    currentLocation = location
+                } else {
+                    showLocationDeniedMessage = true
+                }
+            }
+        } else {
+            showLocationDeniedMessage = true
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -142,7 +176,28 @@ fun AstrocartographyContent(
             },
             modifier = Modifier.fillMaxWidth(),
             showParans = showParans,
-            fullScreen = true
+            fullScreen = true,
+            onMapReadyForLocation = { zoomToLocation ->
+                coroutineScope.launch {
+                    if (LocationHelper.hasLocationPermission(context)) {
+                        val location = LocationHelper.getCurrentLocation(context)
+                        if (location != null) {
+                            currentLocation = location
+                            zoomToLocation(location.first, location.second)
+                        } else {
+                            showLocationDeniedMessage = true
+                        }
+                    } else {
+                        // Request permission
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    }
+                }
+            }
         )
 
         // Legend
@@ -158,6 +213,16 @@ fun AstrocartographyContent(
             astroData = astroData,
             onDismiss = { clickedLocation = null }
         )
+    }
+
+    // Show location denied message
+    LaunchedEffect(showLocationDeniedMessage) {
+        if (showLocationDeniedMessage) {
+            snackbarHostState.showSnackbar(
+                message = "Location unavailable. Please check location permissions."
+            )
+            showLocationDeniedMessage = false
+        }
     }
 }
 
