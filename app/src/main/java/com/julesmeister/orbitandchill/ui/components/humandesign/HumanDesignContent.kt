@@ -16,14 +16,17 @@ import com.julesmeister.orbitandchill.service.humandesign.HumanDesignInterpretat
 /**
  * Human Design Content — Card-based layout matching Career tab design.
  *
- * Organizes HD content into logical card sections:
+ * Layout structure:
+ * - BODYGRAPH: Visual bodygraph is first and prominent (full width)
  * - CORE DESIGN: Overview, Type, Authority
  * - PROFILE: Profile interpretation and life themes
  * - DEFINITION: Definition type and center connectivity
  * - CHANNELS: Defined channels
  * - CENTERS: Defined and open centers
- * - BODYGRAPH: Visual bodygraph with toggles
  * - PLANETARY: Planetary gate activations
+ *
+ * Tablet: Bodygraph at top (full width), content below in two columns
+ * Phone: Single column with Bodygraph at top, all content scrollable
  */
 @Composable
 fun HumanDesignContent(chart: HumanDesignChart) {
@@ -52,6 +55,10 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(4.dp))
+
+        // BODYGRAPH SECTION - First and prominent
+        CategoryHeader("Your Bodygraph", Color(0xFF64748B))
+        HumanDesignBodygraphCard(chart = chart)
 
         // CORE DESIGN SECTION
         CategoryHeader("Core Design", getTypeColor(chart.type))
@@ -115,10 +122,6 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
             }
         )
 
-        // BODYGRAPH SECTION
-        CategoryHeader("Bodygraph Visualization", Color(0xFF64748B))
-        HumanDesignBodygraphCard(chart = chart)
-
         // PLANETARY IMPRINT SECTION
         CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
         HumanDesignPlanetaryCard(
@@ -132,97 +135,103 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
 
 @Composable
 private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpretations.TypeInterpretation) {
-    Row(
+    // Wrap entire layout in scrollable container to avoid infinite height issues
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Left column
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Bodygraph at top (full width on tablet portrait, or can be moved in landscape)
+        CategoryHeader("Your Bodygraph", Color(0xFF64748B))
+        HumanDesignBodygraphCard(chart = chart)
+
+        // Content in two columns below
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(4.dp))
+            // Left column
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                CategoryHeader("Core Design", getTypeColor(chart.type))
+                HumanDesignOverviewCard(
+                    type = chart.type,
+                    authority = chart.authority,
+                    profile = chart.profile,
+                    definition = chart.definition,
+                    strategy = chart.strategy,
+                    signature = chart.signature,
+                    notSelfTheme = chart.notSelfTheme
+                )
 
-            CategoryHeader("Core Design", getTypeColor(chart.type))
-            HumanDesignOverviewCard(
-                type = chart.type,
-                authority = chart.authority,
-                profile = chart.profile,
-                definition = chart.definition,
-                strategy = chart.strategy,
-                signature = chart.signature,
-                notSelfTheme = chart.notSelfTheme
-            )
+                HumanDesignTypeCard(
+                    type = chart.type,
+                    strategy = chart.strategy,
+                    description = typeInterp.description,
+                    strengths = typeInterp.strengths,
+                    challenges = typeInterp.challenges,
+                    lifeAdvice = typeInterp.lifeAdvice,
+                    auraDescription = getAuraDescription(chart.type)
+                )
 
-            HumanDesignTypeCard(
-                type = chart.type,
-                strategy = chart.strategy,
-                description = typeInterp.description,
-                strengths = typeInterp.strengths,
-                challenges = typeInterp.challenges,
-                lifeAdvice = typeInterp.lifeAdvice,
-                auraDescription = getAuraDescription(chart.type)
-            )
+                CategoryHeader("Profile", Color(0xFFF59E0B))
+                HumanDesignProfileCard(
+                    profile = chart.profile,
+                    profileLine1 = chart.profileLine1,
+                    profileLine2 = chart.profileLine2,
+                    interpretation = HumanDesignInterpretations.getProfileInterpretation(chart.profile)
+                )
 
-            CategoryHeader("Profile", Color(0xFFF59E0B))
-            HumanDesignProfileCard(
-                profile = chart.profile,
-                profileLine1 = chart.profileLine1,
-                profileLine2 = chart.profileLine2,
-                interpretation = HumanDesignInterpretations.getProfileInterpretation(chart.profile)
-            )
+                CategoryHeader("Definition & Channels", Color(0xFF0891B2))
+                HumanDesignDefinitionCard(
+                    definition = chart.definition,
+                    definedCentersCount = chart.definedCenters.size,
+                    undefinedCentersCount = chart.undefinedCenters.size,
+                    interpretation = getDefinitionInterpretation(chart.definition)
+                )
 
-            CategoryHeader("Definition & Channels", Color(0xFF0891B2))
-            HumanDesignDefinitionCard(
-                definition = chart.definition,
-                definedCentersCount = chart.definedCenters.size,
-                undefinedCentersCount = chart.undefinedCenters.size,
-                interpretation = getDefinitionInterpretation(chart.definition)
-            )
+                if (chart.definedChannels.isNotEmpty()) {
+                    HumanDesignChannelsCard(channels = chart.definedChannels)
+                }
+            }
 
-            if (chart.definedChannels.isNotEmpty()) {
-                HumanDesignChannelsCard(channels = chart.definedChannels)
+            // Right column
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                CategoryHeader("Your Authority", Color(0xFFEC4899))
+                HumanDesignAuthorityCard(
+                    authority = chart.authority,
+                    interpretation = HumanDesignInterpretations.getAuthorityInterpretation(chart.authority),
+                    timing = getAuthorityTiming(chart.authority),
+                    isEmotional = chart.authority == com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL
+                )
+
+                CategoryHeader("Energy Centers", Color(0xFF6366F1))
+                HumanDesignCentersCard(
+                    definedCenters = chart.definedCenters,
+                    undefinedCenters = chart.undefinedCenters,
+                    getCenterInterpretation = { center ->
+                        val interp = HumanDesignInterpretations.getCenterInterpretation(center)
+                        interp.defined to interp.undefined
+                    }
+                )
+
+                CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
+                HumanDesignPlanetaryCard(
+                    designGates = chart.designGates,
+                    personalityGates = chart.personalityGates
+                )
             }
         }
 
-        // Right column
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(4.dp))
-
-            CategoryHeader("Your Authority", Color(0xFFEC4899))
-            HumanDesignAuthorityCard(
-                authority = chart.authority,
-                interpretation = HumanDesignInterpretations.getAuthorityInterpretation(chart.authority),
-                timing = getAuthorityTiming(chart.authority),
-                isEmotional = chart.authority == com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL
-            )
-
-            CategoryHeader("Energy Centers", Color(0xFF6366F1))
-            HumanDesignCentersCard(
-                definedCenters = chart.definedCenters,
-                undefinedCenters = chart.undefinedCenters,
-                getCenterInterpretation = { center ->
-                    val interp = HumanDesignInterpretations.getCenterInterpretation(center)
-                    interp.defined to interp.undefined
-                }
-            )
-
-            CategoryHeader("Bodygraph", Color(0xFF64748B))
-            HumanDesignBodygraphCard(chart = chart)
-
-            CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
-            HumanDesignPlanetaryCard(
-                designGates = chart.designGates,
-                personalityGates = chart.personalityGates
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-        }
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 

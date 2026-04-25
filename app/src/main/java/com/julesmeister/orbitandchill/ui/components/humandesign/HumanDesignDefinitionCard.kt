@@ -1,6 +1,5 @@
 package com.julesmeister.orbitandchill.ui.components.humandesign
 
-import androidx.compose.foundation.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,8 +17,6 @@ import androidx.compose.ui.unit.dp
 // HUMAN DESIGN DEFINITION CARD
 // Definition type and center connectivity visualization
 // ═════════════════════════════════════════════════════════════════════════════
-
-@OptIn(ExperimentalLayoutApi::class)
 
 @Composable
 internal fun HumanDesignDefinitionCard(
@@ -105,22 +102,24 @@ private fun CentersVisualization(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Grid of 9 dots representing centers
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                repeat(9) { index ->
-                    val isDefined = index < definedCount
-                    Surface(
-                        shape = CircleShape,
-                        color = if (isDefined) {
-                            accentColor
-                        } else {
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                        },
-                        modifier = Modifier.size(16.dp)
-                    ) {}
+            // Grid of 9 dots representing centers (3x3 grid)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(3) { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(3) { col ->
+                            val index = row * 3 + col
+                            val isDefined = index < definedCount
+                            Surface(
+                                shape = CircleShape,
+                                color = if (isDefined) {
+                                    accentColor
+                                } else {
+                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                                },
+                                modifier = Modifier.size(16.dp)
+                            ) {}
+                        }
+                    }
                 }
             }
         }
