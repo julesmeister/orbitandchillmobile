@@ -42,10 +42,23 @@ object BestPlacesCalculator {
         }
         
         // Filter out cities with 0 energy and sort by energy
-        val topCities = cityEnergies
+        val filteredCities = cityEnergies
             .filter { it.energyLevel > 0 }
             .sortedByDescending { it.energyLevel }
-            .take(TOP_RESULTS_COUNT)
+        
+        // Normalize energy so top result is always 100
+        val maxEnergy = filteredCities.firstOrNull()?.energyLevel ?: 1.0
+        val normalizedCities = filteredCities.map { cityEnergy ->
+            cityEnergy.copy(
+                energyLevel = if (maxEnergy > 0) {
+                    (cityEnergy.energyLevel / maxEnergy * 100.0).coerceIn(0.0, 100.0)
+                } else {
+                    0.0
+                }
+            )
+        }
+        
+        val topCities = normalizedCities.take(TOP_RESULTS_COUNT)
         
         val duration = System.currentTimeMillis() - startTime
         Log.d(TAG, "Calculated energy for ${cities.size} cities with ${selectedPlanets.size} planets in ${duration}ms")
