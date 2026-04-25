@@ -37,19 +37,19 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
             ) {
                 Column {
                     Text(
-                        text = "Hanging Gates",
+                        text = "Connection Points",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Potential Energy",
+                        text = "Where you attract specific people",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                
-                // Hanging gate symbol
+
+                // Connection symbol
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = Color(0xFFF59E0B).copy(alpha = 0.2f),
@@ -57,16 +57,16 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = "◐",
+                            text = "🔗",
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color(0xFFF59E0B)
                         )
                     }
                 }
             }
-            
+
             HorizontalDivider(color = Color(0xFFF59E0B).copy(alpha = 0.15f))
-            
+
             if (hangingGates.isEmpty()) {
                 // No hanging gates
                 Surface(
@@ -78,110 +78,66 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "No Hanging Gates",
+                            text = "Your energy is complete",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "All your activated gates are in complete channels",
+                            text = "All your gates are connected in full channels",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             } else {
-                // Display hanging gates
-                hangingGates.forEach { gate ->
-                    HangingGateItem(gate)
-                }
-                
-                // Explanation
+                // Simple summary instead of individual gate items
+                val gateList = hangingGates.map { "Gate ${it.gate}" }.joinToString(", ")
+                val centerList = hangingGates.map { it.center.displayName }.distinct().joinToString(", ")
+
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLow
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "What This Means",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "Hanging gates represent potential energy that can be activated by others. You naturally attract people who have the complementary gate to complete these channels.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HangingGateItem(gate: HangingGate) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFFF59E0B).copy(alpha = 0.2f),
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = "${gate.gate}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFF59E0B)
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            text = "Gate ${gate.gate}.${gate.line}",
+                            text = "You have ${hangingGates.size} connection point${if (hangingGates.size > 1) "s" else ""}",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+
                         Text(
-                            text = gate.center.displayName,
+                            text = "Gates: $gateList",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Text(
+                            text = "Areas: $centerList",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        HorizontalDivider(color = Color(0xFFF59E0B).copy(alpha = 0.1f))
+
+                        Text(
+                            text = "What this means for you:",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Text(
+                            text = "You naturally attract people who complete these connections. These relationships often feel magnetic or fated because they activate dormant parts of your energy.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
             }
-            
-            Text(
-                text = gate.meaning,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            Text(
-                text = gate.attracts,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFFF59E0B)
-            )
         }
     }
 }
