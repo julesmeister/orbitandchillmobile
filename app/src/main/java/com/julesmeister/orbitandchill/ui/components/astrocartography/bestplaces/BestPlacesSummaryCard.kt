@@ -133,7 +133,7 @@ fun BestPlacesSummaryCard(
                             onClick = { isExpanded = !isExpanded },
                             modifier = Modifier.size(32.dp),
                             colors = IconButtonDefaults.iconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f)
                             )
                         ) {
                             Icon(
