@@ -9,11 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
 import com.julesmeister.orbitandchill.service.humandesign.IncarnationCross
 
 // ═════════════════════════════════════════════════════════════════════════════
 // INCARNATION CROSS CARD
-// Shows life purpose and theme based on Sun/Earth gates
+// Shows the 4 key gates that define your life theme
 // ═════════════════════════════════════════════════════════════════════════════
 
 @Composable
@@ -37,18 +38,18 @@ internal fun IncarnationCrossCard(cross: IncarnationCross) {
             ) {
                 Column {
                     Text(
-                        text = "Incarnation Cross",
+                        text = "Life Theme Gates",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Your Life Theme",
+                        text = "The 4 gates that define your purpose",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                
+
                 // Cross symbol
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -64,99 +65,147 @@ internal fun IncarnationCrossCard(cross: IncarnationCross) {
                     }
                 }
             }
-            
+
             HorizontalDivider(color = Color(0xFF8B5CF6).copy(alpha = 0.15f))
-            
-            // Cross name
+
+            // Explanation
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = cross.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = cross.theme,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            
-            // Life purpose
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Life Purpose",
+                        text = "What this means:",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = cross.lifePurpose,
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "These 4 gates form the foundation of your life theme. The Personality gates (Sun/Earth) are what you consciously recognize in yourself. The Design gates (Sun/Earth) are what others see in you and your unconscious patterns.",
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
-            
-            // Gate breakdown
-            GateBreakdownRow(
-                label = "Personality Sun",
-                gate = cross.personalitySunGate,
-                line = cross.personalitySunLine
-            )
-            GateBreakdownRow(
-                label = "Personality Earth",
-                gate = cross.personalityEarthGate,
-                line = cross.personalityEarthLine
-            )
-            GateBreakdownRow(
-                label = "Design Sun",
-                gate = cross.designSunGate,
-                line = cross.designSunLine
-            )
-            GateBreakdownRow(
-                label = "Design Earth",
-                gate = cross.designEarthGate,
-                line = cross.designEarthLine
-            )
+
+            // Personality gates
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Personality (Conscious)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFFEC4899)
+                )
+                GateMeaningRow(
+                    label = "Sun",
+                    gate = cross.personalitySunGate,
+                    line = cross.personalitySunLine,
+                    isConscious = true
+                )
+                GateMeaningRow(
+                    label = "Earth",
+                    gate = cross.personalityEarthGate,
+                    line = cross.personalityEarthLine,
+                    isConscious = true
+                )
+            }
+
+            // Design gates
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Design (Unconscious)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF10B981)
+                )
+                GateMeaningRow(
+                    label = "Sun",
+                    gate = cross.designSunGate,
+                    line = cross.designSunLine,
+                    isConscious = false
+                )
+                GateMeaningRow(
+                    label = "Earth",
+                    gate = cross.designEarthGate,
+                    line = cross.designEarthLine,
+                    isConscious = false
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun GateBreakdownRow(
+private fun GateMeaningRow(
     label: String,
     gate: Int,
-    line: Int
+    line: Int,
+    isConscious: Boolean
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+    val gateInfo = GateInterpretations.getGateInfo(gate)
+    val color = if (isConscious) Color(0xFFEC4899) else Color(0xFF10B981)
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = "Gate $gate.$line",
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = color.copy(alpha = 0.2f),
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "$gate",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = color
+                            )
+                        }
+                    }
+                    Column {
+                        Text(
+                            text = "$label Gate $gate.$line",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = gateInfo.name,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = gateInfo.theme,
+                style = MaterialTheme.typography.labelSmall,
+                color = color,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Text(
+                text = gateInfo.advice,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
