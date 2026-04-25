@@ -86,7 +86,7 @@ fun BestPlacesSummaryCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = FilterSpacing.horizontalPadding),
+                    .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -168,7 +168,7 @@ fun BestPlacesSummaryCard(
 
                     androidx.compose.runtime.key(planetsKey) {
                         Column(
-                            modifier = Modifier.padding(horizontal = FilterSpacing.horizontalPadding)
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         ) {
                             if (isExpanded) {
                                 ExpandedCityList(
