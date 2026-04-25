@@ -251,17 +251,17 @@ private data class PlanetMeta(
 )
 
 private val PLANET_METADATA = mapOf(
-    "sun" to PlanetMeta("Sun", "Your core identity and life force", Color(0xFFD97706)),
-    "earth" to PlanetMeta("Earth", "Your grounding and physical purpose", Color(0xFF059669)),
-    "northnode" to PlanetMeta("North Node", "Your life direction and destiny", Color(0xFF7C3AED)),
-    "southnode" to PlanetMeta("South Node", "Your past patterns and comfort zone", Color(0xFF6D28D9)),
-    "moon" to PlanetMeta("Moon", "What drives you emotionally", Color(0xFF6366F1)),
-    "mercury" to PlanetMeta("Mercury", "How you think and communicate", Color(0xFF0891B2)),
-    "venus" to PlanetMeta("Venus", "Your values and what you love", Color(0xFFDB2777)),
-    "mars" to PlanetMeta("Mars", "Your energy and how you take action", Color(0xFFDC2626)),
-    "jupiter" to PlanetMeta("Jupiter", "Where you grow and find abundance", Color(0xFF2563EB)),
-    "saturn" to PlanetMeta("Saturn", "Your discipline and life lessons", Color(0xFF4B5563)),
-    "uranus" to PlanetMeta("Uranus", "Where you break from convention", Color(0xFF0EA5E9)),
-    "neptune" to PlanetMeta("Neptune", "Your spiritual and imaginative gifts", Color(0xFF8B5CF6)),
-    "pluto" to PlanetMeta("Pluto", "Where you transform deeply", Color(0xFF991B1B))
+    "sun" to PlanetMeta("Sun", "Your life purpose shines when you express yourself authentically. You're most energized when following what truly lights you up.", Color(0xFFD97706)),
+    "earth" to PlanetMeta("Earth", "You feel grounded when working with practical, tangible results. Your purpose is realized through real-world actions.", Color(0xFF059669)),
+    "northnode" to PlanetMeta("North Node", "Your growth happens when you step into new directions. Trust the pull toward unfamiliar territory.", Color(0xFF7C3AED)),
+    "southnode" to PlanetMeta("South Node", "You have natural talents from past patterns. Use these skills, but don't stay in your comfort zone.", Color(0xFF6D28D9)),
+    "moon" to PlanetMeta("Moon", "Your emotional needs guide you. You thrive when environments honor what makes you feel safe and nurtured.", Color(0xFF6366F1)),
+    "mercury" to PlanetMeta("Mercury", "You communicate best when you share what you genuinely understand. Your ideas flow naturally when you're curious.", Color(0xFF0891B2)),
+    "venus" to PlanetMeta("Venus", "You're drawn to relationships and experiences that align with your values. Love what you do, and you'll do it well.", Color(0xFFDB2777)),
+    "mars" to PlanetMeta("Mars", "Your energy is highest when you're taking action on what matters to you. Move before you overthink.", Color(0xFFDC2626)),
+    "jupiter" to PlanetMeta("Jupiter", "Growth comes easily when you follow opportunities that expand your horizons. Say yes to what feels expansive.", Color(0xFF2563EB)),
+    "saturn" to PlanetMeta("Saturn", "Your greatest strengths come from mastering challenges. What feels difficult now becomes your expertise later.", Color(0xFF4B5563)),
+    "uranus" to PlanetMeta("Uranus", "You innovate when you break from tradition. Your unique perspective is valuable—don't conform just to fit in.", Color(0xFF0EA5E9)),
+    "neptune" to PlanetMeta("Neptune", "Your imagination and intuition guide you best. Trust your dreams and creative visions even when they don't make logical sense.", Color(0xFF8B5CF6)),
+    "pluto" to PlanetMeta("Pluto", "Deep transformation happens when you face your fears. Your power emerges from letting go of what no longer serves you.", Color(0xFF991B1B))
 )
