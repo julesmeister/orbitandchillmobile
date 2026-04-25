@@ -121,7 +121,7 @@ private fun GateSection(
 
 @Composable
 private fun GateItem(gate: GateActivation, color: Color) {
-    val interpretation = GateInterpretations.getInterpretation(gate.gate)
+    val interpretation = GateInterpretations.getGateInfo(gate.gate)
     
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -191,7 +191,7 @@ private fun GateItem(gate: GateActivation, color: Color) {
             )
             
             Text(
-                text = interpretation.description,
+                text = interpretation.advice,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
