@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.Variables
@@ -18,6 +19,9 @@ import com.julesmeister.orbitandchill.service.humandesign.Variables
 
 @Composable
 internal fun VariablesCard(variables: Variables) {
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val isTablet = screenWidthDp >= 600
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -48,7 +52,7 @@ internal fun VariablesCard(variables: Variables) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                
+
                 // Arrows symbol
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -64,44 +68,88 @@ internal fun VariablesCard(variables: Variables) {
                     }
                 }
             }
-            
+
             HorizontalDivider(color = Color(0xFFEC4899).copy(alpha = 0.15f))
-            
-            // Digestion
-            VariableSection(
-                title = "Digestion",
-                subtitle = "How you consume information",
-                value = variables.digestion.displayName,
-                description = variables.digestion.description,
-                color = Color(0xFFF59E0B)
-            )
-            
-            // Environment
-            VariableSection(
-                title = "Environment",
-                subtitle = "Where you thrive",
-                value = variables.environment.displayName,
-                description = variables.environment.description,
-                color = Color(0xFF10B981)
-            )
-            
-            // Perspective
-            VariableSection(
-                title = "Perspective",
-                subtitle = "How you see the world",
-                value = variables.perspective.displayName,
-                description = variables.perspective.description,
-                color = Color(0xFF6366F1)
-            )
-            
-            // Awareness
-            VariableSection(
-                title = "Awareness",
-                subtitle = "How you learn",
-                value = variables.awareness.displayName,
-                description = variables.awareness.description,
-                color = Color(0xFF8B5CF6)
-            )
+
+            if (isTablet) {
+                // 2x2 Grid for tablet
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        VariableSection(
+                            title = "Digestion",
+                            subtitle = "How you consume information",
+                            value = variables.digestion.displayName,
+                            description = variables.digestion.description,
+                            color = Color(0xFFF59E0B)
+                        )
+                        VariableSection(
+                            title = "Environment",
+                            subtitle = "Where you thrive",
+                            value = variables.environment.displayName,
+                            description = variables.environment.description,
+                            color = Color(0xFF10B981)
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        VariableSection(
+                            title = "Perspective",
+                            subtitle = "How you see the world",
+                            value = variables.perspective.displayName,
+                            description = variables.perspective.description,
+                            color = Color(0xFF6366F1)
+                        )
+                        VariableSection(
+                            title = "Awareness",
+                            subtitle = "How you learn",
+                            value = variables.awareness.displayName,
+                            description = variables.awareness.description,
+                            color = Color(0xFF8B5CF6)
+                        )
+                    }
+                }
+            } else {
+                // Vertical list for phone
+                VariableSection(
+                    title = "Digestion",
+                    subtitle = "How you consume information",
+                    value = variables.digestion.displayName,
+                    description = variables.digestion.description,
+                    color = Color(0xFFF59E0B)
+                )
+
+                VariableSection(
+                    title = "Environment",
+                    subtitle = "Where you thrive",
+                    value = variables.environment.displayName,
+                    description = variables.environment.description,
+                    color = Color(0xFF10B981)
+                )
+
+                VariableSection(
+                    title = "Perspective",
+                    subtitle = "How you see the world",
+                    value = variables.perspective.displayName,
+                    description = variables.perspective.description,
+                    color = Color(0xFF6366F1)
+                )
+
+                VariableSection(
+                    title = "Awareness",
+                    subtitle = "How you learn",
+                    value = variables.awareness.displayName,
+                    description = variables.awareness.description,
+                    color = Color(0xFF8B5CF6)
+                )
+            }
         }
     }
 }
@@ -152,14 +200,14 @@ private fun VariableSection(
                     )
                 }
             }
-            
+
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            
+
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
