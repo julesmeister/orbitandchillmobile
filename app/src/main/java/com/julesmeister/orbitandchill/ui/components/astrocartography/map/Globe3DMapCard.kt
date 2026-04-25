@@ -414,4 +414,3 @@ private fun PlanetColors.getHexColor(planet: String): String {
         else -> "#FFFFFF"      // White
     }
 }
-}
