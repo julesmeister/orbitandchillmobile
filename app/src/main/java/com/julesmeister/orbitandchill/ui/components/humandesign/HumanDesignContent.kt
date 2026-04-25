@@ -143,41 +143,42 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
     ) {
         Spacer(modifier = Modifier.height(4.dp))
 
-        // Bodygraph at top (full width on tablet portrait, or can be moved in landscape)
+        // Bodygraph at top (full width)
         CategoryHeader("Your Bodygraph", Color(0xFF64748B))
         HumanDesignBodygraphCard(chart = chart)
 
-        // Content in two columns below
+        // Core Design - full width
+        CategoryHeader("Core Design", getTypeColor(chart.type))
+        HumanDesignOverviewCard(
+            type = chart.type,
+            authority = chart.authority,
+            profile = chart.profile,
+            definition = chart.definition,
+            strategy = chart.strategy,
+            signature = chart.signature,
+            notSelfTheme = chart.notSelfTheme
+        )
+
+        // Type - full width
+        HumanDesignTypeCard(
+            type = chart.type,
+            strategy = chart.strategy,
+            description = typeInterp.description,
+            strengths = typeInterp.strengths,
+            challenges = typeInterp.challenges,
+            lifeAdvice = typeInterp.lifeAdvice,
+            auraDescription = getAuraDescription(chart.type)
+        )
+
+        // Split row: Profile (left) + Authority (right)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Left column
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                CategoryHeader("Core Design", getTypeColor(chart.type))
-                HumanDesignOverviewCard(
-                    type = chart.type,
-                    authority = chart.authority,
-                    profile = chart.profile,
-                    definition = chart.definition,
-                    strategy = chart.strategy,
-                    signature = chart.signature,
-                    notSelfTheme = chart.notSelfTheme
-                )
-
-                HumanDesignTypeCard(
-                    type = chart.type,
-                    strategy = chart.strategy,
-                    description = typeInterp.description,
-                    strengths = typeInterp.strengths,
-                    challenges = typeInterp.challenges,
-                    lifeAdvice = typeInterp.lifeAdvice,
-                    auraDescription = getAuraDescription(chart.type)
-                )
-
                 CategoryHeader("Profile", Color(0xFFF59E0B))
                 HumanDesignProfileCard(
                     profile = chart.profile,
@@ -185,7 +186,31 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
                     profileLine2 = chart.profileLine2,
                     interpretation = HumanDesignInterpretations.getProfileInterpretation(chart.profile)
                 )
+            }
 
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                CategoryHeader("Your Authority", Color(0xFFEC4899))
+                HumanDesignAuthorityCard(
+                    authority = chart.authority,
+                    interpretation = HumanDesignInterpretations.getAuthorityInterpretation(chart.authority),
+                    timing = getAuthorityTiming(chart.authority),
+                    isEmotional = chart.authority == com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL
+                )
+            }
+        }
+
+        // Split row: Definition & Channels (left) + Energy Centers (right)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 CategoryHeader("Definition & Channels", Color(0xFF0891B2))
                 HumanDesignDefinitionCard(
                     definition = chart.definition,
@@ -199,19 +224,10 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
                 }
             }
 
-            // Right column
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                CategoryHeader("Your Authority", Color(0xFFEC4899))
-                HumanDesignAuthorityCard(
-                    authority = chart.authority,
-                    interpretation = HumanDesignInterpretations.getAuthorityInterpretation(chart.authority),
-                    timing = getAuthorityTiming(chart.authority),
-                    isEmotional = chart.authority == com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL
-                )
-
                 CategoryHeader("Energy Centers", Color(0xFF6366F1))
                 HumanDesignCentersCard(
                     definedCenters = chart.definedCenters,
@@ -221,17 +237,18 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
                         interp.defined to interp.undefined
                     }
                 )
-
-                CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
-                HumanDesignPlanetaryCard(
-                    designGates = chart.designGates,
-                    personalityGates = chart.personalityGates
-                )
-
-                // ADVANCED FEATURES
-                AdvancedFeaturesSection(chart)
             }
         }
+
+        // Planetary Imprint - full width
+        CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
+        HumanDesignPlanetaryCard(
+            designGates = chart.designGates,
+            personalityGates = chart.personalityGates
+        )
+
+        // Advanced Features - full width
+        AdvancedFeaturesSection(chart)
 
         Spacer(modifier = Modifier.height(8.dp))
     }
