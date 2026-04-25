@@ -108,7 +108,9 @@ internal fun RankBadge(rank: Int) {
     }
     
     val textColor = when (rank) {
-        1, 2, 3 -> Color.Black
+        1 -> Color(0xFFB8860B) // Dark gold
+        2 -> Color(0xFF707070) // Dark silver  
+        3 -> Color(0xFF8B4513) // Dark bronze
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     
