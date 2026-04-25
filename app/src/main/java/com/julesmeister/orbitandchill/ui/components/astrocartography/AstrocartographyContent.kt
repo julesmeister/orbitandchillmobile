@@ -24,7 +24,6 @@ import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.ParanCalculator
 import com.julesmeister.orbitandchill.ui.components.astrocartography.analysis.LocationAnalysisSheet
 import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
-import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.BirthLocationCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.map.Globe3DMapCard
@@ -140,19 +139,6 @@ fun AstrocartographyContent(
                        "MC = Career/Public, IC = Home/Private, AC = Self/Identity, DC = Relationships.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Birth location indicator (no shadow, simple display)
-        Box(
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            BirthLocationCard(
-                lat = birthLat,
-                lng = birthLng,
-                birthPlace = birthPlace
             )
         }
 
