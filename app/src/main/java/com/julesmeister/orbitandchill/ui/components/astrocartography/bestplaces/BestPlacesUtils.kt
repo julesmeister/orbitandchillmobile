@@ -32,7 +32,7 @@ internal fun CompactCityList(
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 leftColumn.forEachIndexed { index, cityEnergy ->
                     CompactCityItem(
@@ -44,7 +44,7 @@ internal fun CompactCityList(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 rightColumn.forEachIndexed { index, cityEnergy ->
                     CompactCityItem(
@@ -58,7 +58,7 @@ internal fun CompactCityList(
     } else {
         // Single column for phone
         Column(
-            verticalArrangement = Arrangement.spacedBy(0.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             cities.forEachIndexed { index, cityEnergy ->
                 CompactCityItem(
@@ -120,7 +120,7 @@ internal fun ExpandedCityList(
     } else {
         // Single column for phone
         Column(
-            verticalArrangement = Arrangement.spacedBy(0.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             cities.forEachIndexed { index, cityEnergy ->
                 ExpandedCityCard(

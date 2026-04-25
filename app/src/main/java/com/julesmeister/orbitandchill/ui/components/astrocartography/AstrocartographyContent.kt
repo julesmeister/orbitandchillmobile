@@ -189,15 +189,19 @@ fun AstrocartographyContent(
         }
 
         // Best Places Summary - Energy-based city ranking (filtered by selected planets)
-        BestPlacesSummaryCard(
-            astroData = astroData,
-            selectedPlanets = selectedPlanets,
-            onCityClick = { city ->
-                // Zoom map to selected city
-                searchedCity = city
-                // Could also trigger map zoom here if we had the callback
-            }
-        )
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            BestPlacesSummaryCard(
+                astroData = astroData,
+                selectedPlanets = selectedPlanets,
+                onCityClick = { city ->
+                    // Zoom map to selected city
+                    searchedCity = city
+                    // Could also trigger map zoom here if we had the callback
+                }
+            )
+        }
 
         // Full Screen 3D Globe Map with planetary lines
         Globe3DMapCard(
