@@ -175,7 +175,9 @@ fun AstrocartographyContent(
                 },
                 showParans = showParans,
                 onShowParansToggle = { showParans = !showParans },
-                paransCount = astroData.parans.size
+                paransCount = astroData.parans.count { 
+                    it.planet1 in selectedPlanets && it.planet2 in selectedPlanets 
+                }
             )
         }
 
