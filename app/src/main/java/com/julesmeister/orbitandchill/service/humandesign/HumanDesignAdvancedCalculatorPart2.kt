@@ -2,7 +2,7 @@ package com.julesmeister.orbitandchill.service.humandesign
 
 /**
  * Advanced Human Design calculations - Part 2
- * Variables, Circuitry, Hanging Gates, Transits
+ * Variables, Circuitry, Hanging Gates
  */
 
 // ── Variables Calculator ────────────────────────────────────────────────────
@@ -162,39 +162,4 @@ private fun getHangingGateMeaning(gate: Int): String {
 
 private fun getHangingGateAttraction(gate: Int): String {
     return "You naturally attract people who have the complementary gate to complete this channel."
-}
-
-// ── Transit Overlay Calculator ─────────────────────────────────────────────
-
-fun calculateTransitOverlay(
-    currentPlanetaryPositions: Map<String, Pair<Int, Int>>, // planet to (gate, line)
-    chart: HumanDesignChart
-): TransitOverlay {
-    val transitingGates = mutableListOf<TransitingGate>()
-    val activatingChannels = mutableListOf<String>()
-    val deactivatingChannels = mutableListOf<String>()
-    
-    currentPlanetaryPositions.forEach { (planet, position) ->
-        val (gate, line) = position
-        val center = HumanDesignConstants.GATE_TO_CENTER[gate]
-        
-        transitingGates.add(
-            TransitingGate(
-                gate = gate,
-                line = line,
-                planet = planet,
-                activatingCenter = center
-            )
-        )
-    }
-    
-    // Check for channel activations/deactivations
-    // This would require more complex logic to compare with natal chart
-    
-    return TransitOverlay(
-        transitingGates = transitingGates,
-        activatingChannels = activatingChannels,
-        deactivatingChannels = deactivatingChannels,
-        transitDate = java.time.LocalDate.now().toString()
-    )
 }

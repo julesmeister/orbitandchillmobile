@@ -2,7 +2,7 @@ package com.julesmeister.orbitandchill.service.humandesign
 
 /**
  * Advanced Human Design data models
- * Incarnation Cross, Variables, Circuitry, Hanging Gates, Transits
+ * Incarnation Cross, Variables, Circuitry, Hanging Gates
  */
 
 // ── Incarnation Cross ───────────────────────────────────────────────────────
@@ -118,20 +118,4 @@ data class HangingGate(
     val center: HumanDesignConstants.Center,
     val meaning: String,
     val attracts: String
-)
-
-// ── Transit Overlay ───────────────────────────────────────────────────────
-
-data class TransitOverlay(
-    val transitingGates: List<TransitingGate>,
-    val activatingChannels: List<String>,
-    val deactivatingChannels: List<String>,
-    val transitDate: String
-)
-
-data class TransitingGate(
-    val gate: Int,
-    val line: Int,
-    val planet: String,
-    val activatingCenter: HumanDesignConstants.Center?
 )
