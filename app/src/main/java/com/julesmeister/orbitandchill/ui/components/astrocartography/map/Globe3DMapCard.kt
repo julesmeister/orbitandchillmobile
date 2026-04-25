@@ -367,33 +367,26 @@ private fun generateMeridianPoints(longitude: Double): List<Pair<Double, Double>
 }
 
 /**
- * Add a paran marker as a point at the intersection coordinates
- * Shows where two selected planets' lines cross
+ * Add a paran marker as a faint horizontal line at the intersection latitude
+ * Shows where two selected planets' lines cross as a line spanning the globe
  */
 private fun addParanMarker(style: Style, paran: Paran, index: Int) {
-    // Parans should have longitude from intersection calculation
-    val paranLng = paran.longitude ?: return
+    // Create a faint horizontal line at paran latitude spanning the entire globe
+    val paranLat = paran.latitude
+    val linePoints = mutableListOf<Pair<Double, Double>>()
 
-    // Create a small circle marker at the intersection point
-    val circleRadius = 0.5 // Small circle in degrees
-    val circlePoints = mutableListOf<Pair<Double, Double>>()
-
-    // Create circle points around the intersection
-    for (angle in 0..360 step 30) {
-        val rad = Math.toRadians(angle.toDouble())
-        val lat = paran.latitude + circleRadius * Math.cos(rad)
-        val lng = paranLng + circleRadius * Math.sin(rad)
-        circlePoints.add(lat to lng)
+    // Draw horizontal line from -180 to +180 longitude at paran latitude
+    // Use small steps to ensure smooth line across the map
+    for (lng in -180..180 step 2) {
+        linePoints.add(paranLat to lng.toDouble())
     }
-    // Close the circle
-    circlePoints.add(circlePoints.first())
 
     addPlanetaryLineSafe(
         style = style,
         sourceId = "paran_${index}_${paran.planet1}_${paran.planet2}",
-        lineCoordinates = circlePoints,
+        lineCoordinates = linePoints,
         color = "#FFD700", // Gold color for parans
-        width = 3f
+        width = 1f // Thin line for faint appearance
     )
 }
 
