@@ -190,7 +190,7 @@ fun AstrocartographyContent(
 
         // Best Places Summary - Energy-based city ranking (filtered by selected planets)
         Box(
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(16.dp)
         ) {
             BestPlacesSummaryCard(
                 astroData = astroData,
