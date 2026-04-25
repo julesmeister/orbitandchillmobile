@@ -116,56 +116,72 @@ fun AstrocartographyContent(
         modifier = Modifier
             .fillMaxWidth()
             // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header
-        Text(
-            text = "Astrocartography",
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            Text(
+                text = "Astrocartography",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
 
-        Text(
-            text = "Planetary lines show where specific energies are strongest. " +
-                   "MC = Career/Public, IC = Home/Private, AC = Self/Identity, DC = Relationships.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+            Text(
+                text = "Planetary lines show where specific energies are strongest. " +
+                       "MC = Career/Public, IC = Home/Private, AC = Self/Identity, DC = Relationships.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         // Parans count indicator
         if (astroData.parans.isNotEmpty()) {
-            ParansIndicator(astroData.parans.size)
+            Box(
+                modifier = Modifier.padding(horizontal = 16.dp)
+            ) {
+                ParansIndicator(astroData.parans.size)
+            }
         }
 
         // Birth location indicator (no shadow, simple display)
-        BirthLocationCard(
-            lat = birthLat,
-            lng = birthLng,
-            birthPlace = birthPlace
-        )
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            BirthLocationCard(
+                lat = birthLat,
+                lng = birthLng,
+                birthPlace = birthPlace
+            )
+        }
 
         // Filters
-        FilterSection(
-            selectedPlanets = selectedPlanets,
-            onPlanetToggle = { planet ->
-                selectedPlanets = if (planet in selectedPlanets) {
-                    selectedPlanets - planet
-                } else {
-                    selectedPlanets + planet
-                }
-            },
-            selectedLineTypes = selectedLineTypes,
-            onLineTypeToggle = { type ->
-                selectedLineTypes = if (type in selectedLineTypes) {
-                    selectedLineTypes - type
-                } else {
-                    selectedLineTypes + type
-                }
-            },
-            showParans = showParans,
-            onShowParansToggle = { showParans = !showParans }
-        )
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            FilterSection(
+                selectedPlanets = selectedPlanets,
+                onPlanetToggle = { planet ->
+                    selectedPlanets = if (planet in selectedPlanets) {
+                        selectedPlanets - planet
+                    } else {
+                        selectedPlanets + planet
+                    }
+                },
+                selectedLineTypes = selectedLineTypes,
+                onLineTypeToggle = { type ->
+                    selectedLineTypes = if (type in selectedLineTypes) {
+                        selectedLineTypes - type
+                    } else {
+                        selectedLineTypes + type
+                    }
+                },
+                showParans = showParans,
+                onShowParansToggle = { showParans = !showParans }
+            )
+        }
 
         // Best Places Summary - Energy-based city ranking (filtered by selected planets)
         BestPlacesSummaryCard(
