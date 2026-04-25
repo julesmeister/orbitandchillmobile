@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.ActivePlanetInfo
 import com.julesmeister.orbitandchill.data.CityEnergy
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Shared component for displaying planet badges row
@@ -56,7 +57,10 @@ internal fun ExpandedDetailsContent(
         modifier = Modifier.padding(top = if (isCompact) 8.dp else 12.dp),
         verticalArrangement = Arrangement.spacedBy(if (isCompact) 6.dp else 8.dp)
     ) {
-        HorizontalDivider()
+        WavyDivider(
+            modifier = Modifier.padding(vertical = 4.dp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+        )
         
         // Best line detail
         cityEnergy.bestLine?.let { line ->
