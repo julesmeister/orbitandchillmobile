@@ -48,7 +48,7 @@ internal fun HumanDesignOverviewCard(
             HorizontalDivider(color = typeColor.copy(alpha = 0.15f))
 
             // Key stats row
-            StatsRow(type, authority, profile, definition)
+            StatsRow(profile, definition)
 
             // Strategy summary
             StrategySection(typeColor, strategy, signature, notSelfTheme)
@@ -103,8 +103,6 @@ private fun HeaderRow(
 
 @Composable
 private fun StatsRow(
-    type: HumanDesignType,
-    authority: Authority,
     profile: String,
     definition: String
 ) {
@@ -112,16 +110,6 @@ private fun StatsRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        InfoColumn(
-            label = "Type",
-            value = type.displayName,
-            modifier = Modifier.weight(1f)
-        )
-        InfoColumn(
-            label = "Authority",
-            value = authority.displayName.substringBefore(" "),
-            modifier = Modifier.weight(1f)
-        )
         InfoColumn(
             label = "Profile",
             value = profile,

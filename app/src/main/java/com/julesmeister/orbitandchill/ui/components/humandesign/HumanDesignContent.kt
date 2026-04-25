@@ -1,8 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.humandesign
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -12,6 +10,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignInterpretations
+import com.julesmeister.orbitandchill.ui.utils.ScreenSpacing
 
 /**
  * Human Design Content — Card-based layout matching Career tab design.
@@ -51,7 +50,7 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .padding(horizontal = ScreenSpacing.horizontal()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(4.dp))
@@ -129,17 +128,17 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
             personalityGates = chart.personalityGates
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        // ADVANCED FEATURES
+        AdvancedFeaturesSection(chart)
     }
 }
 
 @Composable
 private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpretations.TypeInterpretation) {
-    // Wrap entire layout in scrollable container to avoid infinite height issues
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .padding(horizontal = ScreenSpacing.horizontal()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(modifier = Modifier.height(4.dp))
@@ -228,6 +227,9 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
                     designGates = chart.designGates,
                     personalityGates = chart.personalityGates
                 )
+
+                // ADVANCED FEATURES
+                AdvancedFeaturesSection(chart)
             }
         }
 

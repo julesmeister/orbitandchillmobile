@@ -311,12 +311,7 @@ fun renderTabContent(
                         val hdChart = remember(chartData, person.id) {
                             HumanDesignCalculationService.calculateChart(person, chartData)
                         }
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
+                        Box(modifier = Modifier.fillMaxWidth()) {
                             HumanDesignContent(hdChart)
                         }
                     } else {
