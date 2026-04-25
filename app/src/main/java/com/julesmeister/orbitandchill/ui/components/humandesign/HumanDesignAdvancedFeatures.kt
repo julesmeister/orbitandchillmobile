@@ -22,6 +22,10 @@ import com.julesmeister.orbitandchill.service.humandesign.calculateVariables
 @Composable
 internal fun AdvancedFeaturesSection(chart: HumanDesignChart) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Gate Activation Heatmap
+        CategoryHeader("Energy Overview", Color(0xFF0891B2))
+        HumanDesignHeatmapCard(chart.allActivatedGates)
+
         // Life Purpose (Incarnation Cross)
         CategoryHeader("Life Purpose", Color(0xFF8B5CF6))
         val incarnationCross = calculateIncarnationCross(
