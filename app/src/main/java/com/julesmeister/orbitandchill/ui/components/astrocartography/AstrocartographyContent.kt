@@ -238,7 +238,11 @@ fun AstrocartographyContent(
         )
 
         // Legend
-        LegendSection(astroData.planets, selectedPlanets)
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            LegendSection(astroData.planets, selectedPlanets)
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
     }

@@ -41,12 +41,11 @@ fun Globe3DMapCard(
     var mapInstance by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
 
-    // Rounded container without card elevation - full screen or compact mode
+    // Container without rounded edges - full screen or compact mode
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(if (fullScreen) 500.dp else 350.dp)
-            .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
