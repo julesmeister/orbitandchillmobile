@@ -400,31 +400,31 @@ private fun PlanetaryLineMeaningsSection() {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Line type meanings
-                LineTypeMeaningCard("MC (Midheaven)", "Career, public reputation, achievements - where you shine professionally")
-                LineTypeMeaningCard("IC (Imum Coeli)", "Home, family, roots - where you feel grounded and secure")
-                LineTypeMeaningCard("AC (Ascendant)", "Self, identity, personality - where you feel most like yourself")
-                LineTypeMeaningCard("DC (Descendant)", "Relationships, partnerships - where you connect with others")
+                LineTypeMeaningCard("MC (Career Line)", "Places where your career and public reputation shine. You'll feel professionally energized, recognized for achievements, and opportunities for advancement flow naturally")
+                LineTypeMeaningCard("IC (Home Line)", "Places where you feel deeply grounded and secure. Great for family life, building roots, and finding emotional peace. You'll retreat here to recharge")
+                LineTypeMeaningCard("AC (Self Line)", "Places where you feel most like your authentic self. Your personality shines, confidence flows, and you naturally attract attention and respect")
+                LineTypeMeaningCard("DC (Relationship Line)", "Places where you connect deeply with others. Partnerships thrive, relationships feel meaningful, and you'll find your people")
                 
                 Spacer(modifier = Modifier.height(8.dp))
                 
-                // Planet meanings
+                // Planet meanings - what it's like to live there
                 Text(
-                    text = "Planet Influences",
+                    text = "Living on Planetary Lines",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 
-                PlanetMeaningCard("Sun", "Vitality, confidence, success - your core energy")
-                PlanetMeaningCard("Moon", "Emotions, intuition, comfort - your inner feelings")
-                PlanetMeaningCard("Mercury", "Communication, intellect, learning - mental clarity")
-                PlanetMeaningCard("Venus", "Love, beauty, harmony - relationships and pleasure")
-                PlanetMeaningCard("Mars", "Action, drive, ambition - energy and initiative")
-                PlanetMeaningCard("Jupiter", "Growth, luck, expansion - opportunities and abundance")
-                PlanetMeaningCard("Saturn", "Discipline, structure, responsibility - lessons and mastery")
-                PlanetMeaningCard("Uranus", "Innovation, freedom, change - breakthroughs and originality")
-                PlanetMeaningCard("Neptune", "Dreams, intuition, spirituality - imagination and inspiration")
-                PlanetMeaningCard("Pluto", "Transformation, power, rebirth - deep change and empowerment")
+                PlanetMeaningCard("Sun", "You'll feel energized, confident, and recognized. Success comes more easily, leadership roles feel natural, and your vitality is high")
+                PlanetMeaningCard("Moon", "You'll feel emotionally nourished and intuitively guided. Home life is peaceful, relationships feel nurturing, and you trust your feelings")
+                PlanetMeaningCard("Mercury", "Your mind is sharp and communication flows. Great for learning, writing, business, and intellectual pursuits. Ideas come easily")
+                PlanetMeaningCard("Venus", "Beauty, love, and harmony surround you. Relationships feel blessed, artistic creativity flows, and life feels more pleasurable")
+                PlanetMeaningCard("Mars", "You'll feel driven, active, and ambitious. Energy is high, initiative comes naturally, and you're motivated to take action and achieve")
+                PlanetMeaningCard("Jupiter", "Luck, growth, and expansion find you. Opportunities appear, life feels abundant, and optimism is your natural state")
+                PlanetMeaningCard("Saturn", "You'll build lasting foundations. Discipline feels natural, long-term goals succeed, and you master challenges through patience and structure")
+                PlanetMeaningCard("Uranus", "Life is exciting and unconventional. Innovation flows, you embrace change, and breakthrough insights come naturally. Freedom is essential")
+                PlanetMeaningCard("Neptune", "Dreams and intuition guide you. Creativity flows, spiritual insights deepen, and life feels more magical and inspired")
+                PlanetMeaningCard("Pluto", "Deep transformation and empowerment occur. You face and overcome challenges, emerge stronger, and access hidden power within yourself")
             }
         }
     }
