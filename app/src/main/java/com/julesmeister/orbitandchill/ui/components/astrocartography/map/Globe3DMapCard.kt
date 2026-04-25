@@ -242,15 +242,16 @@ private fun updatePlanetaryLines(
         }
     }
     
-    // Add parans as horizontal lines at paran latitudes
+    // Add parans as point markers at intersection locations
     if (showParans) {
-        val majorParans = astroData.parans.filter { 
-            it.strength == ParanStrength.MAJOR && 
-            (it.planet1 in selectedPlanets || it.planet2 in selectedPlanets)
-        }.take(15) // Show more since they're lines not circles
-        
+        val majorParans = astroData.parans.filter {
+            it.strength == ParanStrength.MAJOR &&
+            it.planet1 in selectedPlanets &&
+            it.planet2 in selectedPlanets
+        }.take(15)
+
         majorParans.forEachIndexed { index, paran ->
-            addParanMarker(style, paran, index, selectedPlanets)
+            addParanMarker(style, paran, index)
         }
     }
 }
