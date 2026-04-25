@@ -420,6 +420,9 @@ private fun PlanetaryLineMeaningsSection() {
                 PlanetMeaningCard("Mars", "Action, drive, ambition - energy and initiative")
                 PlanetMeaningCard("Jupiter", "Growth, luck, expansion - opportunities and abundance")
                 PlanetMeaningCard("Saturn", "Discipline, structure, responsibility - lessons and mastery")
+                PlanetMeaningCard("Uranus", "Innovation, freedom, change - breakthroughs and originality")
+                PlanetMeaningCard("Neptune", "Dreams, intuition, spirituality - imagination and inspiration")
+                PlanetMeaningCard("Pluto", "Transformation, power, rebirth - deep change and empowerment")
             }
         }
     }
