@@ -1,228 +1,245 @@
 package com.julesmeister.orbitandchill.ui.components.humandesign
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignInterpretations
-import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
-import com.julesmeister.orbitandchill.ui.components.insights.ElementChip
-import com.julesmeister.orbitandchill.ui.components.insights.InsightBubble
-import com.julesmeister.orbitandchill.ui.components.insights.InsightSectionHeader
 
 /**
- * Human Design Content — tablet uses masonry two-column grid for interpretations.
+ * Human Design Content — Card-based layout matching Career tab design.
+ *
+ * Organizes HD content into logical card sections:
+ * - CORE DESIGN: Overview, Type, Authority
+ * - PROFILE: Profile interpretation and life themes
+ * - DEFINITION: Definition type and center connectivity
+ * - CHANNELS: Defined channels
+ * - CENTERS: Defined and open centers
+ * - BODYGRAPH: Visual bodygraph with toggles
+ * - PLANETARY: Planetary gate activations
  */
 @Composable
-fun ColumnScope.HumanDesignContent(chart: HumanDesignChart) {
-    var showDesign by remember { mutableStateOf(true) }
-    var showPersonality by remember { mutableStateOf(true) }
-    var showBodygraph by remember { mutableStateOf(true) }
+fun HumanDesignContent(chart: HumanDesignChart) {
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val isTablet = screenWidthDp >= 600
 
-    // ── Toggle buttons ───────────────────────────────────────────────
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
-    ) {
-        FilterChip(selected = showDesign, onClick = { showDesign = !showDesign },
-            label = { Text("Design", fontSize = MaterialTheme.typography.labelSmall.fontSize) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = DESIGN_GATE_COLOR, selectedLabelColor = Color.White))
-        FilterChip(selected = showBodygraph, onClick = { showBodygraph = !showBodygraph },
-            label = { Text("Bodygraph", fontSize = MaterialTheme.typography.labelSmall.fontSize) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer))
-        FilterChip(selected = showPersonality, onClick = { showPersonality = !showPersonality },
-            label = { Text("Personality", fontSize = MaterialTheme.typography.labelSmall.fontSize) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = Color(0xFF4A4A5A), selectedLabelColor = Color.White))
+    val typeInterp = remember(chart) {
+        HumanDesignInterpretations.getTypeInterpretation(chart.type)
     }
-    Spacer(modifier = Modifier.height(4.dp))
 
-    // ── Bodygraph ────────────────────────────────────────────────────
-    if (showBodygraph || showDesign || showPersonality) {
-        BodygraphWithPlanetTables(
-            designGates = chart.designGates, personalityGates = chart.personalityGates,
-            showDesign = showDesign, showPersonality = showPersonality
-        ) { if (showBodygraph) BodygraphCanvas(chart = chart) }
-    }
-    Spacer(modifier = Modifier.height(8.dp))
-
-    // ── Interpretation bubbles — masonry on tablet, single column on phone ──
     if (isTablet) {
-        TabletMasonryGrid(chart)
+        // Tablet: Two-column layout
+        TabletLayout(chart, typeInterp)
     } else {
-        PhoneInterpretations(chart)
+        // Phone: Single column with scroll
+        PhoneLayout(chart, typeInterp)
     }
 }
 
-/** Tablet: two-column masonry grid for interpretation cards */
 @Composable
-private fun ColumnScope.TabletMasonryGrid(chart: HumanDesignChart) {
-    val items = remember(chart) { buildInterpretationItems(chart) }
-    // Split into two columns, alternating items for balanced height
-    val leftItems = items.filterIndexed { i, _ -> i % 2 == 0 }
-    val rightItems = items.filterIndexed { i, _ -> i % 2 == 1 }
-
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpretations.TypeInterpretation) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            leftItems.forEachIndexed { i, item -> InterpretationCard(item, i * 50L) }
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // CORE DESIGN SECTION
+        CategoryHeader("Core Design", getTypeColor(chart.type))
+        HumanDesignOverviewCard(
+            type = chart.type,
+            authority = chart.authority,
+            profile = chart.profile,
+            definition = chart.definition,
+            strategy = chart.strategy,
+            signature = chart.signature,
+            notSelfTheme = chart.notSelfTheme
+        )
+
+        HumanDesignTypeCard(
+            type = chart.type,
+            strategy = chart.strategy,
+            description = typeInterp.description,
+            strengths = typeInterp.strengths,
+            challenges = typeInterp.challenges,
+            lifeAdvice = typeInterp.lifeAdvice,
+            auraDescription = getAuraDescription(chart.type)
+        )
+
+        HumanDesignAuthorityCard(
+            authority = chart.authority,
+            interpretation = HumanDesignInterpretations.getAuthorityInterpretation(chart.authority),
+            timing = getAuthorityTiming(chart.authority),
+            isEmotional = chart.authority == com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL
+        )
+
+        // PROFILE SECTION
+        CategoryHeader("Profile", Color(0xFFF59E0B))
+        HumanDesignProfileCard(
+            profile = chart.profile,
+            profileLine1 = chart.profileLine1,
+            profileLine2 = chart.profileLine2,
+            interpretation = HumanDesignInterpretations.getProfileInterpretation(chart.profile)
+        )
+
+        // DEFINITION & CHANNELS SECTION
+        CategoryHeader("Definition & Channels", Color(0xFF0891B2))
+        HumanDesignDefinitionCard(
+            definition = chart.definition,
+            definedCentersCount = chart.definedCenters.size,
+            undefinedCentersCount = chart.undefinedCenters.size,
+            interpretation = getDefinitionInterpretation(chart.definition)
+        )
+
+        if (chart.definedChannels.isNotEmpty()) {
+            HumanDesignChannelsCard(channels = chart.definedChannels)
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            rightItems.forEachIndexed { i, item -> InterpretationCard(item, i * 50L + 25L) }
-        }
-    }
-}
 
-/** Phone: single column */
-@Composable
-private fun ColumnScope.PhoneInterpretations(chart: HumanDesignChart) {
-    val items = remember(chart) { buildInterpretationItems(chart) }
-    var delay = 0L
-    items.forEachIndexed { i, item ->
-        if (item.isHeader) {
-            InsightSectionHeader(item.title, item.color, delay)
-        } else {
-            InsightBubble(title = item.title, subtitle = item.subtitle, body = item.body,
-                color = item.color, delay = delay, leftEdge = i % 2 == 1)
-        }
-        delay += 50L
-    }
-}
-
-@Composable
-private fun InterpretationCard(item: InterpItem, delay: Long) {
-    if (item.isHeader) {
-        InsightSectionHeader(item.title, item.color, delay)
-    } else {
-        InsightBubble(title = item.title, subtitle = item.subtitle, body = item.body,
-            color = item.color, delay = delay, leftEdge = false)
-    }
-}
-
-// ── Data model for interpretation items ──────────────────────────────────
-
-private data class InterpItem(
-    val title: String,
-    val subtitle: String? = null,
-    val body: String = "",
-    val color: Color,
-    val isHeader: Boolean = false
-)
-
-private fun buildInterpretationItems(chart: HumanDesignChart): List<InterpItem> {
-    val items = mutableListOf<InterpItem>()
-    val typeInterp = HumanDesignInterpretations.getTypeInterpretation(chart.type)
-
-    // Type
-    items += InterpItem("Your Type: ${chart.type.displayName}", color = Color(0xFF8B5CF6), isHeader = true)
-    items += InterpItem(chart.type.displayName, "Strategy: ${chart.strategy}", typeInterp.description, Color(0xFF8B5CF6))
-    items += InterpItem("Strengths", body = typeInterp.strengths, color = Color(0xFF7C3AED))
-    items += InterpItem("Challenges", body = typeInterp.challenges, color = Color(0xFF6D28D9))
-    items += InterpItem("Living Your Design", body = typeInterp.lifeAdvice, color = Color(0xFF5B21B6))
-    items += InterpItem("Signature & Not-Self", body = "When aligned: ${chart.signature}. When misaligned: ${chart.notSelfTheme}.", color = Color(0xFF0EA5E9))
-
-    // Authority
-    items += InterpItem("Your Authority", color = Color(0xFFEC4899), isHeader = true)
-    items += InterpItem(chart.authority.displayName, "How you make correct decisions",
-        HumanDesignInterpretations.getAuthorityInterpretation(chart.authority), Color(0xFFEC4899))
-
-    // Profile
-    items += InterpItem("Profile ${chart.profile}", color = Color(0xFFF59E0B), isHeader = true)
-    items += InterpItem("Profile ${chart.profile}", "Your life theme",
-        HumanDesignInterpretations.getProfileInterpretation(chart.profile), Color(0xFFF59E0B))
-
-    // Definition
-    items += InterpItem(chart.definition, "${chart.definedCenters.size} of 9 centers defined",
-        definitionBody(chart.definition), Color(0xFF0891B2))
-
-    // Channels
-    if (chart.definedChannels.isNotEmpty()) {
-        items += InterpItem("Defined Channels (${chart.definedChannels.size})", color = Color(0xFF10B981), isHeader = true)
-        chart.definedChannels.forEach { dc ->
-            items += InterpItem("Channel of ${dc.channel.name}",
-                "Gate ${dc.channel.gate1} — Gate ${dc.channel.gate2}",
-                getChannelDescription(dc.channel), Color(0xFF10B981))
-        }
-    }
-
-    // Centers
-    items += InterpItem("Defined Centers", color = Color(0xFF6366F1), isHeader = true)
-    chart.definedCenters.forEach { center ->
-        val interp = HumanDesignInterpretations.getCenterInterpretation(center)
-        items += InterpItem(center.displayName, "Defined — consistent energy", interp.defined, Color(0xFF6366F1))
-    }
-    if (chart.undefinedCenters.isNotEmpty()) {
-        items += InterpItem("Open Centers", color = Color(0xFF64748B), isHeader = true)
-        chart.undefinedCenters.forEach { center ->
-            val interp = HumanDesignInterpretations.getCenterInterpretation(center)
-            items += InterpItem(center.displayName, "Open — wisdom potential", interp.undefined, Color(0xFF64748B))
-        }
-    }
-
-    // Planetary Imprint
-    items += InterpItem("Your Planetary Imprint", color = Color(0xFF8B5CF6), isHeader = true)
-    items += InterpItem("How to read this",
-        subtitle = "Each planet activates a Gate — a specific theme in your life",
-        body = "Personality gates (conscious) come from your birth moment — traits you recognize in yourself. " +
-            "Design gates (unconscious) come from ~88 days before birth — what others see in you. " +
-            "When two gates complete a Channel, that energy is always active in your life.",
-        color = Color(0xFF64748B))
-
-    data class PlanetMeta(val name: String, val meaning: String, val color: Color)
-    val planetLabels = linkedMapOf(
-        "sun" to PlanetMeta("Sun", "Your core identity and life force", Color(0xFFD97706)),
-        "earth" to PlanetMeta("Earth", "Your grounding and physical purpose", Color(0xFF059669)),
-        "northnode" to PlanetMeta("North Node", "Your life direction and destiny", Color(0xFF7C3AED)),
-        "southnode" to PlanetMeta("South Node", "Your past patterns and comfort zone", Color(0xFF6D28D9)),
-        "moon" to PlanetMeta("Moon", "What drives you emotionally", Color(0xFF6366F1)),
-        "mercury" to PlanetMeta("Mercury", "How you think and communicate", Color(0xFF0891B2)),
-        "venus" to PlanetMeta("Venus", "Your values and what you love", Color(0xFFDB2777)),
-        "mars" to PlanetMeta("Mars", "Your energy and how you take action", Color(0xFFDC2626)),
-        "jupiter" to PlanetMeta("Jupiter", "Where you grow and find abundance", Color(0xFF2563EB)),
-        "saturn" to PlanetMeta("Saturn", "Your discipline and life lessons", Color(0xFF4B5563)),
-        "uranus" to PlanetMeta("Uranus", "Where you break from convention", Color(0xFF0EA5E9)),
-        "neptune" to PlanetMeta("Neptune", "Your spiritual and imaginative gifts", Color(0xFF8B5CF6)),
-        "pluto" to PlanetMeta("Pluto", "Where you transform deeply", Color(0xFF991B1B)))
-    val pMap = chart.personalityGates.associateBy { it.planet }
-    val dMap = chart.designGates.associateBy { it.planet }
-    planetLabels.forEach { (key, meta) ->
-        val p = pMap[key]; val d = dMap[key]
-        if (p != null || d != null) {
-            val body = buildString {
-                if (p != null) {
-                    val gi = GateInterpretations.getGateInfo(p.gate)
-                    append("Conscious: Gate ${p.gate} — ${gi.name}\n")
-                    append(gi.theme)
-                    append("\n\n${gi.advice}")
-                }
-                if (p != null && d != null) append("\n\n---\n\n")
-                if (d != null) {
-                    val gi = GateInterpretations.getGateInfo(d.gate)
-                    append("Unconscious: Gate ${d.gate} — ${gi.name}\n")
-                    append(gi.theme)
-                    append("\n\n${gi.advice}")
-                }
+        // CENTERS SECTION
+        CategoryHeader("Energy Centers", Color(0xFF6366F1))
+        HumanDesignCentersCard(
+            definedCenters = chart.definedCenters,
+            undefinedCenters = chart.undefinedCenters,
+            getCenterInterpretation = { center ->
+                val interp = HumanDesignInterpretations.getCenterInterpretation(center)
+                interp.defined to interp.undefined
             }
-            items += InterpItem(meta.name, meta.meaning, body, meta.color)
-        }
+        )
+
+        // BODYGRAPH SECTION
+        CategoryHeader("Bodygraph Visualization", Color(0xFF64748B))
+        HumanDesignBodygraphCard(chart = chart)
+
+        // PLANETARY IMPRINT SECTION
+        CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
+        HumanDesignPlanetaryCard(
+            designGates = chart.designGates,
+            personalityGates = chart.personalityGates
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
-    return items
 }
 
-private fun definitionBody(def: String) = when (def) {
+@Composable
+private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpretations.TypeInterpretation) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Left column
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(4.dp))
+
+            CategoryHeader("Core Design", getTypeColor(chart.type))
+            HumanDesignOverviewCard(
+                type = chart.type,
+                authority = chart.authority,
+                profile = chart.profile,
+                definition = chart.definition,
+                strategy = chart.strategy,
+                signature = chart.signature,
+                notSelfTheme = chart.notSelfTheme
+            )
+
+            HumanDesignTypeCard(
+                type = chart.type,
+                strategy = chart.strategy,
+                description = typeInterp.description,
+                strengths = typeInterp.strengths,
+                challenges = typeInterp.challenges,
+                lifeAdvice = typeInterp.lifeAdvice,
+                auraDescription = getAuraDescription(chart.type)
+            )
+
+            CategoryHeader("Profile", Color(0xFFF59E0B))
+            HumanDesignProfileCard(
+                profile = chart.profile,
+                profileLine1 = chart.profileLine1,
+                profileLine2 = chart.profileLine2,
+                interpretation = HumanDesignInterpretations.getProfileInterpretation(chart.profile)
+            )
+
+            CategoryHeader("Definition & Channels", Color(0xFF0891B2))
+            HumanDesignDefinitionCard(
+                definition = chart.definition,
+                definedCentersCount = chart.definedCenters.size,
+                undefinedCentersCount = chart.undefinedCenters.size,
+                interpretation = getDefinitionInterpretation(chart.definition)
+            )
+
+            if (chart.definedChannels.isNotEmpty()) {
+                HumanDesignChannelsCard(channels = chart.definedChannels)
+            }
+        }
+
+        // Right column
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(4.dp))
+
+            CategoryHeader("Your Authority", Color(0xFFEC4899))
+            HumanDesignAuthorityCard(
+                authority = chart.authority,
+                interpretation = HumanDesignInterpretations.getAuthorityInterpretation(chart.authority),
+                timing = getAuthorityTiming(chart.authority),
+                isEmotional = chart.authority == com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL
+            )
+
+            CategoryHeader("Energy Centers", Color(0xFF6366F1))
+            HumanDesignCentersCard(
+                definedCenters = chart.definedCenters,
+                undefinedCenters = chart.undefinedCenters,
+                getCenterInterpretation = { center ->
+                    val interp = HumanDesignInterpretations.getCenterInterpretation(center)
+                    interp.defined to interp.undefined
+                }
+            )
+
+            CategoryHeader("Bodygraph", Color(0xFF64748B))
+            HumanDesignBodygraphCard(chart = chart)
+
+            CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
+            HumanDesignPlanetaryCard(
+                designGates = chart.designGates,
+                personalityGates = chart.personalityGates
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+// ── Helper Functions ─────────────────────────────────────────────────────
+
+private fun getAuthorityTiming(authority: com.julesmeister.orbitandchill.service.humandesign.Authority): String = when (authority) {
+    com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL -> "Wait for emotional clarity — neither highs nor lows"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.SACRAL -> "Listen for gut response: uh-huh (yes) or uh-uh (no)"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.SPLENIC -> "Trust that first instinctive hit — it speaks once"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.EGO_MANIFESTED -> "Listen to what you spontaneously commit to"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.EGO_PROJECTED -> "Let others recognize your value first"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.SELF_PROJECTED -> "Talk through decisions with trusted others"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.MENTAL -> "Discuss with others — your clarity comes from environment"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.LUNAR -> "Wait 28 days — one full lunar cycle"
+}
+
+private fun getDefinitionInterpretation(def: String): String = when (def) {
     "Single Definition" -> "All your defined centers are connected in one continuous flow. You process information and energy quickly within yourself."
     "Split Definition" -> "Your defined centers form two separate groups. You naturally seek out people who bridge the gap between your two areas of definition."
     "Triple Split Definition" -> "Your definition forms three separate areas. You need time and multiple connections to bring all parts of yourself together."
