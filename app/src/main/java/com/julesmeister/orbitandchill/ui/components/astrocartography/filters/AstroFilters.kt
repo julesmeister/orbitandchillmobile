@@ -98,7 +98,8 @@ fun FilterSection(
     selectedLineTypes: Set<AstroLineType>,
     onLineTypeToggle: (AstroLineType) -> Unit,
     showParans: Boolean = true,
-    onShowParansToggle: () -> Unit = {}
+    onShowParansToggle: () -> Unit = {},
+    paransCount: Int = 0
 ) {
     // Planet colors matching chart filter style
     val planetData = listOf(
@@ -240,7 +241,21 @@ fun FilterSection(
                 selected = showParans,
                 onClick = onShowParansToggle,
                 modifier = Modifier.height(FilterSpacing.chipHeight),
-                label = { Text("Show Parans", style = MaterialTheme.typography.labelMedium) },
+                label = { 
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Show Parans", style = MaterialTheme.typography.labelMedium)
+                        if (paransCount > 0) {
+                            Text(
+                                text = "($paransCount)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = paranColor.copy(alpha = 0.2f),
                     selectedLabelColor = MaterialTheme.colorScheme.onSurface,
@@ -253,7 +268,13 @@ fun FilterSection(
                         selected = true,
                         borderColor = paranColor
                     )
-                } else null
+                } else {
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = false,
+                        selected = false,
+                        borderColor = Color.Transparent
+                    )
+                }
             )
         }
     }

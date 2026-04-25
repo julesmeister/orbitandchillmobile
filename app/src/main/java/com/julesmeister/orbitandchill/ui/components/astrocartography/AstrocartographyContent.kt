@@ -139,16 +139,6 @@ fun AstrocartographyContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Parans count indicator
-        if (astroData.parans.isNotEmpty()) {
-            Box(
-                modifier = Modifier.padding(horizontal = 16.dp)
-            ) {
-                ParansIndicator(astroData.parans.size)
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
         // Birth location indicator (no shadow, simple display)
         Box(
             modifier = Modifier.padding(horizontal = 16.dp)
@@ -184,7 +174,8 @@ fun AstrocartographyContent(
                     }
                 },
                 showParans = showParans,
-                onShowParansToggle = { showParans = !showParans }
+                onShowParansToggle = { showParans = !showParans },
+                paransCount = astroData.parans.size
             )
         }
 
@@ -267,25 +258,4 @@ fun AstrocartographyContent(
     }
 }
 
-@Composable
-private fun ParansIndicator(count: Int) {
-    androidx.compose.material3.Card(
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        ),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-        ) {
-            androidx.compose.material3.Text(
-                text = "Found $count planetary crossing${if (count == 1) "" else "s"} (Parans)",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-        }
-    }
-}
 
