@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.astrocartography.BestPlacesCalculator
+import com.julesmeister.orbitandchill.ui.components.FilterSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,12 +79,14 @@ fun BestPlacesSummaryCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(horizontal = 0.dp, vertical = FilterSpacing.betweenGroups),
+            verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             // Header with icon and planet count
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = FilterSpacing.horizontalPadding),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -105,7 +108,7 @@ fun BestPlacesSummaryCard(
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    
+
                     Column {
                         Text(
                             text = "Best Places For You",
@@ -123,48 +126,36 @@ fun BestPlacesSummaryCard(
                         }
                     }
                 }
-                
-                // Loading indicator
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-            
-            // Expand/Collapse button - tonal style
-            if (!isLoading && bestPlaces != null) {
-                Surface(
-                    onClick = { isExpanded = !isExpanded },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            if (isExpanded) "Show Less" else "Show All Rankings",
-                            style = MaterialTheme.typography.labelLarge,
+                    // Expand/Collapse icon button
+                    if (!isLoading && bestPlaces != null) {
+                        IconButton(
+                            onClick = { isExpanded = !isExpanded },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = if (isExpanded) "Show Less" else "Show All Rankings",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    // Loading indicator
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
             }
-            
+
             // Results section - Energy bars!
             AnimatedVisibility(
                 visible = !isLoading && bestPlaces != null,
@@ -174,18 +165,22 @@ fun BestPlacesSummaryCard(
                     val citiesToShow = result.cities
                     // Key by selected planets to force recomposition when filters change
                     val planetsKey = selectedPlanets.sorted().joinToString(",")
-                    
+
                     androidx.compose.runtime.key(planetsKey) {
-                        if (isExpanded) {
-                            ExpandedCityList(
-                                cities = citiesToShow,
-                                onCityClick = onCityClick
-                            )
-                        } else {
-                            CompactCityList(
-                                cities = citiesToShow.take(3),
-                                onCityClick = onCityClick
-                            )
+                        Column(
+                            modifier = Modifier.padding(horizontal = FilterSpacing.horizontalPadding)
+                        ) {
+                            if (isExpanded) {
+                                ExpandedCityList(
+                                    cities = citiesToShow,
+                                    onCityClick = onCityClick
+                                )
+                            } else {
+                                CompactCityList(
+                                    cities = citiesToShow.take(3),
+                                    onCityClick = onCityClick
+                                )
+                            }
                         }
                     }
                 }
@@ -196,5 +191,5 @@ fun BestPlacesSummaryCard(
 
 // Private components moved to separate files:
 // - BestPlacesBadges.kt: PlanetaryBadge, ParanBadge, RankBadge, EnergyBar
-// - BestPlacesCityItems.kt: CompactCityItem, ExpandedCityCard, DetailRow  
+// - BestPlacesCityItems.kt: CompactCityItem, ExpandedCityCard, DetailRow
 // - BestPlacesUtils.kt: CompactCityList, ExpandedCityList
