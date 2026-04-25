@@ -88,6 +88,7 @@ object WorldCities {
         WorldCity("Malaga", "Spain", "Europe", 36.7213, -4.4214, 578000),
         WorldCity("Murcia", "Spain", "Europe", 37.9922, -1.1307, 452000),
         WorldCity("Palma", "Spain", "Europe", 39.5694, 2.6502, 416000),
+        WorldCity("Tenerife", "Spain", "Europe", 28.2916, -16.6291, 950000),
         WorldCity("Rome", "Italy", "Europe", 41.9028, 12.4964, 2873000),
         WorldCity("Milan", "Italy", "Europe", 45.4642, 9.1900, 1366000),
         WorldCity("Naples", "Italy", "Europe", 40.8518, 14.2681, 960000),
