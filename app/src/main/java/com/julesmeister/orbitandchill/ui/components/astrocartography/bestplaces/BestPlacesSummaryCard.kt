@@ -79,7 +79,7 @@ fun BestPlacesSummaryCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 0.dp, vertical = FilterSpacing.betweenGroups),
+            modifier = Modifier.padding(horizontal = 0.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             // Header with icon and planet count
@@ -155,6 +155,8 @@ fun BestPlacesSummaryCard(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Results section - Energy bars!
             AnimatedVisibility(
