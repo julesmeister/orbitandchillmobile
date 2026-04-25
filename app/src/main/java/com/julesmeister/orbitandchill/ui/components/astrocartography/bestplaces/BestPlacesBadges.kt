@@ -195,7 +195,7 @@ internal fun EnergyBar(
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             fontSize = if (isCompact) 8.sp else 9.sp,
-            color = energyLevel.color
+            color = energyLevel.color.copy(alpha = 0.85f)
         )
         
         // Segmented bar - 10 segments
