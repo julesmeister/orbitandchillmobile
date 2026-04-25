@@ -64,15 +64,16 @@ fun BestPlacesSummaryCard(
         translationY.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
     }
     
-    // M3 Card - No elevation
+    // M3 Card - No elevation, no padding
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
                 this.alpha = alpha.value
                 this.translationY = translationY.value
-            },
-        shape = RoundedCornerShape(20.dp),
+            }
+            .padding(0.dp),
+        shape = RoundedCornerShape(0.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
