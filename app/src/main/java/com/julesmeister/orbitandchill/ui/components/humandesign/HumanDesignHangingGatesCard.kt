@@ -131,7 +131,19 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                         )
 
                         Text(
-                            text = "You naturally attract people who complete these connections. These relationships often feel magnetic or fated because they activate dormant parts of your energy.",
+                            text = "Think of these as incomplete circuits in your energy. You have one side of a connection, and you naturally attract people who have the complementary gate to complete it.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Text(
+                            text = "When you meet someone who completes one of these connections, you'll likely feel an instant recognition or chemistry. These relationships often feel 'meant to be' because they activate dormant energy in you.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Text(
+                            text = "What to do: Pay attention to who you feel naturally drawn to. These connections often point to important relationships—romantic, friendship, or professional—that help you access parts of yourself you can't activate alone.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
