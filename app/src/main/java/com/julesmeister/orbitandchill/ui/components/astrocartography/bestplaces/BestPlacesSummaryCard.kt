@@ -152,6 +152,8 @@ fun BestPlacesSummaryCard(
                 }
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+
             // Results section - Energy bars!
             AnimatedVisibility(
                 visible = !isLoading && bestPlaces != null,
