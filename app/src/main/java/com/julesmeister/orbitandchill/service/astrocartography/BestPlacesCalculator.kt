@@ -54,9 +54,13 @@ object BestPlacesCalculator {
         Log.d(TAG, "Processing cities: ${cities.take(10).map { it.name }}...")
         Log.d(TAG, "Total cityEnergies calculated: ${cityEnergies.size}")
         
+        // Debug: Check if Brazil cities exist in input
+        val brazilCitiesInInput = cities.filter { it.country == "Brazil" }
+        Log.d(TAG, "Brazil cities in input: ${brazilCitiesInInput.map { it.name }}")
+        
         // Debug: Log Brazil and Oslo cities specifically
         val brazilCities = cityEnergies.filter { it.city.country == "Brazil" }.sortedByDescending { it.energyLevel }
-        Log.d(TAG, "Found ${brazilCities.size} Brazil cities")
+        Log.d(TAG, "Found ${brazilCities.size} Brazil cities in cityEnergies")
         brazilCities.forEach { cityEnergy ->
             Log.d(TAG, "BRAZIL: ${cityEnergy.city.name} - Energy: ${cityEnergy.energyLevel.toInt()}, " +
                 "Planets: ${cityEnergy.activePlanets.map { it.planet }}, Best: ${cityEnergy.bestLine?.planet} ${cityEnergy.bestLine?.lineType?.name}")
