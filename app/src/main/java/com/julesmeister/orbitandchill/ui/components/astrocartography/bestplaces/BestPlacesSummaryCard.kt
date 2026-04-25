@@ -131,7 +131,10 @@ fun BestPlacesSummaryCard(
                     if (!isLoading && bestPlaces != null) {
                         IconButton(
                             onClick = { isExpanded = !isExpanded },
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(32.dp),
+                            colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                            )
                         ) {
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
