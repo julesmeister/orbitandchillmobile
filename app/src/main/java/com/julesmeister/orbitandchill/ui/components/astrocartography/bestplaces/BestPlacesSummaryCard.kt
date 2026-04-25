@@ -172,17 +172,21 @@ fun BestPlacesSummaryCard(
             ) {
                 bestPlaces?.let { result ->
                     val citiesToShow = result.cities
+                    // Key by selected planets to force recomposition when filters change
+                    val planetsKey = selectedPlanets.sorted().joinToString(",")
                     
-                    if (isExpanded) {
-                        ExpandedCityList(
-                            cities = citiesToShow,
-                            onCityClick = onCityClick
-                        )
-                    } else {
-                        CompactCityList(
-                            cities = citiesToShow.take(3),
-                            onCityClick = onCityClick
-                        )
+                    androidx.compose.runtime.key(planetsKey) {
+                        if (isExpanded) {
+                            ExpandedCityList(
+                                cities = citiesToShow,
+                                onCityClick = onCityClick
+                            )
+                        } else {
+                            CompactCityList(
+                                cities = citiesToShow.take(3),
+                                onCityClick = onCityClick
+                            )
+                        }
                     }
                 }
             }

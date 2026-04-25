@@ -1,7 +1,5 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -10,9 +8,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -131,59 +129,90 @@ internal fun RankBadge(rank: Int) {
 }
 
 /**
- * Energy Bar - Visual representation of planetary energy level
+ * Planet Badge with line type and distance
+ * Shows: Planet + LineType at Distance
+ */
+@Composable
+internal fun PlanetBadge(
+    planet: String,
+    lineType: AstroLineType,
+    distanceKm: Double,
+    isCompact: Boolean = false
+) {
+    val planetColor = PlanetColors.getColor(planet)
+    val distanceText = when {
+        distanceKm < 100 -> "${distanceKm.toInt()}km"
+        distanceKm < 1000 -> "${(distanceKm / 10).toInt() * 10}km"
+        else -> "${(distanceKm / 100).toInt() * 100}km"
+    }
+    
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(if (isCompact) 4.dp else 6.dp))
+            .background(planetColor.copy(alpha = 0.15f))
+            .padding(horizontal = if (isCompact) 4.dp else 6.dp, vertical = if (isCompact) 2.dp else 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        // Small color dot
+        Box(
+            modifier = Modifier
+                .size(if (isCompact) 4.dp else 5.dp)
+                .clip(CircleShape)
+                .background(planetColor)
+        )
+        Text(
+            text = if (isCompact) "${lineType.name}·$distanceText" else "$planet ${lineType.name}·$distanceText",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = planetColor,
+            fontSize = if (isCompact) 8.sp else 9.sp
+        )
+    }
+}
+
+/**
+ * Energy Bar - Minimal segmented bar for top-right placement
+ * Shows energy level as 10 colored segments
  */
 @Composable
 internal fun EnergyBar(
     energy: Double,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isCompact: Boolean = true
 ) {
     val energyLevel = EnergyLevel.fromEnergy(energy)
-    val animatedProgress by animateFloatAsState(
-        targetValue = (energy / 100.0).toFloat().coerceIn(0f, 1f),
-        animationSpec = tween(800),
-        label = "energy"
-    )
+    val filledSegments = ((energy / 100.0) * 10).toInt().coerceIn(0, 10)
     
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        // Label row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = energyLevel.label,
-                style = MaterialTheme.typography.labelSmall,
-                color = energyLevel.color,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                text = "${energy.toInt()}/100",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        // Label
+        Text(
+            text = energyLevel.label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            fontSize = if (isCompact) 8.sp else 9.sp,
+            color = energyLevel.color
+        )
         
-        // Bar background
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+        // Segmented bar - 10 segments
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            // Animated fill
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(animatedProgress)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(energyLevel.color)
-            )
+            repeat(10) { index ->
+                Surface(
+                    shape = RoundedCornerShape(2.dp),
+                    color = if (index < filledSegments) energyLevel.color else MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier
+                        .width(if (isCompact) 5.dp else 6.dp)
+                        .height(if (isCompact) 8.dp else 10.dp)
+                ) {
+                    Box(modifier = Modifier.fillMaxSize())
+                }
+            }
         }
     }
 }
