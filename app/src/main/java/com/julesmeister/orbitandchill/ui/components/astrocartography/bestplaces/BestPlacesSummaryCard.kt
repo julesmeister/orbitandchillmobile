@@ -63,21 +63,16 @@ fun BestPlacesSummaryCard(
         alpha.animateTo(1f, tween(300))
         translationY.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
     }
-    
-    // M3 Card - No elevation, no padding
-    Card(
+
+    // Column instead of Card to eliminate any Card-related spacing
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
                 this.alpha = alpha.value
                 this.translationY = translationY.value
             }
-            .padding(0.dp),
-        shape = RoundedCornerShape(0.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 0.dp),
