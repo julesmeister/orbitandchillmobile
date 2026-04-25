@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.AstrocartographyCalculator
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import java.text.DecimalFormat
 
 /**
@@ -346,18 +347,18 @@ private fun LineProximityCard(line: LineProximityResult) {
                 }
             }
 
-            // Description
-            Text(
-                text = interpretation.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
             // Influence level indicator
             Text(
                 text = "Influence: ${line.influenceLevel.name.lowercase().replaceFirstChar { it.uppercase() }}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            // Description at the bottom
+            Text(
+                text = interpretation.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
