@@ -41,6 +41,15 @@ fun PlaceCategory.description(): String = when (this) {
 }
 
 /**
+ * Active planet info with distance and line type
+ */
+data class ActivePlanetInfo(
+    val planet: String,
+    val lineType: AstroLineType,
+    val distanceKm: Double
+)
+
+/**
  * Individual city energy result with planetary influences
  * Energy represents combined planetary strength (0-100)
  */
@@ -51,7 +60,7 @@ data class CityEnergy(
     val challengingLine: ChallengingLineInfo?, // Most challenging line to watch
     val paranCount: Int,                    // Number of parans within orb
     val distanceToBirthPlaceKm: Double,     // Distance from birth location
-    val activePlanets: List<String>         // Which planets contributed to energy
+    val activePlanets: List<ActivePlanetInfo>  // Which planets contributed to energy with details
 )
 
 /**
@@ -125,13 +134,13 @@ data class BestPlacesResult(
 object EnergyWeights {
     
     // Decay constant λ for exponential decay function: e^(-d/λ)
-    const val DECAY_CONSTANT_KM = 300.0
+    const val DECAY_CONSTANT_KM = 500.0
     
     // Maximum distance to consider (km)
     const val MAX_INFLUENCE_DISTANCE_KM = 1000.0
     
     // Scale factor to convert raw energy to 0-100 range
-    const val ENERGY_SCALE_FACTOR = 20.0
+    const val ENERGY_SCALE_FACTOR = 30.0
     
     /**
      * Planet energy weights - all positive for energy calculation
