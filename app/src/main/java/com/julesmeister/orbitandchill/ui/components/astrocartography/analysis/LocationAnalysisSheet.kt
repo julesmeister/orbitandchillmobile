@@ -109,6 +109,11 @@ fun LocationAnalysisSheet(
             // Nearby lines section
             NearbyLinesSection(analysis.nearbyLines)
 
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // Planetary line meanings reference
+            PlanetaryLineMeaningsSection()
+
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
@@ -347,19 +352,131 @@ private fun LineProximityCard(line: LineProximityResult) {
                 }
             }
 
+            // Description
+            Text(
+                text = interpretation.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
             // Influence level indicator
             Text(
                 text = "Influence: ${line.influenceLevel.name.lowercase().replaceFirstChar { it.uppercase() }}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
 
-            // Description at the bottom
+@Composable
+private fun PlanetaryLineMeaningsSection() {
+    var expanded by remember { mutableStateOf(false) }
+    
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Planetary Line Meanings",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        
+        TextButton(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (expanded) "Hide meanings" else "Show what each line means")
+        }
+        
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Line type meanings
+                LineTypeMeaningCard("MC (Midheaven)", "Career, public reputation, achievements - where you shine professionally")
+                LineTypeMeaningCard("IC (Imum Coeli)", "Home, family, roots - where you feel grounded and secure")
+                LineTypeMeaningCard("AC (Ascendant)", "Self, identity, personality - where you feel most like yourself")
+                LineTypeMeaningCard("DC (Descendant)", "Relationships, partnerships - where you connect with others")
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // Planet meanings
+                Text(
+                    text = "Planet Influences",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                
+                PlanetMeaningCard("Sun", "Vitality, confidence, success - your core energy")
+                PlanetMeaningCard("Moon", "Emotions, intuition, comfort - your inner feelings")
+                PlanetMeaningCard("Mercury", "Communication, intellect, learning - mental clarity")
+                PlanetMeaningCard("Venus", "Love, beauty, harmony - relationships and pleasure")
+                PlanetMeaningCard("Mars", "Action, drive, ambition - energy and initiative")
+                PlanetMeaningCard("Jupiter", "Growth, luck, expansion - opportunities and abundance")
+                PlanetMeaningCard("Saturn", "Discipline, structure, responsibility - lessons and mastery")
+            }
+        }
+    }
+}
+
+@Composable
+private fun LineTypeMeaningCard(title: String, description: String) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             Text(
-                text = interpretation.description,
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
+    }
+}
+
+@Composable
+private fun PlanetMeaningCard(planet: String, description: String) {
+    val color = PlanetColors.getColor(planet)
+    
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .background(color, CircleShape)
+        )
+        Text(
+            text = planet,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+            modifier = Modifier.width(70.dp)
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
