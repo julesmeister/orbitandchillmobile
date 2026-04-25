@@ -116,7 +116,6 @@ fun AstrocartographyContent(
         modifier = Modifier
             .fillMaxWidth()
             // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
-            .padding(vertical = 8.dp)
     ) {
         // Header
         Column(
