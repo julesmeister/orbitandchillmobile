@@ -6,9 +6,9 @@ import kotlin.math.*
 
 /**
  * Best Places Calculator - Energy-based city ranking
- * 
- * Energy = Σ(wᵢ × e^(-dᵢ/λ)) + paran_bonuses
- * 
+ *
+ * Energy = Σ(wᵢ × e^(-dᵢ/λ))
+ *
  * Where:
  * - wᵢ = energy weight for selected planet-line combination
  * - dᵢ = distance to planetary line in km
@@ -38,7 +38,7 @@ object BestPlacesCalculator {
         
         // Calculate energy for all cities
         val cityEnergies = cities.map { city ->
-            calculateCityEnergy(city, lineIndex, astroData.parans, selectedPlanets)
+            calculateCityEnergy(city, lineIndex, selectedPlanets)
         }
         
         // Filter out cities with 0 energy and sort by energy
@@ -87,7 +87,6 @@ object BestPlacesCalculator {
     private fun calculateCityEnergy(
         city: WorldCity,
         lineIndex: LineSpatialIndex,
-        allParans: List<Paran>,
         selectedPlanets: Set<String>
     ): CityEnergy {
         val cityLat = city.latitude
@@ -136,15 +135,7 @@ object BestPlacesCalculator {
                 }
             }
         }
-        
-        // Add paran energy bonuses (only from selected planets)
-        val paranProximities = findParansAtCity(cityLat, allParans, selectedPlanets)
-        val paranBonus = paranProximities.sumOf { proximity ->
-            val baseBonus = EnergyWeights.PARAN_ENERGY_BONUS[proximity.paran.strength] ?: 0.0
-            baseBonus * EnergyWeights.exponentialDecay(proximity.distanceKm)
-        }
-        totalEnergy += paranBonus
-        
+
         // Scale to 0-100 range
         val scaledEnergy = (totalEnergy * EnergyWeights.ENERGY_SCALE_FACTOR).coerceIn(0.0, 100.0)
         
@@ -162,7 +153,7 @@ object BestPlacesCalculator {
             energyLevel = scaledEnergy,
             bestLine = bestLine,
             challengingLine = null, // Simplified - no challenging lines in energy model
-            paranCount = paranProximities.size,
+            paranCount = 0, // Parans no longer included in calculation
             distanceToBirthPlaceKm = distanceToBirth,
             activePlanets = activePlanets
         )
@@ -244,31 +235,6 @@ object BestPlacesCalculator {
         val closestY = y1 + clampedT * dy
         
         return approximateKmDistance(pointLat, pointLng, closestY, closestX)
-    }
-    
-    private fun findParansAtCity(
-        cityLat: Double, 
-        allParans: List<Paran>,
-        selectedPlanets: Set<String>
-    ): List<ParanProximity> {
-        return allParans.mapNotNull { paran ->
-            // Only include parans where both planets are selected
-            if (paran.planet1 !in selectedPlanets || paran.planet2 !in selectedPlanets) {
-                return@mapNotNull null
-            }
-            
-            val latDistance = abs(cityLat - paran.latitude)
-            val distanceKm = latDistance * 111.0
-            
-            if (distanceKm <= EnergyWeights.MAX_INFLUENCE_DISTANCE_KM) {
-                ParanProximity(
-                    paran = paran,
-                    distanceKm = distanceKm,
-                    distanceMiles = distanceKm * 0.621371,
-                    isWithinOrb = distanceKm < 120.0
-                )
-            } else null
-        }.sortedBy { it.distanceKm }
     }
     
     private fun calculateHaversineDistance(
