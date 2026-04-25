@@ -17,7 +17,7 @@ import kotlin.math.*
 object BestPlacesCalculator {
     
     private const val TAG = "BestPlacesCalc"
-    private const val TOP_RESULTS_COUNT = 8
+    private const val TOP_RESULTS_COUNT = 15
     
     /**
      * Calculate best places based on selected planets only
@@ -41,13 +41,35 @@ object BestPlacesCalculator {
             calculateCityEnergy(city, lineIndex, astroData.parans, selectedPlanets)
         }
         
-        // Sort by energy and take top results
+        // Filter out cities with 0 energy and sort by energy
         val topCities = cityEnergies
+            .filter { it.energyLevel > 0 }
             .sortedByDescending { it.energyLevel }
             .take(TOP_RESULTS_COUNT)
         
         val duration = System.currentTimeMillis() - startTime
         Log.d(TAG, "Calculated energy for ${cities.size} cities with ${selectedPlanets.size} planets in ${duration}ms")
+        
+        // Debug: Log all city names to verify they're being processed
+        Log.d(TAG, "Processing cities: ${cities.take(10).map { it.name }}...")
+        Log.d(TAG, "Total cityEnergies calculated: ${cityEnergies.size}")
+        
+        // Debug: Log Brazil and Oslo cities specifically
+        val brazilCities = cityEnergies.filter { it.city.country == "Brazil" }.sortedByDescending { it.energyLevel }
+        Log.d(TAG, "Found ${brazilCities.size} Brazil cities")
+        brazilCities.forEach { cityEnergy ->
+            Log.d(TAG, "BRAZIL: ${cityEnergy.city.name} - Energy: ${cityEnergy.energyLevel.toInt()}, " +
+                "Planets: ${cityEnergy.activePlanets.map { it.planet }}, Best: ${cityEnergy.bestLine?.planet} ${cityEnergy.bestLine?.lineType?.name}")
+        }
+        
+        val oslo = cityEnergies.find { it.city.name == "Oslo" }
+        Log.d(TAG, "Oslo found: ${oslo != null}")
+        oslo?.let {
+            Log.d(TAG, "OSLO DEBUG: Energy=${it.energyLevel.toInt()}, " +
+                "ActivePlanets=${it.activePlanets.map { p -> "${p.planet} ${p.lineType.name}(${p.distanceKm.toInt()}km)" }}, " +
+                "BestLine=${it.bestLine?.planet} ${it.bestLine?.lineType?.name} dist=${it.bestLine?.distanceKm?.toInt()}km, " +
+                "Parans=${it.paranCount}")
+        }
         
         return BestPlacesResult(
             cities = topCities,
@@ -76,7 +98,8 @@ object BestPlacesCalculator {
         var totalEnergy = 0.0
         var bestLine: BestLineInfo? = null
         var maxContribution = 0.0
-        val activePlanets = mutableListOf<String>()
+        // Track closest line per planet for active planets display
+        val planetClosestLine = mutableMapOf<String, Pair<AstroLineType, Double>>()
         
         // Calculate energy from each planetary line
         lineIndex.allLines.forEach { lineInfo ->
@@ -89,9 +112,10 @@ object BestPlacesCalculator {
                     val contribution = weight * decayFactor
                     totalEnergy += contribution
                     
-                    // Track active planets
-                    if (lineInfo.planet !in activePlanets) {
-                        activePlanets.add(lineInfo.planet)
+                    // Track closest line per planet (for active planets display)
+                    val existing = planetClosestLine[lineInfo.planet]
+                    if (existing == null || distanceKm < existing.second) {
+                        planetClosestLine[lineInfo.planet] = Pair(lineInfo.lineType, distanceKm)
                     }
                     
                     // Track best line
@@ -120,6 +144,15 @@ object BestPlacesCalculator {
         // Scale to 0-100 range
         val scaledEnergy = (totalEnergy * EnergyWeights.ENERGY_SCALE_FACTOR).coerceIn(0.0, 100.0)
         
+        // Build active planets list with line type and distance
+        val activePlanets = planetClosestLine.map { (planet, lineInfo) ->
+            ActivePlanetInfo(
+                planet = planet,
+                lineType = lineInfo.first,
+                distanceKm = lineInfo.second
+            )
+        }.sortedBy { it.planet }
+        
         return CityEnergy(
             city = city,
             energyLevel = scaledEnergy,
@@ -127,7 +160,7 @@ object BestPlacesCalculator {
             challengingLine = null, // Simplified - no challenging lines in energy model
             paranCount = paranProximities.size,
             distanceToBirthPlaceKm = distanceToBirth,
-            activePlanets = activePlanets.sorted()
+            activePlanets = activePlanets
         )
     }
     
@@ -216,6 +249,10 @@ object BestPlacesCalculator {
     ): List<ParanProximity> {
         return allParans.mapNotNull { paran ->
             // Only include parans where both planets are selected
+            if (paran.planet1 !in selectedPlanets || paran.planet2 !in selectedPlanets) {
+                return@mapNotNull null
+            }
+            
             val latDistance = abs(cityLat - paran.latitude)
             val distanceKm = latDistance * 111.0
             

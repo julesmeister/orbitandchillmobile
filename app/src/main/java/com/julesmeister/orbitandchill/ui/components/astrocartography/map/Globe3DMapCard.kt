@@ -242,15 +242,15 @@ private fun updatePlanetaryLines(
         }
     }
     
-    // Add parans as glowing dots
+    // Add parans as horizontal lines at paran latitudes
     if (showParans) {
         val majorParans = astroData.parans.filter { 
             it.strength == ParanStrength.MAJOR && 
             (it.planet1 in selectedPlanets || it.planet2 in selectedPlanets)
-        }.take(10) // Limit to avoid clutter
+        }.take(15) // Show more since they're lines not circles
         
         majorParans.forEachIndexed { index, paran ->
-            addParanMarker(style, paran, index)
+            addParanMarker(style, paran, index, selectedPlanets)
         }
     }
 }
@@ -366,34 +366,31 @@ private fun generateMeridianPoints(longitude: Double): List<Pair<Double, Double>
 }
 
 /**
- * Add a paran marker as a glowing point on the globe
+ * Add a paran marker as a horizontal line at the paran latitude
+ * Shows where two selected planets' lines cross the globe horizontally
  */
-private fun addParanMarker(style: Style, paran: Paran, index: Int) {
-    // Create a small circle around the paran location
-    val radius = 2.0 // degrees
-    val circlePoints = mutableListOf<Pair<Double, Double>>()
-    
-    val paranLat = paran.latitude
-    val paranLng = paran.longitude ?: return // Skip if longitude is null
-    
-    for (angle in 0..360 step 30) {
-        val rad = Math.toRadians(angle.toDouble())
-        val lat = paranLat + radius * kotlin.math.cos(rad)
-        val lng = paranLng + radius * kotlin.math.sin(rad) / kotlin.math.cos(
-            Math.toRadians(paranLat)
-        )
-        circlePoints.add(lat to lng)
+private fun addParanMarker(style: Style, paran: Paran, index: Int, selectedPlanets: Set<String>) {
+    // Show if at least one planet in the paran is selected (matches filter logic)
+    if (paran.planet1 !in selectedPlanets && paran.planet2 !in selectedPlanets) {
+        return
     }
     
-    // Close the circle
-    circlePoints.add(circlePoints.first())
+    // Create horizontal line at paran latitude (spanning full globe longitude)
+    val paranLat = paran.latitude
+    val linePoints = mutableListOf<Pair<Double, Double>>()
     
-    addPlanetaryLine(
+    // Draw horizontal line from -180 to +180 longitude at paran latitude
+    // Use small steps to ensure smooth line across the map
+    for (lng in -180..180 step 5) {
+        linePoints.add(paranLat to lng.toDouble())
+    }
+    
+    addPlanetaryLineSafe(
         style = style,
         sourceId = "paran_${index}_${paran.planet1}_${paran.planet2}",
-        lineCoordinates = circlePoints,
+        lineCoordinates = linePoints,
         color = "#FFD700", // Gold color for parans
-        width = 2f
+        width = 3f
     )
 }
 
