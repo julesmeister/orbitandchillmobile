@@ -121,13 +121,6 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
             }
         )
 
-        // PLANETARY IMPRINT SECTION
-        CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
-        HumanDesignPlanetaryCard(
-            designGates = chart.designGates,
-            personalityGates = chart.personalityGates
-        )
-
         // ADVANCED FEATURES
         AdvancedFeaturesSection(chart)
     }
@@ -239,13 +232,6 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
                 )
             }
         }
-
-        // Planetary Imprint - full width
-        CategoryHeader("Planetary Imprint", Color(0xFF8B5CF6))
-        HumanDesignPlanetaryCard(
-            designGates = chart.designGates,
-            personalityGates = chart.personalityGates
-        )
 
         // Advanced Features - full width
         AdvancedFeaturesSection(chart)
