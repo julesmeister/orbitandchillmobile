@@ -116,8 +116,7 @@ fun AstrocartographyContent(
         modifier = Modifier
             .fillMaxWidth()
             // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(vertical = 8.dp)
     ) {
         // Header
         Column(
@@ -129,6 +128,8 @@ fun AstrocartographyContent(
                 color = MaterialTheme.colorScheme.primary
             )
 
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = "Planetary lines show where specific energies are strongest. " +
                        "MC = Career/Public, IC = Home/Private, AC = Self/Identity, DC = Relationships.",
@@ -137,6 +138,8 @@ fun AstrocartographyContent(
             )
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
         // Parans count indicator
         if (astroData.parans.isNotEmpty()) {
             Box(
@@ -144,6 +147,7 @@ fun AstrocartographyContent(
             ) {
                 ParansIndicator(astroData.parans.size)
             }
+            Spacer(modifier = Modifier.height(16.dp))
         }
 
         // Birth location indicator (no shadow, simple display)
@@ -156,6 +160,8 @@ fun AstrocartographyContent(
                 birthPlace = birthPlace
             )
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Filters
         Box(
