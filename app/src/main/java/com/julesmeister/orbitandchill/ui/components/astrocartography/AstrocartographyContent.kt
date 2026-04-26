@@ -5,12 +5,11 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -22,15 +21,21 @@ import com.julesmeister.orbitandchill.ui.components.astrocartography.analysis.Lo
 import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
+import com.julesmeister.orbitandchill.ui.components.astrocartography.localspace.LocalSpaceContent
 import com.julesmeister.orbitandchill.ui.components.astrocartography.map.Globe3DMapCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.PlanetaryLineMeaningsSection
 import com.julesmeister.orbitandchill.util.LocationHelper
 import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.launch
 
+enum class AstroViewMode {
+    GLOBAL,  // Global astrocartography - world map with planetary lines
+    LOCAL    // Local Space - radial view from center point
+}
+
 /**
  * Astrocartography Content - World map with planetary lines for relocation astrology
- * Now with interactive tap-to-analyze feature
+ * Now with interactive tap-to-analyze feature AND Local Space mode
  */
 @Composable
 fun AstrocartographyContent(
@@ -47,6 +52,9 @@ fun AstrocartographyContent(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // View mode state - Global or Local Space
+    var viewMode by remember { mutableStateOf(AstroViewMode.GLOBAL) }
 
     // Calculate astrocartography data with parans
     val astroData = remember(chartData, birthLat, birthLng, birthDateTime, birthTimezone) {
@@ -119,21 +127,85 @@ fun AstrocartographyContent(
             .fillMaxWidth()
             // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
     ) {
-        // Header
+        // Header with view mode switcher
         Column(
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
-            Text(
-                text = "Astrocartography",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Astrocartography",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                // View Mode Switcher
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.height(36.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        val globalSelected = viewMode == AstroViewMode.GLOBAL
+                        val localSelected = viewMode == AstroViewMode.LOCAL
+                        
+                        FilterChip(
+                            selected = globalSelected,
+                            onClick = { viewMode = AstroViewMode.GLOBAL },
+                            label = { 
+                                Text(
+                                    "Global",
+                                    style = MaterialTheme.typography.labelMedium
+                                ) 
+                            },
+                            modifier = Modifier.height(28.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                containerColor = Color.Transparent,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                        
+                        FilterChip(
+                            selected = localSelected,
+                            onClick = { viewMode = AstroViewMode.LOCAL },
+                            label = { 
+                                Text(
+                                    "Local",
+                                    style = MaterialTheme.typography.labelMedium
+                                ) 
+                            },
+                            modifier = Modifier.height(28.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                containerColor = Color.Transparent,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Mode description
             Text(
-                text = "Planetary lines show where specific energies are strongest. " +
-                       "MC = Career/Public, IC = Home/Private, AC = Self/Identity, DC = Relationships.",
+                text = when (viewMode) {
+                    AstroViewMode.GLOBAL -> 
+                        "Planetary lines show where specific energies are strongest worldwide. " +
+                        "MC = Career/Public, IC = Home/Private, AC = Self/Identity, DC = Relationships."
+                    AstroViewMode.LOCAL ->
+                        "Local Space shows which direction to face or travel for planetary energies. " +
+                        "Tap the map to analyze specific directions from your location."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -141,99 +213,65 @@ fun AstrocartographyContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Filters
-        Box(
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            FilterSection(
-                selectedPlanets = selectedPlanets,
-                onPlanetToggle = { planet ->
-                    selectedPlanets = if (planet in selectedPlanets) {
-                        selectedPlanets - planet
-                    } else {
-                        selectedPlanets + planet
-                    }
-                },
-                selectedLineTypes = selectedLineTypes,
-                onLineTypeToggle = { type ->
-                    selectedLineTypes = if (type in selectedLineTypes) {
-                        selectedLineTypes - type
-                    } else {
-                        selectedLineTypes + type
-                    }
-                },
-                showParans = showParans,
-                onShowParansToggle = { showParans = !showParans },
-                paransCount = astroData.parans.count { 
-                    it.planet1 in selectedPlanets && it.planet2 in selectedPlanets 
-                }
-            )
-        }
-
-        // Best Places Summary - Energy-based city ranking (filtered by selected planets)
-        Box(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            BestPlacesSummaryCard(
-                astroData = astroData,
-                selectedPlanets = selectedPlanets,
-                onCityClick = { city ->
-                    // Zoom map to selected city
-                    searchedCity = city
-                    // Could also trigger map zoom here if we had the callback
-                }
-            )
-        }
-
-        // Full Screen 3D Globe Map with planetary lines
-        Globe3DMapCard(
-            astroData = astroData,
-            selectedPlanets = selectedPlanets,
-            selectedLineTypes = selectedLineTypes,
-            onMapTap = { lat, lng ->
-                clickedLocation = Pair(lat, lng)
-            },
-            modifier = Modifier.fillMaxWidth(),
-            showParans = showParans,
-            fullScreen = true,
-            onMapReadyForLocation = { zoomToLocation ->
-                coroutineScope.launch {
-                    if (LocationHelper.hasLocationPermission(context)) {
-                        val location = LocationHelper.getCurrentLocation(context)
-                        if (location != null) {
-                            currentLocation = location
-                            zoomToLocation(location.first, location.second)
+        // Show either Global or Local content based on view mode
+        when (viewMode) {
+            AstroViewMode.GLOBAL -> {
+                GlobalAstrocartographyContent(
+                    astroData = astroData,
+                    selectedPlanets = selectedPlanets,
+                    selectedLineTypes = selectedLineTypes,
+                    showParans = showParans,
+                    onPlanetToggle = { planet ->
+                        selectedPlanets = if (planet in selectedPlanets) {
+                            selectedPlanets - planet
                         } else {
-                            showLocationDeniedMessage = true
+                            selectedPlanets + planet
                         }
-                    } else {
-                        // Request permission
-                        locationPermissionLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                Manifest.permission.ACCESS_COARSE_LOCATION
-                            )
-                        )
+                    },
+                    onLineTypeToggle = { type ->
+                        selectedLineTypes = if (type in selectedLineTypes) {
+                            selectedLineTypes - type
+                        } else {
+                            selectedLineTypes + type
+                        }
+                    },
+                    onShowParansToggle = { showParans = !showParans },
+                    onMapTap = { lat, lng ->
+                        clickedLocation = Pair(lat, lng)
+                    },
+                    onMapReadyForLocation = { zoomToLocation ->
+                        coroutineScope.launch {
+                            if (LocationHelper.hasLocationPermission(context)) {
+                                val location = LocationHelper.getCurrentLocation(context)
+                                if (location != null) {
+                                    currentLocation = location
+                                    zoomToLocation(location.first, location.second)
+                                } else {
+                                    showLocationDeniedMessage = true
+                                }
+                            } else {
+                                locationPermissionLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
+                            }
+                        }
                     }
-                }
+                )
             }
-        )
-
-        // Legend
-        Box(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
-        ) {
-            LegendSection(astroData.planets, selectedPlanets)
+            AstroViewMode.LOCAL -> {
+                LocalSpaceContent(
+                    chartData = chartData,
+                    birthLat = birthLat,
+                    birthLng = birthLng,
+                    birthPlace = birthPlace,
+                    birthDateTime = birthDateTime,
+                    birthTimezone = birthTimezone
+                )
+            }
         }
-
-        // Planetary Line Meanings reference
-        Box(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
-        ) {
-            PlanetaryLineMeaningsSection()
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 
     // Location Analysis Bottom Sheet

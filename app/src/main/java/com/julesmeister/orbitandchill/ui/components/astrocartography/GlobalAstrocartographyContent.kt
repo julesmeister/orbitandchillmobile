@@ -1,0 +1,88 @@
+package com.julesmeister.orbitandchill.ui.components.astrocartography
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.data.*
+import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
+import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
+import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
+import com.julesmeister.orbitandchill.ui.components.astrocartography.map.Globe3DMapCard
+
+/**
+ * Global Astrocartography Content - World map view with planetary lines
+ */
+@Composable
+fun GlobalAstrocartographyContent(
+    astroData: AstrocartographyResultExtended,
+    selectedPlanets: Set<String>,
+    selectedLineTypes: Set<AstroLineType>,
+    showParans: Boolean,
+    onPlanetToggle: (String) -> Unit,
+    onLineTypeToggle: (AstroLineType) -> Unit,
+    onShowParansToggle: () -> Unit,
+    onMapTap: (Double, Double) -> Unit,
+    onMapReadyForLocation: ((Double, Double) -> Unit) -> Unit
+) {
+    Column {
+        // Filters
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            FilterSection(
+                selectedPlanets = selectedPlanets,
+                onPlanetToggle = onPlanetToggle,
+                selectedLineTypes = selectedLineTypes,
+                onLineTypeToggle = onLineTypeToggle,
+                showParans = showParans,
+                onShowParansToggle = onShowParansToggle,
+                paransCount = astroData.parans.count { 
+                    it.planet1 in selectedPlanets && it.planet2 in selectedPlanets 
+                }
+            )
+        }
+
+        // Best Places Summary - Energy-based city ranking
+        Box(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            BestPlacesSummaryCard(
+                astroData = astroData,
+                selectedPlanets = selectedPlanets,
+                onCityClick = { city ->
+                    // City clicked - could zoom map if needed
+                }
+            )
+        }
+
+        // Full Screen 3D Globe Map with planetary lines
+        Globe3DMapCard(
+            astroData = astroData,
+            selectedPlanets = selectedPlanets,
+            selectedLineTypes = selectedLineTypes,
+            onMapTap = onMapTap,
+            modifier = Modifier.fillMaxWidth(),
+            showParans = showParans,
+            fullScreen = true,
+            onMapReadyForLocation = onMapReadyForLocation
+        )
+
+        // Legend
+        Box(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
+        ) {
+            LegendSection(astroData.planets, selectedPlanets)
+        }
+
+        // Planetary Line Meanings reference
+        Box(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
+        ) {
+            PlanetaryLineMeaningsSection()
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
