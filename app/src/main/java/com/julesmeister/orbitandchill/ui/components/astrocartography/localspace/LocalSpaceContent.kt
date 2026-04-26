@@ -15,7 +15,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
@@ -27,6 +29,12 @@ import com.julesmeister.orbitandchill.util.LocationHelper
 import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import kotlin.math.*
+
+/**
+ * View mode for Local Space display
+ */
+enum class LocalViewMode { COMPASS, MAP }
 
 /**
  * Local Space Astrology Content
@@ -80,6 +88,9 @@ fun LocalSpaceContent(
     var selectedPlanets by remember {
         mutableStateOf(UserPreferences.getAstroSelectedPlanets(context))
     }
+
+    // State for view mode (Compass vs Map)
+    var viewMode by remember { mutableStateOf(LocalViewMode.COMPASS) }
 
     // Save preferences when filters change
     LaunchedEffect(selectedPlanets) {
@@ -154,13 +165,72 @@ fun LocalSpaceContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Filters - simplified for Local Space (no line types)
-        Text(
-            text = "Show Planets",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        // View Mode Toggle
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Show Planets",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            
+            // Compass/Map toggle
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.height(32.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FilterChip(
+                        selected = viewMode == LocalViewMode.COMPASS,
+                        onClick = { viewMode = LocalViewMode.COMPASS },
+                        label = { 
+                            Text(
+                                "Compass",
+                                style = MaterialTheme.typography.labelSmall
+                            ) 
+                        },
+                        modifier = Modifier.height(24.dp),
+                        leadingIcon = {
+                            Text("🧭", fontSize = 12.sp)
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = Color.Transparent
+                        )
+                    )
+                    
+                    FilterChip(
+                        selected = viewMode == LocalViewMode.MAP,
+                        onClick = { viewMode = LocalViewMode.MAP },
+                        label = { 
+                            Text(
+                                "Map",
+                                style = MaterialTheme.typography.labelSmall
+                            ) 
+                        },
+                        modifier = Modifier.height(24.dp),
+                        leadingIcon = {
+                            Text("🗺️", fontSize = 12.sp)
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = Color.Transparent
+                        )
+                    )
+                }
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(8.dp))
         
         PlanetFilterChips(
             selectedPlanets = selectedPlanets,
@@ -175,15 +245,37 @@ fun LocalSpaceContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Local Space Radial Map
-        LocalSpaceRadialMap(
-            localSpaceData = localSpaceData,
-            selectedPlanets = selectedPlanets,
-            onDirectionTap = { azimuth ->
-                selectedDirection = azimuth
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Local Space Map (Compass or Map view)
+        when (viewMode) {
+            LocalViewMode.COMPASS -> {
+                LocalSpaceRadialMap(
+                    localSpaceData = localSpaceData,
+                    selectedPlanets = selectedPlanets,
+                    onDirectionTap = { azimuth ->
+                        selectedDirection = azimuth
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(350.dp)
+                )
+            }
+            LocalViewMode.MAP -> {
+                LocalSpaceMapView(
+                    centerLat = centerLat,
+                    centerLng = centerLng,
+                    localSpaceData = localSpaceData,
+                    selectedPlanets = selectedPlanets,
+                    onMapTap = { lat, lng ->
+                        // Calculate azimuth from center to tapped point
+                        val azimuth = calculateAzimuth(centerLat, centerLng, lat, lng)
+                        selectedDirection = azimuth
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(400.dp)
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -220,6 +312,30 @@ fun LocalSpaceContent(
             }
         )
     }
+}
+
+/**
+ * Calculate azimuth bearing from center point to a target point
+ * Returns compass azimuth (0° = North, 90° = East, 180° = South, 270° = West)
+ */
+private fun calculateAzimuth(
+    centerLat: Double,
+    centerLng: Double,
+    targetLat: Double,
+    targetLng: Double
+): Double {
+    val lat1Rad = Math.toRadians(centerLat)
+    val lat2Rad = Math.toRadians(targetLat)
+    val deltaLngRad = Math.toRadians(targetLng - centerLng)
+
+    val y = sin(deltaLngRad) * cos(lat2Rad)
+    val x = cos(lat1Rad) * sin(lat2Rad) -
+            sin(lat1Rad) * cos(lat2Rad) * cos(deltaLngRad)
+
+    var bearing = Math.toDegrees(atan2(y, x))
+    bearing = (bearing + 360.0) % 360.0
+
+    return bearing
 }
 
 @Composable
