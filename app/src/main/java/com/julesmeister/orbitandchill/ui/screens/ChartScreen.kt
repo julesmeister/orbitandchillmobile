@@ -84,6 +84,9 @@ fun ChartScreen(
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
 
+    // Track if initial preselection has been handled to prevent reverting when persons list updates
+    var initialPreselectionHandled by remember { mutableStateOf(false) }
+
     // Career export states
     var isExportingCareerPdf by remember { mutableStateOf(false) }
     var isExportingCareerImage by remember { mutableStateOf(false) }
@@ -108,10 +111,12 @@ fun ChartScreen(
         }
     }
 
-    // Handle preselected person from navigation
-    // Also refresh when person data changes (e.g., edited birth time, location)
+    // Handle preselected person from navigation (only on initial load)
+    // Also refresh when person data changes (e.g. edited birth time, location)
     LaunchedEffect(preselectedPersonId, persons) {
-        if (preselectedPersonId != null && persons.isNotEmpty()) {
+        // Only apply preselectedPersonId on initial load, not when persons list updates
+        // from transit preferences being saved (which would revert manual person selection)
+        if (!initialPreselectionHandled && preselectedPersonId != null && persons.isNotEmpty()) {
             val person = persons.find { it.id == preselectedPersonId }
             if (person != null) {
                 val current = selectedPerson
@@ -129,6 +134,7 @@ fun ChartScreen(
                     chartViewModel.selectPerson(person)
                 }
             }
+            initialPreselectionHandled = true
         }
     }
 
