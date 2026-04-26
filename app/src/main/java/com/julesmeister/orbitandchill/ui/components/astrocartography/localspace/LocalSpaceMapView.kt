@@ -8,8 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.julesmeister.orbitandchill.data.*
-import org.maplibre.android.MapLibre
-import org.maplibre.android.WellKnownTileServer
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -61,17 +59,7 @@ fun LocalSpaceMapView(
     AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { ctx ->
-            // Initialize MapLibre
-            try {
-                MapLibre.getInstance(
-                    ctx.applicationContext,
-                    null,
-                    WellKnownTileServer.MapLibre
-                )
-            } catch (e: Exception) {
-                // Already initialized
-            }
-            
+            // MapLibre is initialized in OrbitAndChillApplication.onCreate()
             val mapView = MapView(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,

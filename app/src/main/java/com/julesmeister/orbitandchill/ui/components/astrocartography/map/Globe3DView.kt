@@ -9,8 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import org.maplibre.android.MapLibre
-import org.maplibre.android.WellKnownTileServer
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
@@ -36,18 +34,8 @@ fun Globe3DView(
     AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { ctx ->
-            // CRITICAL: Initialize MapLibre BEFORE creating MapView
-            try {
-                MapLibre.getInstance(
-                    ctx.applicationContext,
-                    null, // No API key needed for free tiles
-                    WellKnownTileServer.MapLibre
-                )
-            } catch (e: Exception) {
-                // Already initialized
-            }
-            
-            // Now create MapView (after MapLibre is initialized)
+            // MapLibre is initialized in OrbitAndChillApplication.onCreate()
+            // No need to initialize here - just create the MapView
             val mapView = MapView(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
