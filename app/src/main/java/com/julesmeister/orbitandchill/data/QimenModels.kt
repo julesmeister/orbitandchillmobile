@@ -43,7 +43,11 @@ data class QimenAnalysis(
     val healthFortune: String,
     val bestDirections: List<String>,
     val favorableActivities: List<String>,
-    val unfavorableActivities: List<String>
+    val unfavorableActivities: List<String>,
+    val mainDoor: String,
+    val starInfluence: String,
+    val timingAdvice: String,
+    val avoidPeriods: String
 )
 
 enum class QimenGong(val chinese: String, val displayName: String, val direction: String) {

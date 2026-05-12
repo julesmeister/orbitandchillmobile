@@ -229,7 +229,11 @@ object QimenCalculationService {
             healthFortune = healthFortune,
             bestDirections = bestDirections,
             favorableActivities = favorableActivities,
-            unfavorableActivities = unfavorableActivities
+            unfavorableActivities = unfavorableActivities,
+            mainDoor = getMainDoor(gong),
+            starInfluence = getStarInfluence(dayGanzhi),
+            timingAdvice = getTimingAdvice(dayGanzhi, hourGanzhi),
+            avoidPeriods = getAvoidPeriods()
         )
     }
 
@@ -267,5 +271,43 @@ object QimenCalculationService {
             '癸' -> "Water energy - Focus on kidneys and reproductive"
             else -> "Balanced - Maintain general health"
         }
+    }
+
+    private fun getMainDoor(gong: String): String {
+        return when (gong) {
+            "East" -> "Sheng Men (Life Door) is active - Good for wealth and growth"
+            "South" -> "Jing Men (Scenery Door) is active - Good for visibility and reputation"
+            "West" -> "Kai Men (Opening Door) is active - Good for career and business"
+            "North" -> "Xi Men (Restrictive Door) is active - Focus on inner work"
+            else -> "All doors have moderate energy"
+        }
+    }
+
+    private fun getStarInfluence(dayGanzhi: String): String {
+        val stem = dayGanzhi.first()
+        return when (stem) {
+            '甲', '甲' -> "Tian Yi star blessing - Excellent for leadership and decisions"
+            '乙', '乙' -> "Fu Shen blessing - Good for resources and support"
+            '丙', '丙' -> "Bai Hu influence - Good for action and achievement"
+            '丁', '丁' -> "Zhu Ma influence - Good for communication and relationships"
+            '戊', '戊' -> "Tian Qin blessing - Good for finances and stability"
+            else -> "Balanced star influences"
+        }
+    }
+
+    private fun getTimingAdvice(dayGanzhi: String, hourGanzhi: String): String {
+        val dayStem = dayGanzhi.first()
+        return when (dayStem) {
+            '甲', '甲' -> "Morning hours (5-11am) are most productive for important tasks"
+            '乙', '乙' -> "Late morning (9am-1pm) brings creative inspiration"
+            '丙', '丙' -> "Afternoon (1-5pm) is peak energy for action"
+            '丁', '丁' -> "Evening (5-9pm) brings social opportunities"
+            '戊', '戊' -> "Morning to midday is best for financial decisions"
+            else -> "Any time with focused intention works well"
+        }
+    }
+
+    private fun getAvoidPeriods(): String {
+        return "Avoid: 11pm-1am (Yin/Yang transition), new moon periods for major contracts"
     }
 }

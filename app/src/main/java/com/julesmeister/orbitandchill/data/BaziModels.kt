@@ -77,7 +77,37 @@ data class BaziSummary(
     val season: String,
     val elementBalance: Map<Element, Int>,
     val dominantElement: Element?,
-    val weakElement: Element?
+    val weakElement: Element?,
+    val dayMasterInterpretation: String,
+    val elementBalanceInterpretation: String,
+    val careerInterpretation: String,
+    val relationshipsInterpretation: String,
+    val healthInterpretation: String,
+    val characterTraits: String,
+    val luckDirection: String,
+    val bestLuckYears: String,
+    val challengingYears: String,
+    val talentsGifts: String,
+    val lifePurpose: String,
+    val luckPillars: List<LuckPillar>,
+    val hiddenStems: List<HiddenStem>,
+    val yearlyForecast: String,
+    val currentMonthForecast: String,
+    val wealthPotential: String,
+    val marriageTiming: String
+)
+
+data class LuckPillar(
+    val ageStart: Int,
+    val pillar: Pillar,
+    val interpretation: String
+)
+
+data class HiddenStem(
+    val branch: String,
+    val hiddenStem: String,
+    val element: Element,
+    val trait: String
 )
 
 object BaziColors {
