@@ -35,6 +35,7 @@ fun FormTextField(
     placeholder: String = "",
     helperText: String? = null,
     icon: ImageVector? = null,
+    onIconClick: (() -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
@@ -91,40 +92,49 @@ fun FormTextField(
                         .fillMaxWidth()
                         .padding(
                             start = 16.dp,
-                            end = if (icon != null) 48.dp else 16.dp,
+                            end = if (icon != null) 12.dp else 16.dp, // Reduced padding as icon is now inside
                             top = 14.dp,
                             bottom = 14.dp,
                         ),
+                    contentAlignment = Alignment.CenterStart
                 ) {
-                    if (value.isEmpty() && placeholder.isNotEmpty()) {
-                        Text(
-                            text = placeholder,
-                            fontSize = 16.sp,
-                            color = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (value.isEmpty() && placeholder.isNotEmpty()) {
+                                Text(
+                                    text = placeholder,
+                                    fontSize = 16.sp,
+                                    color = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
+                                )
+                            }
+                            innerTextField()
+                        }
+
+                        // Icon inside decorationBox for perfect centering
+                        if (icon != null) {
+                            IconButton(
+                                onClick = { onIconClick?.invoke() },
+                                enabled = onIconClick != null,
+                                modifier = Modifier.size(24.dp), // Smaller size to fit perfectly
+                                colors = IconButtonDefaults.iconButtonColors(
+                                    contentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
+                                    disabledContentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f)
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
                     }
-                    innerTextField()
                 }
             },
         )
-
-        // Icon overlay
-        if (icon != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(y = (-38).dp)
-                    .padding(end = 16.dp),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
-                )
-            }
-        }
 
         // Helper or error text
         if (isError && errorText != null) {

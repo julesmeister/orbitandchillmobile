@@ -20,8 +20,8 @@ object UserPreferences {
     private const val KEY_ASTRO_SELECTED_LINE_TYPES = "astro_selected_line_types"
     private const val KEY_ASTRO_SHOW_PARANS = "astro_show_parans"
 
-    // Default values
-    private val DEFAULT_PLANETS = setOf("Sun", "Moon", "Venus", "Mars", "Jupiter", "Saturn")
+    // Default values - include Mercury for more complete local space analysis
+    private val DEFAULT_PLANETS = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")
     private val DEFAULT_LINE_TYPES = setOf(AstroLineType.MC, AstroLineType.AC)
 
     private fun getPreferences(context: Context): SharedPreferences {

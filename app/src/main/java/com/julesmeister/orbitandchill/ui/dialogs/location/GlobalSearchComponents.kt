@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Location
 import com.julesmeister.orbitandchill.data.LocationData
+import com.julesmeister.orbitandchill.data.LocationType
+import com.julesmeister.orbitandchill.data.WorldCities
 
 /**
  * Global search components for location picker
@@ -27,41 +29,47 @@ fun GlobalSearchResults(
     searchQuery: String,
     onCitySelected: (Location, Location?, Location) -> Unit
 ) {
-    val allCities = remember {
+    val filteredCities = remember(searchQuery) {
         val results = mutableListOf<CitySearchResult>()
 
-        // Search through all countries
+        // 1. Search through our structured LocationData
         LocationData.allCountries.forEach { country ->
             if (country.children.isEmpty()) {
-                // Country without regions/cities (can be selected as-is)
                 if (country.name.contains(searchQuery, ignoreCase = true)) {
                     results.add(CitySearchResult(country, null, country))
                 }
             } else {
-                // Countries with regions
                 country.children.forEach { region ->
                     if (region.children.isEmpty()) {
-                        // Region without cities
                         if (region.name.contains(searchQuery, ignoreCase = true)) {
                             results.add(CitySearchResult(region, region, country))
                         }
                     } else {
-                        // Regions with cities
                         region.children.forEach { city ->
-                            results.add(CitySearchResult(city, region, country))
+                            if (city.name.contains(searchQuery, ignoreCase = true) ||
+                                region.name.contains(searchQuery, ignoreCase = true) ||
+                                country.name.contains(searchQuery, ignoreCase = true)) {
+                                results.add(CitySearchResult(city, region, country))
+                            }
                         }
                     }
                 }
             }
         }
 
-        results
-    }
+        // 2. Search through WorldCities database (from Astrocartography)
+        val worldResults = WorldCities.searchCities(searchQuery, limit = 30).map { worldCity ->
+            CitySearchResult(
+                city = Location(worldCity.name, worldCity.latitude, worldCity.longitude, LocationType.CITY),
+                region = Location(worldCity.region, type = LocationType.REGION),
+                country = Location(worldCity.country, type = LocationType.COUNTRY)
+            )
+        }
 
-    val filteredCities = allCities.filter {
-        it.city.name.contains(searchQuery, ignoreCase = true) ||
-        it.region?.name?.contains(searchQuery, ignoreCase = true) == true ||
-        it.country.name.contains(searchQuery, ignoreCase = true)
+        // Combine and de-duplicate by name and coordinates to avoid duplicates between the two sources
+        (results + worldResults).distinctBy { 
+            "${it.city.name.lowercase()}-${it.country.name.lowercase()}-${String.format("%.2f", it.city.latitude)}-${String.format("%.2f", it.city.longitude)}"
+        }
     }
 
     Column(

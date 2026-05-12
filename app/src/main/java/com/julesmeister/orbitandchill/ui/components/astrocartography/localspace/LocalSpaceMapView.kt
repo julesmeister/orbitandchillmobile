@@ -213,8 +213,8 @@ private fun updateLocalSpaceLines(
             endLat = endPoint.first,
             endLng = endPoint.second,
             color = color,
-            width = if (line.isAboveHorizon) 3f else 2f,
-            opacity = if (line.isAboveHorizon) 0.9f else 0.5f
+            width = 4f,
+            opacity = 0.95f
         )
     }
 }

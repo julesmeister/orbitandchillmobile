@@ -138,97 +138,52 @@ fun AddPersonDialog(
 
         // Birth Place field
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "Birth Place",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = OrbitOnSurfaceVariant,
+            FormTextField(
+                value = birthPlace,
+                onValueChange = { birthPlace = it; birthPlaceError = false },
+                label = "Birth Place",
+                placeholder = "Enter city name",
+                isError = birthPlaceError,
+                errorText = if (birthPlaceError) "Birth place is required" else null,
+                icon = Icons.Default.Place,
+                onIconClick = { showLocationPicker = true },
+                helperText = "Type or use search to find coordinates"
             )
-            Spacer(modifier = Modifier.height(6.dp))
 
+            // Coordinates input
+            Spacer(modifier = Modifier.height(16.dp))
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(OrbitFormFieldBg)
-                    .then(
-                        if (birthPlaceError) Modifier.border(
-                            1.5.dp,
-                            Color(0xFFEF4444),
-                            RoundedCornerShape(14.dp)
-                        )
-                        else Modifier
-                    )
-                    .clickable { showLocationPicker = true }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    text = birthPlace.ifEmpty { "Select location" },
-                    fontSize = 16.sp,
-                    color = if (birthPlace.isNotEmpty()) OrbitOnSurface
-                    else OrbitOnSurfaceVariant.copy(alpha = 0.5f),
+                var latText by remember(latitude) { mutableStateOf(if (latitude == 0.0 && birthPlace.isEmpty()) "" else String.format("%.4f", latitude)) }
+                var lngText by remember(longitude) { mutableStateOf(if (longitude == 0.0 && birthPlace.isEmpty()) "" else String.format("%.4f", longitude)) }
+
+                FormTextField(
+                    value = latText,
+                    onValueChange = { 
+                        latText = it
+                        it.toDoubleOrNull()?.let { latitude = it }
+                    },
+                    label = "Latitude",
+                    placeholder = "0.0000",
                     modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    helperText = "Decimal degrees"
                 )
-                Icon(
-                    imageVector = Icons.Default.Place,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = OrbitOnSurfaceVariant,
-                )
-            }
 
-            if (birthPlaceError) {
-                Text(
-                    text = "Birth place is required",
-                    fontSize = 12.sp,
-                    color = Color(0xFFEF4444),
-                    modifier = Modifier.padding(top = 6.dp, start = 4.dp),
+                FormTextField(
+                    value = lngText,
+                    onValueChange = { 
+                        lngText = it
+                        it.toDoubleOrNull()?.let { longitude = it }
+                    },
+                    label = "Longitude",
+                    placeholder = "0.0000",
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    helperText = "Decimal degrees"
                 )
-            } else {
-                Text(
-                    text = "Tap to select location with coordinates",
-                    fontSize = 12.sp,
-                    color = OrbitOnSurfaceVariant.copy(alpha = 0.7f),
-                    modifier = Modifier.padding(top = 6.dp, start = 4.dp),
-                )
-            }
-
-            // Coordinates display
-            if (birthPlace.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
-                ) {
-                    Column {
-                        Text(
-                            text = "Latitude",
-                            fontSize = 11.sp,
-                            color = OrbitOnSurfaceVariant.copy(alpha = 0.7f),
-                        )
-                        Text(
-                            text = String.format("%.4f", latitude),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = OrbitOnSurface,
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = "Longitude",
-                            fontSize = 11.sp,
-                            color = OrbitOnSurfaceVariant.copy(alpha = 0.7f),
-                        )
-                        Text(
-                            text = String.format("%.4f", longitude),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = OrbitOnSurface,
-                        )
-                    }
-                }
             }
         }
     }

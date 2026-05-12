@@ -234,56 +234,60 @@ private fun DrawScope.drawSingleLine(
     // Convert: canvasAngle = 90 - azimuth
     val canvasAngleRad = Math.toRadians(90.0 - line.azimuthDegrees)
     
-    // Line length based on altitude
-    // Higher altitude = longer line (planet higher in sky)
-    // Altitude -90 to +90, map to 15% to 100% of radius
-    val altitudeFactor = ((line.altitudeDegrees + 90.0) / 180.0).toFloat()
-    val lineLength = maxRadius * (0.15f + 0.85f * altitudeFactor)
+    // Line length based on absolute altitude
+    // Higher absolute altitude = longer line (more prominent planet)
+    // Use absolute value so even planets below horizon show prominently
+    val absoluteAltitude = kotlin.math.abs(line.altitudeDegrees)
+    val altitudeFactor = (absoluteAltitude / 90.0).toFloat().coerceIn(0.15f, 1f)
+    val lineLength = maxRadius * (0.2f + 0.8f * altitudeFactor)
     
     // Calculate end point
     val endX = centerX + (cos(canvasAngleRad) * lineLength).toFloat()
     val endY = centerY - (sin(canvasAngleRad) * lineLength).toFloat()
     
-    // Draw the line
-    val lineColor = if (line.isAboveHorizon) {
-        line.color.copy(alpha = 0.9f)
-    } else {
-        line.color.copy(alpha = 0.4f)  // Fainter for below-horizon planets
-    }
+    // Draw the line - always visible with minimum opacity
+    val lineColor = line.color.copy(alpha = if (line.isAboveHorizon) 0.95f else 0.7f)
     
     drawLine(
         color = lineColor,
         start = Offset(centerX, centerY),
         end = Offset(endX, endY),
-        strokeWidth = if (line.isAboveHorizon) 3f else 2f
+        strokeWidth = if (line.isAboveHorizon) 4f else 3f
     )
     
-    // Draw planet marker at end of line
-    val markerRadius = if (line.isAboveHorizon) 6f else 4f
+    // Draw planet marker at end of line - always visible
+    val markerRadius = if (line.isAboveHorizon) 8f else 6f
     drawCircle(
         color = line.color,
         radius = markerRadius,
         center = Offset(endX, endY)
     )
+    // White outline for better visibility
+    drawCircle(
+        color = Color.White,
+        radius = markerRadius + 1f,
+        center = Offset(endX, endY),
+        style = Stroke(width = 1.5f)
+    )
     
-    // Draw planet name label
+    // Draw planet name label - always visible
     val textStyle = TextStyle(
-        fontSize = 10.sp,
-        fontWeight = FontWeight.Medium,
-        color = if (line.isAboveHorizon) Color.White else Color.Gray
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color.White
     )
     
     val textLayout = textMeasurer.measure(line.planet, textStyle)
     
     // Position label slightly beyond the marker
-    val labelOffset = 12f
+    val labelOffset = 14f
     val labelX = endX + (cos(canvasAngleRad) * labelOffset).toFloat()
     val labelY = endY - (sin(canvasAngleRad) * labelOffset).toFloat()
     
-    // Small background for text readability
+    // Background for text readability
     drawCircle(
-        color = Color.Black.copy(alpha = 0.5f),
-        radius = textLayout.size.width / 2f + 4f,
+        color = Color.Black.copy(alpha = 0.7f),
+        radius = textLayout.size.width / 2f + 6f,
         center = Offset(
             labelX + textLayout.size.width / 2f,
             labelY + textLayout.size.height / 2f
