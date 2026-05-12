@@ -33,6 +33,10 @@ import com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculation
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
 import com.julesmeister.orbitandchill.ui.components.humandesign.HumanDesignContent
 import com.julesmeister.orbitandchill.ui.components.astrocartography.AstrocartographyContent
+import com.julesmeister.orbitandchill.ui.components.bazi.BaziContent
+import com.julesmeister.orbitandchill.ui.components.qimen.QimenContent
+import com.julesmeister.orbitandchill.service.BaziCalculationService
+import com.julesmeister.orbitandchill.service.QimenCalculationService
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -332,6 +336,40 @@ fun renderTabContent(
                         )
                     } else {
                         CurrentDayTabPlaceholder("Astrocartography requires a person's birth chart")
+                    }
+                }
+
+                11 -> {
+                    // Bazi (Four Pillars) content
+                    if (person != null) {
+                        val baziChart = remember(person.birthDateTime, person.timezone) {
+                            BaziCalculationService.calculateChart(
+                                person.birthDateTime,
+                                person.timezone
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            BaziContent(baziChart)
+                        }
+                    } else {
+                        CurrentDayTabPlaceholder("Bazi requires a person's birth chart")
+                    }
+                }
+
+                12 -> {
+                    // Qimen Dunjia content
+                    if (person != null) {
+                        val qimenChart = remember(person.birthDateTime, person.timezone) {
+                            QimenCalculationService.calculateChart(
+                                person.birthDateTime,
+                                person.timezone
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            QimenContent(qimenChart)
+                        }
+                    } else {
+                        CurrentDayTabPlaceholder("Qimen requires a person's birth chart")
                     }
                 }
             }

@@ -142,55 +142,50 @@ fun AstrocartographyContent(
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                // View Mode Switcher
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.height(36.dp)
+                // View Mode Switcher - M3 tonal style
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        val globalSelected = viewMode == AstroViewMode.GLOBAL
-                        val localSelected = viewMode == AstroViewMode.LOCAL
-                        
-                        FilterChip(
-                            selected = globalSelected,
-                            onClick = { viewMode = AstroViewMode.GLOBAL },
-                            label = { 
-                                Text(
-                                    "Global",
-                                    style = MaterialTheme.typography.labelMedium
-                                ) 
-                            },
-                            modifier = Modifier.height(28.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                containerColor = Color.Transparent,
-                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        )
-                        
-                        FilterChip(
-                            selected = localSelected,
-                            onClick = { viewMode = AstroViewMode.LOCAL },
-                            label = { 
-                                Text(
-                                    "Local",
-                                    style = MaterialTheme.typography.labelMedium
-                                ) 
-                            },
-                            modifier = Modifier.height(28.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                containerColor = Color.Transparent,
-                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        )
-                    }
+                    val globalSelected = viewMode == AstroViewMode.GLOBAL
+                    val localSelected = viewMode == AstroViewMode.LOCAL
+                    
+                    FilterChip(
+                        selected = globalSelected,
+                        onClick = { viewMode = AstroViewMode.GLOBAL },
+                        label = { 
+                            Text(
+                                "Global",
+                                style = MaterialTheme.typography.labelMedium
+                            ) 
+                        },
+                        modifier = Modifier.height(32.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            containerColor = Color.Transparent,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        border = null
+                    )
+                    
+                    FilterChip(
+                        selected = localSelected,
+                        onClick = { viewMode = AstroViewMode.LOCAL },
+                        label = { 
+                            Text(
+                                "Local",
+                                style = MaterialTheme.typography.labelMedium
+                            ) 
+                        },
+                        modifier = Modifier.height(32.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            containerColor = Color.Transparent,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        border = null
+                    )
                 }
             }
 
