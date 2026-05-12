@@ -20,6 +20,15 @@ object UserPreferences {
     private const val KEY_ASTRO_SELECTED_LINE_TYPES = "astro_selected_line_types"
     private const val KEY_ASTRO_SHOW_PARANS = "astro_show_parans"
 
+    // Subscription keys
+    private const val KEY_SUBSCRIPTION_ACTIVE = "subscription_active"
+    private const val KEY_PERSON_COUNT = "person_count"
+    private const val KEY_SUBSCRIPTION_EXPIRY = "subscription_expiry"
+
+    // Pricing constants
+    private const val BASE_PRICE_PHP = 100
+    private const val ADDITIONAL_PERSON_PRICE_PHP = 50
+
     // Default values - include Mercury for more complete local space analysis
     private val DEFAULT_PLANETS = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")
     private val DEFAULT_LINE_TYPES = setOf(AstroLineType.MC, AstroLineType.AC)
@@ -125,6 +134,82 @@ object UserPreferences {
      */
     fun getAstroShowParans(context: Context): Boolean {
         return getPreferences(context).getBoolean(KEY_ASTRO_SHOW_PARANS, true)
+    }
+
+    // ==================== Subscription & Monetization ====================
+
+    /**
+     * Set subscription active status
+     * @param context Application context
+     * @param active Whether subscription is active
+     */
+    fun setSubscriptionActive(context: Context, active: Boolean) {
+        getPreferences(context).edit()
+            .putBoolean(KEY_SUBSCRIPTION_ACTIVE, active)
+            .apply()
+    }
+
+    /**
+     * Check if user has active subscription
+     * @param context Application context
+     * @return true if subscription is active
+     */
+    fun isSubscriptionActive(context: Context): Boolean {
+        val expiry = getPreferences(context).getLong(KEY_SUBSCRIPTION_EXPIRY, 0L)
+        val isActive = getPreferences(context).getBoolean(KEY_SUBSCRIPTION_ACTIVE, false)
+        val isNotExpired = expiry == 0L || System.currentTimeMillis() < expiry
+        return isActive && isNotExpired
+    }
+
+    /**
+     * Save person count for subscription pricing
+     * @param context Application context
+     * @param count Number of persons
+     */
+    fun setPersonCount(context: Context, count: Int) {
+        getPreferences(context).edit()
+            .putInt(KEY_PERSON_COUNT, count)
+            .apply()
+    }
+
+    /**
+     * Get saved person count
+     * @param context Application context
+     * @return Number of persons
+     */
+    fun getPersonCount(context: Context): Int {
+        return getPreferences(context).getInt(KEY_PERSON_COUNT, 0)
+    }
+
+    /**
+     * Calculate subscription price based on person count
+     * @param context Application context
+     * @return Price in PHP
+     */
+    fun getSubscriptionPrice(context: Context): Int {
+        val personCount = getPersonCount(context)
+        val additionalPersons = maxOf(0, personCount - 1)
+        return BASE_PRICE_PHP + (additionalPersons * ADDITIONAL_PERSON_PRICE_PHP)
+    }
+
+    /**
+     * Save subscription expiry timestamp
+     * @param context Application context
+     * @param expiryTimestamp Unix timestamp in milliseconds
+     */
+    fun setSubscriptionExpiry(context: Context, expiryTimestamp: Long) {
+        getPreferences(context).edit()
+            .putLong(KEY_SUBSCRIPTION_EXPIRY, expiryTimestamp)
+            .apply()
+    }
+
+    /**
+     * Get subscription expiry timestamp
+     * @param context Application context
+     * @return Expiry timestamp or 0 if none
+     */
+    fun getSubscriptionExpiry(context: Context): Long {
+        return getPreferences(context).getLong(KEY_SUBSCRIPTION_EXPIRY, 0L)
     }
 
     /**

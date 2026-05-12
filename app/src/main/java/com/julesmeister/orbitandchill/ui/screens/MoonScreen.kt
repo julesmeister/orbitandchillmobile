@@ -17,6 +17,7 @@ import com.julesmeister.orbitandchill.ui.screens.moon.CompactMoonPhaseBar
 import com.julesmeister.orbitandchill.ui.screens.moon.MoonCalendarView
 import com.julesmeister.orbitandchill.ui.screens.moon.MoonTransitsContent
 import com.julesmeister.orbitandchill.ui.screens.moon.MoonCorrespondencesContent
+import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
@@ -84,6 +85,9 @@ fun MoonScreen(viewModel: MoonTransitViewModel = viewModel()) {
                     )
                 },
             )
+        },
+        bottomBar = {
+            BannerAdView()
         }
     ) { paddingValues ->
         when (uiState) {

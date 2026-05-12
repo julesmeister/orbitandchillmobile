@@ -32,6 +32,7 @@ import com.julesmeister.orbitandchill.ui.screens.persons.BirthdayAlarmDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.DeletePersonDialog
 import com.julesmeister.orbitandchill.ui.screens.persons.EmptyPersonsState
 import com.julesmeister.orbitandchill.ui.screens.persons.PersonsListView
+import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
@@ -187,7 +188,8 @@ fun PersonsScreen(
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Person")
             }
-        }
+        },
+        bottomBar = { BannerAdView() }
     ) { paddingValues ->
         if (persons.isEmpty()) {
             EmptyPersonsState(

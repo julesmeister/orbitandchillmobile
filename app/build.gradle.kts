@@ -78,6 +78,12 @@ dependencies {
     // Google Play Services Location for current location
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
+    // Google Mobile Ads (AdMob)
+    implementation("com.google.android.gms:play-services-ads:23.5.0")
+
+    // Google Play Billing for subscriptions
+    implementation("com.android.billingclient:billing:6.2.1")
+
     // Room Database
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
