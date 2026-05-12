@@ -94,6 +94,7 @@ fun ChartAppBarActionsMobile(
     onDisabledMenuTap: () -> Unit = {},
     isCurrentDayChartMode: Boolean = false,
     onToggleCurrentDayChart: () -> Unit = {},
+    onShowSubscription: () -> Unit = {},
 ) {
     AppBarSplitButton(
         persons = persons,
@@ -109,6 +110,7 @@ fun ChartAppBarActionsMobile(
         onRefreshChart = onRefreshChart,
         isCurrentDayChartMode = isCurrentDayChartMode,
         onToggleCurrentDayChart = onToggleCurrentDayChart,
+        onShowSubscription = onShowSubscription,
         showMoreMenu = true,
         moreMenuEnabled = chartUiState is ChartUiState.Success,
         onDisabledMenuTap = onDisabledMenuTap,

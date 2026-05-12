@@ -84,6 +84,7 @@ fun ChartScreen(
     var showHealthForecast by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
+    var showSubscriptionDialog by remember { mutableStateOf(false) }
 
     // Track if initial preselection has been handled to prevent reverting when persons list updates
     var initialPreselectionHandled by remember { mutableStateOf(false) }
@@ -334,4 +335,13 @@ fun ChartScreen(
             pdfExportState = com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden
         }
     )
+
+    if (showSubscriptionDialog) {
+        SubscriptionDialog(
+            onDismiss = { showSubscriptionDialog = false },
+            onSubscribeClick = {
+                snackbarHostState.showSnackbar("Subscription flow would start here")
+            }
+        )
+    }
 }

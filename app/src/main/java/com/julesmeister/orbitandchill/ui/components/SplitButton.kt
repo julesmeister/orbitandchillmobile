@@ -57,6 +57,7 @@ fun AppBarSplitButton(
     showMoreMenu: Boolean = true,
     moreMenuEnabled: Boolean = true,
     onDisabledMenuTap: () -> Unit = {},
+    onShowSubscription: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -107,10 +108,11 @@ fun AppBarSplitButton(
                         onExportPdf = onExportPdf,
                         onExportCareerPdf = onExportCareerPdf,
                         onExportCareerImage = onExportCareerImage,
-                        onRefreshChart = onRefreshChart,
-                        isCurrentDayChartMode = isCurrentDayChartMode,
-                        onToggleCurrentDayChart = onToggleCurrentDayChart
-                    )
+onRefreshChart = onRefreshChart,
+        isCurrentDayChartMode = isCurrentDayChartMode,
+        onToggleCurrentDayChart = onToggleCurrentDayChart,
+        onShowSubscription = onShowSubscription
+    )
                 } else {
                     DisabledMenuButton(onDisabledMenuTap)
                 }

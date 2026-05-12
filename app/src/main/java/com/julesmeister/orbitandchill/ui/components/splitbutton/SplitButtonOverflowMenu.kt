@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -44,7 +45,8 @@ internal fun SplitButtonOverflowMenu(
     onExportCareerImage: () -> Unit,
     onRefreshChart: () -> Unit,
     isCurrentDayChartMode: Boolean,
-    onToggleCurrentDayChart: () -> Unit
+    onToggleCurrentDayChart: () -> Unit,
+    onShowSubscription: () -> Unit = {}
 ) {
     val dropdownBg = Color(0xFF1C1B1F)
     val dropdownText = Color(0xFFE6E1E5)
@@ -163,6 +165,38 @@ internal fun SplitButtonOverflowMenu(
                 colors = MenuDefaults.itemColors(
                     textColor = if (isActive) activeColor else dropdownText
                 ),
+                modifier = Modifier.menuItemModifier(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+            )
+
+            // Divider before Subscription option
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                color = Color(0xFF49454F)
+            )
+
+            // Subscription option
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = "Remove Ads",
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF9CCC65)
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = Color(0xFF9CCC65),
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                onClick = {
+                    onExpandChange(false)
+                    onShowSubscription()
+                },
+                colors = MenuDefaults.itemColors(textColor = Color(0xFF9CCC65)),
                 modifier = Modifier.menuItemModifier(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
             )
