@@ -32,14 +32,9 @@ import java.time.LocalDateTime
 import kotlin.math.*
 
 /**
- * View mode for Local Space display
- */
-enum class LocalViewMode { COMPASS, MAP }
-
-/**
  * Local Space Astrology Content
  * 
- * Shows a radial view of planetary directions from a center point.
+ * Shows a local map with planetary lines radiating from a center point.
  * Unlike global astrocartography, this focuses on local navigation within
  * a city, home, or region.
  */
@@ -88,9 +83,6 @@ fun LocalSpaceContent(
     var selectedPlanets by remember {
         mutableStateOf(UserPreferences.getAstroSelectedPlanets(context))
     }
-
-    // State for view mode (Compass vs Map)
-    var viewMode by remember { mutableStateOf(LocalViewMode.COMPASS) }
 
     // Save preferences when filters change
     LaunchedEffect(selectedPlanets) {
@@ -165,73 +157,7 @@ fun LocalSpaceContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // View Mode Toggle
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Show Planets",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            // Compass/Map toggle
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.height(32.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    FilterChip(
-                        selected = viewMode == LocalViewMode.COMPASS,
-                        onClick = { viewMode = LocalViewMode.COMPASS },
-                        label = { 
-                            Text(
-                                "Compass",
-                                style = MaterialTheme.typography.labelSmall
-                            ) 
-                        },
-                        modifier = Modifier.height(24.dp),
-                        leadingIcon = {
-                            Text("🧭", fontSize = 12.sp)
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            containerColor = Color.Transparent
-                        )
-                    )
-                    
-                    FilterChip(
-                        selected = viewMode == LocalViewMode.MAP,
-                        onClick = { viewMode = LocalViewMode.MAP },
-                        label = { 
-                            Text(
-                                "Map",
-                                style = MaterialTheme.typography.labelSmall
-                            ) 
-                        },
-                        modifier = Modifier.height(24.dp),
-                        leadingIcon = {
-                            Text("🗺️", fontSize = 12.sp)
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            containerColor = Color.Transparent
-                        )
-                    )
-                }
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(8.dp))
-        
+        // Planet filters
         PlanetFilterChips(
             selectedPlanets = selectedPlanets,
             onPlanetToggle = { planet ->
@@ -245,37 +171,20 @@ fun LocalSpaceContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Local Space Map (Compass or Map view)
-        when (viewMode) {
-            LocalViewMode.COMPASS -> {
-                LocalSpaceRadialMap(
-                    localSpaceData = localSpaceData,
-                    selectedPlanets = selectedPlanets,
-                    onDirectionTap = { azimuth ->
-                        selectedDirection = azimuth
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(350.dp)
-                )
-            }
-            LocalViewMode.MAP -> {
-                LocalSpaceMapView(
-                    centerLat = centerLat,
-                    centerLng = centerLng,
-                    localSpaceData = localSpaceData,
-                    selectedPlanets = selectedPlanets,
-                    onMapTap = { lat, lng ->
-                        // Calculate azimuth from center to tapped point
-                        val azimuth = calculateAzimuth(centerLat, centerLng, lat, lng)
-                        selectedDirection = azimuth
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(400.dp)
-                )
-            }
-        }
+        // Local Space Map (only map view for local space)
+        LocalSpaceMapView(
+            centerLat = centerLat,
+            centerLng = centerLng,
+            localSpaceData = localSpaceData,
+            selectedPlanets = selectedPlanets,
+            onMapTap = { lat, lng ->
+                val azimuth = calculateAzimuth(centerLat, centerLng, lat, lng)
+                selectedDirection = azimuth
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(400.dp)
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
