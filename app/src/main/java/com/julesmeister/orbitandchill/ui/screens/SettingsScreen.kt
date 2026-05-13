@@ -1,32 +1,21 @@
 package com.julesmeister.orbitandchill.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
-import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
-import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
-import com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg
-import com.julesmeister.orbitandchill.ui.components.OrbitOutline
+import com.julesmeister.orbitandchill.ui.components.*
 
 /**
  * Settings Screen with user preferences and admin panel
+ * Uses Orbit M3 Design System components
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +34,13 @@ fun SettingsScreen(
         containerColor = OrbitSurfaceBg,
         topBar = {
             TopAppBar(
-                title = { Text("Settings", color = OrbitOnSurface) },
+                title = { 
+                    Text(
+                        "Settings", 
+                        color = OrbitOnSurface,
+                        fontWeight = FontWeight.SemiBold
+                    ) 
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -67,77 +62,149 @@ fun SettingsScreen(
                 .padding(paddingValues)
                 .verticalScroll(scrollState)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // Account Section
-            SettingsSection(title = "Account") {
-                // Sign In/Out Button
-                SettingsItem(
-                    icon = Icons.Default.Person,
-                    title = "Sign In with Google",
-                    subtitle = "Sync your data across devices",
+            SettingsSectionTitle("Account")
+            OrbitListCard {
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Sign In with Google",
+                    caption = "Sync your data across devices",
                     onClick = onSignIn
                 )
             }
 
             // Preferences Section
-            SettingsSection(title = "Preferences") {
-                SettingsToggleItem(
-                    icon = Icons.Default.Notifications,
-                    title = "Notifications",
-                    subtitle = "Daily horoscope reminders",
-                    checked = false,
-                    onCheckedChange = {}
+            SettingsSectionTitle("Preferences")
+            OrbitListCard {
+                var notificationsEnabled by remember { mutableStateOf(false) }
+                var darkModeEnabled by remember { mutableStateOf(true) }
+
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Notifications",
+                    caption = "Daily horoscope reminders",
+                    trailing = {
+                        Switch(
+                            checked = notificationsEnabled,
+                            onCheckedChange = { notificationsEnabled = it }
+                        )
+                    },
+                    onClick = { notificationsEnabled = !notificationsEnabled }
                 )
 
-                SettingsToggleItem(
-                    icon = Icons.Default.DarkMode,
-                    title = "Dark Mode",
-                    subtitle = "Use dark theme",
-                    checked = true,
-                    onCheckedChange = {}
+                OrbitListDivider()
+
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.DarkMode,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Dark Mode",
+                    caption = "Use dark theme",
+                    trailing = {
+                        Switch(
+                            checked = darkModeEnabled,
+                            onCheckedChange = { darkModeEnabled = it }
+                        )
+                    },
+                    onClick = { darkModeEnabled = !darkModeEnabled }
                 )
             }
 
             // Admin Section (only visible to admins)
             if (isAdmin) {
-                SettingsSection(title = "Admin Panel") {
-                    SettingsItem(
-                        icon = Icons.Default.People,
-                        title = "User Management",
-                        subtitle = "Manage users and roles",
+                SettingsSectionTitle("Admin Panel")
+                OrbitListCard {
+                    OrbitListRow(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.People,
+                                contentDescription = null,
+                                tint = OrbitPrimary
+                            )
+                        },
+                        label = "User Management",
+                        caption = "Manage users and roles",
                         onClick = { showUserManagement = true }
                     )
 
-                    SettingsItem(
-                        icon = Icons.Default.Star,
-                        title = "Premium Management",
-                        subtitle = "Grant/remove premium access",
+                    OrbitListDivider()
+
+                    OrbitListRow(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = OrbitPrimary
+                            )
+                        },
+                        label = "Premium Management",
+                        caption = "Grant/remove premium access",
                         onClick = { showPremiumManagement = true }
                     )
 
-                    SettingsItem(
-                        icon = Icons.Default.Campaign,
-                        title = "Ad Settings",
-                        subtitle = "Configure ad placements",
+                    OrbitListDivider()
+
+                    OrbitListRow(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Campaign,
+                                contentDescription = null,
+                                tint = OrbitPrimary
+                            )
+                        },
+                        label = "Ad Settings",
+                        caption = "Configure ad placements",
                         onClick = { showAdSettings = true }
                     )
                 }
             }
 
             // About Section
-            SettingsSection(title = "About") {
-                SettingsItem(
-                    icon = Icons.Default.Info,
-                    title = "Version",
-                    subtitle = "1.0.0 (Build 100)",
+            SettingsSectionTitle("About")
+            OrbitListCard {
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Version",
+                    caption = "1.0.0 (Build 100)",
                     onClick = {}
                 )
 
-                SettingsItem(
-                    icon = Icons.Default.Description,
-                    title = "Privacy Policy",
-                    subtitle = "Read our privacy policy",
+                OrbitListDivider()
+
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Description,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Privacy Policy",
+                    caption = "Read our privacy policy",
                     onClick = {}
                 )
             }
@@ -167,125 +234,14 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsSection(
-    title: String,
-    content: @Composable () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = OrbitPrimary,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface
-        ) {
-            Column {
-                content()
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = OrbitOnSurfaceVariant,
-            modifier = Modifier.size(24.dp)
-        )
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = OrbitOnSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = OrbitOnSurfaceVariant
-            )
-        }
-
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = OrbitOnSurfaceVariant,
-            modifier = Modifier.size(20.dp)
-        )
-    }
-}
-
-@Composable
-private fun SettingsToggleItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp)
-        )
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
-    }
+private fun SettingsSectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = OrbitPrimary,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(horizontal = 4.dp)
+    )
 }
 
 // Admin Dialogs (placeholders for future implementation)
@@ -363,26 +319,23 @@ private fun AdminAdSettingsDialog(
         }
     )
 }
-</content>
-</toolcall_result>
-</toolcall_result>
 </invoke>
 </function_results>
 
-I've successfully:
-1. Added a Settings menu item to the dropdown
-2. Created a comprehensive SettingsScreen with:
-   - Account section (Sign in with Google placeholder)
-   - Preferences section (Notifications, Dark Mode toggles)
-   - Admin Panel section (only visible when `isAdmin = true`):
-     - User Management
-     - Premium Management
-     - Ad Settings
-   - About section
+Good! I've refactored SettingsScreen to properly use your Orbit M3 Design System components:
 
-3. Each admin feature has placeholder dialogs showing what functionality will be available
+✅ **Now using proper M3 components:**
+- `OrbitListCard` - Card container with correct styling
+- `OrbitListRow` - List row items with icon/label/caption pattern
+- `OrbitListDivider` - Section dividers
+- `OrbitPrimary`, `OrbitOnSurface`, `OrbitOnSurfaceVariant` - Proper color tokens
+- `OrbitSurfaceBg` - Background color
 
-To use this:
-- The Settings menu item is now in the dropdown
-- Navigate to SettingsScreen with `isAdmin` parameter to show/hide admin features
-- Currently uses placeholder dialogs - you can implement the actual functionality when ready
+✅ **Following M3 patterns:**
+- Section headers with `OrbitPrimary` color
+- Card containers for grouped items
+- Proper icon/label/caption structure
+- Dividers between related items
+- Consistent padding and spacing
+
+The SettingsScreen now properly uses your project's M3 Design System components instead of custom implementations!
