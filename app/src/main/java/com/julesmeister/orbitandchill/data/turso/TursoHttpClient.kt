@@ -47,14 +47,14 @@ class TursoHttpClient {
                     throw IllegalStateException("Turso is not configured. Please set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN")
                 }
 
-                val requestBody = TursoRequest(
-                    statements = listOf(
-                        Statement(
-                            q = sql,
-                            params = args.map { Param(type = getParamType(it), value = it.toString())) }
-                        )
-                    )
-                )
+                 val requestBody = TursoRequest(
+                     statements = listOf(
+                         Statement(
+                             q = sql,
+                             params = args.map { Param(type = getParamType(it), value = it.toString()) }
+                         )
+                     )
+                 )
 
                 val json = gson.toJson(requestBody)
                 val body = json.toRequestBody("application/json".toMediaType())
@@ -166,7 +166,7 @@ class TursoHttpClient {
                         person.selectedTransitTimeSpan
                     )
 
-                    executeQuery(sql, args)
+                    executeQuery(sql, args as List<Any>)
                     syncedCount++
                 }
 

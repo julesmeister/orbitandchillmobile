@@ -26,9 +26,9 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.launch
 
 // Pre-allocated constant sets — avoids creating new Sets on every recomposition frame
-private val TABS_HIDING_NAVIGATOR = setOf(3, 5, 6, 7, 8, 9, 10) // Transits, Life Story, Career, Love, Matrix, Human Design, Astrocartography
-private val TABS_HIDING_FILTERS = setOf(5, 6, 7, 8, 9, 10)       // Life Story, Career, Love, Matrix, Human Design, Astrocartography
-private val TABS_HIDING_CHART = setOf(5, 6, 7, 8, 9, 10)          // Life Story, Career, Love, Matrix, Human Design, Astrocartography
+private val TABS_HIDING_NAVIGATOR = setOf(3, 5, 6, 7, 8, 9, 10, 11, 12) // Transits, Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen
+private val TABS_HIDING_FILTERS = setOf(5, 6, 7, 8, 9, 10, 11, 12)       // Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen
+private val TABS_HIDING_CHART = setOf(5, 6, 7, 8, 9, 10, 11, 12)          // Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen
 
 /**
  * Main chart content view with tabbed interface
@@ -99,12 +99,19 @@ fun ChartContentView(
         mutableStateOf(PLANETS.toSet())
     }
 
+    val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
+
     // Clear dialog state when switching tabs to prevent dialog conflicts
     LaunchedEffect(selectedTabIndex) {
         selectedPlanetName = null
         selectedGroupedTransit = null
         selectedTransitAspectInfo = null
         selectedNatalAspect = null
+        // Auto-scroll to top when switching to tabs that hide the chart (Bazi, Qimen, etc.)
+        if (selectedTabIndex >= 5) {
+            scrollState.animateScrollTo(0)
+        }
     }
 
     // Pre-compute visibility flags with derivedStateOf to avoid recomposition churn
@@ -119,8 +126,6 @@ fun ChartContentView(
         derivedStateOf { selectedTabIndex !in TABS_HIDING_CHART }
     }
 
-    val scrollState = rememberScrollState()
-    val coroutineScope = rememberCoroutineScope()
     val showBackToTop by remember {
         derivedStateOf { showMatrixView && scrollState.value > 500 }
     }

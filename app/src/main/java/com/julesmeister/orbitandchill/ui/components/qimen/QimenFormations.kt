@@ -18,10 +18,10 @@ import com.julesmeister.orbitandchill.ui.components.WavyDivider
 @Composable
 fun GeJuFormationsCard(qimenChart: QimenChart) {
     val formations = calculateGeJuFormations(qimenChart.pan)
-    
+
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Column(

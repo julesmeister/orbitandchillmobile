@@ -44,7 +44,7 @@ fun BaziPillarInterpretations(baziChart: BaziChart) {
 
 @Composable
 fun BaziCharacterTraits(baziChart: BaziChart) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Character Traits", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
@@ -72,7 +72,7 @@ fun BaziCharacterTraits(baziChart: BaziChart) {
 fun BaziActionableAdvice(baziChart: BaziChart) {
     val summary = baziChart.summary
     val advice = BaziInterpretations.getActionableAdvice(baziChart.dayMasterElement, summary.dominantElement, summary.weakElement)
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Your Path Forward", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             val strengthText = advice.substringAfter("USE YOUR STRENGTH: ").substringBefore(" $")

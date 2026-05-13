@@ -60,10 +60,10 @@ private fun FortuneRow(category: String, value: String, color: Color) {
 @Composable
 fun RecommendationsCard(qimenChart: QimenChart) {
     val analysis = qimenChart.analysis
-    
+
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Column(

@@ -81,6 +81,9 @@ dependencies {
     // Google Mobile Ads (AdMob)
     implementation("com.google.android.gms:play-services-ads:23.5.0")
 
+    // Google Sign-In
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
+
     // Google Play Billing for subscriptions
     implementation("com.android.billingclient:billing:6.2.1")
 
@@ -91,6 +94,9 @@ dependencies {
 
     // Gson for JSON serialization (chart data caching)
     implementation("com.google.code.gson:gson:2.11.0")
+
+    // OkHttp for HTTP client (Turso database)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // TOTP (Google Authenticator) for authentication
     implementation("dev.turingcomplete:kotlin-onetimepassword:2.4.1")

@@ -76,7 +76,7 @@ fun SettingsScreen(
                         )
                     },
                     label = "Sign In with Google",
-                    caption = "Sync your data across devices",
+                    description = "Sync your data across devices",
                     onClick = onSignIn
                 )
             }
@@ -96,7 +96,7 @@ fun SettingsScreen(
                         )
                     },
                     label = "Notifications",
-                    caption = "Daily horoscope reminders",
+                    description = "Daily horoscope reminders",
                     trailing = {
                         Switch(
                             checked = notificationsEnabled,
@@ -117,7 +117,7 @@ fun SettingsScreen(
                         )
                     },
                     label = "Dark Mode",
-                    caption = "Use dark theme",
+                    description = "Use dark theme",
                     trailing = {
                         Switch(
                             checked = darkModeEnabled,
@@ -141,7 +141,7 @@ fun SettingsScreen(
                             )
                         },
                         label = "User Management",
-                        caption = "Manage users and roles",
+                        description = "Manage users and roles",
                         onClick = { showUserManagement = true }
                     )
 
@@ -156,7 +156,7 @@ fun SettingsScreen(
                             )
                         },
                         label = "Premium Management",
-                        caption = "Grant/remove premium access",
+                        description = "Grant/remove premium access",
                         onClick = { showPremiumManagement = true }
                     )
 
@@ -171,7 +171,7 @@ fun SettingsScreen(
                             )
                         },
                         label = "Ad Settings",
-                        caption = "Configure ad placements",
+                        description = "Configure ad placements",
                         onClick = { showAdSettings = true }
                     )
                 }
@@ -189,7 +189,7 @@ fun SettingsScreen(
                         )
                     },
                     label = "Version",
-                    caption = "1.0.0 (Build 100)",
+                    description = "1.0.0 (Build 100)",
                     onClick = {}
                 )
 
@@ -204,7 +204,7 @@ fun SettingsScreen(
                         )
                     },
                     label = "Privacy Policy",
-                    caption = "Read our privacy policy",
+                    description = "Read our privacy policy",
                     onClick = {}
                 )
             }
@@ -319,23 +319,3 @@ private fun AdminAdSettingsDialog(
         }
     )
 }
-</invoke>
-</function_results>
-
-Good! I've refactored SettingsScreen to properly use your Orbit M3 Design System components:
-
-✅ **Now using proper M3 components:**
-- `OrbitListCard` - Card container with correct styling
-- `OrbitListRow` - List row items with icon/label/caption pattern
-- `OrbitListDivider` - Section dividers
-- `OrbitPrimary`, `OrbitOnSurface`, `OrbitOnSurfaceVariant` - Proper color tokens
-- `OrbitSurfaceBg` - Background color
-
-✅ **Following M3 patterns:**
-- Section headers with `OrbitPrimary` color
-- Card containers for grouped items
-- Proper icon/label/caption structure
-- Dividers between related items
-- Consistent padding and spacing
-
-The SettingsScreen now properly uses your project's M3 Design System components instead of custom implementations!
