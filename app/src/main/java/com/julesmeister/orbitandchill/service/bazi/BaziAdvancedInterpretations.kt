@@ -46,8 +46,8 @@ object BaziAdvancedInterpretations {
     }
 
     fun getYearlyForecast(birthYear: Int, dayMasterElement: Element): String {
-        val yearBranch = ((birthYear - 4) % 12 + 12) % 12
-        val yearElement = Branch.entries.getOrNull(yearBranch)?.element ?: Element.EARTH
+        val yearBranchIndex = ((birthYear - 4) % 12 + 12) % 12
+        val yearElement = Branch.entries.getOrNull(yearBranchIndex)?.element ?: Element.EARTH
         
         val outlook = when (yearElement) {
             Element.WOOD -> "This is a growth year. New opportunities, projects, and relationships flourish. Take initiative."
@@ -57,18 +57,60 @@ object BaziAdvancedInterpretations {
             Element.WATER -> "This is a year of wisdom. Focus on inner work, meditation, and strategic planning."
         }
         
-        return outlook
+        val compatibility = if (yearElement == dayMasterElement) {
+            "This year strongly supports your core energy - expect significant progress."
+        } else if (generates(dayMasterElement, yearElement)) {
+            "This year feeds your energy - favorable for growth and new beginnings."
+        } else if (controls(dayMasterElement, yearElement)) {
+            "This year may challenge you - stay grounded and focused on priorities."
+        } else {
+            "This year brings balance - stable but require more effort for results."
+        }
+        
+        return "$outlook $compatibility"
+    }
+
+    private fun generates(target: Element, source: Element): Boolean {
+        return when (target) {
+            Element.WOOD -> source == Element.WATER
+            Element.FIRE -> source == Element.WOOD
+            Element.EARTH -> source == Element.FIRE
+            Element.METAL -> source == Element.EARTH
+            Element.WATER -> source == Element.METAL
+        }
+    }
+
+    private fun controls(target: Element, source: Element): Boolean {
+        return when (target) {
+            Element.WOOD -> source == Element.METAL
+            Element.FIRE -> source == Element.WATER
+            Element.EARTH -> source == Element.METAL
+            Element.METAL -> source == Element.FIRE
+            Element.WATER -> source == Element.EARTH
+        }
     }
 
     fun getCurrentMonthForecast(monthPillar: Pillar, dayMasterElement: Element): String {
         val monthElement = monthPillar.stemElement
         
-        return when (monthElement) {
+        val monthlyEnergy = when (monthElement) {
             Element.WOOD -> "This month brings new starts and initiatives. Perfect for launching projects."
             Element.FIRE -> "This month brings energy and enthusiasm. Social activities increase."
             Element.EARTH -> "This month focuses on stability and routine. Focus on health and work."
             Element.METAL -> "This month brings clarity and organization. Time for planning and decisions."
             Element.WATER -> "This month brings reflection and intuition. Good for research and inner work."
+        }
+        
+        return "$monthlyEnergy Avoid: ${getAvoidThisMonth(monthElement)}"
+    }
+
+    private fun getAvoidThisMonth(element: Element): String {
+        return when (element) {
+            Element.WOOD -> "Starting arguments or making enemies"
+            Element.FIRE -> "Overspending or reckless decisions"
+            Element.EARTH -> "Changing jobs or locations suddenly"
+            Element.METAL -> "Rushing important decisions"
+            Element.WATER -> "Making major financial commitments"
         }
     }
 
@@ -82,13 +124,12 @@ object BaziAdvancedInterpretations {
             Element.WATER -> "Medium - Wealth comes through wisdom and adaptation"
         }
         
-        val maxElement = elementCounts.maxByOrNull { it.value }?.key
-        val wealthType = when (maxElement) {
-            Element.EARTH -> "steady accumulation"
-            Element.METAL -> "strategic investing"
-            Element.FIRE -> "opportunity-based"
-            Element.WATER -> "wisdom-based"
-            Element.WOOD -> "entrepreneurship"
+        val wealthType = when {
+            elementCounts[Element.EARTH]!! > 4 -> "steady accumulation"
+            elementCounts[Element.METAL]!! > 4 -> "strategic investing"
+            elementCounts[Element.FIRE]!! > 4 -> "opportunity-based"
+            elementCounts[Element.WATER]!! > 4 -> "wisdom-based"
+            elementCounts[Element.WOOD]!! > 4 -> "entrepreneurship"
             else -> "balanced approach"
         }
         
@@ -96,12 +137,15 @@ object BaziAdvancedInterpretations {
     }
 
     fun getMarriageTiming(monthBranch: Branch, dayPillar: Pillar, hourPillar: Pillar): String {
+        val monthElement = monthBranch.element
+        val dayElement = dayPillar.stemElement
         val hourElement = hourPillar.stemElement
         
         val timing = when {
             hourElement == Element.FIRE -> "Marriage likely before age 28"
             hourElement == Element.WATER -> "Marriage more likely after age 30"
-            monthBranch.element == dayPillar.stemElement -> "Early marriage likely (age 22-26)"
+            monthElement == dayElement -> "Early marriage likely (age 22-26)"
+            monthElement == Element.EARTH && dayElement == Element.METAL -> "Strong marriage potential, stable relationships"
             else -> "Marriage timing varies based on personal development"
         }
         
@@ -157,10 +201,10 @@ object BaziAdvancedInterpretations {
         hourPillar: Pillar
     ): List<HiddenStem> {
         return listOf(
-            HiddenStem(yearPillar.branch.chinese, getHiddenStemForBranch(yearPillar.branch), getHiddenStemElement(yearPillar.branch), "Hidden talent: ${getHiddenStemTrait(yearPillar.branch)}"),
-            HiddenStem(monthPillar.branch.chinese, getHiddenStemForBranch(monthPillar.branch), getHiddenStemElement(monthPillar.branch), "Hidden talent: ${getHiddenStemTrait(monthPillar.branch)}"),
-            HiddenStem(dayPillar.branch.chinese, getHiddenStemForBranch(dayPillar.branch), getHiddenStemElement(dayPillar.branch), "Hidden talent: ${getHiddenStemTrait(dayPillar.branch)}"),
-            HiddenStem(hourPillar.branch.chinese, getHiddenStemForBranch(hourPillar.branch), getHiddenStemElement(hourPillar.branch), "Hidden talent: ${getHiddenStemTrait(hourPillar.branch)}")
+            HiddenStem(yearPillar.branch.chinese, getHiddenStemForBranch(yearPillar.branch), getHiddenStemElement(yearPillar.branch), "Hidden talent from ${yearPillar.branch.zodiac} energy: ${getHiddenStemTrait(yearPillar.branch)}"),
+            HiddenStem(monthPillar.branch.chinese, getHiddenStemForBranch(monthPillar.branch), getHiddenStemElement(monthPillar.branch), "Hidden talent from ${monthPillar.branch.zodiac} energy: ${getHiddenStemTrait(monthPillar.branch)}"),
+            HiddenStem(dayPillar.branch.chinese, getHiddenStemForBranch(dayPillar.branch), getHiddenStemElement(dayPillar.branch), "Hidden talent from ${dayPillar.branch.zodiac} energy: ${getHiddenStemTrait(dayPillar.branch)}"),
+            HiddenStem(hourPillar.branch.chinese, getHiddenStemForBranch(hourPillar.branch), getHiddenStemElement(hourPillar.branch), "Hidden talent from ${hourPillar.branch.zodiac} energy: ${getHiddenStemTrait(hourPillar.branch)}")
         )
     }
 
@@ -188,17 +232,17 @@ object BaziAdvancedInterpretations {
     }
 
     private fun getHiddenStemTrait(branch: Branch): String = when (branch) {
-        Branch.ZI -> "Diplomatic skills"
-        Branch.CHOU -> "Management talent"
-        Branch.YIN -> "Strategic thinking"
-        Branch.MAO -> "Artistic ability"
-        Branch.CHEN -> "Commanding presence"
-        Branch.SI -> "Teaching ability"
-        Branch.WU -> "Performance ability"
-        Branch.WEI -> "Nurturing ability"
-        Branch.SHEN -> "Adaptability"
-        Branch.YOU -> "Refinement"
-        Branch.XU -> "Friendship skills"
-        Branch.HAI -> "Philosophical thinking"
+        Branch.ZI -> "Hidden intelligence, diplomatic skills"
+        Branch.CHOU -> "Hidden organizational ability, management talent"
+        Branch.YIN -> "Hidden leadership potential, strategic thinking"
+        Branch.MAO -> "Hidden artistic ability, creative expression"
+        Branch.CHEN -> "Hidden authority, commanding presence"
+        Branch.SI -> "Hidden communication skills, teaching ability"
+        Branch.WU -> "Hidden charisma, performance ability"
+        Branch.WEI -> "Hidden nurturing, caregiving ability"
+        Branch.SHEN -> "Hidden adaptability, travel opportunities"
+        Branch.YOU -> "Hidden refinement, aesthetic sense"
+        Branch.XU -> "Hidden loyalty, friendship skills"
+        Branch.HAI -> "Hidden spirituality, philosophical thinking"
     }
 }

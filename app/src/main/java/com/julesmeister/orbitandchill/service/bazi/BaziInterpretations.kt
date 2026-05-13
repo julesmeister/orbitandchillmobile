@@ -212,11 +212,11 @@ object BaziInterpretations {
 
     fun getLifePurpose(dayMasterElement: Element, season: String): String {
         return when (dayMasterElement) {
-            Element.WOOD -> "Your purpose involves growth, leadership, and creating new paths. You are here to help others expand their potential."
-            Element.FIRE -> "Your purpose is to illuminate, inspire, and bring warmth to others. You shine to show others the way."
-            Element.EARTH -> "Your purpose centers on stability, nurturing, and building lasting foundations. You are here to create security for others."
-            Element.METAL -> "Your purpose involves bringing order, justice, and clarity. You refine and improve systems."
-            Element.WATER -> "Your purpose is to bring wisdom, flow, and adaptation. You help others navigate change."
+            Element.WOOD -> "Your purpose involves growth, leadership, and creating new paths. You are here to help others expand their potential and bring new ideas into the world. Consider mentoring, entrepreneurship, or any role that involves starting things."
+            Element.FIRE -> "Your purpose is to illuminate, inspire, and bring warmth to others. You shine to show others the way. Consider teaching, performing, leadership, or any role that puts you in the spotlight helping others find their light."
+            Element.EARTH -> "Your purpose centers on stability, nurturing, and building lasting foundations. You are here to create security for yourself and others. Consider building businesses, caring for family, agriculture, or roles that provide stability."
+            Element.METAL -> "Your purpose involves bringing order, justice, and clarity. You refine and improve systems. Consider law, engineering, medicine, management, or any role that requires precision and fairness."
+            Element.WATER -> "Your purpose is to bring wisdom, flow, and adaptation. You help others navigate change. Consider counseling, research, diplomacy, spiritual teaching, or any role involving guidance through transitions."
         }
     }
 
