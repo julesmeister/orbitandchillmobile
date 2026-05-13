@@ -4,9 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,93 +18,162 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.service.monetization.SubscriptionManager
 import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
-
-import com.julesmeister.orbitandchill.ui.components.OrbitFormDialog
-import com.julesmeister.orbitandchill.ui.components.OrbitFormDialogBg
+import com.julesmeister.orbitandchill.util.UserPreferences
 
 @Composable
 fun SubscriptionDialog(
     onDismiss: () -> Unit,
-    onSubscribeClick: () -> Unit
+    onSubscribeClick: () -> Unit,
+    onShowPrivacyPolicy: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val subscriptionManager = remember { SubscriptionManager(context) }
-    val price = subscriptionManager.getFormattedPrice()
+    val price = remember { subscriptionManager.getFormattedPrice() }
+    val isActive = remember { UserPreferences.isSubscriptionActive(context) }
 
-    OrbitFormDialog(
-        title = "Orbit Premium",
-        onDismiss = onDismiss,
-        onConfirm = onSubscribeClick,
-        confirmLabel = "Subscribe Now",
-        dismissLabel = "Maybe later",
-        icon = Icons.Default.Star
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .wrapContentHeight(),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface
         ) {
-            Text(
-                text = "Unlock all features and remove ads",
-                textAlign = TextAlign.Center,
-                color = OrbitOnSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Benefits
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                BenefitRow("Ad-free experience")
-                BenefitRow("Advanced Qimen analysis")
-                BenefitRow("Career & Wealth forecasts")
-                BenefitRow("Unlimited PDF exports")
-            }
+                // Header
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(OrbitPrimary.copy(alpha = 0.1f))
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = OrbitPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = if (isActive) "Premium Active" else "Remove Ads",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OrbitOnSurface
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            // Price
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = price,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Black,
-                    color = OrbitPrimary
-                )
-                Text(
-                    text = "per month",
-                    fontSize = 14.sp,
-                    color = OrbitOnSurfaceVariant
-                )
+                if (isActive) {
+                    Text(
+                        text = "You're enjoying ad-free experience!",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = OrbitOnSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                } else {
+                    Text(
+                        text = "Subscribe to remove ads and unlock premium features",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = OrbitOnSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // Pricing card
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFFF5F9FF)
+                        ),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = price,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = OrbitPrimary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "per month",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OrbitOnSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Button(
+                        onClick = {
+                            onDismiss()
+                            onSubscribeClick()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = OrbitPrimary,
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(28.dp)
+                    ) {
+                        Text(
+                            text = "Subscribe Now",
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = {
+                        onDismiss()
+                        onShowPrivacyPolicy()
+                    }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Security, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Privacy", color = OrbitOnSurfaceVariant, fontSize = 12.sp)
+                        }
+                    }
+
+                    TextButton(onClick = onDismiss) {
+                        Text(
+                            text = if (isActive) "Close" else "Maybe Later",
+                            color = OrbitOnSurfaceVariant
+                        )
+                    }
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun BenefitRow(text: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Default.CheckCircle,
-            contentDescription = null,
-            tint = OrbitPrimary,
-            modifier = Modifier.size(20.dp)
-        )
-        Text(
-            text = text,
-            fontSize = 15.sp,
-            color = OrbitOnSurface
-        )
     }
 }

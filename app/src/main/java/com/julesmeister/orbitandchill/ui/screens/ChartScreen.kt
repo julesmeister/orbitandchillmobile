@@ -348,7 +348,8 @@ fun ChartScreen(
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar("Subscription flow would start here")
                 }
-            }
+            },
+            onShowPrivacyPolicy = { showPrivacyPolicyDialog = true }
         )
     }
 

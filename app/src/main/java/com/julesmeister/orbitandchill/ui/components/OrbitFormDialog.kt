@@ -39,8 +39,6 @@ import androidx.compose.ui.window.DialogProperties
 val OrbitFormDialogBg = Color(0xFFFCFCFF)
 val OrbitFormFieldBg = Color(0xFFF0F1FA)
 val OrbitFormButtonBarBg = Color(0xFFF6F6FE)
-private val OrbitPrimary = Color(0xFF6366F1)
-private val OrbitPrimaryContainer = Color(0xFFE0E7FF)
 private val OrbitRedColor = Color(0xFFEF4444)
 
 /**

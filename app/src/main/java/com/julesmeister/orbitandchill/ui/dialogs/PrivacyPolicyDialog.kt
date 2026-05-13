@@ -17,25 +17,65 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
-
-import com.julesmeister.orbitandchill.ui.components.OrbitFormDialog
 
 @Composable
 fun PrivacyPolicyDialog(
     onDismiss: () -> Unit
 ) {
-    OrbitFormDialog(
-        title = "Privacy Policy",
-        onDismiss = onDismiss,
-        onConfirm = onDismiss,
-        confirmLabel = "Close",
-        icon = Icons.Default.Security
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        PrivacyPolicyText()
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .fillMaxHeight(0.8f),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Header
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(OrbitPrimary.copy(alpha = 0.1f))
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Security,
+                        contentDescription = null,
+                        tint = OrbitPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Privacy Policy",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OrbitOnSurface
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = OrbitOnSurfaceVariant)
+                    }
+                }
+
+                // Content
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    PrivacyPolicyText()
+                }
+            }
+        }
     }
 }
 
