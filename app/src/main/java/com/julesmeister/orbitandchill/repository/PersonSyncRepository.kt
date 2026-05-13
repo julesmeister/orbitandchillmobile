@@ -2,6 +2,9 @@ package com.julesmeister.orbitandchill.repository
 
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.PersonDao
+import com.julesmeister.orbitandchill.data.turso.TursoHttpClient
+import com.julesmeister.orbitandchill.data.turso.SyncResult as TursoSyncResult
+import com.julesmeister.orbitandchill.data.turso.FetchResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
@@ -11,28 +14,31 @@ import java.time.LocalDateTime
  * Works with existing Room database and adds sync capabilities
  */
 class PersonSyncRepository(
-    private val personDao: PersonDao
+    private val personDao: PersonDao,
+    private val tursoClient: TursoHttpClient? = null
 ) {
-    
+
     // ===== Local Database Operations =====
-    
+
     val allPersons: Flow<List<Person>> = personDao.getAllPersons()
-    
+
     suspend fun getPersonById(id: String): Person? {
         return personDao.getPersonById(id)
     }
-    
-    suspend fun insertPerson(person: Person): Result<String> {
+
+    suspend fun insertPerson(person: Person, userId: String? = null): Result<String> {
         return try {
             personDao.insertPerson(person)
             // Mark as pending sync if user is logged in
-            markForSync(person.id)
+            if (userId != null) {
+                markForSync(person.id)
+            }
             Result.success(person.id)
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
-    
+
     suspend fun updatePerson(person: Person): Result<Unit> {
         return try {
             personDao.updatePerson(person)
@@ -43,7 +49,7 @@ class PersonSyncRepository(
             Result.failure(e)
         }
     }
-    
+
     suspend fun deletePerson(person: Person): Result<Unit> {
         return try {
             personDao.deletePerson(person)
@@ -54,7 +60,7 @@ class PersonSyncRepository(
             Result.failure(e)
         }
     }
-    
+
     suspend fun deletePersonById(personId: String): Result<Unit> {
         return try {
             personDao.deletePersonById(personId)
@@ -64,74 +70,90 @@ class PersonSyncRepository(
             Result.failure(e)
         }
     }
-    
-    // ===== Sync Operations (for Turso integration) =====
-    
+
+    // ===== Sync Operations (Turso integration) =====
+
     private val pendingSyncIds = mutableSetOf<String>()
     private val pendingDeletionIds = mutableSetOf<String>()
-    
+
     /**
      * Mark a person for sync to Turso
      */
     private fun markForSync(personId: String) {
         pendingSyncIds.add(personId)
     }
-    
+
     /**
      * Mark a person for deletion sync to Turso
      */
     private fun markForDeletionSync(personId: String) {
         pendingDeletionIds.add(personId)
     }
-    
+
     /**
      * Get all persons pending sync
      */
     suspend fun getPendingSyncPersons(): List<Person> {
         return pendingSyncIds.mapNotNull { getPersonById(it) }
     }
-    
+
     /**
      * Get all persons pending deletion sync
      */
     fun getPendingDeletionIds(): Set<String> {
         return pendingDeletionIds.toSet()
     }
-    
+
     /**
      * Mark sync as completed for a person
      */
     fun markSyncCompleted(personId: String) {
         pendingSyncIds.remove(personId)
     }
-    
+
     /**
      * Mark deletion sync as completed
      */
     fun markDeletionSyncCompleted(personId: String) {
         pendingDeletionIds.remove(personId)
     }
-    
+
     /**
      * Sync all pending changes to Turso
      * Call this after successful login
      */
     suspend fun syncToTurso(userId: String): SyncResult {
+        if (tursoClient == null) {
+            return SyncResult(
+                success = false,
+                error = "Turso client not configured"
+            )
+        }
+
         return try {
             // Get all pending sync items
             val pendingSync = getPendingSyncPersons()
             val pendingDeletions = getPendingDeletionIds()
-            
-            // TODO: Implement actual Turso sync here
-            // For now, just mark as completed
-            pendingSync.forEach { markSyncCompleted(it.id) }
-            pendingDeletions.forEach { markDeletionSyncCompleted(it) }
-            
-            SyncResult(
-                success = true,
-                syncedCount = pendingSync.size,
-                deletedCount = pendingDeletions.size
-            )
+
+            // Sync to Turso using the HTTP client
+            val tursoResult = tursoClient.syncPersons(userId, pendingSync)
+
+            if (tursoResult.success) {
+                // Mark all as completed
+                pendingSync.forEach { markSyncCompleted(it.id) }
+                pendingDeletions.forEach { markDeletionSyncCompleted(it) }
+
+                SyncResult(
+                    success = true,
+                    syncedCount = tursoResult.syncedCount,
+                    deletedCount = pendingDeletions.size
+                )
+            } else {
+                SyncResult(
+                    success = false,
+                    error = tursoResult.error ?: "Unknown error during sync"
+                )
+            }
         } catch (e: Exception) {
             SyncResult(
                 success = false,
@@ -139,26 +161,60 @@ class PersonSyncRepository(
             )
         }
     }
-    
+
     /**
      * Pull all persons from Turso for a user
      * Call this after login to get cloud data
      */
     suspend fun pullFromTurso(userId: String): SyncResult {
+        if (tursoClient == null) {
+            return SyncResult(
+                success = false,
+                error = "Turso client not configured"
+            )
+        }
+
         return try {
-            // TODO: Implement actual Turso pull here
-            // For now, return success
-            SyncResult(success = true)
+            val fetchResult = tursoClient.fetchPersons(userId)
+
+            if (fetchResult.success) {
+                // Insert/update fetched persons in local database
+                fetchResult.persons.forEach { person ->
+                    // Check if person already exists
+                    val existingPerson = getPersonById(person.id)
+                    if (existingPerson == null) {
+                        // Insert new person
+                        personDao.insertPerson(person)
+                    } else {
+                        // Update existing - use local version if newer
+                        // For now, remote wins to ensure sync
+                        personDao.updatePerson(person)
+                    }
+                }
+
+                SyncResult(
+                    success = true,
+                    syncedCount = fetchResult.persons.size
+                )
+            } else {
+                SyncResult(
+                    success = false,
+                    error = fetchResult.error ?: "Unknown error during fetch"
+                )
+            }
         } catch (e: Exception) {
-            SyncResult(success = false, error = e.message)
+            SyncResult(
+                success = false,
+                error = e.message
+            )
         }
     }
-    
+
     /**
      * Full two-way sync with Turso
      * 1. Push local changes
      * 2. Pull remote changes
-     * 3. Resolve conflicts (local wins for now)
+     * 3. Resolve conflicts (remote wins for now)
      */
     suspend fun fullSync(userId: String): SyncResult {
         return try {
@@ -167,13 +223,13 @@ class PersonSyncRepository(
             if (!pushResult.success) {
                 return pushResult
             }
-            
+
             // Then, pull remote changes
             val pullResult = pullFromTurso(userId)
             if (!pullResult.success) {
                 return pullResult
             }
-            
+
             // Return combined result
             SyncResult(
                 success = true,
