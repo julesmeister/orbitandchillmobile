@@ -2,20 +2,91 @@ package com.julesmeister.orbitandchill.service.bazi
 
 import com.julesmeister.orbitandchill.data.*
 
-/**
- * Bazi Interpretation Service
- * Contains all interpretation methods for Bazi analysis
- */
 object BaziInterpretations {
 
+    fun getWesternMappingExplanation(): String {
+        return "In Western astrology terms: Day Master = Sun sign (core identity), Year Pillar = North Node (ancestral legacy), Month Pillar = Moon sign (upbringing), Hour Pillar = Rising sign (how others perceive you)"
+    }
+
     fun getDayMasterInterpretation(dayMaster: String, element: Element): String {
-        return when (element) {
+        val westernComparison = when (element) {
+            Element.WOOD -> "Like Aries and Leo Fire signs, you shine with dynamic energy."
+            Element.FIRE -> "Like Sagittarius and Leo, you're a natural performer and leader."
+            Element.EARTH -> "Like Taurus and Virgo, you create stability and lasting value."
+            Element.METAL -> "Like Capricorn and Aquarius, you're structured and goal-driven."
+            Element.WATER -> "Like Cancer and Scorpio, you're emotionally intelligent and intuitive."
+        }
+        
+        val base = when (element) {
             Element.WOOD -> "As a Wood Day Master ($dayMaster), you are growth-oriented, ambitious, and creative. You have strong leadership potential and thrive when pursuing new ventures."
             Element.FIRE -> "As a Fire Day Master ($dayMaster), you are enthusiastic, charismatic, and expressive. You naturally attract attention and inspire others."
             Element.EARTH -> "As an Earth Day Master ($dayMaster), you are stable, reliable, and nurturing. You provide solid ground for others and excel at building lasting structures."
             Element.METAL -> "As a Metal Day Master ($dayMaster), you are decisive, structured, and goal-oriented. You have a natural talent for organizing and refining systems."
             Element.WATER -> "As a Water Day Master ($dayMaster), you are adaptable, intuitive, and wise. You flow with circumstances while maintaining inner clarity."
         }
+        
+        return "$base $westernComparison"
+    }
+
+    fun getPillarWesternMapping(
+        yearPillar: Pillar,
+        monthPillar: Pillar,
+        dayPillar: Pillar,
+        hourPillar: Pillar
+    ): String {
+        val yearBranch = yearPillar.branch.name
+        val monthBranch = monthPillar.branch.name
+        val hourBranch = hourPillar.branch.name
+        
+        val yearWestern = when (yearBranch) {
+            "ZI" -> "North Node (karmic direction), Dragon energy"
+            "CHOU" -> "Saturn influence (structure, legacy), Ox reliability"
+            "YIN" -> "North Node in Aries (pioneering spirit), Tiger drive"
+            "MAO" -> "Venus/Taurus influence (values, Rabbit grace)"
+            "CHEN" -> "Mars in Taurus (Dragon ambition, grounded power)"
+            "SI" -> "Mercury in Virgo ( Snake precision, perfectionism)"
+            "WU" -> "Jupiter in Sagittarius (Horse expansive energy)"
+            "WEI" -> "Venus in Libra (Goat diplomacy, beauty)"
+            "SHEN" -> "Mercury in Gemini (Monkey versatility)"
+            "YOU" -> "Venus in Taurus (Rooster refined values)"
+            "XU" -> "Jupiter in Sagittarius (Dog loyalty, truth)"
+            "HAI" -> "Neptune/Pisces (Pig intuition, spirituality)"
+            else -> "North Node influence"
+        }
+        
+        val monthWestern = when (monthBranch) {
+            "ZI" -> "Moon in Cancer (nurturing, family-oriented)"
+            "CHOU" -> "Moon in Taurus (stable emotions, Ox steadiness)"
+            "YIN" -> "Moon in Aries (quick reactions, Tiger energy)"
+            "MAO" -> "Moon in Taurus (Rabbit comfort, aesthetic)"
+            "CHEN" -> "Moon in Taurus (Dragon power, material focus)"
+            "SI" -> "Moon in Virgo (critical, service-oriented)"
+            "WU" -> "Moon in Sagittarius (Horse freedom, philosophy)"
+            "WEI" -> "Moon in Libra (Goat harmony, relationships)"
+            "SHEN" -> "Moon in Gemini (Monkey communication, dual)"
+            "YOU" -> "Moon in Taurus (Rooster values, perfection)"
+            "XU" -> "Moon in Sagittarius (Dog truth, travel)"
+            "HAI" -> "Moon in Pisces (Pig dreams, compassion)"
+            else -> "Moon in Cancer"
+        }
+        
+        val hourWestern = when (hourBranch) {
+            "ZI" -> "Rising in Cancer (caring first impression, Rat charm)"
+            "CHOU" -> "Rising in Taurus (reliable appearance, Ox grounded)"
+            "YIN" -> "Rising in Aries (bold first impression, Tiger energy)"
+            "MAO" -> "Rising in Taurus (gentle appearance, Rabbit grace)"
+            "CHEN" -> "Rising in Taurus (powerful presence, Dragon)"
+            "SI" -> "Rising in Virgo (service-minded, Snake detail)"
+            "WU" -> "Rising in Sagittarius (adventurous, Horse optimism)"
+            "WEI" -> "Rising in Libra (diplomatic, Goat harmony)"
+            "SHEN" -> "Rising in Gemini (versatile, Monkey communication)"
+            "YOU" -> "Rising in Taurus (refined, Rooster elegance)"
+            "XU" -> "Rising in Sagittarius (truth-seeking, Dog integrity)"
+            "HAI" -> "Rising in Pisces (mysterious, Pig compassion)"
+            else -> "Rising in Cancer"
+        }
+        
+        return "Year (Ancestral): $yearWestern | Month (Family): $monthWestern | Hour (Public Face): $hourWestern"
     }
 
     fun getElementBalanceInterpretation(elementCounts: Map<Element, Int>, dominant: Element?, weak: Element?): String {
@@ -176,5 +247,124 @@ object BaziInterpretations {
         )
         
         return "Day Pillar (core): ${talents[0]}. Hour Pillar (hidden): ${talents[1]}."
+    }
+
+    fun getTenGodsRelationship(stemElement: Element, dayMasterElement: Element): String {
+        val relationship = getTenGodsType(stemElement, dayMasterElement)
+        return when (relationship) {
+            "Direct" -> "You have Direct Resource support - this element helps you accomplish goals."
+            "Indirect" -> "You have Indirect Resource support - subtle help from unexpected sources."
+            "Output" -> "You are an Output type - you express yourself through this element."
+            "Control" -> "You have Control energy - this element can challenge you to grow."
+            "Consume" -> "This element consumes your energy - manage it carefully."
+            "Wealth" -> "You have Wealth energy - this pillar relates to material success."
+            else -> "This pillar interacts dynamically with your Day Master."
+        }
+    }
+    
+    private fun getTenGodsType(stem: Element, dayMaster: Element): String {
+        val cycle = mapOf(
+            Element.WOOD to listOf(Element.FIRE, Element.EARTH, Element.WATER, Element.METAL, Element.WOOD),
+            Element.FIRE to listOf(Element.EARTH, Element.METAL, Element.WOOD, Element.WATER, Element.FIRE),
+            Element.EARTH to listOf(Element.METAL, Element.WATER, Element.FIRE, Element.WOOD, Element.EARTH),
+            Element.METAL to listOf(Element.WATER, Element.WOOD, Element.EARTH, Element.FIRE, Element.METAL),
+            Element.WATER to listOf(Element.WOOD, Element.FIRE, Element.METAL, Element.EARTH, Element.WATER)
+        )
+        
+        val dayMasterIndex = cycle.keys.toList().indexOf(dayMaster)
+        val stemIndex = cycle.keys.toList().indexOf(stem)
+        if (dayMasterIndex < 0 || stemIndex < 0) return "Dynamic"
+        
+        val cycleOrder = cycle[dayMaster] ?: return "Dynamic"
+        val position = cycleOrder.indexOf(stem)
+        
+        return when (position) {
+            0 -> "Direct"
+            1 -> "Output"
+            2 -> "Control"
+            3 -> "Wealth"
+            4 -> "Consume"
+            else -> "Dynamic"
+        }
+    }
+
+    fun getLifeStageGuidance(currentAge: Int, dayMasterElement: Element): String {
+        val stage = when {
+            currentAge < 17 -> "Foundational"
+            currentAge < 33 -> "Building"
+            currentAge < 49 -> "Peak"
+            else -> "Wisdom"
+        }
+        
+        val stageGuidance = when (stage) {
+            "Foundational" -> when (dayMasterElement) {
+                Element.WOOD -> "Focus on education and developing your natural leadership. Start your first projects but don't rush to commit. Build a foundation."
+                Element.FIRE -> "Express yourself through creative activities. Join teams where you can shine. Build social confidence."
+                Element.EARTH -> "Establish routines and stability. Focus on academics or practical skills. Create healthy habits."
+                Element.METAL -> "Learn structure and discipline. Join organized activities. Start developing your analytical mind."
+                Element.WATER -> "Develop emotional intelligence. Journal and reflect. Trust your intuition even when young."
+            }
+            "Building" -> when (dayMasterElement) {
+                Element.WOOD -> "Start your own projects or advance in your career. Take leadership roles. Build your network."
+                Element.FIRE -> "Find your public voice. Start teaching or performing. Build your personal brand."
+                Element.EARTH -> "Build your career and relationships. Create stability. Focus on long-term investments."
+                Element.METAL -> "Establish yourself professionally. Seek advancement. Build your reputation."
+                Element.WATER -> "Find your calling through exploration. Trust gut feelings in career choices. Travel and learn."
+            }
+            "Peak" -> when (dayMasterElement) {
+                Element.WOOD -> "Lead major initiatives. Mentor others. Leave your legacy. Your experience is valuable."
+                Element.FIRE -> "Your wisdom shines. Write, teach, speak. Guide the next generation."
+                Element.EARTH -> "Enjoy the stability you've built. Focus on legacy. Secure your future."
+                Element.METAL -> "Refine your craft. Achieve mastery. Lead with wisdom and experience."
+                Element.WATER -> "Share your deep knowledge. Guide others. Your intuition is most reliable now."
+            }
+            "Wisdom" -> when (dayMasterElement) {
+                Element.WOOD -> "Focus on giving back. Write your story. Mentor the young. Let go of control."
+                Element.FIRE -> "Share your light freely. Your experience lights the way for others."
+                Element.EARTH -> "Enjoy family and roots. Your stability supports others. Be a rock for loved ones."
+                Element.METAL -> "Offer wisdom to those who seek it. Your clarity helps others see clearly."
+                Element.WATER -> "Trust your deep wisdom. Share insights from your journey. Your intuition is prophecy."
+            }
+            else -> "Focus on personal growth."
+        }
+        
+        val ageRange = when (stage) {
+            "Foundational" -> "0-16"
+            "Building" -> "17-32"
+            "Peak" -> "33-48"
+            "Wisdom" -> "49+"
+            else -> "all"
+        }
+        
+        return "Life Stage: $stage (ages $ageRange). $stageGuidance"
+    }
+
+    fun getActionableAdvice(dayMasterElement: Element, dominant: Element?, weak: Element?): String {
+        val strengths = when (dayMasterElement) {
+            Element.WOOD -> "START things - your energy is in initiation. Don't wait for perfect conditions."
+            Element.FIRE -> "SHARE your light - speak up, perform, teach. Your energy is meant to be seen."
+            Element.EARTH -> "BUILD things - create stable structures, relationships, investments. Think long-term."
+            Element.METAL -> "DECIDE quickly - your energy supports clear choices. Don't hesitate or overthink."
+            Element.WATER -> "TRUST your flow - adapt, pivot, go with the current. Don't force outcomes."
+        }
+        
+        val warnings = when (dayMasterElement) {
+            Element.WOOD -> "AVOID: impatience, starting too many projects, burning out before finishing."
+            Element.FIRE -> "AVOID: burnout from overextending, oversharing, seeking too much external validation."
+            Element.EARTH -> "AVOID: being too rigid, resisting change, staying in bad situations too long."
+            Element.METAL -> "AVOID: being too critical, holding grudges, emotional detachment from loved ones."
+            Element.WATER -> "AVOID: being too passive, over-adapting to others, losing your center in relationships."
+        }
+        
+        val development = when (weak) {
+            Element.WOOD -> "DEVELOP: patience and follow-through. Start fewer things, finish more."
+            Element.FIRE -> "DEVELOP: emotional depth and listening. Let others speak more."
+            Element.EARTH -> "DEVELOP: flexibility and spontaneity. Add adventure to your routine."
+            Element.METAL -> "DEVELOP: emotional warmth. Balance logic with feeling."
+            Element.WATER -> "DEVELOP: boundaries and saying no. Protect your energy."
+            else -> "DEVELOP: balance across all elements."
+        }
+        
+        return "USE YOUR STRENGTH: $strengths $warnings $development"
     }
 }

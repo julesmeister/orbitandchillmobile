@@ -94,7 +94,10 @@ data class BaziSummary(
     val yearlyForecast: String,
     val currentMonthForecast: String,
     val wealthPotential: String,
-    val marriageTiming: String
+    val marriageTiming: String,
+    val pillarWesternMapping: String,
+    val lifeStageGuidance: String,
+    val actionableAdvice: String
 )
 
 data class LuckPillar(

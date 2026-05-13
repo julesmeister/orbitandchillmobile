@@ -42,12 +42,21 @@ data class QimenAnalysis(
     val relationshipFortune: String,
     val healthFortune: String,
     val bestDirections: List<String>,
+    val directionEfficacy: Map<String, Float>, // direction -> efficacy (0-1)
     val favorableActivities: List<String>,
     val unfavorableActivities: List<String>,
     val mainDoor: String,
     val starInfluence: String,
     val timingAdvice: String,
     val avoidPeriods: String
+)
+
+data class DirectionEfficacy(
+    val direction: String,
+    val efficacy: Float, // 0.0 to 1.0
+    val starScore: Float,
+    val doorScore: Float,
+    val godScore: Float
 )
 
 enum class QimenGong(val chinese: String, val displayName: String, val direction: String) {

@@ -155,7 +155,10 @@ object BaziCalculationService {
             BaziAdvancedInterpretations.getYearlyForecast(birthYear, dayMasterElement),
             BaziAdvancedInterpretations.getCurrentMonthForecast(monthPillar, dayMasterElement),
             BaziAdvancedInterpretations.getWealthPotential(dayPillar, elementCounts),
-            BaziAdvancedInterpretations.getMarriageTiming(monthBranch, dayPillar, hourPillar)
+            BaziAdvancedInterpretations.getMarriageTiming(monthBranch, dayPillar, hourPillar),
+            BaziInterpretations.getPillarWesternMapping(yearPillar, monthPillar, dayPillar, hourPillar),
+            BaziInterpretations.getLifeStageGuidance(30, dayMasterElement), // Default age 30
+            BaziInterpretations.getActionableAdvice(dayMasterElement, dominant, weak)
         )
     }
 }

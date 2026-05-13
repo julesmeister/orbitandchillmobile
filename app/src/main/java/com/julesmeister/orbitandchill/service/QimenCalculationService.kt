@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.service
 
 import com.julesmeister.orbitandchill.data.*
+import com.julesmeister.orbitandchill.service.qimen.QimenInterpretations
 
 /**
  * Qimen Dunjia Calculator
@@ -42,7 +43,7 @@ object QimenCalculationService {
         val pan = createQimenPan(gong, yearGanzhi, monthGanzhi, dayGanzhi, hourGanzhi)
 
         // Generate analysis
-        val analysis = generateAnalysis(gong, dayGanzhi, hourGanzhi)
+        val analysis = generateAnalysis(gong, dayGanzhi, hourGanzhi, pan)
 
         return QimenChart(
             gong = gong,
@@ -165,47 +166,57 @@ object QimenCalculationService {
     }
 
     private fun getFuShen(position: Int, yearGanzhi: String): String {
-        val stem = yearGanzhi.first().toString()
-        return stem
+        // Real Qimen stars based on position and year stem (Ju number)
+        val yearStem = yearGanzhi.first()
+        val ju = when (yearStem) {
+            '甲', '己' -> 5  // Jupiter
+            '乙', '庚' -> 9  // Mercury
+            '丙', '辛' -> 3  // Mars
+            '丁', '壬' -> 7  // Saturn
+            '戊', '癸' -> 1  // Venus
+            else -> 5
+        }
+        
+        val stars = listOf("天冲", "天辅", "天禽", "天心", "天蓬", "天任", "天柱", "天英", "天芮")
+        val starIndex = (ju + position - 2) % 9
+        return stars.getOrElse(starIndex) { "天辅" }
     }
 
     private fun getDoor(position: Int, base: String): String {
-        val doorMap = mapOf(
-            1 to "休", 2 to "生", 3 to "伤", 4 to "杜",
-            5 to "景", 6 to "死", 7 to "惊", 8 to "开", 9 to "休"
-        )
-        return when (base) {
-            "开" -> doorMap[position] ?: "开"
-            "生" -> doorMap[(position + 1) % 9 + 1] ?: "生"
-            "景" -> doorMap[(position + 4) % 9 + 1] ?: "景"
-            "死" -> doorMap[(position + 5) % 9 + 1] ?: "死"
-            "杜" -> doorMap[(position + 2) % 9 + 1] ?: "杜"
-            "惊" -> doorMap[(position + 6) % 9 + 1] ?: "惊"
-            else -> base
-        }
+        // Proper door rotation based on position
+        val doors = listOf("休", "生", "伤", "杜", "景", "死", "惊", "开", "休")
+        val doorIndex = (position - 1) % 9
+        return doors.getOrElse(doorIndex) { "开" }
     }
 
     private fun getStar(type: String, position: Int): String {
-        val stars = listOf("天", "地", "玄", "蛇", "阴", "白", "合", "阴", "阴")
-        return stars.getOrElse(position - 1) { "阴" }
+        // Real 8 gods cycle based on position
+        val gods = listOf("值符", "腾蛇", "太阴", "六合", "白虎", "玄武", "九地", "九天", "值符")
+        val godIndex = (position - 1) % 9
+        return gods.getOrElse(godIndex) { "值符" }
     }
 
     private fun generateAnalysis(
         gong: String,
         dayGanzhi: String,
-        hourGanzhi: String
+        hourGanzhi: String,
+        pan: List<QimenPosition> = emptyList()
     ): QimenAnalysis {
         val dayStem = dayGanzhi.first()
         val hourStem = hourGanzhi.first()
         
         // Calculate fortune based on day and hour stems
-        val careerFortune = calculateCareerFortune(dayStem)
-        val wealthFortune = calculateWealthFortune(dayStem)
-        val relationshipFortune = calculateRelationshipFortune(dayStem, hourStem)
-        val healthFortune = calculateHealthFortune(dayStem)
+        val careerFortune = QimenInterpretations.getCareerFortune(dayStem)
+        val wealthFortune = QimenInterpretations.getWealthFortune(dayStem)
+        val relationshipFortune = QimenInterpretations.getRelationshipFortune(dayStem, hourStem)
+        val healthFortune = QimenInterpretations.getHealthFortune(dayStem)
         
-        // Determine favorable directions
-        val bestDirections = listOf("North", "East", "Southeast", "South")
+        // Calculate proper direction efficacy based on stars, doors, gods
+        val directionEfficacy = QimenInterpretations.calculateDirectionEfficacy(pan)
+        val bestDirections = directionEfficacy.entries
+            .sortedByDescending { it.value }
+            .map { it.key }
+            .take(4)
         
         // Determine favorable activities
         val favorableActivities = listOf(
@@ -228,86 +239,13 @@ object QimenCalculationService {
             relationshipFortune = relationshipFortune,
             healthFortune = healthFortune,
             bestDirections = bestDirections,
+            directionEfficacy = directionEfficacy,
             favorableActivities = favorableActivities,
             unfavorableActivities = unfavorableActivities,
-            mainDoor = getMainDoor(gong),
-            starInfluence = getStarInfluence(dayGanzhi),
-            timingAdvice = getTimingAdvice(dayGanzhi, hourGanzhi),
-            avoidPeriods = getAvoidPeriods()
+            mainDoor = QimenInterpretations.getMainDoorInterpretation(gong),
+            starInfluence = QimenInterpretations.getStarInfluenceInterpretation(dayGanzhi),
+            timingAdvice = QimenInterpretations.getTimingAdvice(dayGanzhi, hourGanzhi),
+            avoidPeriods = QimenInterpretations.getAvoidPeriods()
         )
-    }
-
-    private fun calculateCareerFortune(stem: Char): String {
-        return when (stem) {
-            '甲', '丙', '戊', '庚', '壬' -> "Excellent - Yang energy favors leadership"
-            else -> "Good - Steady progress expected"
-        }
-    }
-
-    private fun calculateWealthFortune(stem: Char): String {
-        return when (stem) {
-            '戊', '庚', '壬' -> "Strong wealth potential"
-            '甲', '丙' -> "Moderate - focus on investments"
-            else -> "Stable but cautious with finances"
-        }
-    }
-
-    private fun calculateRelationshipFortune(dayStem: Char, hourStem: Char): String {
-        val harmony = if (dayStem == hourStem) "highly harmonious" else "moderate"
-        return "Relationships are $harmony. Focus on communication."
-    }
-
-    private fun calculateHealthFortune(stem: Char): String {
-        return when (stem) {
-            '甲' -> "Wood energy - Focus on liver and nerves"
-            '乙' -> "Wood energy - Focus on liver and muscles"
-            '丙' -> "Fire energy - Focus on heart and circulation"
-            '丁' -> "Fire energy - Focus on heart and eyes"
-            '戊' -> "Earth energy - Focus on digestive system"
-            '己' -> "Earth energy - Focus on spleen and stomach"
-            '庚' -> "Metal energy - Focus on lungs and colon"
-            '辛' -> "Metal energy - Focus on lungs and skin"
-            '壬' -> "Water energy - Focus on kidneys and bladder"
-            '癸' -> "Water energy - Focus on kidneys and reproductive"
-            else -> "Balanced - Maintain general health"
-        }
-    }
-
-    private fun getMainDoor(gong: String): String {
-        return when (gong) {
-            "East" -> "Sheng Men (Life Door) is active - Good for wealth and growth"
-            "South" -> "Jing Men (Scenery Door) is active - Good for visibility and reputation"
-            "West" -> "Kai Men (Opening Door) is active - Good for career and business"
-            "North" -> "Xi Men (Restrictive Door) is active - Focus on inner work"
-            else -> "All doors have moderate energy"
-        }
-    }
-
-    private fun getStarInfluence(dayGanzhi: String): String {
-        val stem = dayGanzhi.first()
-        return when (stem) {
-            '甲', '甲' -> "Tian Yi star blessing - Excellent for leadership and decisions"
-            '乙', '乙' -> "Fu Shen blessing - Good for resources and support"
-            '丙', '丙' -> "Bai Hu influence - Good for action and achievement"
-            '丁', '丁' -> "Zhu Ma influence - Good for communication and relationships"
-            '戊', '戊' -> "Tian Qin blessing - Good for finances and stability"
-            else -> "Balanced star influences"
-        }
-    }
-
-    private fun getTimingAdvice(dayGanzhi: String, hourGanzhi: String): String {
-        val dayStem = dayGanzhi.first()
-        return when (dayStem) {
-            '甲', '甲' -> "Morning hours (5-11am) are most productive for important tasks"
-            '乙', '乙' -> "Late morning (9am-1pm) brings creative inspiration"
-            '丙', '丙' -> "Afternoon (1-5pm) is peak energy for action"
-            '丁', '丁' -> "Evening (5-9pm) brings social opportunities"
-            '戊', '戊' -> "Morning to midday is best for financial decisions"
-            else -> "Any time with focused intention works well"
-        }
-    }
-
-    private fun getAvoidPeriods(): String {
-        return "Avoid: 11pm-1am (Yin/Yang transition), new moon periods for major contracts"
     }
 }
