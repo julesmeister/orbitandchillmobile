@@ -32,9 +32,13 @@ fun BaziContent(
 
         BaziDayMaster(baziChart)
         BaziFourPillars(baziChart)
+        BaziPillarInterpretations(baziChart)
+        BaziWesternMapping(baziChart)
+        BaziCharacterTraits(baziChart)
+        BaziActionableAdvice(baziChart)
+        BaziLifeStage(baziChart, currentAge)
         BaziElementAnalysis(baziChart)
         BaziLuckPillars(baziChart, currentAge)
-        BaziWesternMapping(baziChart)
-        BaziGuidance(baziChart)
+        BaziHiddenStems(baziChart)
     }
 }

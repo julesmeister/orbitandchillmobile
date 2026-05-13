@@ -33,5 +33,7 @@ fun QimenContent(
         NinePalacesChart(qimenChart)
         FortuneAnalysis(qimenChart)
         RecommendationsCard(qimenChart)
+        GeJuFormationsCard(qimenChart)
+        TimingAnalysisCard(qimenChart)
     }
 }
