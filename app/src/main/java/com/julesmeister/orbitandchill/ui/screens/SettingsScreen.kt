@@ -19,6 +19,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
+import com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg
+import com.julesmeister.orbitandchill.ui.components.OrbitOutline
 
 /**
  * Settings Screen with user preferences and admin panel
@@ -37,19 +42,21 @@ fun SettingsScreen(
     var showPremiumManagement by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = OrbitSurfaceBg,
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text("Settings", color = OrbitOnSurface) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = OrbitOnSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = OrbitSurfaceBg
                 )
             )
         }
@@ -171,7 +178,7 @@ private fun SettingsSection(
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = OrbitPrimary,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
@@ -179,7 +186,7 @@ private fun SettingsSection(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column {
                 content()
@@ -205,7 +212,7 @@ private fun SettingsItem(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = OrbitOnSurfaceVariant,
             modifier = Modifier.size(24.dp)
         )
 
@@ -217,19 +224,20 @@ private fun SettingsItem(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                color = OrbitOnSurface
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = OrbitOnSurfaceVariant
             )
         }
 
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = OrbitOnSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
     }
