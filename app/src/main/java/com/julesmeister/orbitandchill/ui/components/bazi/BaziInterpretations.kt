@@ -43,18 +43,6 @@ fun BaziPillarInterpretations(baziChart: BaziChart) {
 }
 
 @Composable
-fun BaziWesternMapping(baziChart: BaziChart) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = "Western Astrology", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onTertiaryContainer)
-            Text(text = BaziInterpretations.getWesternMappingExplanation(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f))
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = BaziInterpretations.getPillarWesternMapping(baziChart.yearPillar, baziChart.monthPillar, baziChart.dayPillar, baziChart.hourPillar), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
-        }
-    }
-}
-
-@Composable
 fun BaziCharacterTraits(baziChart: BaziChart) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

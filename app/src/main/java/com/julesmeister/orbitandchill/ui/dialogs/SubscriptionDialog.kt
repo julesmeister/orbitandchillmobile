@@ -49,105 +49,99 @@ fun SubscriptionDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
+                    .padding(top = 24.dp, start = 24.dp, end = 24.dp, bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Header
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(OrbitPrimary.copy(alpha = 0.1f))
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
+                // Clean centered header with icon above title
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = OrbitPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    // Icon in a subtle circular background
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .background(
+                                color = OrbitPrimary.copy(alpha = 0.12f),
+                                shape = RoundedCornerShape(20.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = OrbitPrimary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     Text(
                         text = if (isActive) "Premium Active" else "Remove Ads",
-                        fontSize = 20.sp,
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = OrbitOnSurface
+                        color = OrbitOnSurface,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = if (isActive) "You're enjoying an ad-free experience" else "Subscribe to unlock premium features",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = OrbitOnSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                if (isActive) {
-                    Text(
-                        text = "You're enjoying ad-free experience!",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = OrbitOnSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                } else {
-                    Text(
-                        text = "Subscribe to remove ads and unlock premium features",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = OrbitOnSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    // Pricing card
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(64.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color(0xFFF5F9FF)
-                        ),
-                        shape = RoundedCornerShape(16.dp)
+                if (!isActive) {
+                    // Compact pricing row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = price,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = OrbitPrimary
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "per month",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = OrbitOnSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = price,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OrbitPrimary
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "/month",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = OrbitOnSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Button(
                         onClick = {
                             onDismiss()
                             onSubscribeClick()
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = OrbitPrimary,
                             contentColor = Color.White
                         ),
-                        shape = RoundedCornerShape(28.dp)
+                        shape = RoundedCornerShape(24.dp)
                     ) {
                         Text(
                             text = "Subscribe Now",
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp
                         )
                     }
-
-                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
                 Row(

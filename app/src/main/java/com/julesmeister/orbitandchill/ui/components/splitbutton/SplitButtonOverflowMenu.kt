@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.DropdownMenu
@@ -48,7 +49,8 @@ internal fun SplitButtonOverflowMenu(
     isCurrentDayChartMode: Boolean,
     onToggleCurrentDayChart: () -> Unit,
     onShowSubscription: () -> Unit = {},
-    onShowPrivacyPolicy: () -> Unit = {}
+    onShowPrivacyPolicy: () -> Unit = {},
+    onShowSettings: () -> Unit = {}
 ) {
     val dropdownBg = Color(0xFF1C1B1F)
     val dropdownText = Color(0xFFE6E1E5)
@@ -74,15 +76,15 @@ internal fun SplitButtonOverflowMenu(
             )
         }
 
-        // Dropdown menu
+        // Dropdown menu - compact for mobile
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { onExpandChange(false) },
-            offset = DpOffset(x = 0.dp, y = 4.dp),
+            offset = DpOffset(x = (-8).dp, y = 4.dp),
             modifier = Modifier
-                .widthIn(min = 200.dp)
-                .background(color = dropdownBg, shape = RoundedCornerShape(20.dp)),
-            shape = RoundedCornerShape(20.dp)
+                .widthIn(min = 160.dp, max = 220.dp)
+                .background(color = dropdownBg, shape = RoundedCornerShape(12.dp)),
+            shape = RoundedCornerShape(12.dp)
         ) {
             // Export to PDF option
             DropdownMenuItem(
@@ -215,6 +217,25 @@ internal fun SplitButtonOverflowMenu(
                 modifier = Modifier.menuItemModifier(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
             )
+
+            // Divider before Settings option
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                color = Color(0xFF49454F)
+            )
+
+            // Settings option
+            DropdownMenuItem(
+                text = { MenuItemText("Settings") },
+                leadingIcon = { MenuItemIcon(Icons.Default.Settings) },
+                onClick = {
+                    onExpandChange(false)
+                    onShowSettings()
+                },
+                colors = MenuDefaults.itemColors(textColor = dropdownText),
+                modifier = Modifier.menuItemModifier(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+            )
         }
     }
 }
@@ -240,6 +261,6 @@ private fun MenuItemIcon(imageVector: androidx.compose.ui.graphics.vector.ImageV
 
 private fun Modifier.menuItemModifier(): Modifier {
     return this
-        .padding(horizontal = 8.dp, vertical = 4.dp)
-        .clip(RoundedCornerShape(14.dp))
+        .padding(horizontal = 6.dp, vertical = 2.dp)
+        .clip(RoundedCornerShape(12.dp))
 }

@@ -107,7 +107,7 @@ fun RecommendationsCard(qimenChart: QimenChart) {
             )
             
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                analysis.bestActivities.take(6).forEach { activity ->
+                analysis.favorableActivities.take(6).forEach { activity ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)

@@ -200,7 +200,7 @@ private data class TimingInfo(
 )
 
 private fun calculateGeJuFormations(pan: List<QimenPosition>): List<Triple<String, String, Boolean>> {
-    val formations = mutableListOf<Triple<String, String, Boolean>>
+    val formations = mutableListOf<Triple<String, String, Boolean>>()
     
     if (pan.isEmpty()) return formations
     

@@ -223,13 +223,7 @@ private fun ProfessionalPalaceCell(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.tertiary
         )
-        
-        Text(
-            text = pan?.men ?: "-",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        
+
         Spacer(modifier = Modifier.height(2.dp))
         
         Text(

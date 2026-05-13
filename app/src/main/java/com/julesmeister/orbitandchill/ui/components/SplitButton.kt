@@ -59,6 +59,7 @@ fun AppBarSplitButton(
     onDisabledMenuTap: () -> Unit = {},
     onShowSubscription: () -> Unit = {},
     onShowPrivacyPolicy: () -> Unit = {},
+    onShowSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Row(
