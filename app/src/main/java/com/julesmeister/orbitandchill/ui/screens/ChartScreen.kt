@@ -33,6 +33,8 @@ import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.screens.chart.*
+import com.julesmeister.orbitandchill.ui.dialogs.SubscriptionDialog
+import com.julesmeister.orbitandchill.ui.dialogs.PrivacyPolicyDialog
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
@@ -85,6 +87,7 @@ fun ChartScreen(
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
     var showSubscriptionDialog by remember { mutableStateOf(false) }
+    var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
 
     // Track if initial preselection has been handled to prevent reverting when persons list updates
     var initialPreselectionHandled by remember { mutableStateOf(false) }
@@ -208,7 +211,9 @@ fun ChartScreen(
                                 }
                             },
                             isCurrentDayChartMode = isCurrentDayChartMode,
-                            onToggleCurrentDayChart = { chartViewModel.toggleCurrentDayChartMode() }
+                            onToggleCurrentDayChart = { chartViewModel.toggleCurrentDayChartMode() },
+                            onShowSubscription = { showSubscriptionDialog = true },
+                            onShowPrivacyPolicy = { showPrivacyPolicyDialog = true }
                         )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -342,6 +347,12 @@ fun ChartScreen(
             onSubscribeClick = {
                 snackbarHostState.showSnackbar("Subscription flow would start here")
             }
+        )
+    }
+
+    if (showPrivacyPolicyDialog) {
+        PrivacyPolicyDialog(
+            onDismiss = { showPrivacyPolicyDialog = false }
         )
     }
 }

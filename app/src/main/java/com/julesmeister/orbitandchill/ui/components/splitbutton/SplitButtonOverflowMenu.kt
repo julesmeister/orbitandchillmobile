@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.DropdownMenu
@@ -46,7 +47,8 @@ internal fun SplitButtonOverflowMenu(
     onRefreshChart: () -> Unit,
     isCurrentDayChartMode: Boolean,
     onToggleCurrentDayChart: () -> Unit,
-    onShowSubscription: () -> Unit = {}
+    onShowSubscription: () -> Unit = {},
+    onShowPrivacyPolicy: () -> Unit = {}
 ) {
     val dropdownBg = Color(0xFF1C1B1F)
     val dropdownText = Color(0xFFE6E1E5)
@@ -197,6 +199,19 @@ internal fun SplitButtonOverflowMenu(
                     onShowSubscription()
                 },
                 colors = MenuDefaults.itemColors(textColor = Color(0xFF9CCC65)),
+                modifier = Modifier.menuItemModifier(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+            )
+
+            // Privacy Policy option
+            DropdownMenuItem(
+                text = { MenuItemText("Privacy Policy") },
+                leadingIcon = { MenuItemIcon(Icons.Default.Security) },
+                onClick = {
+                    onExpandChange(false)
+                    onShowPrivacyPolicy()
+                },
+                colors = MenuDefaults.itemColors(textColor = dropdownText),
                 modifier = Modifier.menuItemModifier(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
             )
