@@ -63,6 +63,7 @@ class SettingsViewModel(
     /**
      * Sign in with Google credential
      * Call this from Activity after getting Google ID token
+     * Triggers sync after successful login
      */
     fun signInWithGoogle(
         idToken: String,
@@ -82,12 +83,42 @@ class SettingsViewModel(
                             currentUser = user
                         )
                     }
+                    // Trigger sync after successful login
+                    syncUserData()
                 }
                 .onFailure { error ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessage = "Sign in failed: ${error.message}"
+                        )
+                    }
+                }
+        }
+    }
+
+    /**
+     * Sync user data with remote (Turso)
+     * Called automatically after login
+     */
+    fun syncUserData() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            userRepository.syncUserData()
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            successMessage = "Data synced successfully"
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Sync failed: ${error.message}"
                         )
                     }
                 }
