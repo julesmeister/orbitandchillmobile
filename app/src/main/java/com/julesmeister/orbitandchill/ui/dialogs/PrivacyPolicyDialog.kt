@@ -22,62 +22,20 @@ import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 
+import com.julesmeister.orbitandchill.ui.components.OrbitFormDialog
+
 @Composable
 fun PrivacyPolicyDialog(
     onDismiss: () -> Unit
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    OrbitFormDialog(
+        title = "Privacy Policy",
+        onDismiss = onDismiss,
+        onConfirm = onDismiss,
+        confirmLabel = "Close",
+        icon = Icons.Default.Security
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .fillMaxHeight(0.8f),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                // Header
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(OrbitPrimary.copy(alpha = 0.1f))
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Security,
-                            contentDescription = null,
-                            tint = OrbitPrimary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Privacy Policy",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OrbitOnSurface
-                        )
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = OrbitOnSurfaceVariant)
-                    }
-                }
-
-                // Content
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    PrivacyPolicyText()
-                }
-            }
-        }
+        PrivacyPolicyText()
     }
 }
 

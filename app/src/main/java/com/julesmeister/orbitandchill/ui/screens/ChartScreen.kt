@@ -345,7 +345,9 @@ fun ChartScreen(
         SubscriptionDialog(
             onDismiss = { showSubscriptionDialog = false },
             onSubscribeClick = {
-                snackbarHostState.showSnackbar("Subscription flow would start here")
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar("Subscription flow would start here")
+                }
             }
         )
     }

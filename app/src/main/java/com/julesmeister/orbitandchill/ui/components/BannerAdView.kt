@@ -33,9 +33,8 @@ fun BannerAdView(
             factory = { ctx ->
                 AdView(ctx).apply {
                     setAdUnitId(unitId)
-                    adSize = AdSize.getSmartBannerAdSize(ctx)
+                    setAdSize(AdSize.BANNER)
                     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    loadAd(AdRequest.Builder().build())
                 }
             },
             update = { it.loadAd(AdRequest.Builder().build()) }
@@ -53,7 +52,7 @@ fun CompactBannerAd(modifier: Modifier = Modifier, isTestMode: Boolean = false) 
         factory = { ctx ->
             AdView(ctx).apply {
                 setAdUnitId(AdManager.getBannerAdUnitId(isTestMode))
-                adSize = AdSize.BANNER
+                setAdSize(AdSize.BANNER)
                 loadAd(AdRequest.Builder().build())
             }
         }

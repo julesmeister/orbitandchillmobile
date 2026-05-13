@@ -65,3 +65,22 @@ fun RecommendationsCard(qimenChart: QimenChart) {
         }
     }
 }
+
+@Composable
+fun DirectionRow(direction: String, efficacy: Float) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = direction, style = MaterialTheme.typography.bodyMedium)
+        LinearProgressIndicator(
+            progress = { efficacy },
+            modifier = Modifier
+                .width(100.dp)
+                .height(8.dp),
+            color = if (efficacy > 0.7f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    }
+}
