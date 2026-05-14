@@ -318,6 +318,7 @@ class Converters {
 - `docs/TECHNICAL_NOTES.md` - **Astronomy Engine integration, coordinate systems**
 - `docs/TESTING_GUIDE.md` - Manual testing workflows
 - `docs/RECENT_FIXES.md` - Recent bug fixes and improvements
+- `docs/CHART_SYSTEM_SWITCHING.md` - **Chart system (PLAC/DRAC/VEDIC) architecture — UI scaffolding only, do not wire up yet**
 - `CHART.md` - **Natal chart system documentation** and interpretation coverage (726+ interpretations, 86% complete)
 - `SYNASTRY.md` - **Compatibility analysis framework** (planning phase)
 

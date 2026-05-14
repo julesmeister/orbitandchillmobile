@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.chartheader
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.MoonTransitService
@@ -28,7 +30,12 @@ import java.time.format.DateTimeFormatter
  * Phone chart header layout with compact information
  */
 @Composable
-fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
+fun PhoneChartHeader(
+    person: Person,
+    chartData: NatalChartData?,
+    chartSystem: ChartSystemType = ChartSystemType.PLACIDUS,
+    onSystemChanged: ((ChartSystemType) -> Unit)? = null
+) {
     val dateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
     val timeFormatter = DateTimeFormatter.ofPattern("EEE, h:mm a")
     val date = person.birthDateTime.format(dateFormatter)
@@ -121,7 +128,7 @@ fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Location with house system badge
+        // Location with chart system switcher
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -134,22 +141,11 @@ fun PhoneChartHeader(person: Person, chartData: NatalChartData?) {
                 color = Color.White.copy(alpha = 0.7f)
             )
 
-            // House System Badge
-            chartData?.houseSystem?.let { houseSystem ->
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = houseSystem.abbreviation,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.9f)
-                    )
-                }
-            }
+            // Chart System Switcher
+            ChartSystemSwitcher(
+                selectedSystem = chartData?.chartSystem ?: chartSystem,
+                onSystemChanged = onSystemChanged ?: {}
+            )
         }
 
         // Elemental Balance (compact) - if chart data available

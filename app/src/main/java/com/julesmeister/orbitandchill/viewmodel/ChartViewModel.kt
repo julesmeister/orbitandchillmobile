@@ -9,10 +9,12 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.julesmeister.orbitandchill.data.AppDatabase
 import com.julesmeister.orbitandchill.data.ChartAspect
+import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.HousePosition
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.PlanetPosition
+import com.julesmeister.orbitandchill.service.chartsystem.ChartSystemConverter
 import com.julesmeister.orbitandchill.service.pdf.PdfExportService
 import com.julesmeister.orbitandchill.service.calculatePlanetaryPositions
 import com.julesmeister.orbitandchill.util.UserPreferences
@@ -41,6 +43,13 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     // Current Day Chart Mode
     private val _isCurrentDayChartMode = MutableStateFlow(false)
     val isCurrentDayChartMode: StateFlow<Boolean> = _isCurrentDayChartMode
+
+    // Chart System (PLACIDUS, DRACONIAN, VEDIC)
+    private val _chartSystem = MutableStateFlow(ChartSystemType.PLACIDUS)
+    val chartSystem: StateFlow<ChartSystemType> = _chartSystem
+
+    // Tropical chart data (source of truth for conversions)
+    private var _tropicalChartData: NatalChartData? = null
 
     private var _currentDayChartInfo: CurrentDayChartInfo? = null
     private var _previousPersonBeforeCurrentDay: Person? = null
@@ -182,8 +191,12 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                 forceRecalculate = forceRecalculate,
                 loadCachedChartData = { p -> loadCachedChartData(p) },
                 saveCachedChartData = { p, data -> saveCachedChartData(p, data) }
-            ).onSuccess { chartData ->
-                _chartUiState.value = ChartUiState.Success(chartData)
+            ).onSuccess { tropicalData ->
+                // Store tropical data as source of truth
+                _tropicalChartData = tropicalData
+                // Convert to current chart system
+                val convertedData = ChartSystemConverter.convert(tropicalData, _chartSystem.value)
+                _chartUiState.value = ChartUiState.Success(convertedData)
             }.onFailure { e ->
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Unknown error occurred")
             }
@@ -202,8 +215,12 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             calculateChartWithDateTimeInternal(
                 person = person,
                 overrideDateTime = overrideDateTime
-            ).onSuccess { chartData ->
-                _chartUiState.value = ChartUiState.Success(chartData)
+            ).onSuccess { tropicalData ->
+                // Store tropical data as source of truth
+                _tropicalChartData = tropicalData
+                // Convert to current chart system
+                val convertedData = ChartSystemConverter.convert(tropicalData, _chartSystem.value)
+                _chartUiState.value = ChartUiState.Success(convertedData)
             }.onFailure {
                 // Keep current state on error - don't disrupt the UI
             }
@@ -341,7 +358,11 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             _chartUiState.value = ChartUiState.Loading
             calculateCurrentDayChartInternal().onSuccess { info ->
                 _currentDayChartInfo = info
-                _chartUiState.value = ChartUiState.Success(info.chartData)
+                // Store tropical data as source of truth
+                _tropicalChartData = info.chartData
+                // Convert to current chart system
+                val convertedData = ChartSystemConverter.convert(info.chartData, _chartSystem.value)
+                _chartUiState.value = ChartUiState.Success(convertedData)
             }.onFailure { e ->
                 _chartUiState.value = ChartUiState.Error(e.message ?: "Failed to calculate current day chart")
             }
@@ -352,4 +373,18 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
      * Get the current day chart info
      */
     fun getCurrentDayChartInfo(): CurrentDayChartInfo? = _currentDayChartInfo
+
+    /**
+     * Change the chart system (PLACIDUS, DRACONIAN, VEDIC)
+     * Converts the stored tropical chart data to the target system.
+     * No recalculation needed — conversion is instant.
+     */
+    fun setChartSystem(system: ChartSystemType) {
+        _chartSystem.value = system
+        val tropicalData = _tropicalChartData ?: return
+        val convertedData = ChartSystemConverter.convert(tropicalData, system)
+        if (_chartUiState.value is ChartUiState.Success) {
+            _chartUiState.value = ChartUiState.Success(convertedData)
+        }
+    }
 }

@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.chartheader
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.MoonTransitService
@@ -29,7 +31,13 @@ import java.time.format.DateTimeFormatter
  * @param isCompact true for portrait mode (smaller text/spacing), false for landscape (full size)
  */
 @Composable
-fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boolean = false) {
+fun TabletChartHeader(
+    person: Person,
+    chartData: NatalChartData?,
+    isCompact: Boolean = false,
+    chartSystem: ChartSystemType = ChartSystemType.PLACIDUS,
+    onSystemChanged: ((ChartSystemType) -> Unit)? = null
+) {
     val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
     val birthMoonPhase = remember(person) {
         MoonTransitService.getBirthMoonPhase(person.birthDateTime, person.timezone)
@@ -87,22 +95,11 @@ fun TabletChartHeader(person: Person, chartData: NatalChartData?, isCompact: Boo
                     color = Color.White.copy(alpha = 0.7f)
                 )
 
-                // House System Badge
-                chartData?.houseSystem?.let { houseSystem ->
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(Color.White.copy(alpha = 0.15f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = houseSystem.abbreviation,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White.copy(alpha = 0.9f)
-                        )
-                    }
-                }
+                // Chart System Switcher
+                ChartSystemSwitcher(
+                    selectedSystem = chartData?.chartSystem ?: chartSystem,
+                    onSystemChanged = onSystemChanged ?: {}
+                )
             }
         }
 

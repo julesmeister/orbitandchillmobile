@@ -44,6 +44,11 @@ All recent critical fixes and feature additions (January 2025).
 Known rendering bugs and issues that need fixing.
 - **CRITICAL**: Zodiac arc color bleeding - Colors bleed into adjacent signs (DAMN STUBBORN!)
 
+### [🔄 Chart System Switching](docs/CHART_SYSTEM_SWITCHING.md)
+Architecture and implementation plan for switching between PLACIDUS, DRACONIAN, and VEDIC chart systems.
+- **Current status**: UI scaffolding only — calculations not implemented
+- **Important**: Do not wire up switcher until calculation logic is complete
+
 ## 🚀 Quick Start
 
 1. **Build the app**

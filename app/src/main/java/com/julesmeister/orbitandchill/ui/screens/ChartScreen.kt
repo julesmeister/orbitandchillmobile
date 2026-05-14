@@ -79,6 +79,7 @@ fun ChartScreen(
     val selectedPerson by chartViewModel.selectedPerson.collectAsState()
     val chartUiState by chartViewModel.chartUiState.collectAsState()
     val isCurrentDayChartMode by chartViewModel.isCurrentDayChartMode.collectAsState()
+    val chartSystem by chartViewModel.chartSystem.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
 
@@ -268,6 +269,8 @@ fun ChartScreen(
                     person = displayPerson,
                     paddingValues = paddingValues,
                     chartData = state.chartData,
+                    chartSystem = chartSystem,
+                    onSystemChanged = { chartViewModel.setChartSystem(it) },
                     onHealthForecastClick = { showHealthForecast = true },
                     onPillarsInfoClick = { chart -> showPillarInfoScreen = chart },
                     onLuckPillarInfoClick = { pillars -> showLuckPillarInfoScreen = pillars },

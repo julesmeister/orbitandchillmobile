@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.constants.PLANETS
 import com.julesmeister.orbitandchill.data.ChartAspect
+import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.GroupedTransitAspects
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
@@ -41,6 +42,8 @@ fun ChartContentView(
     paddingValues: PaddingValues,
     chartData: NatalChartData? = null,
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    chartSystem: ChartSystemType = ChartSystemType.PLACIDUS,
+    onSystemChanged: ((ChartSystemType) -> Unit)? = null,
     onHealthForecastClick: () -> Unit = {},
     onPillarsInfoClick: (com.julesmeister.orbitandchill.data.BaziChart) -> Unit = {},
     onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
@@ -188,7 +191,7 @@ fun ChartContentView(
                         drawLayer(graphicsLayers.headerGraphicsLayer)
                     }
             ) {
-                ChartHeader(person = person, chartData = chartData)
+                ChartHeader(person = person, chartData = chartData, chartSystem = chartSystem, onSystemChanged = onSystemChanged)
             }
 
             // Birth time navigator (animated slide in/out)

@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.MoonTransitService
@@ -26,13 +28,19 @@ import com.julesmeister.orbitandchill.service.getElementEmoji
 import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.ui.components.chartheader.TabletChartHeader
 import com.julesmeister.orbitandchill.ui.components.chartheader.PhoneChartHeader
+import com.julesmeister.orbitandchill.ui.components.chartheader.ChartSystemSwitcher
 
 /**
  * Main chart header component - responsive layout for tablet and phone
  * Split into modular components in chartheader/ subdirectory
  */
 @Composable
-fun ChartHeader(person: Person?, chartData: NatalChartData?) {
+fun ChartHeader(
+    person: Person?,
+    chartData: NatalChartData?,
+    chartSystem: ChartSystemType = ChartSystemType.PLACIDUS,
+    onSystemChanged: ((ChartSystemType) -> Unit)? = null
+) {
     // Detect tablet vs phone layout
     // Use both WindowSizeClass AND screen width to properly detect tablets in portrait mode
     val windowAdaptiveInfo = currentWindowAdaptiveInfo()
@@ -66,20 +74,24 @@ fun ChartHeader(person: Person?, chartData: NatalChartData?) {
         if (person != null) {
             if (isTablet) {
                 // Tablet: Full detailed layout (compact for portrait)
-                TabletChartHeader(person, chartData, isCompact)
+                TabletChartHeader(person, chartData, isCompact, chartSystem, onSystemChanged)
             } else {
                 // Phone: Minimalist compact layout
-                PhoneChartHeader(person, chartData)
+                PhoneChartHeader(person, chartData, chartSystem, onSystemChanged)
             }
         } else {
             // Current Day Chart mode - simplified header
-            CurrentDayChartHeader(chartData)
+            CurrentDayChartHeader(chartData, chartSystem, onSystemChanged)
         }
     }
 }
 
 @Composable
-private fun CurrentDayChartHeader(chartData: NatalChartData?) {
+private fun CurrentDayChartHeader(
+    chartData: NatalChartData?,
+    chartSystem: ChartSystemType = ChartSystemType.PLACIDUS,
+    onSystemChanged: ((ChartSystemType) -> Unit)? = null
+) {
     val now = java.time.LocalDateTime.now(java.time.ZoneId.of("UTC"))
     val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy")
     val timeFormatter = java.time.format.DateTimeFormatter.ofPattern("h:mm a")
@@ -171,7 +183,7 @@ private fun CurrentDayChartHeader(chartData: NatalChartData?) {
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Location with house system badge
+        // Location with chart system switcher
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -184,22 +196,11 @@ private fun CurrentDayChartHeader(chartData: NatalChartData?) {
                 color = Color.White.copy(alpha = 0.7f)
             )
 
-            // House System Badge
-            chartData?.houseSystem?.let { houseSystem ->
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = houseSystem.abbreviation,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.9f)
-                    )
-                }
-            }
+            // Chart System Switcher
+            ChartSystemSwitcher(
+                selectedSystem = chartData?.chartSystem ?: chartSystem,
+                onSystemChanged = onSystemChanged ?: {}
+            )
         }
 
         // Elemental Balance (compact) - if chart data available

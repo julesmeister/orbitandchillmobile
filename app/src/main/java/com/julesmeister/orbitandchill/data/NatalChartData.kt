@@ -54,8 +54,28 @@ data class NatalChartData(
     val ascendant: Double,
     val midheaven: Double,
     val aspectPatterns: List<AspectPattern> = emptyList(), // Major aspect patterns (Grand Trines, T-Squares, etc.)
-    val houseSystem: HouseSystemType = HouseSystemType.PLACIDUS
+    val houseSystem: HouseSystemType = HouseSystemType.PLACIDUS,
+    val chartSystem: ChartSystemType = ChartSystemType.PLACIDUS
 )
+
+enum class ChartSystemType(val displayName: String, val abbreviation: String) {
+    PLACIDUS("Placidus", "PLAC"),
+    DRACONIAN("Draconian", "DRAC"),
+    VEDIC("Vedic", "VEDIC");
+
+    fun next(): ChartSystemType {
+        val entries = entries.toTypedArray()
+        return entries[(this.ordinal + 1) % entries.size]
+    }
+
+    companion object {
+        fun fromName(name: String): ChartSystemType {
+            return entries.find { it.displayName.equals(name, ignoreCase = true) ||
+                                  it.abbreviation.equals(name, ignoreCase = true) ||
+                                  it.name.equals(name, ignoreCase = true) } ?: PLACIDUS
+        }
+    }
+}
 
 enum class HouseSystemType(val displayName: String, val abbreviation: String) {
     PLACIDUS("Placidus", "PLAC"),
@@ -70,8 +90,8 @@ enum class HouseSystemType(val displayName: String, val abbreviation: String) {
     companion object {
         fun fromName(name: String): HouseSystemType {
             return entries.find { it.displayName.equals(name, ignoreCase = true) ||
-                                 it.abbreviation.equals(name, ignoreCase = true) ||
-                                 it.name.equals(name, ignoreCase = true) } ?: PLACIDUS
+                                  it.abbreviation.equals(name, ignoreCase = true) ||
+                                  it.name.equals(name, ignoreCase = true) } ?: PLACIDUS
         }
     }
 }
