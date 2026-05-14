@@ -210,6 +210,7 @@ private fun DirectionBadge(direction: String, color: Color) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PalaceCard(position: Int, interpretation: PalaceInterpretation) {
     Card(
