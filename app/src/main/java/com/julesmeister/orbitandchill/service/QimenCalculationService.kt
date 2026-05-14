@@ -122,15 +122,15 @@ object QimenCalculationService {
     ): List<QimenPosition> {
         val positions = mutableListOf<QimenPosition>()
         
-        // Generate simplified 9-position Qimen chart
-        val gongs = listOf("Tian (天)", "Di (地)", "Xuan (玄)", "She (蛇)", 
-                          "Zhong (中)", "Bai (白)", "Yue (月)", "Ri (日)", "Shi (时)")
+        val gongsChinese = listOf("天", "地", "玄", "蛇", "中", "白", "月", "日", "时")
+        val gongsEnglish = listOf("Heaven", "Earth", "Mystery", "Snake", "Center", "White", "Moon", "Sun", "Time")
         
         for (i in 1..9) {
             positions.add(
                 QimenPosition(
                     position = i,
-                    gongName = gongs.getOrElse(i - 1) { "Unknown" },
+                    gongNameChinese = gongsChinese.getOrElse(i - 1) { "未知" },
+                    gongNameEnglish = gongsEnglish.getOrElse(i - 1) { "Unknown" },
                     tianYi = getTianYi(i, dayGanzhi),
                     fuShen = getFuShen(i, yearGanzhi),
                     ke = getDoor(i, "开"),

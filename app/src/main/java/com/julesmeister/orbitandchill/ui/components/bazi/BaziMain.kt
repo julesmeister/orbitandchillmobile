@@ -41,5 +41,6 @@ fun BaziContent(
         BaziElementAnalysis(baziChart)
         BaziLuckPillars(baziChart, currentAge)
         BaziHiddenStems(baziChart)
+        BaziGuidance(baziChart)
     }
 }

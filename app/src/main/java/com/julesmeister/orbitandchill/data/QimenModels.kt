@@ -15,7 +15,8 @@ data class QimenChart(
 
 data class QimenPosition(
     val position: Int, // 1-9
-    val gongName: String, // Palace name
+    val gongNameChinese: String, // Palace name in Chinese
+    val gongNameEnglish: String, // Palace name in English
     val tianYi: String, // Tian Yi (天乙)
     val fuShen: String, // Fu Shen (值符)
     val ke: String, // Opening (开门)

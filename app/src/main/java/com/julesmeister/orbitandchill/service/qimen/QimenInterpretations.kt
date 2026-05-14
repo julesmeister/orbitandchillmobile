@@ -8,6 +8,82 @@ import com.julesmeister.orbitandchill.data.QimenPosition
  */
 object QimenInterpretations {
 
+    // Translation maps for Qimen terms
+    object Translations {
+        val trigrams = mapOf(
+            "坎" to "Water",
+            "坤" to "Earth",
+            "震" to "Thunder",
+            "巽" to "Wind",
+            "中" to "Center",
+            "乾" to "Heaven",
+            "兑" to "Lake",
+            "艮" to "Mountain",
+            "离" to "Fire"
+        )
+
+        val directions = mapOf(
+            "北" to "N",
+            "南" to "S",
+            "东" to "E",
+            "西" to "W",
+            "东北" to "NE",
+            "西北" to "NW",
+            "东南" to "SE",
+            "西南" to "SW",
+            "中" to "C"
+        )
+
+        val stars = mapOf(
+            "天辅" to "Advisor",
+            "天任" to "Diplomat",
+            "天心" to "Heart",
+            "天禽" to "Eagle",
+            "天英" to "Hero",
+            "天蓬" to "Bandit",
+            "天芮" to "Grass",
+            "天柱" to "Warrior",
+            "天冲" to "Chariot"
+        )
+
+        val doors = mapOf(
+            "休" to "Rest",
+            "生" to "Life",
+            "伤" to "Harm",
+            "杜" to "Block",
+            "景" to "Scene",
+            "死" to "Death",
+            "惊" to "Shock",
+            "开" to "Open"
+        )
+
+        val gods = mapOf(
+            "值符" to "Commander",
+            "腾蛇" to "Snake",
+            "太阴" to "Yin",
+            "六合" to "Union",
+            "白虎" to "Tiger",
+            "玄武" to "Warrior",
+            "九地" to "Earth",
+            "九天" to "Heaven"
+        )
+
+        fun getTrigram(chinese: String, showChinese: Boolean): String =
+            if (showChinese) chinese else (trigrams[chinese] ?: chinese)
+
+        fun getDirection(chinese: String, showChinese: Boolean): String =
+            if (showChinese) chinese else (directions[chinese] ?: chinese)
+
+        fun getStar(chinese: String, showChinese: Boolean): String =
+            if (showChinese) chinese else (stars[chinese] ?: chinese)
+
+        fun getDoor(chinese: String, showChinese: Boolean): String =
+            if (showChinese) chinese else (doors[chinese] ?: chinese)
+
+        fun getGod(chinese: String, showChinese: Boolean): String =
+            if (showChinese) chinese else (gods[chinese] ?: chinese)
+    }
+
     // Star ranking (higher = better)
     private val starRankings = mapOf(
         "天辅" to 9.0f,  // Advisor - most favorable

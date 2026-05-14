@@ -6,14 +6,20 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
 import com.julesmeister.orbitandchill.data.QimenPosition
+import com.julesmeister.orbitandchill.service.qimen.QimenInterpretations
 import com.julesmeister.orbitandchill.ui.components.GradientBox
 import com.julesmeister.orbitandchill.ui.components.OrbitInfoButton
+import com.julesmeister.orbitandchill.ui.components.common.CompactLanguageToggle
 
 @Composable
 fun GongCard(qimenChart: QimenChart) {
@@ -61,6 +67,8 @@ fun NinePalacesChart(
     qimenChart: QimenChart,
     onNinePalacesInfoClick: () -> Unit = {}
 ) {
+    var showChinese by remember { mutableStateOf(true) }
+    
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -82,10 +90,17 @@ fun NinePalacesChart(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                OrbitInfoButton(
-                    onClick = onNinePalacesInfoClick,
-                    contentDescription = "Learn about the Nine Palaces"
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CompactLanguageToggle(
+                        showChinese = showChinese,
+                        onToggle = { showChinese = it }
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    OrbitInfoButton(
+                        onClick = onNinePalacesInfoClick,
+                        contentDescription = "Learn about the Nine Palaces"
+                    )
+                }
             }
             
             // 3x3 Grid
@@ -97,27 +112,27 @@ fun NinePalacesChart(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    ProfessionalPalaceCell(1, qimenChart.pan.find { it.position == 1 }, Modifier.weight(1f))
-                    ProfessionalPalaceCell(2, qimenChart.pan.find { it.position == 2 }, Modifier.weight(1f))
-                    ProfessionalPalaceCell(3, qimenChart.pan.find { it.position == 3 }, Modifier.weight(1f))
+                    ProfessionalPalaceCell(1, qimenChart.pan.find { it.position == 1 }, showChinese, Modifier.weight(1f))
+                    ProfessionalPalaceCell(2, qimenChart.pan.find { it.position == 2 }, showChinese, Modifier.weight(1f))
+                    ProfessionalPalaceCell(3, qimenChart.pan.find { it.position == 3 }, showChinese, Modifier.weight(1f))
                 }
                 // Row 2: positions 4, 5, 6
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    ProfessionalPalaceCell(4, qimenChart.pan.find { it.position == 4 }, Modifier.weight(1f))
-                    ProfessionalPalaceCell(5, qimenChart.pan.find { it.position == 5 }, Modifier.weight(1f))
-                    ProfessionalPalaceCell(6, qimenChart.pan.find { it.position == 6 }, Modifier.weight(1f))
+                    ProfessionalPalaceCell(4, qimenChart.pan.find { it.position == 4 }, showChinese, Modifier.weight(1f))
+                    ProfessionalPalaceCell(5, qimenChart.pan.find { it.position == 5 }, showChinese, Modifier.weight(1f))
+                    ProfessionalPalaceCell(6, qimenChart.pan.find { it.position == 6 }, showChinese, Modifier.weight(1f))
                 }
                 // Row 3: positions 7, 8, 9
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    ProfessionalPalaceCell(7, qimenChart.pan.find { it.position == 7 }, Modifier.weight(1f))
-                    ProfessionalPalaceCell(8, qimenChart.pan.find { it.position == 8 }, Modifier.weight(1f))
-                    ProfessionalPalaceCell(9, qimenChart.pan.find { it.position == 9 }, Modifier.weight(1f))
+                    ProfessionalPalaceCell(7, qimenChart.pan.find { it.position == 7 }, showChinese, Modifier.weight(1f))
+                    ProfessionalPalaceCell(8, qimenChart.pan.find { it.position == 8 }, showChinese, Modifier.weight(1f))
+                    ProfessionalPalaceCell(9, qimenChart.pan.find { it.position == 9 }, showChinese, Modifier.weight(1f))
                 }
             }
             
@@ -128,14 +143,14 @@ fun NinePalacesChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                GateLegendItem("休", "Rest")
-                GateLegendItem("生", "Life")
-                GateLegendItem("伤", "Harm")
-                GateLegendItem("杜", "Block")
-                GateLegendItem("景", "Scene")
-                GateLegendItem("死", "Death")
-                GateLegendItem("惊", "Shock")
-                GateLegendItem("开", "Open")
+                GateLegendItem("休", showChinese)
+                GateLegendItem("生", showChinese)
+                GateLegendItem("伤", showChinese)
+                GateLegendItem("杜", showChinese)
+                GateLegendItem("景", showChinese)
+                GateLegendItem("死", showChinese)
+                GateLegendItem("惊", showChinese)
+                GateLegendItem("开", showChinese)
             }
             
             Spacer(modifier = Modifier.height(4.dp))
@@ -144,14 +159,14 @@ fun NinePalacesChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                GodLegendItem("符", "God")
-                GodLegendItem("蛇", "Snake")
-                GodLegendItem("阴", "Yin")
-                GodLegendItem("六", "Six")
-                GodLegendItem("白", "White")
-                GodLegendItem("合", "Unity")
-                GodLegendItem("龙", "Dragon")
-                GodLegendItem("空", "Empty")
+                GodLegendItem("值符", showChinese)
+                GodLegendItem("腾蛇", showChinese)
+                GodLegendItem("太阴", showChinese)
+                GodLegendItem("六合", showChinese)
+                GodLegendItem("白虎", showChinese)
+                GodLegendItem("玄武", showChinese)
+                GodLegendItem("九地", showChinese)
+                GodLegendItem("九天", showChinese)
             }
         }
     }
@@ -161,33 +176,42 @@ fun NinePalacesChart(
 private fun ProfessionalPalaceCell(
     position: Int,
     pan: QimenPosition?,
+    showChinese: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val trigram = when (position) {
-        1 -> "坎"
-        2 -> "坤"
-        3 -> "震"
-        4 -> "巽"
-        5 -> "中"
-        6 -> "乾"
-        7 -> "兑"
-        8 -> "艮"
-        9 -> "离"
-        else -> "-"
-    }
+    val trigram = QimenInterpretations.Translations.getTrigram(
+        when (position) {
+            1 -> "坎"
+            2 -> "坤"
+            3 -> "震"
+            4 -> "巽"
+            5 -> "中"
+            6 -> "乾"
+            7 -> "兑"
+            8 -> "艮"
+            9 -> "离"
+            else -> "-"
+        },
+        showChinese
+    )
     
-    val direction = when (position) {
-        1 -> "北"
-        2 -> "西南"
-        3 -> "东"
-        4 -> "东南"
-        5 -> "中"
-        6 -> "西北"
-        7 -> "西"
-        8 -> "东北"
-        9 -> "南"
-        else -> ""
-    }
+    val direction = QimenInterpretations.Translations.getDirection(
+        when (position) {
+            1 -> "北"
+            2 -> "西南"
+            3 -> "东"
+            4 -> "东南"
+            5 -> "中"
+            6 -> "西北"
+            7 -> "西"
+            8 -> "东北"
+            9 -> "南"
+            else -> ""
+        },
+        showChinese
+    )
+    
+    val starText = pan?.fuShen?.let { QimenInterpretations.Translations.getStar(it, showChinese) } ?: "-"
     
     Column(
         modifier = modifier
@@ -218,13 +242,13 @@ private fun ProfessionalPalaceCell(
         ) {
             Column {
                 Text(
-                    text = pan?.tian ?: "-",
+                    text = starText,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = pan?.fuShen ?: "-",
+                    text = pan?.tianYi?.let { QimenInterpretations.Translations.getStar(it, showChinese) } ?: "-",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary
                 )
@@ -232,7 +256,7 @@ private fun ProfessionalPalaceCell(
         }
         
         Text(
-            text = pan?.ke ?: "-",
+            text = pan?.ke?.let { QimenInterpretations.Translations.getDoor(it, showChinese) } ?: "-",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.tertiary
@@ -250,34 +274,24 @@ private fun ProfessionalPalaceCell(
 }
 
 @Composable
-private fun GateLegendItem(symbol: String, name: String) {
+private fun GateLegendItem(symbol: String, showChinese: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = symbol,
+            text = QimenInterpretations.Translations.getDoor(symbol, showChinese),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = name,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
 @Composable
-private fun GodLegendItem(symbol: String, name: String) {
+private fun GodLegendItem(symbol: String, showChinese: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = symbol,
+            text = QimenInterpretations.Translations.getGod(symbol, showChinese),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = name,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
