@@ -4,7 +4,6 @@ import com.julesmeister.orbitandchill.data.Branch
 import com.julesmeister.orbitandchill.data.Element
 import com.julesmeister.orbitandchill.data.Pillar
 import com.julesmeister.orbitandchill.data.Stem
-import com.julesmeister.orbitandchill.data.Stem
 
 /**
  * Hour Pillar detailed interpretation

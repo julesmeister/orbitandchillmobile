@@ -91,15 +91,15 @@ fun NinePalacesInfoScreen(
             IntroWithBadges()
 
             // Each palace with detailed info
-            PalaceCard(1, NinePalacesDetailedInterpretations.getPalaceInterpretation(1, null))
-            PalaceCard(2, NinePalacesDetailedInterpretations.getPalaceInterpretation(2, null))
-            PalaceCard(3, NinePalacesDetailedInterpretations.getPalaceInterpretation(3, null))
-            PalaceCard(4, NinePalacesDetailedInterpretations.getPalaceInterpretation(4, null))
-            PalaceCard(5, NinePalacesDetailedInterpretations.getPalaceInterpretation(5, null))
-            PalaceCard(6, NinePalacesDetailedInterpretations.getPalaceInterpretation(6, null))
-            PalaceCard(7, NinePalacesDetailedInterpretations.getPalaceInterpretation(7, null))
-            PalaceCard(8, NinePalacesDetailedInterpretations.getPalaceInterpretation(8, null))
-            PalaceCard(9, NinePalacesDetailedInterpretations.getPalaceInterpretation(9, null))
+            PalaceCard(1, NinePalacesDetailedInterpretations.getPalaceInterpretation(1))
+            PalaceCard(2, NinePalacesDetailedInterpretations.getPalaceInterpretation(2))
+            PalaceCard(3, NinePalacesDetailedInterpretations.getPalaceInterpretation(3))
+            PalaceCard(4, NinePalacesDetailedInterpretations.getPalaceInterpretation(4))
+            PalaceCard(5, NinePalacesDetailedInterpretations.getPalaceInterpretation(5))
+            PalaceCard(6, NinePalacesDetailedInterpretations.getPalaceInterpretation(6))
+            PalaceCard(7, NinePalacesDetailedInterpretations.getPalaceInterpretation(7))
+            PalaceCard(8, NinePalacesDetailedInterpretations.getPalaceInterpretation(8))
+            PalaceCard(9, NinePalacesDetailedInterpretations.getPalaceInterpretation(9))
 
             // How to read guide
             HowToReadCard()
