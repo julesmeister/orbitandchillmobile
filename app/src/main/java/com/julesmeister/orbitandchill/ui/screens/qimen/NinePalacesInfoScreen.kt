@@ -179,18 +179,18 @@ private fun IntroWithBadges() {
 
 @Composable
 private fun ElementBadge(element: Element) {
-    val (color, bgColor, name) = when (element) {
-        Element.WOOD -> Triple(Color(0xFF059669), Color(0xFF065F46), "Wood 🌲")
-        Element.FIRE -> Triple(Color(0xFFDC2626), Color(0xFFB91C1C), "Fire 🔥")
-        Element.EARTH -> Triple(Color(0xFFD97706), Color(0xFF92400E), "Earth ⛰️")
-        Element.METAL -> Triple(Color(0xFF64748B), Color(0xFF475569), "Metal ⚪")
-        Element.WATER -> Triple(Color(0xFF0284C7), Color(0xFF0369A1), "Water 💧")
+    val (color, name) = when (element) {
+        Element.WOOD -> Pair(Color(0xFF059669), "Wood 🌲")
+        Element.FIRE -> Pair(Color(0xFFDC2626), "Fire 🔥")
+        Element.EARTH -> Pair(Color(0xFFD97706), "Earth ⛰️")
+        Element.METAL -> Pair(Color(0xFF64748B), "Metal ⚪")
+        Element.WATER -> Pair(Color(0xFF0284C7), "Water 💧")
     }
-    
-    OrbitStatusBadge(
+
+    OrbitTonalBadge(
         text = name,
-        color = color,
-        containerColor = bgColor.copy(alpha = 0.8f)
+        icon = Icons.AutoMirrored.Filled.ArrowBack,
+        color = color
     )
 }
 
