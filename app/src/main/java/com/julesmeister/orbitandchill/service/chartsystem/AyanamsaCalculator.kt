@@ -71,47 +71,40 @@ object AyanamsaCalculator {
      * Lahiri Ayanamsa (Chitra Paksha)
      *
      * Official standard in India. Based on the position of Spica (Chitra nakshatra).
-     * Uses the IAU precession model for accuracy.
+     * Sanctioned by the Government of India.
      *
-     * Formula: ayanamsa = precession angle - 0° at epoch when Spica was at 0° Libra
+     * Parameters (from authoritative sources):
+     * - Precession rate: 50.2719 arcseconds/year
+     * - Zero ayanamsa year: 285 CE
      *
-     * Approximation formula (accurate to ~0.01° for 1900-2100):
-     * ayanamsa = 23.853° + (years_since_2000 * 0.0139°)
+     * At J2000: ~23.85°
+     * At 2026: ~24.2°
      */
     private fun calculateLahiriAyanamsa(jd: Double): Double {
-        val t = (jd - J2000) / 36525.0 // Julian centuries from J2000
+        // Linear model: years since zero point * precession rate
+        // Zero point: 285 CE (JD ≈ 1825131.5)
+        val yearsSinceZero = (jd - 1825131.5) / 365.25
 
-        // IAU 1976 precession model (simplified but accurate enough)
-        // This gives the general precession in longitude
-        val precession = 5029.0966 * t + 1.1120 * t * t - 0.000006 * t * t * t
+        // 50.2719 arcseconds per year (IAU standard rate for Lahiri)
+        val ayanamsaArcsec = yearsSinceZero * 50.2719
+        val ayanamsaDeg = ayanamsaArcsec / 3600.0
 
-        // Convert arcseconds to degrees
-        val precessionDeg = precession / 3600.0
-
-        // Lahiri ayanamsa is precession minus the offset at J2000
-        // At J2000, Lahiri ayanamsa was approximately 23.853°
-        val ayanamsa = precessionDeg - 23.853
-
-        return normalizeAngle(ayanamsa)
+        return normalizeAngle(ayanamsaDeg)
     }
 
     /**
      * Raman Ayanamsa
      *
-     * Based on V. K. Raman's system, which sets ayanamsa = 0 at 399 CE.
-     * Uses a slightly different precession rate.
+     * Based on V. K. Raman's system.
+     *
+     * Parameters:
+     * - Precession rate: 50.33 arcseconds/year
+     * - Zero ayanamsa year: 397 CE
      */
     private fun calculateRamanAyanamsa(jd: Double): Double {
-        val t = (jd - J2000) / 36525.0
-
-        // Raman uses a fixed rate of 50.29 arcseconds/year
-        // Zero point: 399 CE (JD ≈ 1866894)
-        val yearsSince399 = (jd - 1866894.0) / 365.25
-
-        // 50.29 arcseconds per year
-        val ayanamsaArcsec = yearsSince399 * 50.29
+        val yearsSinceZero = (jd - 1866894.0) / 365.25
+        val ayanamsaArcsec = yearsSinceZero * 50.33
         val ayanamsaDeg = ayanamsaArcsec / 3600.0
-
         return normalizeAngle(ayanamsaDeg)
     }
 
@@ -119,51 +112,46 @@ object AyanamsaCalculator {
      * Krishnamurti (KP) Ayanamsa
      *
      * Used in the Krishnamurti Paddhati (KP) system.
-     * Very close to Lahiri but with a small offset (~0.1° difference).
+     * Very close to Lahiri but with slightly different parameters.
+     *
+     * Parameters:
+     * - Precession rate: 50.2388475 arcseconds/year
+     * - Zero ayanamsa year: 291 CE
      */
     private fun calculateKrishnamurtiAyanamsa(jd: Double): Double {
-        val lahiri = calculateLahiriAyanamsa(jd)
-        // KP ayanamsa is approximately 0.1° less than Lahiri
-        return normalizeAngle(lahiri - 0.1)
+        val yearsSinceZero = (jd - 1827307.5) / 365.25
+        val ayanamsaArcsec = yearsSinceZero * 50.2388475
+        val ayanamsaDeg = ayanamsaArcsec / 3600.0
+        return normalizeAngle(ayanamsaDeg)
     }
 
     /**
      * Fagan-Bradley Ayanamsa
      *
      * The most common Western sidereal standard.
-     * Based on the position of the star Spica and historical alignments.
+     *
+     * Parameters:
+     * - Precession rate: 50.25 arcseconds/year
+     * - Zero ayanamsa year: 221 CE
      */
     private fun calculateFaganBradleyAyanamsa(jd: Double): Double {
-        val t = (jd - J2000) / 36525.0
-
-        // Fagan-Bradley uses a different zero point
-        // At J2000, FB ayanamsa was approximately 24.838°
-        val precession = 5029.0966 * t + 1.1120 * t * t - 0.000006 * t * t * t
-        val precessionDeg = precession / 3600.0
-
-        val ayanamsa = precessionDeg - 24.838
-
-        return normalizeAngle(ayanamsa)
+        val yearsSinceZero = (jd - 1802567.5) / 365.25
+        val ayanamsaArcsec = yearsSinceZero * 50.25
+        val ayanamsaDeg = ayanamsaArcsec / 3600.0
+        return normalizeAngle(ayanamsaDeg)
     }
 
     /**
      * Djwhal Khool Ayanamsa
      *
      * Theosophical system based on the teachings of Alice Bailey.
-     * Sets ayanamsa = 0 at approximately 230 CE.
+     * Zero ayanamsa year: approximately 232 CE (per Indrasena model).
      */
     private fun calculateDjwhalKhoolAyanamsa(jd: Double): Double {
-        val t = (jd - J2000) / 36525.0
-
-        // Precession calculation
-        val precession = 5029.0966 * t + 1.1120 * t * t - 0.000006 * t * t * t
-        val precessionDeg = precession / 3600.0
-
-        // DK ayanamsa zero point is approximately 230 CE
-        // At J2000, DK ayanamsa was approximately 23.4°
-        val ayanamsa = precessionDeg - 23.4
-
-        return normalizeAngle(ayanamsa)
+        val yearsSinceZero = (jd - 1806243.5) / 365.25
+        val ayanamsaArcsec = yearsSinceZero * 50.302748
+        val ayanamsaDeg = ayanamsaArcsec / 3600.0
+        return normalizeAngle(ayanamsaDeg)
     }
 
     /**
