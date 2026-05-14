@@ -325,70 +325,70 @@ private data class TimingInfo(
 
 private fun calculateGeJuFormations(pan: List<QimenPosition>): List<Triple<String, String, Boolean>> {
     val formations = mutableListOf<Triple<String, String, Boolean>>()
-    
+
     if (pan.isEmpty()) return formations
-    
+
     pan.forEach { pos ->
-        if (pos.tian.startsWith("六") || pos.fuShen.contains("辅")) {
+        if (pos.god == "六合" || pos.star == "天辅") {
             formations.add(Triple("六合 Formation", "Harmony and cooperation energy present", true))
         }
-        if (pos.tian.startsWith("白")) {
+        if (pos.god == "白虎") {
             formations.add(Triple("白虎 Xing Sun", "Power and authority, but potential conflicts", false))
         }
-        if (pos.tian.startsWith("腾")) {
-            formations.add(Triple("腾蛇 Transformation", "Hidden, winding energy - caution needed", false))
+        if (pos.god == "螣蛇") {
+            formations.add(Triple("螣蛇 Transformation", "Hidden, winding energy - caution needed", false))
         }
-        if (pos.tian.startsWith("九") && pos.tian.length > 1 && pos.tian[1] == '天') {
+        if (pos.god == "九天") {
             formations.add(Triple("九天 Heaven", "High visibility, ambitious energy", true))
         }
-        if (pos.tian.startsWith("九") && pos.tian.length > 1 && pos.tian[1] == '地') {
+        if (pos.god == "九地") {
             formations.add(Triple("九地 Earth", "Stable, grounding energy", true))
         }
     }
-    
+
     return formations.distinctBy { it.first }.take(4)
 }
 
-private fun calculateTimingForDateTime(dateTime: LocalDateTime, birthDateTime: LocalDateTime, timezone: String): TimingInfo {
+private fun calculateTimingForDateTime(dateTime: java.time.LocalDateTime, birthDateTime: java.time.LocalDateTime, timezone: String): TimingInfo {
     val tempChart = QimenCalculationService.calculateChart(dateTime, timezone)
     val centerPalace = tempChart.pan.find { it.position == 5 }
-    val star = centerPalace?.fuShen ?: ""
-    val god = centerPalace?.tian ?: ""
-    val door = centerPalace?.ke ?: ""
-    
+    val star = centerPalace?.star ?: ""
+    val god = centerPalace?.god ?: ""
+    val door = centerPalace?.door ?: ""
+
     val hour = dateTime.hour
     val dayOfWeek = dateTime.dayOfWeek.value
     val month = dateTime.monthValue
-    
+
     val hourQuality = when (hour) {
         in 5..7, in 11..13, in 17..19 -> 0.9f
         in 3..5, in 9..11, in 15..17, in 21..23 -> 0.7f
         else -> 0.4f
     }
-    
+
     val monthQuality = when (month) {
         in 2..4 -> 0.85f
         in 5..7 -> 0.75f
         in 8..10 -> 0.65f
         else -> 0.5f
     }
-    
+
     val dayQuality = when (dayOfWeek) {
         1, 3, 5 -> 0.8f
         2, 4 -> 0.7f
         else -> 0.6f
     }
-    
+
     val chartQuality = when {
-        star.startsWith("天辅") || star.startsWith("天任") -> 0.95f
-        god.startsWith("值符") || god.startsWith("九天") -> 0.9f
-        door.startsWith("生") || door.startsWith("开") -> 0.75f
-        god.startsWith("值") || star.startsWith("天") -> 0.65f
+        star == "天辅" || star == "天任" -> 0.95f
+        god == "值符" || god == "九天" -> 0.9f
+        door == "生" || door == "开" -> 0.75f
+        god == "值符" || star.startsWith("天") -> 0.65f
         else -> 0.4f
     }
-    
+
     val overallScore = (hourQuality * 0.25f + monthQuality * 0.25f + dayQuality * 0.2f + chartQuality * 0.3f).coerceIn(0f, 1f)
-    
+
     val (quality, advice, activities) = when {
         overallScore >= 0.85f -> Triple(
             "Excellent",
@@ -411,43 +411,43 @@ private fun calculateTimingForDateTime(dateTime: LocalDateTime, birthDateTime: L
             listOf("Rest and recharge", "Meditate", "Review past lessons", "Plan quietly")
         )
     }
-    
+
     val windowName = when {
-        god.startsWith("值符") -> "值符时 Value God Hour"
-        god.startsWith("九天") -> "九天时 Heaven Nine Hour"
-        god.startsWith("九地") -> "九地时 Earth Nine Hour"
-        star.startsWith("天辅") -> "天辅时 Assistant Heaven Hour"
-        star.startsWith("天任") -> "天任时 Responsibility Hour"
+        god == "值符" -> "值符时 Value God Hour"
+        god == "九天" -> "九天时 Heaven Nine Hour"
+        god == "九地" -> "九地时 Earth Nine Hour"
+        star == "天辅" -> "天辅时 Assistant Heaven Hour"
+        star == "天任" -> "天任时 Responsibility Hour"
         hour in 5..7 -> "卯时 Dawn Window"
         hour in 11..13 -> "午时 Noon Window"
         hour in 17..19 -> "酉时 Sunset Window"
         else -> "平常时段 Normal Period"
     }
-    
+
     return TimingInfo(windowName, quality, advice, activities)
 }
 
-private fun generateMonthlyHeatmap(birthDateTime: LocalDateTime, timezone: String): List<Pair<String, Float>> {
+private fun generateMonthlyHeatmap(birthDateTime: java.time.LocalDateTime, timezone: String): List<Pair<String, Float>> {
     val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-    val currentYear = LocalDateTime.now().year
-    
+    val currentYear = java.time.LocalDateTime.now().year
+
     return months.mapIndexed { index, monthName ->
-        val midMonthDateTime = LocalDateTime.of(currentYear, index + 1, 15, 12, 0)
+        val midMonthDateTime = java.time.LocalDateTime.of(currentYear, index + 1, 15, 12, 0)
         val chart = QimenCalculationService.calculateChart(midMonthDateTime, timezone)
         val centerPalace = chart.pan.find { it.position == 5 }
-        val star = centerPalace?.fuShen ?: ""
-        val god = centerPalace?.tian ?: ""
-        val door = centerPalace?.ke ?: ""
-        
+        val star = centerPalace?.star ?: ""
+        val god = centerPalace?.god ?: ""
+        val door = centerPalace?.door ?: ""
+
         val score = when {
-            star.startsWith("天辅") || star.startsWith("天任") -> 0.95f
-            god.startsWith("值符") || god.startsWith("九天") -> 0.9f
-            door.startsWith("生") || door.startsWith("开") -> 0.75f
-            god.startsWith("值") || star.startsWith("天") -> 0.65f
-            star.startsWith("天蓬") || god.startsWith("白虎") -> 0.3f
+            star == "天辅" || star == "天任" -> 0.95f
+            god == "值符" || god == "九天" -> 0.9f
+            door == "生" || door == "开" -> 0.75f
+            god == "值符" || star.startsWith("天") -> 0.65f
+            star == "天蓬" || god == "白虎" -> 0.3f
             else -> 0.5f
         }
-        
+
         monthName to score
     }
 }

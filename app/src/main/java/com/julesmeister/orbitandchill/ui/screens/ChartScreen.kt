@@ -41,6 +41,7 @@ import com.julesmeister.orbitandchill.data.LuckPillar
 import com.julesmeister.orbitandchill.ui.screens.bazi.HiddenStemInfoScreen
 import com.julesmeister.orbitandchill.ui.screens.bazi.LuckPillarInfoScreen
 import com.julesmeister.orbitandchill.ui.screens.bazi.PillarInfoScreen
+import com.julesmeister.orbitandchill.ui.screens.qimen.MainPalaceInfoScreen
 import com.julesmeister.orbitandchill.ui.screens.qimen.NinePalacesInfoScreen
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
@@ -96,6 +97,7 @@ fun ChartScreen(
     var showLuckPillarInfoScreen by remember { mutableStateOf<List<LuckPillar>?>(null) }
     var showHiddenStemInfoScreen by remember { mutableStateOf<List<HiddenStem>?>(null) }
     var showNinePalacesInfoScreen by remember { mutableStateOf(false) }
+    var showMainPalaceInfoScreen by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
     var showSubscriptionDialog by remember { mutableStateOf(false) }
@@ -276,6 +278,7 @@ fun ChartScreen(
                     onLuckPillarInfoClick = { pillars -> showLuckPillarInfoScreen = pillars },
                     onHiddenStemInfoClick = { stems -> showHiddenStemInfoScreen = stems },
                     onNinePalacesInfoClick = { showNinePalacesInfoScreen = true },
+                    onMainPalaceInfoClick = { showMainPalaceInfoScreen = true },
                     captureChartForPdf = captureChartForPdf,
                     onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps, matrixBitmap ->
                         captureChartForPdf = false
@@ -382,6 +385,14 @@ fun ChartScreen(
         androidx.activity.compose.BackHandler { showNinePalacesInfoScreen = false }
         NinePalacesInfoScreen(
             onNavigateBack = { showNinePalacesInfoScreen = false }
+        )
+    }
+
+    // Main Palace Info Screen overlay
+    if (showMainPalaceInfoScreen) {
+        androidx.activity.compose.BackHandler { showMainPalaceInfoScreen = false }
+        MainPalaceInfoScreen(
+            onNavigateBack = { showMainPalaceInfoScreen = false }
         )
     }
 

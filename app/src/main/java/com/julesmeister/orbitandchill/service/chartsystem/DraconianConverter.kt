@@ -4,6 +4,7 @@ import com.julesmeister.orbitandchill.constants.SIGNS
 import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.PlanetPosition
+import com.julesmeister.orbitandchill.service.determineHouse
 import kotlin.math.floor
 
 /**
@@ -48,10 +49,11 @@ object DraconianConverter {
         val draconianPlanets = tropicalData.planets.map { planet ->
             val draconianLon = toDraconianLongitude(planet.longitude, northNodeLon)
             val draconianSign = longitudeToSign(draconianLon)
-
+            val newHouse = determineHouse(draconianLon, tropicalData.houses)
             planet.copy(
                 longitude = draconianLon,
-                sign = draconianSign
+                sign = draconianSign,
+                house = newHouse
             )
         }
 

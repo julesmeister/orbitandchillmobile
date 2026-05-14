@@ -37,6 +37,7 @@ fun TabContentForIndex(
     onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
     onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {},
     onNinePalacesInfoClick: () -> Unit = {},
+    onMainPalaceInfoClick: () -> Unit = {},
     scrollState: androidx.compose.foundation.ScrollState? = null,
     coroutineScope: kotlinx.coroutines.CoroutineScope? = null,
     captureMode: Boolean = false
@@ -185,6 +186,7 @@ fun TabContentForIndex(
                     onLuckPillarInfoClick = onLuckPillarInfoClick,
                     onHiddenStemInfoClick = onHiddenStemInfoClick,
                     onNinePalacesInfoClick = onNinePalacesInfoClick,
+                    onMainPalaceInfoClick = onMainPalaceInfoClick,
                     scrollState = scrollState,
                     coroutineScope = coroutineScope
                 )

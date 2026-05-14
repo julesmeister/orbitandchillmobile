@@ -47,6 +47,9 @@ fun AspectsListLayout(
     val allAspects = scoredAspects.map { it.aspect }
     val detectedArchetypes = AspectArchetypeService.getTopArchetypes(allAspects, planetPositions, limit = 5) as List<DetectedArchetype>
 
+    // Build sign map for aspect rows
+    val planetSignMap = planetPositions?.mapValues { it.value.sign } ?: emptyMap()
+
     // State for archetype detail dialog — store index instead of object reference
     // to avoid stale data when chart system changes
     var selectedArchetypeIndex by remember { mutableStateOf<Int?>(null) }
@@ -73,6 +76,7 @@ fun AspectsListLayout(
                 hasPatterns = hasPatterns,
                 aspectPatterns = aspectPatterns,
                 scoredAspects = scoredAspects,
+                planetSigns = planetSignMap,
                 onAspectClick = onAspectClick,
                 onPatternClick = onPatternClick
             )
@@ -81,6 +85,7 @@ fun AspectsListLayout(
                 hasPatterns = hasPatterns,
                 aspectPatterns = aspectPatterns,
                 scoredAspects = scoredAspects,
+                planetSigns = planetSignMap,
                 onAspectClick = onAspectClick,
                 onPatternClick = onPatternClick
             )
@@ -102,6 +107,7 @@ private fun TabletAspectsLayout(
     hasPatterns: Boolean,
     aspectPatterns: List<AspectPattern>,
     scoredAspects: List<ChartScoringService.ScoredAspect>,
+    planetSigns: Map<String, String>,
     onAspectClick: (ChartAspect) -> Unit,
     onPatternClick: (AspectPattern) -> Unit
 ) {
@@ -150,6 +156,7 @@ private fun TabletAspectsLayout(
                             aspect = scoredAspect.aspect,
                             score = scoredAspect.score,
                             isTablet = true,
+                            planetSigns = planetSigns,
                             onClick = { onAspectClick(scoredAspect.aspect) }
                         )
                     }
@@ -167,6 +174,7 @@ private fun PhoneAspectsLayout(
     hasPatterns: Boolean,
     aspectPatterns: List<AspectPattern>,
     scoredAspects: List<ChartScoringService.ScoredAspect>,
+    planetSigns: Map<String, String>,
     onAspectClick: (ChartAspect) -> Unit,
     onPatternClick: (AspectPattern) -> Unit
 ) {
@@ -193,6 +201,7 @@ private fun PhoneAspectsLayout(
                 aspect = scoredAspect.aspect,
                 score = scoredAspect.score,
                 isTablet = false,
+                planetSigns = planetSigns,
                 onClick = { onAspectClick(scoredAspect.aspect) }
             )
         }

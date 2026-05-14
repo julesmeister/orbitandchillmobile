@@ -4,6 +4,7 @@ import com.julesmeister.orbitandchill.constants.SIGNS
 import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.PlanetPosition
+import com.julesmeister.orbitandchill.service.determineHouse
 import kotlin.math.floor
 
 /**
@@ -50,9 +51,6 @@ object VedicConverter {
         ayanamsaType: AyanamsaCalculator.AyanamsaType = DEFAULT_AYANAMSA
     ): NatalChartData {
         // Calculate ayanamsa from the chart's date
-        // We estimate the year from the planetary positions
-        // In practice, the ayanamsa should be calculated from the actual birth date
-        // For now, we use an approximate value
         val ayanamsa = estimateAyanamsa(tropicalData, ayanamsaType)
 
         // Convert all planetary positions
@@ -62,10 +60,12 @@ object VedicConverter {
                 ayanamsa
             )
             val vedicSign = longitudeToSign(siderealLon)
+            val newHouse = determineHouse(siderealLon, tropicalData.houses)
 
             planet.copy(
                 longitude = siderealLon,
-                sign = vedicSign
+                sign = vedicSign,
+                house = newHouse
             )
         }
 
@@ -110,10 +110,12 @@ object VedicConverter {
                 ayanamsa
             )
             val vedicSign = longitudeToSign(siderealLon)
+            val newHouse = determineHouse(siderealLon, tropicalData.houses)
 
             planet.copy(
                 longitude = siderealLon,
-                sign = vedicSign
+                sign = vedicSign,
+                house = newHouse
             )
         }
 

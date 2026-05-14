@@ -24,16 +24,18 @@ fun AspectRow(
     aspect: ChartAspect,
     score: Int = 0,
     isTablet: Boolean = false,
+    planetSigns: Map<String, String> = emptyMap(),
     onClick: () -> Unit = {}
 ) {
     val aspectColors = getAspectColors(aspect.aspect)
     val dims = getRowDimensions(isTablet)
+    val sign1 = planetSigns[aspect.planet1.lowercase()]?.substring(0, 3)?.capitalizedFirst() ?: ""
+    val sign2 = planetSigns[aspect.planet2.lowercase()]?.substring(0, 3)?.capitalizedFirst() ?: ""
 
     SplitButtonRow(
         dims = dims,
         onClick = onClick,
         sections = listOf(
-            // Left section: Planet pair (60%)
             SplitSection(
                 weight = 0.6f,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -51,24 +53,44 @@ fun AspectRow(
                         showLabel = false
                     )
                     if (isTablet) {
-                        Text(
-                            text = aspect.planet1.capitalizedFirst(),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = aspect.planet1.capitalizedFirst(),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            if (sign1.isNotEmpty()) {
+                                Text(
+                                    text = sign1,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Normal,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                     CenteredAspectShapeIcon(
                         aspectType = aspect.aspect,
                         size = if (isTablet) 18.dp else 16.dp
                     )
                     if (isTablet) {
-                        Text(
-                            text = aspect.planet2.capitalizedFirst(),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = aspect.planet2.capitalizedFirst(),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            if (sign2.isNotEmpty()) {
+                                Text(
+                                    text = sign2,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Normal,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                     AspectGlyphDisplay(
                         planetName = aspect.planet2,

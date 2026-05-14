@@ -28,14 +28,6 @@ object AspectArchetypeService {
     ): List<DetectedArchetype> {
         val detected = mutableListOf<DetectedArchetype>()
 
-        // DEBUG: Log incoming data
-        android.util.Log.d("ArchetypeDebug", "=== detectArchetypes called ===")
-        android.util.Log.d("ArchetypeDebug", "Aspects count: ${aspects.size}")
-        android.util.Log.d("ArchetypeDebug", "PlanetPositions: ${planetPositions?.keys}")
-        planetPositions?.forEach { (name, pos) ->
-            android.util.Log.d("ArchetypeDebug", "  $name: sign='${pos.sign}', house=${pos.house}")
-        }
-
         // Get all signs present in the chart
         val presentSigns = if (planetPositions != null) {
             planetPositions.values.map { 
@@ -44,7 +36,6 @@ object AspectArchetypeService {
         } else {
             emptySet()
         }
-        android.util.Log.d("ArchetypeDebug", "Extracted present signs: $presentSigns")
 
         allArchetypes.forEach { archetype ->
             var totalScore = 0.0
@@ -127,17 +118,10 @@ object AspectArchetypeService {
             emptySet()
         }
 
-        // DEBUG: Log what we're checking
-        android.util.Log.d("ArchetypeDebug", "All chart signs: $presentSigns")
-        android.util.Log.d("ArchetypeDebug", "Relevant planet signs (from matching aspects): $relevantPlanetSigns")
-        android.util.Log.d("ArchetypeDebug", "Matching aspects planets: ${matchingAspects.flatMap { listOf(it.planet1, it.planet2) }.distinct()}")
-        android.util.Log.d("ArchetypeDebug", "Sign-specific keys: ${signSpecificDescriptions.keys}")
-
         signSpecificDescriptions.forEach { (sign, description) ->
             val signLower = sign.lowercase()
             // Only show conditional if sign is in the RELEVANT planets (from matching aspects)
             val isRelevant = relevantPlanetSigns.contains(signLower)
-            android.util.Log.d("ArchetypeDebug", "  Checking sign '$sign': relevant=$isRelevant (in $relevantPlanetSigns)")
             if (isRelevant) {
                 signSpecificParts.add(description)
             }
@@ -149,7 +133,6 @@ object AspectArchetypeService {
             "$baseDescription ${signSpecificParts.joinToString(" ")}"
         }
 
-        android.util.Log.d("ArchetypeDebug", "Final description: $result")
         return result
     }
 
