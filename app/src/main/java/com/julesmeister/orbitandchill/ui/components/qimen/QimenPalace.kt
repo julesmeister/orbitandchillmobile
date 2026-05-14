@@ -32,12 +32,15 @@ fun GongCard(
     val zhiFuText = QimenInterpretations.Translations.getStar(qimenChart.zhiFuStar, showChinese)
     val zhiShiText = QimenInterpretations.Translations.getDoor(qimenChart.zhiShiDoor, showChinese)
 
-    val dunLabel = if (showChinese) "遁" else "Dun"
-    val juLabel = if (showChinese) "局" else "Ju"
+    val structureLabel = if (showChinese) "遁局" else "Structure"
     val jieqiLabel = if (showChinese) "节气" else "Season"
     val zhiFuLabel = if (showChinese) "值符" else "Chief Star"
     val zhiShiLabel = if (showChinese) "值使" else "Chief Door"
     val hourGanzhiLabel = if (showChinese) "时干支" else "Hour Pillar"
+
+    val hourStemTranslation = QimenInterpretations.Translations.getStem(qimenChart.hourGanzhi.getOrNull(0)?.toString() ?: "", showChinese)
+    val hourBranchTranslation = QimenInterpretations.Translations.getBranch(qimenChart.hourGanzhi.getOrNull(1)?.toString() ?: "", showChinese)
+    val hourPillarDisplay = if (showChinese) qimenChart.hourGanzhi else "$hourStemTranslation $hourBranchTranslation"
 
     GradientBox {
         Column {
@@ -66,13 +69,13 @@ fun GongCard(
             ) {
                 Column {
                     Text(
-                        text = "$dunName $dunLabel ${qimenChart.juNumber} $juLabel",
+                        text = "$dunName ${qimenChart.juNumber}",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = "$jieqiLabel: $jieqiText | $sanYuanText",
+                        text = "$structureLabel: $dunName, Ju ${qimenChart.juNumber} | $jieqiLabel: $jieqiText | $sanYuanText",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                     )
@@ -90,7 +93,7 @@ fun GongCard(
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = "$hourGanzhiLabel: ${qimenChart.hourGanzhi}",
+                        text = "$hourGanzhiLabel: $hourPillarDisplay",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
                     )
@@ -104,6 +107,7 @@ fun GongCard(
 fun NinePalacesChart(
     qimenChart: QimenChart,
     showChinese: Boolean,
+    onShowChineseChange: (Boolean) -> Unit = {},
     onNinePalacesInfoClick: () -> Unit = {}
 ) {
     Card(
@@ -130,7 +134,7 @@ fun NinePalacesChart(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CompactLanguageToggle(
                         showChinese = showChinese,
-                        onToggle = {}
+                        onToggle = onShowChineseChange
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     CompactInfoButton(

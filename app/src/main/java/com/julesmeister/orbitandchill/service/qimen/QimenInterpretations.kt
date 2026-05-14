@@ -116,6 +116,29 @@ object QimenInterpretations {
 
         fun getDunName(chinese: String, showChinese: Boolean): String =
             if (showChinese) chinese else (dunNames[chinese] ?: chinese)
+
+        val heavenlyStems = mapOf(
+            "甲" to "Jia (Wood)", "乙" to "Yi (Wood)",
+            "丙" to "Bing (Fire)", "丁" to "Ding (Fire)",
+            "戊" to "Wu (Earth)", "己" to "Ji (Earth)",
+            "庚" to "Geng (Metal)", "辛" to "Xin (Metal)",
+            "壬" to "Ren (Water)", "癸" to "Gui (Water)"
+        )
+
+        val earthlyBranches = mapOf(
+            "子" to "Zi (Rat)", "丑" to "Chou (Ox)",
+            "寅" to "Yin (Tiger)", "卯" to "Mao (Rabbit)",
+            "辰" to "Chen (Dragon)", "巳" to "Si (Snake)",
+            "午" to "Wu (Horse)", "未" to "Wei (Goat)",
+            "申" to "Shen (Monkey)", "酉" to "You (Rooster)",
+            "戌" to "Xu (Dog)", "亥" to "Hai (Pig)"
+        )
+
+        fun getStem(chinese: String, showChinese: Boolean): String =
+            if (showChinese) chinese else (heavenlyStems[chinese] ?: chinese)
+
+        fun getBranch(chinese: String, showChinese: Boolean): String =
+            if (showChinese) chinese else (earthlyBranches[chinese] ?: chinese)
     }
 
     private val starRankings = mapOf(

@@ -38,6 +38,7 @@ import com.julesmeister.orbitandchill.ui.dialogs.PrivacyPolicyDialog
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.data.HiddenStem
 import com.julesmeister.orbitandchill.data.LuckPillar
+import com.julesmeister.orbitandchill.data.QimenChart
 import com.julesmeister.orbitandchill.ui.screens.bazi.HiddenStemInfoScreen
 import com.julesmeister.orbitandchill.ui.screens.bazi.LuckPillarInfoScreen
 import com.julesmeister.orbitandchill.ui.screens.bazi.PillarInfoScreen
@@ -96,7 +97,7 @@ fun ChartScreen(
     var showPillarInfoScreen by remember { mutableStateOf<com.julesmeister.orbitandchill.data.BaziChart?>(null) }
     var showLuckPillarInfoScreen by remember { mutableStateOf<List<LuckPillar>?>(null) }
     var showHiddenStemInfoScreen by remember { mutableStateOf<List<HiddenStem>?>(null) }
-    var showNinePalacesInfoScreen by remember { mutableStateOf(false) }
+    var showNinePalacesInfoScreen by remember { mutableStateOf<QimenChart?>(null) }
     var showMainPalaceInfoScreen by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
@@ -277,7 +278,7 @@ fun ChartScreen(
                     onPillarsInfoClick = { chart -> showPillarInfoScreen = chart },
                     onLuckPillarInfoClick = { pillars -> showLuckPillarInfoScreen = pillars },
                     onHiddenStemInfoClick = { stems -> showHiddenStemInfoScreen = stems },
-                    onNinePalacesInfoClick = { showNinePalacesInfoScreen = true },
+                    onNinePalacesInfoClick = { chart -> showNinePalacesInfoScreen = chart },
                     onMainPalaceInfoClick = { showMainPalaceInfoScreen = true },
                     captureChartForPdf = captureChartForPdf,
                     onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps, matrixBitmap ->
@@ -381,10 +382,11 @@ fun ChartScreen(
     }
 
     // Nine Palaces Info Screen overlay
-    if (showNinePalacesInfoScreen) {
-        androidx.activity.compose.BackHandler { showNinePalacesInfoScreen = false }
+    showNinePalacesInfoScreen?.let { qimenChart ->
+        androidx.activity.compose.BackHandler { showNinePalacesInfoScreen = null }
         NinePalacesInfoScreen(
-            onNavigateBack = { showNinePalacesInfoScreen = false }
+            qimenChart = qimenChart,
+            onNavigateBack = { showNinePalacesInfoScreen = null }
         )
     }
 

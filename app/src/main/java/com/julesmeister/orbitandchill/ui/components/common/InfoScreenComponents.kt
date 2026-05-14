@@ -114,18 +114,19 @@ fun InfoDetailCard(
                     }
                 }
                 if (positionLabel.isNotEmpty()) {
+                    val circleColor = MaterialTheme.colorScheme.primaryContainer
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(32.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(circleColor),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = positionLabel,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = circleColor.copy(alpha = 0.6f)
                         )
                     }
                 }

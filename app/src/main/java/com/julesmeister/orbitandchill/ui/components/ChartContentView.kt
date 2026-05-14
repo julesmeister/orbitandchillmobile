@@ -48,7 +48,7 @@ fun ChartContentView(
     onPillarsInfoClick: (com.julesmeister.orbitandchill.data.BaziChart) -> Unit = {},
     onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
     onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {},
-    onNinePalacesInfoClick: () -> Unit = {},
+    onNinePalacesInfoClick: (com.julesmeister.orbitandchill.data.QimenChart) -> Unit = {},
     onMainPalaceInfoClick: () -> Unit = {},
     captureChartForPdf: Boolean = false,
     onChartCaptured: (

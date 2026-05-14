@@ -41,7 +41,7 @@ fun QimenContent(
         )
 
         GongCard(qimenChart, showChinese, onMainPalaceInfoClick)
-        NinePalacesChart(qimenChart, showChinese, onNinePalacesInfoClick)
+        NinePalacesChart(qimenChart, showChinese, { showChinese = it }, onNinePalacesInfoClick)
         FortuneAnalysis(qimenChart)
         RecommendationsCard(qimenChart)
         GeJuFormationsCard(qimenChart)

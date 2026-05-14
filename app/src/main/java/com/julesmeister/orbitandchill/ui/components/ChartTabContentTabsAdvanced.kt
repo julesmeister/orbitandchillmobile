@@ -52,7 +52,7 @@ fun TabContentForAdvancedIndex(
     onPillarsInfoClick: (com.julesmeister.orbitandchill.data.BaziChart) -> Unit = {},
     onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
     onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {},
-    onNinePalacesInfoClick: () -> Unit = {},
+    onNinePalacesInfoClick: (com.julesmeister.orbitandchill.data.QimenChart) -> Unit = {},
     onMainPalaceInfoClick: () -> Unit = {},
     scrollState: androidx.compose.foundation.ScrollState? = null,
     coroutineScope: kotlinx.coroutines.CoroutineScope? = null
@@ -217,7 +217,7 @@ fun TabContentForAdvancedIndex(
                     )
                 }
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    com.julesmeister.orbitandchill.ui.components.qimen.QimenContent(qimenChart, person.birthDateTime, person.timezone, onNinePalacesInfoClick, onMainPalaceInfoClick)
+                    com.julesmeister.orbitandchill.ui.components.qimen.QimenContent(qimenChart, person.birthDateTime, person.timezone, { onNinePalacesInfoClick(qimenChart) }, onMainPalaceInfoClick)
                 }
             } else {
                 CurrentDayTabPlaceholder("Qimen requires a person's birth chart")
