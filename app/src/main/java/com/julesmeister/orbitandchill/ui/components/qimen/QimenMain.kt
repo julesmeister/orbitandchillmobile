@@ -14,7 +14,8 @@ import com.julesmeister.orbitandchill.data.QimenChart
 
 @Composable
 fun QimenContent(
-    qimenChart: QimenChart
+    qimenChart: QimenChart,
+    onNinePalacesInfoClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -30,7 +31,7 @@ fun QimenContent(
         )
 
         GongCard(qimenChart)
-        NinePalacesChart(qimenChart)
+        NinePalacesChart(qimenChart, onNinePalacesInfoClick)
         FortuneAnalysis(qimenChart)
         RecommendationsCard(qimenChart)
         GeJuFormationsCard(qimenChart)

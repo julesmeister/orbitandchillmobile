@@ -62,6 +62,8 @@ fun renderTabContent(
     onDateTimeChange: (java.time.LocalDateTime) -> Unit,
     onTimeSpanChange: (TimeSpan) -> Unit,
     onHealthForecastClick: () -> Unit,
+    onPillarsInfoClick: () -> Unit = {},
+    onNinePalacesInfoClick: () -> Unit = {},
     scrollState: ScrollState? = null,
     coroutineScope: CoroutineScope? = null
 ) {
@@ -349,7 +351,7 @@ fun renderTabContent(
                             )
                         }
                         Box(modifier = Modifier.fillMaxWidth()) {
-                            BaziContent(baziChart)
+                            BaziContent(baziChart, onPillarsInfoClick = onPillarsInfoClick)
                         }
                     } else {
                         CurrentDayTabPlaceholder("Bazi requires a person's birth chart")
@@ -366,7 +368,7 @@ fun renderTabContent(
                             )
                         }
                         Box(modifier = Modifier.fillMaxWidth()) {
-                            QimenContent(qimenChart)
+                            QimenContent(qimenChart, onNinePalacesInfoClick = onNinePalacesInfoClick)
                         }
                     } else {
                         CurrentDayTabPlaceholder("Qimen requires a person's birth chart")

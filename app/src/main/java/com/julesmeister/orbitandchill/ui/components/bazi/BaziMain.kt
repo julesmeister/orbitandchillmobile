@@ -15,7 +15,8 @@ import com.julesmeister.orbitandchill.data.BaziChart
 @Composable
 fun BaziContent(
     baziChart: BaziChart,
-    currentAge: Int = 30
+    currentAge: Int = 30,
+    onPillarsInfoClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -31,7 +32,7 @@ fun BaziContent(
         )
 
         BaziDayMaster(baziChart)
-        BaziFourPillars(baziChart)
+        BaziFourPillars(baziChart, onPillarsInfoClick)
         BaziPillarInterpretations(baziChart)
         BaziWesternMapping(baziChart)
         BaziCharacterTraits(baziChart)

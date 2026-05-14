@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -64,6 +67,36 @@ val OrbitLineHeight18 = 22.sp   // for 18.sp text
 
 /** Convenience: returns a tight lineHeight for the given fontSize (fontSize + 4 sp). */
 fun orbitLineHeight(fontSize: TextUnit): TextUnit = (fontSize.value + 4).sp
+
+// ── M3 Info Button ─────────────────────────────────────────────────────────────
+
+/**
+ * Reusable info button for navigating to detailed explanation screens
+ * Used in Bazi Four Pillars, Qimen Nine Palaces, and other sections
+ */
+@Composable
+fun OrbitInfoButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 32.dp,
+    contentDescription: String = "Learn more"
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Info,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
 
 // ── M3 Tonal Action Button ────────────────────────────────────────────────────
 

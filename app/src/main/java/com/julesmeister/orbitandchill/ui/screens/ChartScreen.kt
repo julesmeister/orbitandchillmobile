@@ -35,6 +35,8 @@ import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.screens.chart.*
 import com.julesmeister.orbitandchill.ui.dialogs.SubscriptionDialog
 import com.julesmeister.orbitandchill.ui.dialogs.PrivacyPolicyDialog
+import com.julesmeister.orbitandchill.ui.screens.bazi.PillarInfoScreen
+import com.julesmeister.orbitandchill.ui.screens.qimen.NinePalacesInfoScreen
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
@@ -84,6 +86,8 @@ fun ChartScreen(
     var expanded by remember { mutableStateOf(false) }
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
+    var showPillarInfoScreen by remember { mutableStateOf(false) }
+    var showNinePalacesInfoScreen by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
     var showSubscriptionDialog by remember { mutableStateOf(false) }
@@ -258,6 +262,8 @@ fun ChartScreen(
                     paddingValues = paddingValues,
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true },
+                    onPillarsInfoClick = { showPillarInfoScreen = true },
+                    onNinePalacesInfoClick = { showNinePalacesInfoScreen = true },
                     captureChartForPdf = captureChartForPdf,
                     onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps, matrixBitmap ->
                         captureChartForPdf = false
@@ -329,6 +335,22 @@ fun ChartScreen(
         HealthForecastScreen(
             person = selectedPerson,
             onBack = { showHealthForecast = false }
+        )
+    }
+
+    // Pillar Info Screen overlay
+    if (showPillarInfoScreen) {
+        androidx.activity.compose.BackHandler { showPillarInfoScreen = false }
+        PillarInfoScreen(
+            onNavigateBack = { showPillarInfoScreen = false }
+        )
+    }
+
+    // Nine Palaces Info Screen overlay
+    if (showNinePalacesInfoScreen) {
+        androidx.activity.compose.BackHandler { showNinePalacesInfoScreen = false }
+        NinePalacesInfoScreen(
+            onNavigateBack = { showNinePalacesInfoScreen = false }
         )
     }
 

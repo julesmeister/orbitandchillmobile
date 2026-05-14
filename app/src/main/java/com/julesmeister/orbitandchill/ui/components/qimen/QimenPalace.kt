@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
 import com.julesmeister.orbitandchill.data.QimenPosition
 import com.julesmeister.orbitandchill.ui.components.GradientBox
+import com.julesmeister.orbitandchill.ui.components.OrbitInfoButton
 
 @Composable
 fun GongCard(qimenChart: QimenChart) {
@@ -56,7 +57,10 @@ fun GongCard(qimenChart: QimenChart) {
 }
 
 @Composable
-fun NinePalacesChart(qimenChart: QimenChart) {
+fun NinePalacesChart(
+    qimenChart: QimenChart,
+    onNinePalacesInfoClick: () -> Unit = {}
+) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -68,11 +72,21 @@ fun NinePalacesChart(qimenChart: QimenChart) {
                 .padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
-                text = "九宫盘 Nine Palaces",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "九宫盘 Nine Palaces",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                OrbitInfoButton(
+                    onClick = onNinePalacesInfoClick,
+                    contentDescription = "Learn about the Nine Palaces"
+                )
+            }
             
             // 3x3 Grid
             Column(

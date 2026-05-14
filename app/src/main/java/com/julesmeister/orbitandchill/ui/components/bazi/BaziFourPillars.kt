@@ -22,15 +22,29 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.data.Element
+import com.julesmeister.orbitandchill.ui.components.OrbitInfoButton
 
 @Composable
-fun BaziFourPillars(baziChart: BaziChart) {
+fun BaziFourPillars(
+    baziChart: BaziChart,
+    onPillarsInfoClick: () -> Unit = {}
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = "Four Pillars",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Four Pillars",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            OrbitInfoButton(
+                onClick = onPillarsInfoClick,
+                contentDescription = "Learn about the Four Pillars"
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
@@ -68,23 +82,85 @@ private fun BaziPillarCell(
     isDayMaster: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val elementGradient = when (pillar.stemElement) {
-        Element.WOOD -> listOf(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.8f), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f))
-        Element.FIRE -> listOf(Color(0xFFFFCDD2).copy(alpha = 0.9f), Color(0xFFFFE0B2).copy(alpha = 0.9f))
-        Element.EARTH -> listOf(Color(0xFFFFF9C4).copy(alpha = 0.9f), Color(0xFFFFE0B2).copy(alpha = 0.9f))
-        Element.METAL -> listOf(Color(0xFFE0E0E0).copy(alpha = 0.9f), Color(0xFFF5F5F5).copy(alpha = 0.9f))
-        Element.WATER -> listOf(Color(0xFFBBDEFB).copy(alpha = 0.9f), Color(0xFFB3E5FC).copy(alpha = 0.9f))
+    // Enhanced color combinations with better contrast for Chinese text
+    // Using darker backgrounds with lighter text for better readability
+    val (bgGradient, textColor) = when (pillar.stemElement) {
+        Element.WOOD -> {
+            // Wood: Green gradient with dark text
+            val gradient = if (isDayMaster) {
+                listOf(Color(0xFF059669), Color(0xFF10B981))
+            } else {
+                listOf(Color(0xFF065F46), Color(0xFF047857))
+            }
+            val textCol = Color.White
+            gradient to textCol
+        }
+        Element.FIRE -> {
+            // Fire: Red/Orange gradient with white text
+            val gradient = if (isDayMaster) {
+                listOf(Color(0xFFDC2626), Color(0xFFF97316))
+            } else {
+                listOf(Color(0xFFB91C1C), Color(0xFFEA580C))
+            }
+            val textCol = Color.White
+            gradient to textCol
+        }
+        Element.EARTH -> {
+            // Earth: Brown/Tan gradient with dark brown text
+            val gradient = if (isDayMaster) {
+                listOf(Color(0xFFD97706), Color(0xFFCA8A04))
+            } else {
+                listOf(Color(0xFF92400E), Color(0xFFA16207))
+            }
+            val textCol = Color.White
+            gradient to textCol
+        }
+        Element.METAL -> {
+            // Metal: Silver/Gold gradient with dark text
+            val gradient = if (isDayMaster) {
+                listOf(Color(0xFF64748B), Color(0xFF94A3B8))
+            } else {
+                listOf(Color(0xFF475569), Color(0xFF64748B))
+            }
+            val textCol = Color.White
+            gradient to textCol
+        }
+        Element.WATER -> {
+            // Water: Blue gradient with white text
+            val gradient = if (isDayMaster) {
+                listOf(Color(0xFF0284C7), Color(0xFF0EA5E9))
+            } else {
+                listOf(Color(0xFF0369A1), Color(0xFF0284C7))
+            }
+            val textCol = Color.White
+            gradient to textCol
+        }
     }
-    val bgGradient = if (isDayMaster) listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer) else elementGradient
 
     Column(
-        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(colors = bgGradient)).padding(12.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Brush.linearGradient(colors = bgGradient))
+            .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = pillar.branch.chinese, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = pillar.branchElement.color)
+        Text(
+            text = pillar.branch.chinese,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = textColor
+        )
         Spacer(modifier = Modifier.height(6.dp))
-        Text(text = pillar.stem.chinese, style = MaterialTheme.typography.titleLarge, color = pillar.stemElement.color)
+        Text(
+            text = pillar.stem.chinese,
+            style = MaterialTheme.typography.titleLarge,
+            color = textColor.copy(alpha = 0.9f)
+        )
         Spacer(modifier = Modifier.height(6.dp))
-        Text(text = pillar.stemElement.chinese, style = MaterialTheme.typography.labelMedium, color = pillar.stemElement.color.copy(alpha = 0.8f))
+        Text(
+            text = pillar.stemElement.chinese,
+            style = MaterialTheme.typography.labelMedium,
+            color = textColor.copy(alpha = 0.75f)
+        )
     }
 }

@@ -42,6 +42,8 @@ fun ChartContentView(
     chartData: NatalChartData? = null,
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     onHealthForecastClick: () -> Unit = {},
+    onPillarsInfoClick: () -> Unit = {},
+    onNinePalacesInfoClick: () -> Unit = {},
     captureChartForPdf: Boolean = false,
     onChartCaptured: (
         headerBitmap: android.graphics.Bitmap,
@@ -316,6 +318,8 @@ fun ChartContentView(
                         viewModel.updateTransitPreferences(selectedTransitDateTime, newSpan.name)
                     },
                     onHealthForecastClick = onHealthForecastClick,
+                    onPillarsInfoClick = onPillarsInfoClick,
+                    onNinePalacesInfoClick = onNinePalacesInfoClick,
                     scrollState = scrollState,
                     coroutineScope = coroutineScope
                 )
