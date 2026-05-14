@@ -37,13 +37,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.data.Element
-import com.julesmeister.orbitandchill.ui.components.OrbitInfoButton
+import com.julesmeister.orbitandchill.ui.components.CompactInfoButton
 import com.julesmeister.orbitandchill.ui.components.common.CompactLanguageToggle
 
 @Composable
 fun BaziFourPillars(
     baziChart: BaziChart,
-    onPillarsInfoClick: () -> Unit = {}
+    onPillarsInfoClick: (com.julesmeister.orbitandchill.data.BaziChart) -> Unit = {}
 ) {
     var showChinese by remember { mutableStateOf(true) }
 
@@ -64,9 +64,9 @@ fun BaziFourPillars(
                     onToggle = { showChinese = it }
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                OrbitInfoButton(
-                    onClick = onPillarsInfoClick,
-                    contentDescription = "Learn about the Four Pillars"
+                CompactInfoButton(
+                    text = "Learn More",
+                    onClick = { onPillarsInfoClick(baziChart) }
                 )
             }
         }

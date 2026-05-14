@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
 import com.julesmeister.orbitandchill.data.QimenPosition
 import com.julesmeister.orbitandchill.service.qimen.QimenInterpretations
+import com.julesmeister.orbitandchill.ui.components.CompactInfoButton
 import com.julesmeister.orbitandchill.ui.components.GradientBox
-import com.julesmeister.orbitandchill.ui.components.OrbitInfoButton
 import com.julesmeister.orbitandchill.ui.components.common.CompactLanguageToggle
 
 @Composable
@@ -96,9 +96,9 @@ fun NinePalacesChart(
                         onToggle = { showChinese = it }
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    OrbitInfoButton(
-                        onClick = onNinePalacesInfoClick,
-                        contentDescription = "Learn about the Nine Palaces"
+                    CompactInfoButton(
+                        text = "Learn More",
+                        onClick = onNinePalacesInfoClick
                     )
                 }
             }

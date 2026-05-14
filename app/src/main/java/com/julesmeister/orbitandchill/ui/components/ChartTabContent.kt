@@ -62,7 +62,7 @@ fun renderTabContent(
     onDateTimeChange: (java.time.LocalDateTime) -> Unit,
     onTimeSpanChange: (TimeSpan) -> Unit,
     onHealthForecastClick: () -> Unit,
-    onPillarsInfoClick: () -> Unit = {},
+    onPillarsInfoClick: (com.julesmeister.orbitandchill.data.BaziChart) -> Unit = {},
     onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
     onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {},
     onNinePalacesInfoClick: () -> Unit = {},

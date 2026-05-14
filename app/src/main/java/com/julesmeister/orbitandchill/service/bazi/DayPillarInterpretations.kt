@@ -15,8 +15,10 @@ object DayPillarInterpretations {
         val stem = pillar.stem
 
         return PillarInterpretation(
-            name = "Day Pillar (Day Master)",
+            name = "Day Pillar (Day Master) — ${pillar.displayName}",
+            translation = getPillarTranslation(pillar),
             position = "Third Pillar - THE CORE",
+            branchAnimal = branch.zodiac,
             timeframe = "Your Core Identity",
             stemMeaning = getStemMeaning(stem),
             branchMeaning = getBranchMeaning(branch),
@@ -144,5 +146,21 @@ object DayPillarInterpretations {
         Branch.YOU -> "perfecting your craft with humility"
         Branch.XU -> "trusting after being hurt"
         Branch.HAI -> "maintaining your openness while developing discernment"
+    }
+
+    private fun getPillarTranslation(pillar: Pillar): String {
+        val stemLabel = when (pillar.stem) {
+            Stem.JIA_YANG -> "Yang Wood"
+            Stem.YI_YIN -> "Yin Wood"
+            Stem.BING_YANG -> "Yang Fire"
+            Stem.DING_YIN -> "Yin Fire"
+            Stem.WU_YANG -> "Yang Earth"
+            Stem.JI_YIN -> "Yin Earth"
+            Stem.GENG_YANG -> "Yang Metal"
+            Stem.XIN_YIN -> "Yin Metal"
+            Stem.REN_YANG -> "Yang Water"
+            Stem.GUI_YIN -> "Yin Water"
+        }
+        return "$stemLabel ${pillar.branch.zodiac}"
     }
 }

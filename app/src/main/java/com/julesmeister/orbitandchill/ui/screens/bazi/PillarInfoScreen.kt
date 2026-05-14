@@ -38,17 +38,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.data.Branch
-import com.julesmeister.orbitandchill.data.Element
-import com.julesmeister.orbitandchill.data.Pillar
-import com.julesmeister.orbitandchill.data.Stem
+import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.service.bazi.PillarDetailedInterpretations
 import com.julesmeister.orbitandchill.service.bazi.PillarInterpretation
 import com.julesmeister.orbitandchill.ui.components.CardSectionHeader
@@ -63,14 +59,10 @@ import com.julesmeister.orbitandchill.ui.components.common.InfoSection
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PillarInfoScreen(
+    baziChart: BaziChart,
     onNavigateBack: () -> Unit
 ) {
     val scrollState = rememberScrollState()
-
-    val demoYearPillar = remember { Pillar(Stem.JIA_YANG, Branch.CHEN) }
-    val demoMonthPillar = remember { Pillar(Stem.DING_YIN, Branch.WU) }
-    val demoDayPillar = remember { Pillar(Stem.WU_YANG, Branch.XU) }
-    val demoHourPillar = remember { Pillar(Stem.REN_YANG, Branch.HAI) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -78,7 +70,7 @@ fun PillarInfoScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "The Four Pillars Explained",
+                        "Your Four Pillars",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -108,25 +100,25 @@ fun PillarInfoScreen(
             IntroCard()
 
             PillarDetailCard(
-                interpretation = PillarDetailedInterpretations.getYearPillarInterpretation(demoYearPillar),
+                interpretation = PillarDetailedInterpretations.getYearPillarInterpretation(baziChart.yearPillar),
                 positionLabel = "1",
-                pillarColor = Color(0xFF6366F1)
+                pillarColor = baziChart.yearPillar.stem.element.color
             )
 
             PillarDetailCard(
-                interpretation = PillarDetailedInterpretations.getMonthPillarInterpretation(demoMonthPillar),
+                interpretation = PillarDetailedInterpretations.getMonthPillarInterpretation(baziChart.monthPillar),
                 positionLabel = "2",
-                pillarColor = Color(0xFF8B5CF6)
+                pillarColor = baziChart.monthPillar.stem.element.color
             )
 
             DayMasterCard(
-                interpretation = PillarDetailedInterpretations.getDayPillarInterpretation(demoDayPillar)
+                interpretation = PillarDetailedInterpretations.getDayPillarInterpretation(baziChart.dayPillar)
             )
 
             PillarDetailCard(
-                interpretation = PillarDetailedInterpretations.getHourPillarInterpretation(demoHourPillar),
+                interpretation = PillarDetailedInterpretations.getHourPillarInterpretation(baziChart.hourPillar),
                 positionLabel = "4",
-                pillarColor = Color(0xFFF59E0B)
+                pillarColor = baziChart.hourPillar.stem.element.color
             )
 
             ElementLegendCard()
@@ -162,7 +154,21 @@ private fun PillarDetailCard(
         titleColor = MaterialTheme.colorScheme.primary,
         positionLabel = positionLabel,
         headerBadges = {
-            OrbitTonalBadge(text = interpretation.timeframe, icon = Icons.Default.AutoAwesome, color = MaterialTheme.colorScheme.tertiary)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OrbitTonalBadge(
+                    text = interpretation.branchAnimal,
+                    icon = Icons.Default.Star,
+                    color = pillarColor
+                )
+                OrbitTonalBadge(
+                    text = interpretation.timeframe,
+                    icon = Icons.Default.TrendingUp,
+                    color = Color(0xFF6366F1)
+                )
+            }
         },
         sections = {
             InfoSection(icon = Icons.Default.Psychology, title = "What This Energy Means", color = MaterialTheme.colorScheme.primary) {

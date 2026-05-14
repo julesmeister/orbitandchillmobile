@@ -42,7 +42,7 @@ fun ChartContentView(
     chartData: NatalChartData? = null,
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     onHealthForecastClick: () -> Unit = {},
-    onPillarsInfoClick: () -> Unit = {},
+    onPillarsInfoClick: (com.julesmeister.orbitandchill.data.BaziChart) -> Unit = {},
     onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
     onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {},
     onNinePalacesInfoClick: () -> Unit = {},

@@ -15,8 +15,10 @@ object YearPillarInterpretations {
         val stem = pillar.stem
 
         return PillarInterpretation(
-            name = "Year Pillar",
+            name = "Year Pillar — ${pillar.displayName}",
+            translation = getPillarTranslation(pillar),
             position = "First Pillar",
+            branchAnimal = branch.zodiac,
             timeframe = "Ages 0-15, Ancestral Influence",
             stemMeaning = getStemMeaning(stem),
             branchMeaning = getBranchMeaning(branch),
@@ -118,5 +120,21 @@ object YearPillarInterpretations {
         Element.EARTH -> "being too controlling or materialistic"
         Element.METAL -> "being too harsh or critical"
         Element.WATER -> "being too passive or indecisive"
+    }
+
+    private fun getPillarTranslation(pillar: Pillar): String {
+        val stemLabel = when (pillar.stem) {
+            Stem.JIA_YANG -> "Yang Wood"
+            Stem.YI_YIN -> "Yin Wood"
+            Stem.BING_YANG -> "Yang Fire"
+            Stem.DING_YIN -> "Yin Fire"
+            Stem.WU_YANG -> "Yang Earth"
+            Stem.JI_YIN -> "Yin Earth"
+            Stem.GENG_YANG -> "Yang Metal"
+            Stem.XIN_YIN -> "Yin Metal"
+            Stem.REN_YANG -> "Yang Water"
+            Stem.GUI_YIN -> "Yin Water"
+        }
+        return "$stemLabel ${pillar.branch.zodiac}"
     }
 }

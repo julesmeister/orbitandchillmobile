@@ -16,7 +16,7 @@ import com.julesmeister.orbitandchill.data.BaziChart
 fun BaziContent(
     baziChart: BaziChart,
     currentAge: Int = 30,
-    onPillarsInfoClick: () -> Unit = {},
+    onPillarsInfoClick: (com.julesmeister.orbitandchill.data.BaziChart) -> Unit = {},
     onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
     onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {}
 ) {

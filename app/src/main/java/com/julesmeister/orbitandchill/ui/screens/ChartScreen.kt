@@ -35,6 +35,7 @@ import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.screens.chart.*
 import com.julesmeister.orbitandchill.ui.dialogs.SubscriptionDialog
 import com.julesmeister.orbitandchill.ui.dialogs.PrivacyPolicyDialog
+import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.data.HiddenStem
 import com.julesmeister.orbitandchill.data.LuckPillar
 import com.julesmeister.orbitandchill.ui.screens.bazi.HiddenStemInfoScreen
@@ -90,7 +91,7 @@ fun ChartScreen(
     var expanded by remember { mutableStateOf(false) }
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
-    var showPillarInfoScreen by remember { mutableStateOf(false) }
+    var showPillarInfoScreen by remember { mutableStateOf<com.julesmeister.orbitandchill.data.BaziChart?>(null) }
     var showLuckPillarInfoScreen by remember { mutableStateOf<List<LuckPillar>?>(null) }
     var showHiddenStemInfoScreen by remember { mutableStateOf<List<HiddenStem>?>(null) }
     var showNinePalacesInfoScreen by remember { mutableStateOf(false) }
@@ -268,7 +269,7 @@ fun ChartScreen(
                     paddingValues = paddingValues,
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true },
-                    onPillarsInfoClick = { showPillarInfoScreen = true },
+                    onPillarsInfoClick = { chart -> showPillarInfoScreen = chart },
                     onLuckPillarInfoClick = { pillars -> showLuckPillarInfoScreen = pillars },
                     onHiddenStemInfoClick = { stems -> showHiddenStemInfoScreen = stems },
                     onNinePalacesInfoClick = { showNinePalacesInfoScreen = true },
@@ -347,10 +348,11 @@ fun ChartScreen(
     }
 
     // Pillar Info Screen overlay
-    if (showPillarInfoScreen) {
-        androidx.activity.compose.BackHandler { showPillarInfoScreen = false }
+    showPillarInfoScreen?.let { chart ->
+        androidx.activity.compose.BackHandler { showPillarInfoScreen = null }
         PillarInfoScreen(
-            onNavigateBack = { showPillarInfoScreen = false }
+            baziChart = chart,
+            onNavigateBack = { showPillarInfoScreen = null }
         )
     }
 

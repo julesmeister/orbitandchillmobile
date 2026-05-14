@@ -19,7 +19,9 @@ object PillarDetailedInterpretations {
 
 data class PillarInterpretation(
     val name: String,
+    val translation: String,
     val position: String,
+    val branchAnimal: String,
     val timeframe: String,
     val stemMeaning: String,
     val branchMeaning: String,

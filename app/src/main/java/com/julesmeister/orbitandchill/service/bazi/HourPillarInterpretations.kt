@@ -15,8 +15,10 @@ object HourPillarInterpretations {
         val stem = pillar.stem
 
         return PillarInterpretation(
-            name = "Hour Pillar",
+            name = "Hour Pillar — ${pillar.displayName}",
+            translation = getPillarTranslation(pillar),
             position = "Fourth Pillar",
+            branchAnimal = branch.zodiac,
             timeframe = "Ages 50+, Legacy & Children",
             stemMeaning = getStemMeaning(stem),
             branchMeaning = getBranchMeaning(branch),
@@ -136,5 +138,21 @@ object HourPillarInterpretations {
         Branch.YOU -> "perfecting your craft with humility"
         Branch.XU -> "trusting after being hurt"
         Branch.HAI -> "maintaining your openness while developing discernment"
+    }
+
+    private fun getPillarTranslation(pillar: Pillar): String {
+        val stemLabel = when (pillar.stem) {
+            Stem.JIA_YANG -> "Yang Wood"
+            Stem.YI_YIN -> "Yin Wood"
+            Stem.BING_YANG -> "Yang Fire"
+            Stem.DING_YIN -> "Yin Fire"
+            Stem.WU_YANG -> "Yang Earth"
+            Stem.JI_YIN -> "Yin Earth"
+            Stem.GENG_YANG -> "Yang Metal"
+            Stem.XIN_YIN -> "Yin Metal"
+            Stem.REN_YANG -> "Yang Water"
+            Stem.GUI_YIN -> "Yin Water"
+        }
+        return "$stemLabel ${pillar.branch.zodiac}"
     }
 }

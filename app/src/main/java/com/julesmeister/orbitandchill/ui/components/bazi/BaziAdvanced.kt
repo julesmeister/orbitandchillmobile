@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.data.Element
+import com.julesmeister.orbitandchill.ui.components.CompactInfoButton
 
 @Composable
 fun BaziLuckPillars(baziChart: BaziChart, currentAge: Int, onLuckPillarInfoClick: () -> Unit = {}) {
@@ -27,9 +25,7 @@ fun BaziLuckPillars(baziChart: BaziChart, currentAge: Int, onLuckPillarInfoClick
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(text = "大运 Luck Pillars (10-year cycles)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            IconButton(onClick = onLuckPillarInfoClick) {
-                Icon(imageVector = Icons.Default.Info, contentDescription = "Learn about Luck Pillars", tint = MaterialTheme.colorScheme.primary)
-            }
+            CompactInfoButton(text = "Luck Pillars", onClick = onLuckPillarInfoClick)
         }
         luckPillars.take(4).forEach { luckPillar ->
             val ageRange = "${luckPillar.ageStart}-${luckPillar.ageStart + 9}"
@@ -65,9 +61,7 @@ fun BaziHiddenStems(baziChart: BaziChart, onHiddenStemInfoClick: () -> Unit = {}
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(text = "藏干 Hidden Stems (secret talents)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            IconButton(onClick = onHiddenStemInfoClick) {
-                Icon(imageVector = Icons.Default.Info, contentDescription = "Learn about Hidden Stems", tint = MaterialTheme.colorScheme.primary)
-            }
+            CompactInfoButton(text = "Hidden Stems", onClick = onHiddenStemInfoClick)
         }
         hiddenStems.forEach { hiddenStem ->
             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f), shape = RoundedCornerShape(8.dp)) {
