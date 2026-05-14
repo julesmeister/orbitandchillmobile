@@ -43,6 +43,8 @@ fun ChartContentView(
     viewModel: com.julesmeister.orbitandchill.viewmodel.ChartViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     onHealthForecastClick: () -> Unit = {},
     onPillarsInfoClick: () -> Unit = {},
+    onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
+    onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {},
     onNinePalacesInfoClick: () -> Unit = {},
     captureChartForPdf: Boolean = false,
     onChartCaptured: (
@@ -319,6 +321,8 @@ fun ChartContentView(
                     },
                     onHealthForecastClick = onHealthForecastClick,
                     onPillarsInfoClick = onPillarsInfoClick,
+                    onLuckPillarInfoClick = onLuckPillarInfoClick,
+                    onHiddenStemInfoClick = onHiddenStemInfoClick,
                     onNinePalacesInfoClick = onNinePalacesInfoClick,
                     scrollState = scrollState,
                     coroutineScope = coroutineScope

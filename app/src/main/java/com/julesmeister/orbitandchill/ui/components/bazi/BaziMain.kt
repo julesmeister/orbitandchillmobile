@@ -16,7 +16,9 @@ import com.julesmeister.orbitandchill.data.BaziChart
 fun BaziContent(
     baziChart: BaziChart,
     currentAge: Int = 30,
-    onPillarsInfoClick: () -> Unit = {}
+    onPillarsInfoClick: () -> Unit = {},
+    onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
+    onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -39,8 +41,8 @@ fun BaziContent(
         BaziActionableAdvice(baziChart)
         BaziLifeStage(baziChart, currentAge)
         BaziElementAnalysis(baziChart)
-        BaziLuckPillars(baziChart, currentAge)
-        BaziHiddenStems(baziChart)
+        BaziLuckPillars(baziChart, currentAge) { onLuckPillarInfoClick(baziChart.summary.luckPillars) }
+        BaziHiddenStems(baziChart) { onHiddenStemInfoClick(baziChart.summary.hiddenStems) }
         BaziGuidance(baziChart)
     }
 }

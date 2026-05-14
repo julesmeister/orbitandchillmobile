@@ -35,6 +35,10 @@ import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.screens.chart.*
 import com.julesmeister.orbitandchill.ui.dialogs.SubscriptionDialog
 import com.julesmeister.orbitandchill.ui.dialogs.PrivacyPolicyDialog
+import com.julesmeister.orbitandchill.data.HiddenStem
+import com.julesmeister.orbitandchill.data.LuckPillar
+import com.julesmeister.orbitandchill.ui.screens.bazi.HiddenStemInfoScreen
+import com.julesmeister.orbitandchill.ui.screens.bazi.LuckPillarInfoScreen
 import com.julesmeister.orbitandchill.ui.screens.bazi.PillarInfoScreen
 import com.julesmeister.orbitandchill.ui.screens.qimen.NinePalacesInfoScreen
 import com.julesmeister.orbitandchill.viewmodel.ChartUiState
@@ -87,6 +91,8 @@ fun ChartScreen(
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var showHealthForecast by remember { mutableStateOf(false) }
     var showPillarInfoScreen by remember { mutableStateOf(false) }
+    var showLuckPillarInfoScreen by remember { mutableStateOf<List<LuckPillar>?>(null) }
+    var showHiddenStemInfoScreen by remember { mutableStateOf<List<HiddenStem>?>(null) }
     var showNinePalacesInfoScreen by remember { mutableStateOf(false) }
     var captureChartForPdf by remember { mutableStateOf(false) }
     var pdfExportState by remember { mutableStateOf<com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState>(com.julesmeister.orbitandchill.ui.components.pdfexport.PdfExportState.Hidden) }
@@ -263,6 +269,8 @@ fun ChartScreen(
                     chartData = state.chartData,
                     onHealthForecastClick = { showHealthForecast = true },
                     onPillarsInfoClick = { showPillarInfoScreen = true },
+                    onLuckPillarInfoClick = { pillars -> showLuckPillarInfoScreen = pillars },
+                    onHiddenStemInfoClick = { stems -> showHiddenStemInfoScreen = stems },
                     onNinePalacesInfoClick = { showNinePalacesInfoScreen = true },
                     captureChartForPdf = captureChartForPdf,
                     onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps, matrixBitmap ->
@@ -343,6 +351,24 @@ fun ChartScreen(
         androidx.activity.compose.BackHandler { showPillarInfoScreen = false }
         PillarInfoScreen(
             onNavigateBack = { showPillarInfoScreen = false }
+        )
+    }
+
+    // Luck Pillar Info Screen overlay
+    showLuckPillarInfoScreen?.let { pillars ->
+        androidx.activity.compose.BackHandler { showLuckPillarInfoScreen = null }
+        LuckPillarInfoScreen(
+            luckPillars = pillars,
+            onNavigateBack = { showLuckPillarInfoScreen = null }
+        )
+    }
+
+    // Hidden Stem Info Screen overlay
+    showHiddenStemInfoScreen?.let { stems ->
+        androidx.activity.compose.BackHandler { showHiddenStemInfoScreen = null }
+        HiddenStemInfoScreen(
+            hiddenStems = stems,
+            onNavigateBack = { showHiddenStemInfoScreen = null }
         )
     }
 

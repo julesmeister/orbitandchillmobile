@@ -30,19 +30,20 @@ object QimenCalculationService {
         val day = zonedTime.dayOfMonth
         val hour = zonedTime.hour
 
-        // Calculate basic Qimen parameters
         val yearGanzhi = getYearGanzhi(year)
         val monthGanzhi = getMonthGanzhi(year, month)
         val dayGanzhi = getDayGanzhi(zonedTime.toEpochSecond())
         val hourGanzhi = getHourGanzhi(zonedTime.toEpochSecond(), hour)
 
-        // Determine the palace (Gong) and Pan
         val gong = determineGong(monthGanzhi, dayGanzhi)
         
-        // Create the Qimen Pan (9x9 grid)
-        val pan = createQimenPan(gong, yearGanzhi, monthGanzhi, dayGanzhi, hourGanzhi)
+        val dayStem = dayGanzhi.first()
+        val hourBranchIndex = getHourBranchIndex(hour)
+        val juNumber = calculateJuNumber(dayStem, hourBranchIndex, month)
+        val isYangDun = isYangDun(month)
+        
+        val pan = createQimenPan(gong, yearGanzhi, monthGanzhi, dayGanzhi, hourGanzhi, juNumber, isYangDun)
 
-        // Generate analysis
         val analysis = generateAnalysis(gong, dayGanzhi, hourGanzhi, pan)
 
         return QimenChart(
@@ -53,6 +54,34 @@ object QimenCalculationService {
             analysis = analysis
         )
     }
+
+    private fun getHourBranchIndex(hour: Int): Int = when (hour) {
+        in 23..24, in 0..1 -> 0
+        in 1..3 -> 1
+        in 3..5 -> 2
+        in 5..7 -> 3
+        in 7..9 -> 4
+        in 9..11 -> 5
+        in 11..13 -> 6
+        in 13..15 -> 7
+        in 15..17 -> 8
+        in 17..19 -> 9
+        in 19..21 -> 10
+        in 21..23 -> 11
+        else -> 0
+    }
+
+    private fun calculateJuNumber(dayStem: Char, hourBranchIndex: Int, month: Int): Int {
+        val dayStemIndex = when (dayStem) {
+            '甲' -> 0; '乙' -> 1; '丙' -> 2; '丁' -> 3; '戊' -> 4
+            '己' -> 5; '庚' -> 6; '辛' -> 7; '壬' -> 8; '癸' -> 9
+            else -> 0
+        }
+        val baseJu = (dayStemIndex + hourBranchIndex) % 9 + 1
+        return baseJu.coerceIn(1, 9)
+    }
+
+    private fun isYangDun(month: Int): Boolean = month in 1..6
 
     private fun getYearGanzhi(year: Int): String {
         val stemIndex = (year - 4) % 10
@@ -118,36 +147,48 @@ object QimenCalculationService {
         yearGanzhi: String,
         monthGanzhi: String,
         dayGanzhi: String,
-        hourGanzhi: String
+        hourGanzhi: String,
+        juNumber: Int,
+        isYangDun: Boolean
     ): List<QimenPosition> {
         val positions = mutableListOf<QimenPosition>()
         
         val gongsChinese = listOf("天", "地", "玄", "蛇", "中", "白", "月", "日", "时")
         val gongsEnglish = listOf("Heaven", "Earth", "Mystery", "Snake", "Center", "White", "Moon", "Sun", "Time")
         
+        val stars = listOf("天冲", "天辅", "天禽", "天心", "天蓬", "天任", "天柱", "天英", "天芮")
+        val doors = listOf("休", "生", "伤", "杜", "景", "死", "惊", "开", "休")
+        val gods = listOf("值符", "腾蛇", "太阴", "六合", "白虎", "玄武", "九地", "九天", "值符")
+        
+        val rotationOffset = if (isYangDun) juNumber - 1 else 9 - juNumber
+        
         for (i in 1..9) {
+            val starIndex = (rotationOffset + i - 1) % 9
+            val doorIndex = (rotationOffset + i - 1) % 9
+            val godIndex = (rotationOffset + i - 1) % 9
+            
             positions.add(
                 QimenPosition(
                     position = i,
                     gongNameChinese = gongsChinese.getOrElse(i - 1) { "未知" },
                     gongNameEnglish = gongsEnglish.getOrElse(i - 1) { "Unknown" },
                     tianYi = getTianYi(i, dayGanzhi),
-                    fuShen = getFuShen(i, yearGanzhi),
-                    ke = getDoor(i, "开"),
-                    sheng = getDoor(i, "生"),
-                    jing = getDoor(i, "景"),
-                    si = getDoor(i, "死"),
-                    du = getDoor(i, "杜"),
-                    jie = getDoor(i, "惊"),
-                    xin = getDoor(i, "休"),
-                    she = getStar("蛇", i),
-                    tian = getStar("天", i),
-                    di = getStar("地", i),
-                    feng = getStar("风", i),
-                    bai = getStar("白", i),
-                    yue = getStar("月", i),
-                    ri = getStar("日", i),
-                    shi = getStar("时", i)
+                    fuShen = stars.getOrElse(starIndex) { "天辅" },
+                    ke = doors.getOrElse((doorIndex + 0) % 9) { "开" },
+                    sheng = doors.getOrElse((doorIndex + 1) % 9) { "生" },
+                    jing = doors.getOrElse((doorIndex + 2) % 9) { "景" },
+                    si = doors.getOrElse((doorIndex + 3) % 9) { "死" },
+                    du = doors.getOrElse((doorIndex + 4) % 9) { "杜" },
+                    jie = doors.getOrElse((doorIndex + 5) % 9) { "惊" },
+                    xin = doors.getOrElse((doorIndex + 6) % 9) { "休" },
+                    she = gods.getOrElse((godIndex + 0) % 9) { "值符" },
+                    tian = gods.getOrElse((godIndex + 1) % 9) { "腾蛇" },
+                    di = gods.getOrElse((godIndex + 2) % 9) { "太阴" },
+                    feng = gods.getOrElse((godIndex + 3) % 9) { "六合" },
+                    bai = gods.getOrElse((godIndex + 4) % 9) { "白虎" },
+                    yue = gods.getOrElse((godIndex + 5) % 9) { "玄武" },
+                    ri = gods.getOrElse((godIndex + 6) % 9) { "九地" },
+                    shi = gods.getOrElse((godIndex + 7) % 9) { "九天" }
                 )
             )
         }
@@ -163,37 +204,6 @@ object QimenCalculationService {
             "壬" to "震", "癸" to "坤"
         )
         return tianYiMap[stem] ?: "中"
-    }
-
-    private fun getFuShen(position: Int, yearGanzhi: String): String {
-        // Real Qimen stars based on position and year stem (Ju number)
-        val yearStem = yearGanzhi.first()
-        val ju = when (yearStem) {
-            '甲', '己' -> 5  // Jupiter
-            '乙', '庚' -> 9  // Mercury
-            '丙', '辛' -> 3  // Mars
-            '丁', '壬' -> 7  // Saturn
-            '戊', '癸' -> 1  // Venus
-            else -> 5
-        }
-        
-        val stars = listOf("天冲", "天辅", "天禽", "天心", "天蓬", "天任", "天柱", "天英", "天芮")
-        val starIndex = (ju + position - 2) % 9
-        return stars.getOrElse(starIndex) { "天辅" }
-    }
-
-    private fun getDoor(position: Int, base: String): String {
-        // Proper door rotation based on position
-        val doors = listOf("休", "生", "伤", "杜", "景", "死", "惊", "开", "休")
-        val doorIndex = (position - 1) % 9
-        return doors.getOrElse(doorIndex) { "开" }
-    }
-
-    private fun getStar(type: String, position: Int): String {
-        // Real 8 gods cycle based on position
-        val gods = listOf("值符", "腾蛇", "太阴", "六合", "白虎", "玄武", "九地", "九天", "值符")
-        val godIndex = (position - 1) % 9
-        return gods.getOrElse(godIndex) { "值符" }
     }
 
     private fun generateAnalysis(

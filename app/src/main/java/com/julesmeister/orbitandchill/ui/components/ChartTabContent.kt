@@ -63,6 +63,8 @@ fun renderTabContent(
     onTimeSpanChange: (TimeSpan) -> Unit,
     onHealthForecastClick: () -> Unit,
     onPillarsInfoClick: () -> Unit = {},
+    onLuckPillarInfoClick: (List<com.julesmeister.orbitandchill.data.LuckPillar>) -> Unit = {},
+    onHiddenStemInfoClick: (List<com.julesmeister.orbitandchill.data.HiddenStem>) -> Unit = {},
     onNinePalacesInfoClick: () -> Unit = {},
     scrollState: ScrollState? = null,
     coroutineScope: CoroutineScope? = null
@@ -342,16 +344,17 @@ fun renderTabContent(
                 }
 
                 11 -> {
-                    // Bazi (Four Pillars) content
                     if (person != null) {
+                        val currentAge = java.time.Period.between(person.birthDateTime.toLocalDate(), java.time.LocalDate.now()).years
                         val baziChart = remember(person.birthDateTime, person.timezone) {
                             BaziCalculationService.calculateChart(
                                 person.birthDateTime,
-                                person.timezone
+                                person.timezone,
+                                currentAge
                             )
                         }
                         Box(modifier = Modifier.fillMaxWidth()) {
-                            BaziContent(baziChart, onPillarsInfoClick = onPillarsInfoClick)
+                            BaziContent(baziChart, currentAge = currentAge, onPillarsInfoClick = onPillarsInfoClick, onLuckPillarInfoClick = onLuckPillarInfoClick, onHiddenStemInfoClick = onHiddenStemInfoClick)
                         }
                     } else {
                         CurrentDayTabPlaceholder("Bazi requires a person's birth chart")
@@ -359,7 +362,6 @@ fun renderTabContent(
                 }
 
                 12 -> {
-                    // Qimen Dunjia content
                     if (person != null) {
                         val qimenChart = remember(person.birthDateTime, person.timezone) {
                             QimenCalculationService.calculateChart(
@@ -368,7 +370,7 @@ fun renderTabContent(
                             )
                         }
                         Box(modifier = Modifier.fillMaxWidth()) {
-                            QimenContent(qimenChart, onNinePalacesInfoClick = onNinePalacesInfoClick)
+                            QimenContent(qimenChart, person.birthDateTime, person.timezone, onNinePalacesInfoClick)
                         }
                     } else {
                         CurrentDayTabPlaceholder("Qimen requires a person's birth chart")

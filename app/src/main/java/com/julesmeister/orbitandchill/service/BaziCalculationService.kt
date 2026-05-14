@@ -24,7 +24,7 @@ object BaziCalculationService {
         Branch.WU, Branch.WEI, Branch.SHEN, Branch.YOU, Branch.XU, Branch.HAI
     )
 
-    fun calculateChart(birthDateTime: LocalDateTime, timezone: String = "UTC"): BaziChart {
+    fun calculateChart(birthDateTime: LocalDateTime, timezone: String = "UTC", currentAge: Int? = null): BaziChart {
         val zonedTime = birthDateTime.atZone(java.time.ZoneId.of(timezone))
         
         val year = zonedTime.year
@@ -50,7 +50,7 @@ object BaziCalculationService {
         val dayMasterElement = dayStem.element
 
         val chart = createChartMatrix(yearPillar, monthPillar, dayPillar, hourPillar)
-        val summary = generateSummary(dayMaster, dayMasterElement, yearPillar, monthPillar, dayPillar, hourPillar, year, monthPillar.branch)
+        val summary = generateSummary(dayMaster, dayMasterElement, yearPillar, monthPillar, dayPillar, hourPillar, year, monthPillar.branch, currentAge)
 
         return BaziChart(yearPillar, monthPillar, dayPillar, hourPillar, dayMaster, dayMasterElement, chart, summary)
     }
@@ -116,7 +116,7 @@ object BaziCalculationService {
     private fun generateSummary(
         dayMaster: String, dayMasterElement: Element,
         yearPillar: Pillar, monthPillar: Pillar, dayPillar: Pillar, hourPillar: Pillar,
-        birthYear: Int, monthBranch: Branch
+        birthYear: Int, monthBranch: Branch, currentAge: Int? = null
     ): BaziSummary {
         val elementCounts = mutableMapOf(
             Element.WOOD to 0, Element.FIRE to 0, Element.EARTH to 0, Element.METAL to 0, Element.WATER to 0
@@ -157,7 +157,7 @@ object BaziCalculationService {
             BaziAdvancedInterpretations.getWealthPotential(dayPillar, elementCounts),
             BaziAdvancedInterpretations.getMarriageTiming(monthBranch, dayPillar, hourPillar),
             BaziInterpretations.getPillarWesternMapping(yearPillar, monthPillar, dayPillar, hourPillar),
-            BaziInterpretations.getLifeStageGuidance(30, dayMasterElement), // Default age 30
+            BaziInterpretations.getLifeStageGuidance(currentAge ?: 30, dayMasterElement),
             BaziInterpretations.getActionableAdvice(dayMasterElement, dominant, weak)
         )
     }
