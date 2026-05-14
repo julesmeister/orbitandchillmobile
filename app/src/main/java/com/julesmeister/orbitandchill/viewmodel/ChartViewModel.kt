@@ -58,7 +58,8 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     private val personDao = AppDatabase.getDatabase(application).personDao()
 
     init {
-        // Auto-load last selected person on initialization
+        // Load saved chart system and last selected person on initialization
+        loadChartSystem()
         loadLastSelectedPerson()
     }
 
@@ -143,6 +144,18 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 // If loading fails, just start with empty state
             }
+        }
+    }
+
+    /**
+     * Load the saved chart system from SharedPreferences
+     */
+    private fun loadChartSystem() {
+        try {
+            val savedSystem = UserPreferences.getChartSystem(getApplication())
+            _chartSystem.value = savedSystem
+        } catch (e: Exception) {
+            // If loading fails, use default (PLACIDUS)
         }
     }
 
@@ -381,6 +394,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun setChartSystem(system: ChartSystemType) {
         _chartSystem.value = system
+        UserPreferences.saveChartSystem(getApplication(), system)
         val tropicalData = _tropicalChartData ?: return
         val convertedData = ChartSystemConverter.convert(tropicalData, system)
         if (_chartUiState.value is ChartUiState.Success) {

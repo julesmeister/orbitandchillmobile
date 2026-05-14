@@ -144,10 +144,11 @@ private fun ArchetypeItem(
 @Composable
 fun ArchetypeDetailDialog(
     archetype: DetectedArchetype,
-    planetPositions: Map<String, PlanetPosition>? = null,
+    chartData: com.julesmeister.orbitandchill.data.NatalChartData? = null,
     onDismiss: () -> Unit
 ) {
     val categoryColor = getCategoryColor(archetype.category)
+    val planetPositions = chartData?.planets?.associateBy { it.name.lowercase() }
 
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss

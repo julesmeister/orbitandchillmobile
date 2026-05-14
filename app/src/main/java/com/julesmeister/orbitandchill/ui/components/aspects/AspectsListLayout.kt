@@ -29,6 +29,7 @@ fun AspectsListLayout(
     aspectPatterns: List<AspectPattern>,
     scoredAspects: List<ChartScoringService.ScoredAspect>,
     planetPositions: Map<String, PlanetPosition>? = null,
+    chartData: com.julesmeister.orbitandchill.data.NatalChartData? = null,
     onAspectClick: (ChartAspect) -> Unit,
     onPatternClick: (AspectPattern) -> Unit
 ) {
@@ -44,12 +45,12 @@ fun AspectsListLayout(
 
     // Detect archetypes from aspects
     val allAspects = scoredAspects.map { it.aspect }
-    val detectedArchetypes = remember(allAspects, planetPositions) {
-        AspectArchetypeService.getTopArchetypes(allAspects, planetPositions, limit = 5)
-    } as List<DetectedArchetype>
+    val detectedArchetypes = AspectArchetypeService.getTopArchetypes(allAspects, planetPositions, limit = 5) as List<DetectedArchetype>
 
-    // State for archetype detail dialog
-    var selectedArchetype by remember { mutableStateOf<DetectedArchetype?>(null) }
+    // State for archetype detail dialog — store index instead of object reference
+    // to avoid stale data when chart system changes
+    var selectedArchetypeIndex by remember { mutableStateOf<Int?>(null) }
+    val selectedArchetype = selectedArchetypeIndex?.let { detectedArchetypes.getOrNull(it) }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -59,7 +60,10 @@ fun AspectsListLayout(
         if (detectedArchetypes.isNotEmpty()) {
             AspectArchetypeCard(
                 archetypes = detectedArchetypes,
-                onArchetypeClick = { selectedArchetype = it }
+                onArchetypeClick = { archetype ->
+                    val index = detectedArchetypes.indexOf(archetype)
+                    selectedArchetypeIndex = if (index >= 0) index else null
+                }
             )
         }
 
@@ -87,8 +91,8 @@ fun AspectsListLayout(
     selectedArchetype?.let { archetype ->
         ArchetypeDetailDialog(
             archetype = archetype,
-            planetPositions = planetPositions,
-            onDismiss = { selectedArchetype = null }
+            chartData = chartData,
+            onDismiss = { selectedArchetypeIndex = null }
         )
     }
 }

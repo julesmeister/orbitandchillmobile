@@ -52,17 +52,11 @@ fun AspectsTable(
     var selectedTone by remember { mutableStateOf("all") }
 
     // Filter, score, and paginate aspects
-    val filterResult = remember(chartData.aspects, selectedPlanets, selectedAspectTypes, selectedTone) {
-        filterAspects(chartData.aspects, selectedPlanets, selectedAspectTypes, selectedTone)
-    }
+    val filterResult = filterAspects(chartData.aspects, selectedPlanets, selectedAspectTypes, selectedTone)
 
-    val allScoredAspects = remember(filterResult.filteredAspects) {
-        scoreAndSortAspects(filterResult.filteredAspects)
-    }
+    val allScoredAspects = scoreAndSortAspects(filterResult.filteredAspects)
 
-    val scoredAspects = remember(allScoredAspects, pageIndex, aspectsPerPage, showFilters) {
-        paginateAspects(allScoredAspects, showFilters, pageIndex, aspectsPerPage)
-    }
+    val scoredAspects = paginateAspects(allScoredAspects, showFilters, pageIndex, aspectsPerPage)
 
     Column(
         modifier = Modifier
@@ -91,15 +85,14 @@ fun AspectsTable(
 
             // Aspect patterns and scored aspects list
             val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
-            val planetPositions = remember(chartData) {
-                chartData.planets.associateBy { it.name.lowercase() }
-            }
+            val planetPositions = chartData.planets.associateBy { it.name.lowercase() }
             AspectsListLayout(
                 isTablet = isTablet,
                 hasPatterns = hasPatterns,
                 aspectPatterns = chartData.aspectPatterns,
                 scoredAspects = scoredAspects,
                 planetPositions = planetPositions,
+                chartData = chartData,
                 onAspectClick = { selectedAspect = it },
                 onPatternClick = { selectedPattern = it }
             )

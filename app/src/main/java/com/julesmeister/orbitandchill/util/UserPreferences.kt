@@ -3,6 +3,7 @@ package com.julesmeister.orbitandchill.util
 import android.content.Context
 import android.content.SharedPreferences
 import com.julesmeister.orbitandchill.data.AstroLineType
+import com.julesmeister.orbitandchill.data.ChartSystemType
 
 /**
  * UserPreferences - Manages app-level user preferences using SharedPreferences
@@ -19,6 +20,9 @@ object UserPreferences {
     private const val KEY_ASTRO_SELECTED_PLANETS = "astro_selected_planets"
     private const val KEY_ASTRO_SELECTED_LINE_TYPES = "astro_selected_line_types"
     private const val KEY_ASTRO_SHOW_PARANS = "astro_show_parans"
+
+    // Chart system key
+    private const val KEY_CHART_SYSTEM = "chart_system"
 
     // Subscription keys
     private const val KEY_SUBSCRIPTION_ACTIVE = "subscription_active"
@@ -134,6 +138,33 @@ object UserPreferences {
      */
     fun getAstroShowParans(context: Context): Boolean {
         return getPreferences(context).getBoolean(KEY_ASTRO_SHOW_PARANS, true)
+    }
+
+    // ==================== Chart System ====================
+
+    /**
+     * Save the selected chart system
+     * @param context Application context
+     * @param system The chart system type to save
+     */
+    fun saveChartSystem(context: Context, system: ChartSystemType) {
+        getPreferences(context).edit()
+            .putString(KEY_CHART_SYSTEM, system.name)
+            .apply()
+    }
+
+    /**
+     * Get the saved chart system
+     * @param context Application context
+     * @return The saved chart system type, or PLACIDUS as default
+     */
+    fun getChartSystem(context: Context): ChartSystemType {
+        val systemName = getPreferences(context).getString(KEY_CHART_SYSTEM, null)
+        return try {
+            systemName?.let { ChartSystemType.valueOf(it) } ?: ChartSystemType.PLACIDUS
+        } catch (e: IllegalArgumentException) {
+            ChartSystemType.PLACIDUS
+        }
     }
 
     // ==================== Subscription & Monetization ====================
