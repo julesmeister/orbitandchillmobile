@@ -47,8 +47,7 @@ import com.julesmeister.orbitandchill.ui.components.OrbitInfoButton
 import com.julesmeister.orbitandchill.ui.components.OrbitStatusBadge
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
 
-@OptIn(ExperimentalMaterial3Api::class)
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun NinePalacesInfoScreen(
     onNavigateBack: () -> Unit
