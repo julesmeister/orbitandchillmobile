@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -78,7 +80,7 @@ fun orbitLineHeight(fontSize: TextUnit): TextUnit = (fontSize.value + 4).sp
 fun OrbitInfoButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 32.dp,
+    size: Dp = 28.dp,
     contentDescription: String = "Learn more"
 ) {
     Box(
@@ -93,7 +95,7 @@ fun OrbitInfoButton(
             imageVector = Icons.Default.Info,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
     }
 }
@@ -188,6 +190,49 @@ fun WavyDivider(
             path = path,
             color = color,
             style = Stroke(width = strokeWidthPx, cap = StrokeCap.Round)
+        )
+    }
+}
+
+// ── Card Section Header ──────────────────────────────────────────────────────
+
+/**
+ * Compact section header for use inside cards
+ * Small icon box + title with accent color, clearly separates card subsections
+ */
+@Composable
+fun CardSectionHeader(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(color.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                tint = color
+            )
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = color
         )
     }
 }

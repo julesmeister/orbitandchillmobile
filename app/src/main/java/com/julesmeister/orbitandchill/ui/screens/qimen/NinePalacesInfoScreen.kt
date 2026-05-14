@@ -13,13 +13,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,13 +44,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Element
-import com.julesmeister.orbitandchill.data.QimenChart
-import com.julesmeister.orbitandchill.data.QimenPosition
 import com.julesmeister.orbitandchill.service.qimen.NinePalacesDetailedInterpretations
 import com.julesmeister.orbitandchill.service.qimen.PalaceInterpretation
-import com.julesmeister.orbitandchill.ui.components.OrbitInfoButton
-import com.julesmeister.orbitandchill.ui.components.OrbitStatusBadge
+import com.julesmeister.orbitandchill.ui.components.CardSectionHeader
+import com.julesmeister.orbitandchill.ui.components.OrbitBadgeRow
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard
+import com.julesmeister.orbitandchill.ui.components.common.InfoGuideCard
+import com.julesmeister.orbitandchill.ui.components.common.InfoIntroCard
+import com.julesmeister.orbitandchill.ui.components.common.InfoSection
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -87,21 +95,12 @@ fun NinePalacesInfoScreen(
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Introduction with badges
             IntroWithBadges()
 
-            // Each palace with detailed info
-            PalaceCard(1, NinePalacesDetailedInterpretations.getPalaceInterpretation(1))
-            PalaceCard(2, NinePalacesDetailedInterpretations.getPalaceInterpretation(2))
-            PalaceCard(3, NinePalacesDetailedInterpretations.getPalaceInterpretation(3))
-            PalaceCard(4, NinePalacesDetailedInterpretations.getPalaceInterpretation(4))
-            PalaceCard(5, NinePalacesDetailedInterpretations.getPalaceInterpretation(5))
-            PalaceCard(6, NinePalacesDetailedInterpretations.getPalaceInterpretation(6))
-            PalaceCard(7, NinePalacesDetailedInterpretations.getPalaceInterpretation(7))
-            PalaceCard(8, NinePalacesDetailedInterpretations.getPalaceInterpretation(8))
-            PalaceCard(9, NinePalacesDetailedInterpretations.getPalaceInterpretation(9))
+            (1..9).forEach { position ->
+                PalaceCard(position, NinePalacesDetailedInterpretations.getPalaceInterpretation(position))
+            }
 
-            // How to read guide
             HowToReadCard()
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -112,67 +111,35 @@ fun NinePalacesInfoScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IntroWithBadges() {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-        ),
-        shape = RoundedCornerShape(12.dp)
+    InfoIntroCard(
+        title = "How to Read This",
+        description = "Each palace shows how celestial energy distributes across your life areas. The badges below show what each element means:"
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = "Your Personal Qimen Map",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            
-            Text(
-                text = "Each palace shows how celestial energy distributes across your life areas. The badges below show what each element means:",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            
-            // Element badges
-            Text(
-                text = "Elements",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Element.entries.forEach { element ->
-                    ElementBadge(element)
-                }
+        Text(
+            text = "Elements",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold
+        )
+        OrbitBadgeRow {
+            Element.entries.forEach { element ->
+                ElementBadge(element)
             }
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            // Direction badges
-            Text(
-                text = "Key Directions",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                DirectionBadge("North", Color(0xFF3B82F6))
-                DirectionBadge("South", Color(0xFFEF4444))
-                DirectionBadge("East", Color(0xFF22C55E))
-                DirectionBadge("West", Color(0xFFA1A1AA))
-                DirectionBadge("NE", Color(0xFFD97706))
-                DirectionBadge("NW", Color(0xFF6366F1))
-                DirectionBadge("SE", Color(0xFF10B981))
-                DirectionBadge("SW", Color(0xFFC084FC))
-            }
+        }
+
+        Text(
+            text = "Key Directions",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold
+        )
+        OrbitBadgeRow {
+            DirectionBadge("North", Color(0xFF3B82F6))
+            DirectionBadge("South", Color(0xFFEF4444))
+            DirectionBadge("East", Color(0xFF22C55E))
+            DirectionBadge("West", Color(0xFFA1A1AA))
+            DirectionBadge("NE", Color(0xFFD97706))
+            DirectionBadge("NW", Color(0xFF6366F1))
+            DirectionBadge("SE", Color(0xFF10B981))
+            DirectionBadge("SW", Color(0xFFC084FC))
         }
     }
 }
@@ -213,115 +180,38 @@ private fun DirectionBadge(direction: String, color: Color) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PalaceCard(position: Int, interpretation: PalaceInterpretation) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Header with position and badges
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = interpretation.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = interpretation.lifeDomain,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                
-                // Position number badge
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "$position",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-            
-            // Key information badges
+    InfoDetailCard(
+        title = interpretation.name,
+        subtitle = interpretation.lifeDomain,
+        positionLabel = "$position",
+        headerBadges = {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                OrbitTonalBadge(
-                    text = interpretation.direction,
-                    icon = Icons.AutoMirrored.Filled.ArrowBack, // Placeholder - would need navigation icon
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-                OrbitTonalBadge(
-                    text = interpretation.trigram,
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    color = MaterialTheme.colorScheme.secondary
-                )
+                OrbitTonalBadge(text = interpretation.direction, icon = Icons.Default.Explore, color = MaterialTheme.colorScheme.tertiary)
+                OrbitTonalBadge(text = interpretation.trigram, icon = Icons.AutoMirrored.Filled.ArrowBack, color = MaterialTheme.colorScheme.secondary)
                 ElementBadgeForPalace(interpretation.element)
             }
-            
-            // What it means
-            SectionTitle("What This Palace Represents")
-            Text(
-                text = interpretation.whatItMeans,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            // How it affects you
-            SectionTitle("How It Affects YOUR Life")
-            Text(
-                text = interpretation.howItAffectsYou,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            // Strengths
-            SectionTitle("Your Strengths Here")
-            Text(
-                text = interpretation.strengths,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            // Challenges
-            SectionTitle("Potential Challenges")
-            Text(
-                text = interpretation.challenges,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            // Practical advice
-            SectionTitle("How to Work With This Energy")
-            Text(
-                text = interpretation.advice,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary
-            )
+        },
+        sections = {
+            InfoSection(icon = Icons.Default.Psychology, title = "What This Palace Represents", color = MaterialTheme.colorScheme.primary) {
+                Text(text = interpretation.whatItMeans, style = MaterialTheme.typography.bodyMedium)
+            }
+            InfoSection(icon = Icons.Default.TrendingUp, title = "How It Affects YOUR Life", color = MaterialTheme.colorScheme.primary) {
+                Text(text = interpretation.howItAffectsYou, style = MaterialTheme.typography.bodyMedium)
+            }
+            InfoSection(icon = Icons.Default.CheckCircle, title = "Your Strengths Here", color = Color(0xFF22C55E)) {
+                Text(text = interpretation.strengths, style = MaterialTheme.typography.bodyMedium)
+            }
+            InfoSection(icon = Icons.Default.Warning, title = "Potential Challenges", color = Color(0xFFEF4444)) {
+                Text(text = interpretation.challenges, style = MaterialTheme.typography.bodyMedium)
+            }
+            InfoSection(icon = Icons.Default.AutoAwesome, title = "How to Work With This Energy", color = Color(0xFF6366F1)) {
+                Text(text = interpretation.advice, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+            }
         }
-    }
+    )
 }
 
 @Composable
@@ -343,60 +233,15 @@ private fun ElementBadgeForPalace(element: String) {
 }
 
 @Composable
-private fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.tertiary
-    )
-}
-
-@Composable
 private fun HowToReadCard() {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        ),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "How to Interpret Your Chart",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            
-            BulletPoint("Look for which palace contains your Day Master - that's your primary life focus")
-            BulletPoint("Empty palaces show life areas with less energy - may indicate untapped potential or areas needing growth")
-            BulletPoint("Palaces with strong, positive combinations indicate your natural strengths")
-            BulletPoint("Palaces with conflict markers (negative stems) show areas requiring conscious attention")
-            BulletPoint("The Eight Doors and Nine Deities add nuance - but start with the basic element and position meaning")
-        }
-    }
-}
-
-@Composable
-private fun BulletPoint(text: String) {
-    Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = "•",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
+    InfoGuideCard(
+        title = "How to Interpret Your Chart",
+        bulletPoints = listOf(
+            "Look for which palace contains your Day Master - that's your primary life focus",
+            "Empty palaces show life areas with less energy - may indicate untapped potential or areas needing growth",
+            "Palaces with strong, positive combinations indicate your natural strengths",
+            "Palaces with conflict markers (negative stems) show areas requiring conscious attention",
+            "The Eight Doors and Nine Deities add nuance - but start with the basic element and position meaning"
         )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    )
 }
