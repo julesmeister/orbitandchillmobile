@@ -326,19 +326,19 @@ private fun PalaceCard(position: Int, interpretation: PalaceInterpretation) {
 
 @Composable
 private fun ElementBadgeForPalace(element: String) {
-    val (color, bgColor, name) = when (element) {
-        "Water" -> Triple(Color(0xFF0284C7), Color(0xFF0369A1), "Water 💧")
-        "Fire" -> Triple(Color(0xFFDC2626), Color(0xFFB91C1C), "Fire 🔥")
-        "Earth" -> Triple(Color(0xFFD97706), Color(0xFF92400E), "Earth ⛰️")
-        "Metal" -> Triple(Color(0xFF64748B), Color(0xFF475569), "Metal ⚪")
-        "Wood" -> Triple(Color(0xFF059669), Color(0xFF065F46), "Wood 🌲")
-        else -> Triple(Color(0xFF64748B), Color(0xFF475569), element)
+    val (color, name) = when (element) {
+        "Water" -> Pair(Color(0xFF0284C7), "Water 💧")
+        "Fire" -> Pair(Color(0xFFDC2626), "Fire 🔥")
+        "Earth" -> Pair(Color(0xFFD97706), "Earth ⛰️")
+        "Metal" -> Pair(Color(0xFF64748B), "Metal ⚪")
+        "Wood" -> Pair(Color(0xFF059669), "Wood 🌲")
+        else -> Pair(Color(0xFF64748B), element)
     }
-    
-    OrbitStatusBadge(
+
+    OrbitTonalBadge(
         text = name,
-        color = color,
-        containerColor = bgColor.copy(alpha = 0.8f)
+        icon = Icons.AutoMirrored.Filled.ArrowBack,
+        color = color
     )
 }
 
