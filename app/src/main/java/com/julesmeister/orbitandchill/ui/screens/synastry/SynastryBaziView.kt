@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
+import com.julesmeister.orbitandchill.service.bazi.BaziCompatibilityInterpretations
 import androidx.compose.material3.*
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
@@ -51,6 +52,9 @@ fun SynastryBaziView(
             score = compatibility.overallScore
         )
         
+        // Priority Guide
+        BaziPriorityGuideCard()
+        
         // Charts display
         if (isTabletOrWide) {
             Row(
@@ -66,8 +70,9 @@ fun SynastryBaziView(
         }
         
         // Detailed breakdown cards
-        BaziScoreCard(compatibility.dayMasterCompatibility, Icons.Default.Person, Color(0xFFE91E63))
         BaziScoreCard(compatibility.elementHarmony, Icons.Default.Balance, Color(0xFF9C27B0))
+        BaziScoreCard(compatibility.spousePalaceCompatibility, Icons.Default.Home, Color(0xFF4338CA))
+        BaziScoreCard(compatibility.dayMasterCompatibility, Icons.Default.Person, Color(0xFFE91E63))
         BaziScoreCard(compatibility.attractionFactor, Icons.Default.Favorite, Color(0xFFFF6B9D))
         BaziScoreCard(compatibility.destinyAlignment, Icons.Default.Map, Color(0xFF00BCD4))
         BaziScoreCard(compatibility.growthPotential, Icons.AutoMirrored.Filled.TrendingUp, Color(0xFF4CAF50))

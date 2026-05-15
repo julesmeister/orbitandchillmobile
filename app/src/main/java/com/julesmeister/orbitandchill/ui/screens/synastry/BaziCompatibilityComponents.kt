@@ -19,11 +19,64 @@ import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.BaziCompatibilityService
 import com.julesmeister.orbitandchill.ui.components.bazi.BaziFourPillars
+import com.julesmeister.orbitandchill.service.bazi.BaziCompatibilityInterpretations
 import java.time.format.DateTimeFormatter
 
 /**
  * Premium UI components for Bazi Compatibility analysis
  */
+
+@Composable
+fun BaziPriorityGuideCard() {
+    val priorities = BaziCompatibilityInterpretations.getPriorityGuide()
+    
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, 
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "How to read Bazi Compatibility",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            priorities.forEach { (title, desc) ->
+                Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = desc,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 16.sp
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun OverallBaziCompatibilityCard(score: Int) {

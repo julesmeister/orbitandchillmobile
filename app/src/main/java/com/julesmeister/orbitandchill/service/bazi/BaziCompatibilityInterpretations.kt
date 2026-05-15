@@ -9,6 +9,14 @@ import com.julesmeister.orbitandchill.data.Branch
  */
 object BaziCompatibilityInterpretations {
 
+    fun getPriorityGuide(): List<Pair<String, String>> {
+        return listOf(
+            "Elemental Balance" to "Highest Priority (70%). Does the partner provide the elements you lack? This determines long-term vitality and health.",
+            "Spouse Palace Interaction" to "High Priority (20%). How your Day Branches interact shows your private, intimate life and home harmony.",
+            "Day Master Affinity" to "Foundation (10%). Represents your core identity resonance and initial attraction."
+        )
+    }
+
     fun getDayMasterHarmony(dm1: Element, dm2: Element, name1: String, name2: String): Pair<String, String> {
         val interaction = getInteractionType(dm1, dm2)
         
@@ -41,6 +49,27 @@ object BaziCompatibilityInterpretations {
             dm1 == Element.METAL && dm2 == Element.WOOD -> "Metal ($name1) shapes the Wood ($name2). $name1's critical eye can help $name2 grow, or it can cut too deep if not tempered with love."
             
             else -> "The interaction between your ${dm1.englishName} and ${dm2.englishName} Day Masters suggests a relationship where you must learn to harmonize your distinct energetic frequencies."
+        }
+        
+        return Pair(description, detail)
+    }
+
+    fun getSpousePalaceHarmony(branch1: Branch, branch2: Branch, name1: String, name2: String): Pair<String, String> {
+        val interaction = getBranchInteraction(branch1, branch2)
+        
+        val description = when (interaction) {
+            "Six Harmonies" -> "A 'Secret Bond'. Your Spouse Palaces are in perfect union, creating a deeply private and supportive sanctuary."
+            "Three Unions" -> "Harmonious Co-existence. You share a common rhythm in your daily habits and private world."
+            "Clash" -> "Dynamic Friction. Your private needs often differ, requiring conscious space and boundary setting."
+            "Neutral" -> "Steady Companionship. Your private lives are independent but compatible through mutual respect."
+            else -> "Unique Private Dynamic. You navigate your intimate life through a shared, evolving language."
+        }
+        
+        val detail = when (interaction) {
+            "Six Harmonies" -> "In Bazi, the Day Branch represents the 'House of the Spouse'. A Six Harmony here suggests that being together feels like 'coming home'."
+            "Three Unions" -> "Your private energies combine into a new, stronger element, suggesting that you are more effective as a couple than as individuals."
+            "Clash" -> "A clash in the Spouse Palace often indicates 'passionate friction'. It can be exciting but requires maturity to prevent daily irritations from escalating."
+            else -> "The Spouse Palace interaction determines how you share your home, finances, and deep emotional secrets."
         }
         
         return Pair(description, detail)
@@ -143,5 +172,48 @@ object BaziCompatibilityInterpretations {
                (e1 == Element.METAL && e2 == Element.WOOD) ||
                (e1 == Element.WOOD && e2 == Element.METAL) ||
                (e1 == Element.EARTH && (e2 == Element.WATER || e2 == Element.WOOD))
+    }
+
+    private fun getBranchInteraction(b1: Branch, b2: Branch): String {
+        return when {
+            isSixHarmony(b1, b2) -> "Six Harmonies"
+            isThreeUnion(b1, b2) -> "Three Unions"
+            isClash(b1, b2) -> "Clash"
+            else -> "Neutral"
+        }
+    }
+
+    private fun isSixHarmony(b1: Branch, b2: Branch): Boolean {
+        val pairs = listOf(
+            Branch.ZI to Branch.CHOU,
+            Branch.YIN to Branch.HAI,
+            Branch.MAO to Branch.XU,
+            Branch.CHEN to Branch.YOU,
+            Branch.SI to Branch.SHEN,
+            Branch.WU to Branch.WEI
+        )
+        return pairs.any { (it.first == b1 && it.second == b2) || (it.first == b2 && it.second == b1) }
+    }
+
+    private fun isThreeUnion(b1: Branch, b2: Branch): Boolean {
+        val unions = listOf(
+            setOf(Branch.HAI, Branch.MAO, Branch.WEI), // Wood
+            setOf(Branch.YIN, Branch.WU, Branch.XU),   // Fire
+            setOf(Branch.SI, Branch.YOU, Branch.CHOU), // Metal
+            setOf(Branch.SHEN, Branch.ZI, Branch.CHEN) // Water
+        )
+        return unions.any { b1 in it && b2 in it }
+    }
+
+    private fun isClash(b1: Branch, b2: Branch): Boolean {
+        val clashes = listOf(
+            Branch.ZI to Branch.WU,
+            Branch.CHOU to Branch.WEI,
+            Branch.YIN to Branch.SHEN,
+            Branch.MAO to Branch.YOU,
+            Branch.CHEN to Branch.XU,
+            Branch.SI to Branch.HAI
+        )
+        return clashes.any { (it.first == b1 && it.second == b2) || (it.first == b2 && it.second == b1) }
     }
 }

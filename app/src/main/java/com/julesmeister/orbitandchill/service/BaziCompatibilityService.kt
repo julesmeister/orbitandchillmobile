@@ -14,6 +14,7 @@ object BaziCompatibilityService {
         val overallSummary: String,
         val dayMasterCompatibility: PositionCompatibility,
         val elementHarmony: PositionCompatibility,
+        val spousePalaceCompatibility: PositionCompatibility,
         val destinyAlignment: PositionCompatibility,
         val attractionFactor: PositionCompatibility,
         val growthPotential: PositionCompatibility,
@@ -37,36 +38,40 @@ object BaziCompatibilityService {
     ): BaziCompatibilityResult {
         val dmCompat = calculateDayMasterCompatibility(chart1, chart2, name1, name2)
         val elementHarmony = calculateElementHarmony(chart1, chart2, name1, name2)
+        val spousePalace = calculateSpousePalaceCompatibility(chart1, chart2, name1, name2)
         val destinyAlignment = calculateDestinyAlignment(chart1, chart2, name1, name2)
         val attraction = calculateAttractionFactor(chart1, chart2, name1, name2)
         val growth = calculateGrowthPotential(chart1, chart2, name1, name2)
 
+        // Updated weights: Element 30%, Spouse Palace 25%, DM 15%, Destiny 10%, Attraction 10%, Growth 10%
         val overallScore = (
-            dmCompat.score * 0.3 +
-            elementHarmony.score * 0.25 +
-            destinyAlignment.score * 0.15 +
-            attraction.score * 0.15 +
-            growth.score * 0.15
+            elementHarmony.score * 0.30 +
+            spousePalace.score * 0.25 +
+            dmCompat.score * 0.15 +
+            destinyAlignment.score * 0.10 +
+            attraction.score * 0.10 +
+            growth.score * 0.10
         ).toInt()
 
         val keyStrengths = mutableListOf<String>()
         val potentialChallenges = mutableListOf<String>()
 
         // Strength / Challenge logic
-        if (dmCompat.score > 70) keyStrengths.add("Natural soul recognition and core identity alignment")
-        if (elementHarmony.score > 75) keyStrengths.add("Exceptional energetic balance and mutual nourishment")
-        if (attraction.score > 70) keyStrengths.add("Strong magnetic pull and effortless chemistry")
-        if (destinyAlignment.score > 70) keyStrengths.add("Shared life purpose and social foundation")
+        if (elementHarmony.score > 80) keyStrengths.add("Exceptional energetic balance and mutual nourishment")
+        if (spousePalace.score > 80) keyStrengths.add("Strong domestic harmony and private understanding")
+        if (dmCompat.score > 75) keyStrengths.add("Natural soul recognition and identity alignment")
+        if (attraction.score > 75) keyStrengths.add("Strong magnetic pull and effortless chemistry")
         
-        if (dmCompat.score < 40) potentialChallenges.add("Frequent misunderstandings in core values")
-        if (elementHarmony.score < 40) potentialChallenges.add("Potential for energetic drain in the long run")
-        if (destinyAlignment.score < 40) potentialChallenges.add("Divergent paths in social and career life")
+        if (spousePalace.score < 45) potentialChallenges.add("Tension in private life and shared domestic habits")
+        if (elementHarmony.score < 45) potentialChallenges.add("Potential for energetic drain over time")
+        if (dmCompat.score < 45) potentialChallenges.add("Misaligned core values and personal identities")
 
         return BaziCompatibilityResult(
             overallScore = overallScore,
             overallSummary = getOverallSummary(overallScore, name1, name2),
             dayMasterCompatibility = dmCompat,
             elementHarmony = elementHarmony,
+            spousePalaceCompatibility = spousePalace,
             destinyAlignment = destinyAlignment,
             attractionFactor = attraction,
             growthPotential = growth,
@@ -74,6 +79,29 @@ object BaziCompatibilityService {
             potentialChallenges = potentialChallenges,
             advice = getFinalAdvice(overallScore, chart1.dayMasterElement, chart2.dayMasterElement)
         )
+    }
+
+    private fun calculateSpousePalaceCompatibility(
+        chart1: BaziChart,
+        chart2: BaziChart,
+        name1: String,
+        name2: String
+    ): PositionCompatibility {
+        val b1 = chart1.dayPillar.branch
+        val b2 = chart2.dayPillar.branch
+        
+        var score = 70
+        val (desc, detail) = BaziCompatibilityInterpretations.getSpousePalaceHarmony(b1, b2, name1, name2)
+        
+        // Adjust score based on interaction
+        score = when {
+            desc.contains("Secret Bond") -> 95
+            desc.contains("Harmonious") -> 85
+            desc.contains("Friction") -> 50
+            else -> 70
+        }
+
+        return PositionCompatibility("Spouse Palace", score, desc, detail)
     }
 
     private fun calculateDayMasterCompatibility(
