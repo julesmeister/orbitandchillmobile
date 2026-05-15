@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 // ═════════════════════════════════════════════════════════════════════════════
 // MAIN CAREER CARDS
@@ -79,7 +80,7 @@ internal fun CareerOverviewCard(
                 }
             }
 
-            HorizontalDivider(color = elementColor.copy(alpha = 0.15f))
+            WavyDivider(color = elementColor.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

@@ -36,7 +36,7 @@ object AdManager {
     }
 
     fun shouldShowAds(context: Context): Boolean {
-        return !UserPreferences.isSubscriptionActive(context)
+        return !UserPreferences.isSubscriptionActive(context) && !UserPreferences.getHideAds(context)
     }
 
     fun getBannerAdUnitId(isTestMode: Boolean): String {

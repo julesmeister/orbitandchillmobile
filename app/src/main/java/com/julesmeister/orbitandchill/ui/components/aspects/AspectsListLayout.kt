@@ -31,9 +31,17 @@ fun AspectsListLayout(
     planetPositions: Map<String, PlanetPosition>? = null,
     chartData: com.julesmeister.orbitandchill.data.NatalChartData? = null,
     onAspectClick: (ChartAspect) -> Unit,
-    onPatternClick: (AspectPattern) -> Unit
+    onPatternClick: (AspectPattern) -> Unit,
+    showArchetypes: Boolean = true
 ) {
-    if (!hasPatterns && scoredAspects.isEmpty()) {
+    // Detect archetypes from aspects
+    val allAspects = scoredAspects.map { it.aspect }
+    val detectedArchetypes = AspectArchetypeService.getTopArchetypes(allAspects, planetPositions, limit = 5) as List<DetectedArchetype>
+
+    // Build sign map for aspect rows
+    val planetSignMap = planetPositions?.mapValues { it.value.sign } ?: emptyMap()
+
+    if (!hasPatterns && scoredAspects.isEmpty() && detectedArchetypes.isEmpty()) {
         Text(
             text = "No planetary aspects found",
             style = MaterialTheme.typography.bodyMedium,
@@ -42,13 +50,6 @@ fun AspectsListLayout(
         )
         return
     }
-
-    // Detect archetypes from aspects
-    val allAspects = scoredAspects.map { it.aspect }
-    val detectedArchetypes = AspectArchetypeService.getTopArchetypes(allAspects, planetPositions, limit = 5) as List<DetectedArchetype>
-
-    // Build sign map for aspect rows
-    val planetSignMap = planetPositions?.mapValues { it.value.sign } ?: emptyMap()
 
     // State for archetype detail dialog — store index instead of object reference
     // to avoid stale data when chart system changes
@@ -60,7 +61,7 @@ fun AspectsListLayout(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Display archetypes first (before individual aspects)
-        if (detectedArchetypes.isNotEmpty()) {
+        if (showArchetypes && detectedArchetypes.isNotEmpty()) {
             AspectArchetypeCard(
                 archetypes = detectedArchetypes,
                 onArchetypeClick = { archetype ->

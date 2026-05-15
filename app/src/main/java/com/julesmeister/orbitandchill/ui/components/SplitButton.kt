@@ -114,7 +114,8 @@ onRefreshChart = onRefreshChart,
                     isCurrentDayChartMode = isCurrentDayChartMode,
                     onToggleCurrentDayChart = onToggleCurrentDayChart,
                     onShowSubscription = onShowSubscription,
-                    onShowPrivacyPolicy = onShowPrivacyPolicy
+                    onShowPrivacyPolicy = onShowPrivacyPolicy,
+                    onShowSettings = onShowSettings
                 )
             } else {
                     DisabledMenuButton(onDisabledMenuTap)

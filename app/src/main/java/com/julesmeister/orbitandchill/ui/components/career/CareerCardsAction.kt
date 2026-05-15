@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CAREER ACTION CARDS - Batch 3
@@ -77,7 +78,7 @@ internal fun StrengthsAndChallengesCard(
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHighest)
+            WavyDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
 
             // Challenges
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

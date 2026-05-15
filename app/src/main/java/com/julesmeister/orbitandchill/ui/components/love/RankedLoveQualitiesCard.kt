@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.love.LoveQualityScore
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.common.AnalysisChip
 
 /**
@@ -84,9 +85,11 @@ internal fun RankedLoveQualitiesCard(
 
             // More qualities - compact list
             if (qualities.size > 3) {
-                HorizontalDivider(
+                WavyDivider(
                     modifier = Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    amplitude = 2.dp,
+                    wavelength = 15.dp
                 )
 
                 Text(

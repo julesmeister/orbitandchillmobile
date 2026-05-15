@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 @Composable
 fun BaziWesternMapping(baziChart: BaziChart) {
@@ -19,7 +20,7 @@ fun BaziWesternMapping(baziChart: BaziChart) {
                 Text(text = baziChart.summary.dayMasterInterpretation, style = MaterialTheme.typography.bodyMedium)
             }
             
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
             
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = "Pillar Correspondence", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

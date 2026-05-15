@@ -9,14 +9,12 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.util.UserPreferences
 
-/**
- * Settings Screen with user preferences and admin panel
- * Uses Orbit M3 Design System components
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -25,7 +23,16 @@ fun SettingsScreen(
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
+
+    var hideExportPdf by remember { mutableStateOf(UserPreferences.getHideExportPdf(context)) }
+    var hideExportCareerPdf by remember { mutableStateOf(UserPreferences.getHideExportCareerPdf(context)) }
+    var hideExportCareerImage by remember { mutableStateOf(UserPreferences.getHideExportCareerImage(context)) }
+    var hideAds by remember { mutableStateOf(UserPreferences.getHideAds(context)) }
+    var notificationsEnabled by remember { mutableStateOf(UserPreferences.getNotificationsEnabled(context)) }
+    var adminMode by remember { mutableStateOf(UserPreferences.getIsAdmin(context)) }
+
     var showAdSettings by remember { mutableStateOf(false) }
     var showUserManagement by remember { mutableStateOf(false) }
     var showPremiumManagement by remember { mutableStateOf(false) }
@@ -34,12 +41,12 @@ fun SettingsScreen(
         containerColor = OrbitSurfaceBg,
         topBar = {
             TopAppBar(
-                title = { 
+                title = {
                     Text(
-                        "Settings", 
+                        "Settings",
                         color = OrbitOnSurface,
                         fontWeight = FontWeight.SemiBold
-                    ) 
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
@@ -64,7 +71,6 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Account Section
             SettingsSectionTitle("Account")
             OrbitListCard {
                 OrbitListRow(
@@ -81,12 +87,8 @@ fun SettingsScreen(
                 )
             }
 
-            // Preferences Section
             SettingsSectionTitle("Preferences")
             OrbitListCard {
-                var notificationsEnabled by remember { mutableStateOf(false) }
-                var darkModeEnabled by remember { mutableStateOf(true) }
-
                 OrbitListRow(
                     icon = {
                         Icon(
@@ -100,10 +102,16 @@ fun SettingsScreen(
                     trailing = {
                         Switch(
                             checked = notificationsEnabled,
-                            onCheckedChange = { notificationsEnabled = it }
+                            onCheckedChange = {
+                                notificationsEnabled = it
+                                UserPreferences.setNotificationsEnabled(context, it)
+                            }
                         )
                     },
-                    onClick = { notificationsEnabled = !notificationsEnabled }
+                    onClick = {
+                        notificationsEnabled = !notificationsEnabled
+                        UserPreferences.setNotificationsEnabled(context, notificationsEnabled)
+                    }
                 )
 
                 OrbitListDivider()
@@ -111,25 +119,140 @@ fun SettingsScreen(
                 OrbitListRow(
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.DarkMode,
+                            imageVector = Icons.Default.VisibilityOff,
                             contentDescription = null,
                             tint = OrbitPrimary
                         )
                     },
-                    label = "Dark Mode",
-                    description = "Use dark theme",
+                    label = "Hide Ads",
+                    description = "Remove banner and interstitial ads",
                     trailing = {
                         Switch(
-                            checked = darkModeEnabled,
-                            onCheckedChange = { darkModeEnabled = it }
+                            checked = hideAds,
+                            onCheckedChange = {
+                                hideAds = it
+                                UserPreferences.setHideAds(context, it)
+                            }
                         )
                     },
-                    onClick = { darkModeEnabled = !darkModeEnabled }
+                    onClick = {
+                        hideAds = !hideAds
+                        UserPreferences.setHideAds(context, hideAds)
+                    }
                 )
             }
 
-            // Admin Section (only visible to admins)
-            if (isAdmin) {
+            SettingsSectionTitle("Export Visibility")
+            OrbitListCard {
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.PictureAsPdf,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Hide Export Chart PDF",
+                    description = "Remove chart PDF export from menu",
+                    trailing = {
+                        Switch(
+                            checked = hideExportPdf,
+                            onCheckedChange = {
+                                hideExportPdf = it
+                                UserPreferences.setHideExportPdf(context, it)
+                            }
+                        )
+                    },
+                    onClick = {
+                        hideExportPdf = !hideExportPdf
+                        UserPreferences.setHideExportPdf(context, hideExportPdf)
+                    }
+                )
+
+                OrbitListDivider()
+
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.PictureAsPdf,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Hide Export Career PDF",
+                    description = "Remove career PDF export from menu",
+                    trailing = {
+                        Switch(
+                            checked = hideExportCareerPdf,
+                            onCheckedChange = {
+                                hideExportCareerPdf = it
+                                UserPreferences.setHideExportCareerPdf(context, it)
+                            }
+                        )
+                    },
+                    onClick = {
+                        hideExportCareerPdf = !hideExportCareerPdf
+                        UserPreferences.setHideExportCareerPdf(context, hideExportCareerPdf)
+                    }
+                )
+
+                OrbitListDivider()
+
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Image,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Hide Export Career Image",
+                    description = "Remove career image export from menu",
+                    trailing = {
+                        Switch(
+                            checked = hideExportCareerImage,
+                            onCheckedChange = {
+                                hideExportCareerImage = it
+                                UserPreferences.setHideExportCareerImage(context, it)
+                            }
+                        )
+                    },
+                    onClick = {
+                        hideExportCareerImage = !hideExportCareerImage
+                        UserPreferences.setHideExportCareerImage(context, hideExportCareerImage)
+                    }
+                )
+            }
+
+            SettingsSectionTitle("Admin")
+            OrbitListCard {
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.AdminPanelSettings,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Admin Mode",
+                    description = "Enable admin features and controls",
+                    trailing = {
+                        Switch(
+                            checked = adminMode,
+                            onCheckedChange = {
+                                adminMode = it
+                                UserPreferences.setIsAdmin(context, it)
+                            }
+                        )
+                    },
+                    onClick = {
+                        adminMode = !adminMode
+                        UserPreferences.setIsAdmin(context, adminMode)
+                    }
+                )
+            }
+
+            if (adminMode) {
                 SettingsSectionTitle("Admin Panel")
                 OrbitListCard {
                     OrbitListRow(
@@ -177,7 +300,6 @@ fun SettingsScreen(
                 }
             }
 
-            // About Section
             SettingsSectionTitle("About")
             OrbitListCard {
                 OrbitListRow(
@@ -213,7 +335,6 @@ fun SettingsScreen(
         }
     }
 
-    // Admin Dialogs
     if (showUserManagement) {
         AdminUserManagementDialog(
             onDismiss = { showUserManagement = false }
@@ -244,7 +365,6 @@ private fun SettingsSectionTitle(title: String) {
     )
 }
 
-// Admin Dialogs (placeholders for future implementation)
 @Composable
 private fun AdminUserManagementDialog(
     onDismiss: () -> Unit
@@ -256,10 +376,10 @@ private fun AdminUserManagementDialog(
             Column {
                 Text("User management features will be available here:")
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("• View all users")
-                Text("• Assign/remove admin roles")
-                Text("• Manage user permissions")
-                Text("• View user activity logs")
+                Text("\u2022 View all users")
+                Text("\u2022 Assign/remove admin roles")
+                Text("\u2022 Manage user permissions")
+                Text("\u2022 View user activity logs")
             }
         },
         confirmButton = {
@@ -281,10 +401,10 @@ private fun AdminPremiumManagementDialog(
             Column {
                 Text("Premium management features will be available here:")
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("• Grant premium to users")
-                Text("• Remove premium access")
-                Text("• View premium subscribers")
-                Text("• Manage subscription tiers")
+                Text("\u2022 Grant premium to users")
+                Text("\u2022 Remove premium access")
+                Text("\u2022 View premium subscribers")
+                Text("\u2022 Manage subscription tiers")
             }
         },
         confirmButton = {
@@ -306,10 +426,10 @@ private fun AdminAdSettingsDialog(
             Column {
                 Text("Ad configuration features will be available here:")
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("• Enable/disable ad placements")
-                Text("• Configure ad frequency")
-                Text("• Set up ad providers")
-                Text("• A/B test ad formats")
+                Text("\u2022 Enable/disable ad placements")
+                Text("\u2022 Configure ad frequency")
+                Text("\u2022 Set up ad providers")
+                Text("\u2022 A/B test ad formats")
             }
         },
         confirmButton = {

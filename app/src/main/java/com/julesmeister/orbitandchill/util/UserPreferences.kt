@@ -24,6 +24,14 @@ object UserPreferences {
     // Chart system key
     private const val KEY_CHART_SYSTEM = "chart_system"
 
+    // Settings visibility keys
+    private const val KEY_HIDE_EXPORT_PDF = "hide_export_pdf"
+    private const val KEY_HIDE_EXPORT_CAREER_PDF = "hide_export_career_pdf"
+    private const val KEY_HIDE_EXPORT_CAREER_IMAGE = "hide_export_career_image"
+    private const val KEY_HIDE_ADS = "hide_ads"
+    private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
+    private const val KEY_IS_ADMIN = "is_admin"
+
     // Subscription keys
     private const val KEY_SUBSCRIPTION_ACTIVE = "subscription_active"
     private const val KEY_PERSON_COUNT = "person_count"
@@ -241,6 +249,56 @@ object UserPreferences {
      */
     fun getSubscriptionExpiry(context: Context): Long {
         return getPreferences(context).getLong(KEY_SUBSCRIPTION_EXPIRY, 0L)
+    }
+
+    // ==================== Settings Visibility ====================
+
+    fun setHideExportPdf(context: Context, hide: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_HIDE_EXPORT_PDF, hide).apply()
+    }
+
+    fun getHideExportPdf(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_HIDE_EXPORT_PDF, false)
+    }
+
+    fun setHideExportCareerPdf(context: Context, hide: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_HIDE_EXPORT_CAREER_PDF, hide).apply()
+    }
+
+    fun getHideExportCareerPdf(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_HIDE_EXPORT_CAREER_PDF, false)
+    }
+
+    fun setHideExportCareerImage(context: Context, hide: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_HIDE_EXPORT_CAREER_IMAGE, hide).apply()
+    }
+
+    fun getHideExportCareerImage(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_HIDE_EXPORT_CAREER_IMAGE, false)
+    }
+
+    fun setHideAds(context: Context, hide: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_HIDE_ADS, hide).apply()
+    }
+
+    fun getHideAds(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_HIDE_ADS, false)
+    }
+
+    fun setNotificationsEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply()
+    }
+
+    fun getNotificationsEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_NOTIFICATIONS_ENABLED, false)
+    }
+
+    fun setIsAdmin(context: Context, isAdmin: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_IS_ADMIN, isAdmin).apply()
+    }
+
+    fun getIsAdmin(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_IS_ADMIN, false)
     }
 
     /**

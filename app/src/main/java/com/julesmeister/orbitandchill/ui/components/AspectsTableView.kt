@@ -10,6 +10,10 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.service.AspectArchetypeService
+import com.julesmeister.orbitandchill.service.DetectedArchetype
+import com.julesmeister.orbitandchill.ui.components.aspectdialog.ArchetypeDetailDialog
+import com.julesmeister.orbitandchill.ui.components.aspectdialog.AspectArchetypeCard
 import com.julesmeister.orbitandchill.ui.components.aspects.AspectsFilterSection
 import com.julesmeister.orbitandchill.ui.components.aspects.AspectsListLayout
 import com.julesmeister.orbitandchill.ui.components.aspects.filterAspects
@@ -58,6 +62,16 @@ fun AspectsTable(
 
     val scoredAspects = paginateAspects(allScoredAspects, showFilters, pageIndex, aspectsPerPage)
 
+    // Detect archetypes for the archetype card
+    val planetPositions = chartData.planets.associateBy { it.name.lowercase() }
+    val allAspects = scoredAspects.map { it.aspect }
+    val detectedArchetypes = AspectArchetypeService.getTopArchetypes(allAspects, planetPositions, limit = 5) as List<DetectedArchetype>
+
+    var selectedArchetypeIndex by remember { mutableStateOf<Int?>(null) }
+    val selectedArchetype = selectedArchetypeIndex?.let { detectedArchetypes.getOrNull(it) }
+
+    val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -69,7 +83,19 @@ fun AspectsTable(
         }
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Filters (hidden for PDF export)
+            // Aspect archetypes first (above filters)
+            if (detectedArchetypes.isNotEmpty()) {
+                AspectArchetypeCard(
+                    archetypes = detectedArchetypes,
+                    onArchetypeClick = { archetype ->
+                        val index = detectedArchetypes.indexOf(archetype)
+                        selectedArchetypeIndex = if (index >= 0) index else null
+                    }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            // Filters below archetypes (hidden for PDF export)
             if (showFilters) {
                 AspectsFilterSection(
                     isTablet = isTablet,
@@ -83,9 +109,7 @@ fun AspectsTable(
                 )
             }
 
-            // Aspect patterns and scored aspects list
-            val hasPatterns = chartData.aspectPatterns.isNotEmpty() && pageIndex == 0
-            val planetPositions = chartData.planets.associateBy { it.name.lowercase() }
+            // Patterns and aspects list (archetypes already shown above)
             AspectsListLayout(
                 isTablet = isTablet,
                 hasPatterns = hasPatterns,
@@ -94,7 +118,8 @@ fun AspectsTable(
                 planetPositions = planetPositions,
                 chartData = chartData,
                 onAspectClick = { selectedAspect = it },
-                onPatternClick = { selectedPattern = it }
+                onPatternClick = { selectedPattern = it },
+                showArchetypes = false
             )
         }
     }
@@ -114,6 +139,15 @@ fun AspectsTable(
         AspectPatternInfoDialog(
             pattern = pattern,
             onDismiss = { selectedPattern = null }
+        )
+    }
+
+    // Archetype detail dialog
+    selectedArchetype?.let { archetype ->
+        ArchetypeDetailDialog(
+            archetype = archetype,
+            chartData = chartData,
+            onDismiss = { selectedArchetypeIndex = null }
         )
     }
 }

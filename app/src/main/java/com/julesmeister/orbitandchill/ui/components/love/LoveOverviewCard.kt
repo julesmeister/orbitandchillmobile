@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.common.*
 
 /**
@@ -46,7 +47,7 @@ internal fun LoveOverviewCard(
                 indicatorColor = loveColor
             )
 
-            HorizontalDivider(color = loveColor.copy(alpha = 0.15f))
+            WavyDivider(color = loveColor.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

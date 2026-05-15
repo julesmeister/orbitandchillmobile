@@ -38,6 +38,7 @@ import com.julesmeister.orbitandchill.ui.screens.LoginDialog
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
 import com.julesmeister.orbitandchill.ui.screens.PlanetaryHoursScreen
 import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
+import com.julesmeister.orbitandchill.ui.screens.SettingsScreen
 import com.julesmeister.orbitandchill.ui.screens.SynastryScreen
 import com.julesmeister.orbitandchill.ui.screens.TimeScreen
 import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
@@ -99,6 +100,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
     var showPlanetaryHours by rememberSaveable { mutableStateOf(startDestination == "planetary_hours") }
     var showElectional by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     // Wrap entire app in login dialog overlay
     LoginDialog(
@@ -129,6 +131,11 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                         showPlanetaryHours = true
                     }
                 )
+            } else if (showSettings) {
+                BackHandler { showSettings = false }
+                SettingsScreen(
+                    onNavigateBack = { showSettings = false }
+                )
             } else {
                 NavigationSuiteScaffold(
                     layoutType = NavigationSuiteType.NavigationBar,
@@ -157,7 +164,8 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                             AppDestinations.CHART -> {
                                 ChartScreen(
                                     onNavigateToPersons = onNavigateToPersons,
-                                    preselectedPersonId = selectedPersonId
+                                    preselectedPersonId = selectedPersonId,
+                                    onNavigateToSettings = { showSettings = true }
                                 )
                             }
                             AppDestinations.PERSONS -> {

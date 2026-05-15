@@ -55,7 +55,8 @@ import java.io.File
 @Composable
 fun ChartScreen(
     onNavigateToPersons: () -> Unit,
-    preselectedPersonId: String? = null
+    preselectedPersonId: String? = null,
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -231,7 +232,8 @@ fun ChartScreen(
                             isCurrentDayChartMode = isCurrentDayChartMode,
                             onToggleCurrentDayChart = { chartViewModel.toggleCurrentDayChartMode() },
                             onShowSubscription = { showSubscriptionDialog = true },
-                            onShowPrivacyPolicy = { showPrivacyPolicyDialog = true }
+                            onShowPrivacyPolicy = { showPrivacyPolicyDialog = true },
+                            onShowSettings = onNavigateToSettings
                         )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(

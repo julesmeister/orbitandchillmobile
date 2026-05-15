@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.service.ProfectionResult
 import java.time.format.DateTimeFormatter
 
@@ -81,7 +82,7 @@ internal fun CurrentYearCard(profection: ProfectionResult) {
                 }
             }
 
-            HorizontalDivider(color = signColor.copy(alpha = 0.15f))
+            WavyDivider(color = signColor.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
 
             // Sign and house info
             Row(

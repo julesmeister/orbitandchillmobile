@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 @Composable
 fun BaziGuidance(baziChart: BaziChart) {
@@ -49,7 +49,7 @@ fun BaziGuidance(baziChart: BaziChart) {
                 Text(text = summary.lifeStageGuidance, style = MaterialTheme.typography.bodyMedium)
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
 
             OrbitTonalBadge(
                 text = "Actionable Advice",

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.util.UserPreferences
 
 /**
  * Overflow menu for split button - transparent background, integrated into parent surface
@@ -52,6 +53,10 @@ internal fun SplitButtonOverflowMenu(
     onShowPrivacyPolicy: () -> Unit = {},
     onShowSettings: () -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val hideExportPdf = UserPreferences.getHideExportPdf(context)
+    val hideExportCareerPdf = UserPreferences.getHideExportCareerPdf(context)
+    val hideExportCareerImage = UserPreferences.getHideExportCareerImage(context)
     val dropdownBg = Color(0xFF1C1B1F)
     val dropdownText = Color(0xFFE6E1E5)
     val dropdownIcon = Color(0xFF938F99)
@@ -87,43 +92,49 @@ internal fun SplitButtonOverflowMenu(
             shape = RoundedCornerShape(12.dp)
         ) {
             // Export to PDF option
-            DropdownMenuItem(
-                text = { MenuItemText("Export Chart to PDF") },
-                leadingIcon = { MenuItemIcon(Icons.Default.PictureAsPdf) },
-                onClick = {
-                    onExpandChange(false)
-                    onExportPdf()
-                },
-                colors = MenuDefaults.itemColors(textColor = dropdownText),
-                modifier = Modifier.menuItemModifier(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
-            )
+            if (!hideExportPdf) {
+                DropdownMenuItem(
+                    text = { MenuItemText("Export Chart to PDF") },
+                    leadingIcon = { MenuItemIcon(Icons.Default.PictureAsPdf) },
+                    onClick = {
+                        onExpandChange(false)
+                        onExportPdf()
+                    },
+                    colors = MenuDefaults.itemColors(textColor = dropdownText),
+                    modifier = Modifier.menuItemModifier(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+                )
+            }
 
             // Export Career to PDF option
-            DropdownMenuItem(
-                text = { MenuItemText("Export Career to PDF") },
-                leadingIcon = { MenuItemIcon(Icons.Default.PictureAsPdf) },
-                onClick = {
-                    onExpandChange(false)
-                    onExportCareerPdf()
-                },
-                colors = MenuDefaults.itemColors(textColor = dropdownText),
-                modifier = Modifier.menuItemModifier(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
-            )
+            if (!hideExportCareerPdf) {
+                DropdownMenuItem(
+                    text = { MenuItemText("Export Career to PDF") },
+                    leadingIcon = { MenuItemIcon(Icons.Default.PictureAsPdf) },
+                    onClick = {
+                        onExpandChange(false)
+                        onExportCareerPdf()
+                    },
+                    colors = MenuDefaults.itemColors(textColor = dropdownText),
+                    modifier = Modifier.menuItemModifier(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+                )
+            }
 
             // Export Career as Image option
-            DropdownMenuItem(
-                text = { MenuItemText("Export Career as Image") },
-                leadingIcon = { MenuItemIcon(Icons.Default.Image) },
-                onClick = {
-                    onExpandChange(false)
-                    onExportCareerImage()
-                },
-                colors = MenuDefaults.itemColors(textColor = dropdownText),
-                modifier = Modifier.menuItemModifier(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
-            )
+            if (!hideExportCareerImage) {
+                DropdownMenuItem(
+                    text = { MenuItemText("Export Career as Image") },
+                    leadingIcon = { MenuItemIcon(Icons.Default.Image) },
+                    onClick = {
+                        onExpandChange(false)
+                        onExportCareerImage()
+                    },
+                    colors = MenuDefaults.itemColors(textColor = dropdownText),
+                    modifier = Modifier.menuItemModifier(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+                )
+            }
 
             // Refresh Chart option
             DropdownMenuItem(
