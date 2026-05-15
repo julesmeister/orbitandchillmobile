@@ -26,6 +26,7 @@ data class Pillar(
     val stemElement: Element get() = stem.element
     val branchElement: Element get() = branch.element
     val displayName: String get() = "${stem.chinese}${branch.chinese}"
+    val displayEnglish: String get() = "${stem.englishName} ${branch.zodiac}"
 }
 
 data class PillarCell(
@@ -35,17 +36,17 @@ data class PillarCell(
     val isDayMaster: Boolean = false
 )
 
-enum class Stem(val chinese: String, val element: Element, val number: Int) {
-    JIA_YANG("甲", Element.WOOD, 1),
-    YI_YIN("乙", Element.WOOD, 2),
-    BING_YANG("丙", Element.FIRE, 3),
-    DING_YIN("丁", Element.FIRE, 4),
-    WU_YANG("戊", Element.EARTH, 5),
-    JI_YIN("己", Element.EARTH, 6),
-    GENG_YANG("庚", Element.METAL, 7),
-    XIN_YIN("辛", Element.METAL, 8),
-    REN_YANG("壬", Element.WATER, 9),
-    GUI_YIN("癸", Element.WATER, 10)
+enum class Stem(val chinese: String, val englishName: String, val element: Element, val number: Int) {
+    JIA_YANG("甲", "Jia", Element.WOOD, 1),
+    YI_YIN("乙", "Yi", Element.WOOD, 2),
+    BING_YANG("丙", "Bing", Element.FIRE, 3),
+    DING_YIN("丁", "Ding", Element.FIRE, 4),
+    WU_YANG("戊", "Wu", Element.EARTH, 5),
+    JI_YIN("己", "Ji", Element.EARTH, 6),
+    GENG_YANG("庚", "Geng", Element.METAL, 7),
+    XIN_YIN("辛", "Xin", Element.METAL, 8),
+    REN_YANG("壬", "Ren", Element.WATER, 9),
+    GUI_YIN("癸", "Gui", Element.WATER, 10)
 }
 
 enum class Branch(val chinese: String, val element: Element, val zodiac: String) {
@@ -63,12 +64,12 @@ enum class Branch(val chinese: String, val element: Element, val zodiac: String)
     HAI("亥", Element.WATER, "Pig")
 }
 
-enum class Element(val chinese: String, val color: Color, val isYang: Boolean?) {
-    WOOD("木", Color(0xFF8B4513), true),
-    FIRE("火", Color(0xFFFF4500), true),
-    EARTH("土", Color(0xFFDAA520), null),
-    METAL("金", Color(0xFFC0C0C0), true),
-    WATER("水", Color(0xFF4169E1), true)
+enum class Element(val chinese: String, val englishName: String, val color: Color, val isYang: Boolean?) {
+    WOOD("木", "Wood", Color(0xFF8B4513), true),
+    FIRE("火", "Fire", Color(0xFFFF4500), true),
+    EARTH("土", "Earth", Color(0xFFDAA520), null),
+    METAL("金", "Metal", Color(0xFFC0C0C0), true),
+    WATER("水", "Water", Color(0xFF4169E1), true)
 }
 
 data class BaziSummary(

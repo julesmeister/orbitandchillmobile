@@ -73,11 +73,11 @@ object DayPillarInterpretations {
         governed by your Day Master.
     """.trimIndent()
 
-    private fun getStrengths(b: Branch, s: Stem): String = "Your Day Master gives you natural strengths: As a ${s.element.name} type, you naturally ${getElementStrengthKeyword(s.element)}. Your branch adds ${getBranchStrengthKeywords(b)} energy."
+    private fun getStrengths(b: Branch, s: Stem): String = "Your Day Master gives you natural strengths: As a ${s.element.englishName} type, you naturally ${getElementStrengthKeyword(s.element)}. Your branch adds ${getBranchStrengthKeywords(b)} energy."
 
     private fun getChallenges(b: Branch, s: Stem): String = "Your Day Master also shows your core challenges: You tend toward ${getElementChallengeKeyword(s.element)}. Your branch (${b.zodiac}) may create tensions around ${getBranchChallengeKeywords(b)}."
 
-    private fun getAdvice(b: Branch, s: Stem): String = "Your life path: As a ${s.element.name} Day Master, your growth comes from ${getElementGrowthPath(s.element)}. Your ${b.zodiac} branch suggests you thrive when ${getBranchGrowthPath(b)}."
+    private fun getAdvice(b: Branch, s: Stem): String = "Your life path: As a ${s.element.englishName} Day Master, your growth comes from ${getElementGrowthPath(s.element)}. Your ${b.zodiac} branch suggests you thrive when ${getBranchGrowthPath(b)}."
 
     private fun getBranchStrengthKeywords(b: Branch): String = when (b) {
         Branch.ZI -> "adaptability, resourcefulness, quick thinking"

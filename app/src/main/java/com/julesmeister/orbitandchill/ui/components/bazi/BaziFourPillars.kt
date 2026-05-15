@@ -157,8 +157,8 @@ private fun BaziPillarCell(
     } else {
         Triple(
             pillar.branch.zodiac,
-            pillar.stem.name.replace("_YANG", "").replace("_YIN", ""),
-            pillar.stemElement.name
+            pillar.stem.englishName,
+            pillar.stemElement.englishName
         )
     }
 
