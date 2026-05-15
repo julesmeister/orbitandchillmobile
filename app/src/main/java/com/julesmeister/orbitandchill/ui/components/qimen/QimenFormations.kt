@@ -172,52 +172,51 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
 @Composable
 private fun WeeklyHeatmapTable(heatmap: WeekHeatmap, onCellClick: (LocalDateTime) -> Unit) {
     val selectedHours = listOf(0, 3, 6, 9, 12, 15, 18, 21)
+    val hourLabels = mapOf(0 to "12a", 3 to "3a", 6 to "6a", 9 to "9a", 12 to "12p", 15 to "3p", 18 to "6p", 21 to "9p")
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(1.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Spacer(modifier = Modifier.weight(0.22f))
+            Spacer(modifier = Modifier.width(52.dp))
             selectedHours.forEach { h ->
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text(
-                        text = if (h == 0) "0" else if (h < 12) "${h}a" else if (h == 12) "12p" else "${h - 12}p",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp),
+                        text = hourLabels[h] ?: "",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
                 }
             }
-            Box(modifier = Modifier.weight(0.6f), contentAlignment = Alignment.CenterEnd) {
-                Text("Day", style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-            }
+            Spacer(modifier = Modifier.width(32.dp))
         }
         heatmap.weekDays.forEach { day ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(1.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(0.22f)) {
-                    Text(text = day.dayLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), fontWeight = FontWeight.SemiBold, lineHeight = 12.sp)
-                    Text(text = day.dateLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 11.sp)
+                Column(modifier = Modifier.width(52.dp)) {
+                    Text(text = day.dayLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), fontWeight = FontWeight.SemiBold, lineHeight = 14.sp)
+                    Text(text = day.dateLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 12.sp)
                 }
                 selectedHours.forEach { h ->
                     val score = day.hourScores[h]
                     HeatmapCell(
                         score = score,
                         onCellClick = { onCellClick(day.dateTime.withHour(h)) },
-                        modifier = Modifier.weight(1f).aspectRatio(1f)
+                        modifier = Modifier.weight(1f).height(28.dp)
                     )
                 }
-                Box(modifier = Modifier.weight(0.6f), contentAlignment = Alignment.CenterEnd) {
+                Box(modifier = Modifier.width(32.dp), contentAlignment = Alignment.Center) {
                     Text(
                         text = String.format("%.0f", day.score * 100),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
                         fontWeight = FontWeight.Bold,
                         color = when {
                             day.score >= 0.7f -> MaterialTheme.colorScheme.primary
