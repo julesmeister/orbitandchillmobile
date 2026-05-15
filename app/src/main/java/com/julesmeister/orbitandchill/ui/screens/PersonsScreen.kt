@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -39,6 +40,9 @@ import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
+import com.julesmeister.orbitandchill.viewmodel.SyncState
+import com.julesmeister.orbitandchill.viewmodel.UserManagementViewModel
+import androidx.compose.material.icons.filled.Sync
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,6 +59,12 @@ fun PersonsScreen(
         }
     )
     val persons by viewModel.persons.collectAsState()
+    val syncState by viewModel.syncState.collectAsState()
+    
+    // Auth ViewModel to get current user
+    val authViewModel: UserManagementViewModel = viewModel()
+    val currentUser by authViewModel.currentUser.collectAsState(initial = null)
+    
     var showAddDialog by remember { mutableStateOf(false) }
     var personToEdit by remember { mutableStateOf<Person?>(null) }
     var personToDelete by remember { mutableStateOf<Person?>(null) }
@@ -75,6 +85,25 @@ fun PersonsScreen(
         }
     }
 
+    // Handle Sync state changes
+    LaunchedEffect(syncState) {
+        when (val state = syncState) {
+            is SyncState.Success -> {
+                snackbarHostState.showSnackbar(
+                    "✨ Cloud sync complete! ${state.syncedCount} items updated.",
+                    duration = SnackbarDuration.Short
+                )
+            }
+            is SyncState.Error -> {
+                snackbarHostState.showSnackbar(
+                    "❌ Sync failed: ${state.message}",
+                    duration = SnackbarDuration.Long
+                )
+            }
+            else -> {}
+        }
+    }
+
     Scaffold(
         modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         containerColor = com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg,
@@ -82,7 +111,10 @@ fun PersonsScreen(
         topBar = {
             OrbitAppBarZone(hideableState = appBarState) {
                 TopAppBar(
-                    title = { OrbitAppBarTitle("Persons", "${persons.size} saved") },
+                    title = { 
+                        val subtitle = if (syncState is SyncState.Syncing) "Syncing..." else "${persons.size} saved"
+                        OrbitAppBarTitle("Persons", subtitle) 
+                    },
                     actions = {
                         Box {
                             OrbitAppBarAction(
@@ -164,6 +196,49 @@ fun PersonsScreen(
                                         vertical = 14.dp
                                     )
                                 )
+
+                                if (currentUser != null) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = "Sync with Cloud",
+                                                fontWeight = FontWeight.Medium,
+                                                color = Color(0xFFE6E1E5)
+                                            )
+                                        },
+                                        onClick = {
+                                            showMenu = false
+                                            viewModel.performSync(currentUser!!.id)
+                                        },
+                                        leadingIcon = {
+                                            if (syncState is SyncState.Syncing) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(20.dp),
+                                                    strokeWidth = 2.dp,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                            } else {
+                                                Icon(
+                                                    imageVector = Icons.Default.Sync,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF938F99),
+                                                    modifier = Modifier.size(22.dp)
+                                                )
+                                            }
+                                        },
+                                        enabled = syncState !is SyncState.Syncing,
+                                        colors = MenuDefaults.itemColors(
+                                            textColor = Color(0xFFE6E1E5)
+                                        ),
+                                        modifier = Modifier
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                            .clip(RoundedCornerShape(14.dp)),
+                                        contentPadding = PaddingValues(
+                                            horizontal = 16.dp,
+                                            vertical = 14.dp
+                                        )
+                                    )
+                                }
                             }
                         }
                     },

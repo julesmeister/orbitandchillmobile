@@ -28,9 +28,19 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+sealed class SyncState {
+    object Idle : SyncState()
+    object Syncing : SyncState()
+    data class Success(val syncedCount: Int) : SyncState()
+    data class Error(val message: String) : SyncState()
+}
+
 class PersonsViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: PersonSyncRepository
     val persons: StateFlow<List<Person>>
+    
+    private val _syncState = MutableStateFlow<SyncState>(SyncState.Idle)
+    val syncState: StateFlow<SyncState> = _syncState.asStateFlow()
 
     // Reuse single Gson instance (10-20% faster JSON operations)
     private val gson: Gson by lazy {
@@ -79,6 +89,24 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
     fun removePersonById(personId: String) {
         viewModelScope.launch {
             repository.deletePersonById(personId)
+        }
+    }
+
+    /**
+     * Trigger manual sync with Turso cloud
+     */
+    fun performSync(userId: String) {
+        viewModelScope.launch {
+            _syncState.value = SyncState.Syncing
+            val result = repository.fullSync(userId)
+            if (result.success) {
+                _syncState.value = SyncState.Success(result.syncedCount)
+                // Return to idle after delay
+                kotlinx.coroutines.delay(3000)
+                _syncState.value = SyncState.Idle
+            } else {
+                _syncState.value = SyncState.Error(result.error ?: "Unknown error")
+            }
         }
     }
 
