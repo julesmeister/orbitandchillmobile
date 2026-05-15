@@ -32,15 +32,22 @@ orbitandchillmobile/
 │   │   └── MoonCorrespondences.kt ✅
 │   ├── ui/
 │   │   ├── screens/
+│   │   │   ├── chart/                  # Chart-specific components
+│   │   │   ├── persons/                # Persons-specific components
+│   │   │   │   ├── PersonsAppBar.kt    # NEW: Refactored TopAppBar
+│   │   │   │   └── ...
+│   │   │   ├── synastry/               # Synastry-specific components
+│   │   │   │   ├── SynastryResultsComponents.kt # NEW: Refactored components
+│   │   │   │   └── ...
 │   │   │   ├── ChartScreen.kt ✅
-│   │   │   ├── PersonsScreen.kt ✅
+│   │   │   ├── PersonsScreen.kt ✅ (Refactored < 300 lines)
 │   │   │   ├── MoonScreen.kt ✅
-│   │   │   ├── SynastryScreen.kt ✅ (Bazi & Astro Compatibility)
-│   │   │   └── settings/admin/UserManagementScreen.kt ✅ (Turso Connected)
+│   │   │   ├── SynastryScreen.kt ✅
+│   │   │   └── settings/admin/UserManagementScreen.kt ✅
 │   │   ├── components/
-│   │   │   ├── WavyDivider.kt ✅ (Signature UI element)
+│   │   │   ├── WavyDivider.kt ✅
 │   │   │   ├── AspectsComponents.kt ✅
-│   │   │   └── lifestory/ ✅ (Modular feature cards)
+│   │   │   └── lifestory/ ✅
 │   │   └── dialogs/
 │   │       ├── AddPersonDialog.kt ✅
 │   │       └── LocationPickerDialog.kt ✅
