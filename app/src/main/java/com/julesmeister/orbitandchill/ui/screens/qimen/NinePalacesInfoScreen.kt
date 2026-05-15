@@ -119,19 +119,13 @@ private fun ChartSignatureCard(
             Text(text = signature.overallTheme, style = MaterialTheme.typography.bodyMedium)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         InfoSection(icon = Icons.Default.AutoAwesome, title = "Key Strength", color = Color(0xFF22C55E)) {
             Text(text = signature.keyStrength, style = MaterialTheme.typography.bodyMedium)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         InfoSection(icon = Icons.Default.Warning, title = "Blind Spot", color = Color(0xFFEF4444)) {
             Text(text = signature.blindSpot, style = MaterialTheme.typography.bodyMedium)
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -165,15 +159,11 @@ private fun ChartSignatureCard(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         Text(
             text = signature.dominantElementDescription,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = signature.lifeAdvice,
@@ -239,15 +229,17 @@ private fun PersonalizedPalaceCard(
                 Text(text = reading.realLifeImpact, style = MaterialTheme.typography.bodyMedium)
             }
             InfoSection(icon = Icons.Default.CheckCircle, title = "What to Do About It", color = Color(0xFF22C55E)) {
-                reading.actionableAdvice.forEach { advice ->
-                    Text(text = "• $advice", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(modifier = Modifier.height(4.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    reading.actionableAdvice.forEach { advice ->
+                        Text(text = "• $advice", style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
             InfoSection(icon = Icons.Default.Warning, title = "Watch Out For", color = Color(0xFFEF4444)) {
-                reading.cautionAreas.forEach { caution ->
-                    Text(text = "• $caution", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(modifier = Modifier.height(4.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    reading.cautionAreas.forEach { caution ->
+                        Text(text = "• $caution", style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
             InfoSection(icon = Icons.Default.AutoAwesome, title = "Best Timing", color = Color(0xFF6366F1)) {

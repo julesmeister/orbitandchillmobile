@@ -13,7 +13,7 @@ object HiddenStemInterpretations {
     fun getHiddenStemOverview(): HiddenStemOverview {
         return HiddenStemOverview(
             title = "Understanding Hidden Stems",
-            description = "Every earthly branch contains hidden heavenly stems - these are the subtle, latent energies that influence your life beneath the surface. They represent hidden talents, unconscious drives, and potential that may not be immediately obvious.",
+            description = "Hidden stems reveal the energies operating beneath the surface of your chart — the talents you haven't fully claimed yet, the drives you don't always recognize, and the potential that activates when the right timing arrives.",
             sections = listOf(
                 "Each branch contains 1-3 hidden stems with different strengths",
                 "The main hidden stem (本气) is the dominant energy of that branch",

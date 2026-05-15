@@ -100,14 +100,36 @@ object QimenPalacePersonalizationService {
             weakestPalaceName = weakestGong?.trigram ?: "Unknown",
             overallTheme = overallTheme,
             lifeAdvice = when {
-                strongestPalace == 1 -> "Your career palace is your strongest - lean into public visibility and leadership roles."
-                strongestPalace == 2 -> "Your relationship palace is your strongest - partnerships and nurturing are your superpower."
-                strongestPalace == 6 -> "Your authority palace is your strongest - step into leadership and structural roles."
-                strongestPalace == 9 -> "Your visibility palace is your strongest - creative expression and public presence favor you."
-                else -> "Your strongest energy is in palace $strongestPalace - focus your efforts where this palace's domain intersects with your goals."
+                strongestPalace == 1 -> "Your career and life direction are your strongest area — lean into public visibility and leadership roles."
+                strongestPalace == 2 -> "Your relationships and material security are your strongest area — partnerships and nurturing are your superpower."
+                strongestPalace == 6 -> "Your authority and leadership are your strongest area — step into structural roles where people depend on you."
+                strongestPalace == 9 -> "Your visibility and recognition are your strongest area — creative expression and public presence favor you."
+                else -> "Focus your efforts on the life area that corresponds to your strongest palace — that's where your natural talents concentrate."
             },
-            keyStrength = "${strongestGong?.trigram} palace (position $strongestPalace) is your chart's powerhouse - this is where your natural talents concentrate.",
-            blindSpot = "${weakestGong?.trigram} palace (position $weakestPalace) needs conscious attention - this area won't develop on its own."
+            keyStrength = when (strongestPalace) {
+                1 -> "Career and life direction — you naturally orient toward purpose and public impact."
+                2 -> "Relationships and nurturing — you instinctively build connections and create security."
+                3 -> "Initiative and new beginnings — you're wired to start things and move fast."
+                4 -> "Learning and communication — you absorb and share knowledge with ease."
+                5 -> "Integration and core self — you naturally hold things together from the center."
+                6 -> "Authority and structure — you naturally take charge and build systems."
+                7 -> "Joy and social connection — you thrive in community and creative expression."
+                8 -> "Stillness and foundation — you excel at long-term planning and stability."
+                9 -> "Visibility and passion — you light up when seen and recognized for your work."
+                else -> "Your natural talents concentrate in this area of life."
+            },
+            blindSpot = when (weakestPalace) {
+                1 -> "Career and life direction — this area needs conscious development; it won't improve on autopilot."
+                2 -> "Relationships and security — this area needs intentional effort; don't assume things will work themselves out."
+                3 -> "Initiative and action — you may hesitate or struggle to start things here."
+                4 -> "Learning and communication — you might overlook details or skip steps in this area."
+                5 -> "Core identity and balance — your sense of center can feel unstable under pressure."
+                6 -> "Authority and structure — you may avoid taking charge or feel uneasy in hierarchical situations."
+                7 -> "Joy and social connection — this area can feel hollow or like you're performing instead of connecting."
+                8 -> "Foundation and stillness — you may skip the reflection and planning that this area requires."
+                9 -> "Visibility and recognition — you might shy away from the spotlight even when it matters."
+                else -> "This area needs conscious attention — it won't develop on its own."
+            }
         )
     }
 
@@ -194,95 +216,109 @@ object QimenPalacePersonalizationService {
 
     private fun getBasePalaceReading(position: Int): BasePalaceReading {
         return when (position) {
-            1 -> BasePalaceReading("Career, Life Path, Flow")
-            2 -> BasePalaceReading("Relationships, Receptivity, Nurturing")
-            3 -> BasePalaceReading("Action, Initiative, New Beginnings")
-            4 -> BasePalaceReading("Learning, Communication, Gentle Progress")
-            5 -> BasePalaceReading("Center, Integration, Core Self")
-            6 -> BasePalaceReading("Authority, Leadership, Structure")
-            7 -> BasePalaceReading("Joy, Expression, Social Connection")
-            8 -> BasePalaceReading("Stillness, Reflection, Foundation")
-            9 -> BasePalaceReading("Visibility, Passion, Recognition")
+            1 -> BasePalaceReading("Career & Life Direction")
+            2 -> BasePalaceReading("Relationships & Security")
+            3 -> BasePalaceReading("Initiative & New Beginnings")
+            4 -> BasePalaceReading("Learning & Communication")
+            5 -> BasePalaceReading("Core Self & Integration")
+            6 -> BasePalaceReading("Authority & Structure")
+            7 -> BasePalaceReading("Joy & Social Connection")
+            8 -> BasePalaceReading("Foundation & Stillness")
+            9 -> BasePalaceReading("Visibility & Recognition")
             else -> BasePalaceReading("General")
         }
     }
+
+    private fun starEn(star: String): String = QimenInterpretations.Translations.stars[star] ?: star
+    private fun doorEn(door: String): String = QimenInterpretations.Translations.doors[door] ?: door
+    private fun godEn(god: String): String = QimenInterpretations.Translations.gods[god] ?: god
+    private fun stemEn(stem: String): String = QimenInterpretations.Translations.heavenlyStems[stem] ?: stem
 
     private fun generateEnergySummary(
         star: String, door: String, god: String,
         heavenStem: String, earthStem: String, element: String, position: Int
     ): String {
-        val stemInteraction = when {
-            heavenStem == earthStem -> "Heaven and Earth stems align ($heavenStem over $earthStem) - this palace has internal harmony and focused energy."
-            isStemClash(heavenStem, earthStem) -> "Heaven stem $heavenStem clashes with Earth stem $earthStem - tension between what you want and what's available creates friction but also drive."
-            isStemHarmony(heavenStem, earthStem) -> "Heaven stem $heavenStem harmonizes with Earth stem $earthStem - opportunities flow naturally into this area."
-            else -> "Heaven stem $heavenStem meets Earth stem $earthStem - a unique combination that creates specific conditions in this palace."
+        val mindset = when (star) {
+            "天辅" -> "You approach this area with wisdom and a teaching mindset — you learn fast and naturally guide others."
+            "天任" -> "You approach this area with patience and reliability — steady effort works better than dramatic moves."
+            "天心" -> "You approach this area with strategic insight — you see patterns others miss and plan several steps ahead."
+            "天禽" -> "You approach this area with vision and ambition — you're meant to aim high and see the big picture."
+            "天英" -> "You approach this area with passion and visibility — you light up when this topic comes up and others notice."
+            "天蓬" -> "You approach this area with boldness and risk appetite — you're wired to go where others hesitate."
+            "天芮" -> "You approach this area with attention to detail and a healing instinct — small things matter here."
+            "天柱" -> "You approach this area with intensity and directness — you push hard and don't back down easily."
+            "天冲" -> "You approach this area with speed and initiative — you act first and think later, which can be a strength or a liability."
+            else -> "You have a distinct mindset shaping how you handle this area."
         }
 
-        val starDoorCombo = when {
-            star == "天辅" && door == "开" -> "Advisor star with Open door creates a powerful learning-to-leadership pipeline."
-            star == "天心" && door == "生" -> "Heart star with Life door combines healing insight with growth - you build by helping others."
-            star == "天英" && door == "景" -> "Double fire energy - Hero star and Scenery door amplify visibility and creative expression."
-            star == "天蓬" && door == "伤" -> "Bandit star with Harm door - bold action meets conflict. High risk, high reward territory."
-            star == "天芮" && door == "死" -> "Grass star with Death door - this palace demands you release old patterns around health and detail."
-            door == "生" -> "Life door activates this palace for growth and opportunity regardless of star placement."
-            door == "开" -> "Open door creates career and opportunity pathways through this palace."
-            door == "休" -> "Rest door suggests this area benefits from patience rather than force."
-            else -> "$star star governs the mental approach while $door door shapes the practical opportunities."
+        val opportunity = when (door) {
+            "生" -> " Right now, conditions actively support new beginnings here — things you start now have strong growth potential."
+            "开" -> " Career and opportunity pathways are open — this is a good time to make moves, apply, pitch, or ask."
+            "休" -> " This area benefits from patience right now — resting, reflecting, or stepping back is more productive than pushing."
+            "景" -> " Visibility and recognition are accessible — others will notice what you do here, so make it count."
+            "伤" -> " Conflict and competition are active — handle disagreements carefully and channel competitive energy into physical activity."
+            "杜" -> " Things feel blocked right now, but this is prep time. Use the delay to research and plan behind the scenes."
+            "死" -> " Something needs to end before new energy can enter — this is about letting go, not pushing forward."
+            "惊" -> " Sudden changes and surprises are likely — stay flexible and keep backup plans ready."
+            else -> " The openings available to you depend on how you use this moment."
         }
 
-        val godInfluence = when (god) {
-            "值符" -> "Commander deity sits here - this palace carries authority and protection."
-            "螣蛇" -> "Snake deity brings intuitive warnings and hidden complexity."
-            "太阴" -> "Yin deity works behind the scenes - subtle support you may not notice."
-            "六合" -> "Union deity favors partnerships and connections in this area."
-            "白虎" -> "Tiger deity demands courage - this palace won't let you play small."
-            "玄武" -> "Warrior deity guards against deception - verify before trusting."
-            "九地" -> "Earth deity grounds this palace for long-term stability."
-            "九天" -> "Heaven deity expands possibilities - think bigger here."
-            else -> "Divine influence is neutral."
+        val undercurrent = when (god) {
+            "值符" -> " There's authoritative backing here — you have more support and protection than you realize."
+            "螣蛇" -> " Watch for hidden complexity — things aren't exactly as they appear, and your intuition is picking up on it."
+            "太阴" -> " Quiet support is working in your favor — people or resources are helping you from behind the scenes."
+            "六合" -> " Partnerships are favored — collaboration, teamwork, and one-on-one connections will carry you further here."
+            "白虎" -> " This area demands courage and directness — tiptoeing around the issue will only prolong it."
+            "玄武" -> " Verify information and intentions here — not everything being presented is the full picture."
+            "九地" -> " Slow and steady wins — this is about building foundations that last, not quick wins."
+            "九天" -> " Think bigger — the ceiling here is higher than you're imagining right now."
+            else -> ""
         }
 
-        return "$stemInteraction\n\n$starDoorCombo\n\n$godInfluence\n\nAll flowing through $element element energy in palace $position."
+        val stemDynamic = when {
+            heavenStem == earthStem -> " What you want and what's available are aligned — your intentions and resources move in the same direction."
+            isStemClash(heavenStem, earthStem) -> " There's tension between what you're aiming for and what's realistically available — timing and compromise matter."
+            isStemHarmony(heavenStem, earthStem) -> " Your effort and the available resources naturally feed each other — less friction, more flow."
+            else -> ""
+        }
+
+        return listOfNotNull(mindset, opportunity, undercurrent, stemDynamic)
+            .filter { it.isNotBlank() }
+            .joinToString(" ") { it.trim() }
     }
 
     private fun generateRealLifeImpact(
         star: String, door: String, god: String,
         heavenStem: String, earthStem: String, position: Int, isFavorable: Boolean
     ): String {
-        val domain = when (position) {
-            1 -> "career and public direction"
+        val domainShorthand = when (position) {
+            1 -> "your career and life direction"
             2 -> "relationships and material security"
-            3 -> "new initiatives and competitive situations"
+            3 -> "new initiatives and competition"
             4 -> "learning, teaching, and communication"
             5 -> "your core identity and life balance"
             6 -> "leadership, authority, and structural power"
-            7 -> "social expression, joy, and creative output"
-            8 -> "foundation, stillness, and long-term planning"
-            9 -> "visibility, recognition, and passionate pursuits"
-            else -> "general life areas"
-        }
-
-        val favorability = if (isFavorable) {
-            "This palace is favorable in your chart - energy supports your efforts here."
-        } else {
-            "This palace faces challenges in your chart - it requires more conscious effort and strategy."
+            7 -> "social expression, joy, and creativity"
+            8 -> "foundations, stillness, and long-term planning"
+            9 -> "visibility, recognition, and passion"
+            else -> "this area of life"
         }
 
         val specificImpact = when {
-            star == "天辅" && position == 1 -> "In your career, you're naturally positioned as a teacher, advisor, or guide. People come to you for wisdom. Formal education or certifications serve you well."
-            star == "天心" && position == 2 -> "In relationships, you heal through partnership. You're drawn to people who need your strategic support, and you grow through helping them."
-            star == "天英" && position == 9 -> "Double fire in your visibility palace - you're meant to be seen. Creative work, public speaking, or any form of expression is your natural channel."
-            door == "生" && position == 1 -> "Career growth is actively supported. Promotions, new roles, or business expansion are favored now."
-            door == "开" && position == 6 -> "Authority doors are open - this is the time to step into leadership or claim the position you've earned."
-            door == "死" -> "Something in this area needs to end before new energy can enter. Identify what's no longer serving you."
-            god == "值符" -> "Wherever the Commander sits, that area of life receives protection and authority. You have backing here."
-            god == "白虎" -> "The Tiger demands you face something directly. Avoidance costs more than confrontation."
-            heavenStem == "甲" -> "The Jia stem (Yang Wood) brings pioneering energy - you're meant to lead, not follow, in this area."
-            heavenStem == "戊" -> "The Wu stem (Yang Earth) brings resource energy - financial or material matters are highlighted here."
-            else -> "The specific combination of $star, $door, and $god creates a unique dynamic in your $domain."
+            star == "天辅" && position == 1 -> "You're naturally positioned as a teacher, advisor, or guide in your career. Formal credentials and knowledge-sharing serve you well here."
+            star == "天心" && position == 2 -> "In relationships, you heal through partnership — drawn to people who need your strategic support, and growing through helping them."
+            star == "天英" && position == 9 -> "Double fire in your visibility area — creative work, public speaking, or self-expression is your natural channel. Don't hide."
+            door == "生" && position == 1 -> "Career growth is actively supported. Promotions, new roles, and business expansion are favored right now."
+            door == "开" && position == 6 -> "Authority pathways are open — this is the time to step into leadership or claim the position you've earned."
+            door == "死" -> "Something in $domainShorthand needs to end before new energy can enter. Identify what's completed its purpose and release it."
+            god == "值符" -> "This area of life receives authoritative backing — you have protection and support others don't. Use it."
+            god == "白虎" -> "This area demands you face something directly. Avoidance will cost more than the confrontation you're dreading."
+            heavenStem == "甲" -> "Pioneering energy is strong here — you're meant to lead, not follow, in $domainShorthand."
+            heavenStem == "戊" -> "Financial and material matters are highlighted in $domainShorthand — resources, money, and tangible assets matter here."
+            else -> if (isFavorable) "Conditions in $domainShorthand favor your efforts — act with confidence." else "$domainShorthand requires conscious strategy rather than brute force right now."
         }
 
-        return "$favorability\n\n$specificImpact\n\n$domain is where this palace operates in your life."
+        return specificImpact
     }
 
     private fun generateActionableAdvice(
@@ -291,38 +327,33 @@ object QimenPalacePersonalizationService {
     ): List<String> {
         val advice = mutableListOf<String>()
 
-        if (isFavorable) {
-            advice.add("This palace favors action - don't hesitate to pursue opportunities in this area")
-        } else {
-            advice.add("This palace needs strategy over force - plan carefully before acting")
-        }
-
         when (door) {
-            "休" -> advice.add("Schedule rest as productively as work - recovery IS progress here")
-            "生" -> advice.add("Start that project you've been planning - conditions actively support growth")
-            "伤" -> advice.add("Before responding to conflict, wait 24 hours. Channel competitive energy into physical activity")
-            "杜" -> advice.add("Research thoroughly before committing. Use blocked time to prepare behind the scenes")
-            "景" -> advice.add("Update your public profile. Say yes to visibility opportunities - presentations, interviews, showcases")
-            "死" -> advice.add("Identify one habit, relationship, or project to release. Endings clear space for new energy")
-            "惊" -> advice.add("Keep contingency plans ready. Flexibility is your greatest asset right now")
-            "开" -> advice.add("Make the ask - promotion, raise, partnership, or collaboration. The door is open")
+            "休" -> advice.add("Treat rest as productive — schedule recovery time like you'd schedule meetings, because progress here comes from pausing, not pushing")
+            "生" -> advice.add("Start the project you've been holding back on — conditions actively support growth, so launch before momentum shifts")
+            "伤" -> advice.add("If conflict arises, wait 24 hours before responding — channel the aggressive energy into a workout or competitive sport first")
+            "杜" -> advice.add("Use this blocked period to research and prepare — the delay is temporary, and preparation now means faster execution later")
+            "景" -> advice.add("Update your public profile, say yes to presentations and interviews — visibility is available, but you have to step into it")
+            "死" -> advice.add("Identify one thing to intentionally end — a habit, project, or dynamic that's completed its purpose. Making space is the move.")
+            "惊" -> advice.add("Keep contingency plans ready and avoid locking into single outcomes — flexibility is more valuable than certainty right now")
+            "开" -> advice.add("Make the ask — whether it's a promotion, raise, partnership, or new initiative, the pathway is open right now")
         }
 
         when (god) {
-            "值符" -> advice.add("Step into leadership - others are watching for your direction")
-            "螣蛇" -> advice.add("Trust your gut feelings but verify before acting on them")
-            "太阴" -> advice.add("Work behind the scenes - your influence is stronger than you realize")
-            "六合" -> advice.add("Prioritize partnerships - collaboration beats solo effort right now")
-            "白虎" -> advice.add("Face the hard conversation you've been avoiding")
-            "玄武" -> advice.add("Double-check agreements and read the fine print")
-            "九地" -> advice.add("Invest in long-term foundations, not quick wins")
-            "九天" -> advice.add("Think bigger than usual - your vision can expand right now")
+            "值符" -> advice.add("People are looking to you for direction — step into the leadership role instead of waiting for permission")
+            "螣蛇" -> advice.add("Your gut is picking up on something real, but verify with facts before you act — write down what you're sensing, then check it")
+            "太阴" -> advice.add("Work behind the scenes before going public — you'll have more influence if you build support quietly first")
+            "六合" -> advice.add("Reach out to someone — a partner, collaborator, or mentor. Working with others beats solo effort in this area right now")
+            "白虎" -> advice.add("Have that conversation you've been avoiding — directness is required, and the dread is worse than the actual talk")
+            "玄武" -> advice.add("Read the fine print, double-check claims, and verify intentions — not everyone is presenting the full picture")
+            "九地" -> advice.add("Invest in foundations — skills, relationships, systems — rather than chasing quick wins. What you build here lasts.")
+            "九天" -> advice.add("Raise your ambition — the ceiling here is higher than you think. Apply for the stretch role, submit the bigger proposal.")
         }
 
         when {
-            heavenStem == "甲" -> advice.add("Lead from the front - your pioneering energy is needed here")
-            heavenStem == "戊" -> advice.add("Review finances and resource allocation in this area")
-            heavenStem == earthStem -> advice.add("Internal alignment is strong - act with confidence")
+            heavenStem == "甲" -> advice.add("This area wants you to go first — pioneer, initiate, lead. Waiting for someone else costs you the advantage.")
+            heavenStem == "戊" -> advice.add("Check your finances and resource allocation in this area — where the money goes reveals where the energy goes")
+            heavenStem == earthStem -> advice.add("Your intention and available resources are aligned — act now rather than overthinking it")
+            isStemClash(heavenStem, earthStem) -> advice.add("There's a gap between what you want and what's available — focus on timing and be willing to compromise on method, not goal")
         }
 
         return advice.take(3)
@@ -330,26 +361,26 @@ object QimenPalacePersonalizationService {
 
     private fun generateTimingGuidance(door: String, god: String, position: Int): String {
         val doorTiming = when (door) {
-            "休" -> "Evening hours and weekends favor this area"
-            "生" -> "Morning hours (6am-12pm) when growth energy peaks"
-            "伤" -> "Avoid major decisions during full moon"
-            "杜" -> "Not yet - prepare now, act when conditions shift"
-            "景" -> "Midday (11am-2pm) brings peak visibility"
-            "死" -> "End of month or quarter for closure"
-            "惊" -> "Stay alert during transitions (dawn, dusk, season changes)"
-            "开" -> "Early week (Monday-Wednesday) for new initiatives"
-            else -> "Any time with clear intention"
+            "休" -> "Evening hours and weekends favor this area."
+            "生" -> "Morning hours (6am-12pm) when growth energy peaks."
+            "伤" -> "Avoid major decisions during full moon periods."
+            "杜" -> "Prepare now, act when conditions shift — this isn't the time to push."
+            "景" -> "Midday (11am-2pm) brings peak visibility."
+            "死" -> "End of month or quarter for closure and release."
+            "惊" -> "Stay alert during transitions — dawn, dusk, and season changes are key."
+            "开" -> "Early week (Monday-Wednesday) for new initiatives."
+            else -> "Any time with clear intention."
         }
 
         val godTiming = when (god) {
-            "值符" -> "Authority energy is constant - act whenever ready"
-            "九天" -> "Expansive energy favors the first half of any cycle"
-            "九地" -> "Grounded energy favors the second half - let things settle"
-            "六合" -> "Partnership energy peaks during social hours (5-9pm)"
+            "值符" -> " Authority energy is constant — act whenever ready."
+            "九天" -> " Expansive energy favors the first half of any cycle."
+            "九地" -> " Grounded energy favors the second half — let things settle."
+            "六合" -> " Partnership energy peaks during social hours (5-9pm)."
             else -> ""
         }
 
-        return "$doorTiming.${if (godTiming.isNotEmpty()) " $godTiming" else ""}"
+        return doorTiming + godTiming
     }
 
     private fun generateCautionAreas(
@@ -359,31 +390,42 @@ object QimenPalacePersonalizationService {
         val cautions = mutableListOf<String>()
 
         when (star) {
-            "天蓬" -> cautions.add("Bold moves can become reckless - calculate risks before acting")
-            "天芮" -> cautions.add("Don't ignore minor health symptoms or details in contracts")
-            "天柱" -> cautions.add("Forceful action damages relationships - soften your approach")
-            "天冲" -> cautions.add("Speed over accuracy leads to mistakes - slow down to go faster")
+            "天蓬" -> cautions.add("Your instinct is to go big, but bold moves can become reckless — calculate the downside before you act")
+            "天芮" -> cautions.add("Minor symptoms get ignored and small contract details get skimmed — slow down and read the fine print twice")
+            "天柱" -> cautions.add("Your intensity can come across as forceful — people remember how you made them feel, not just what you achieved")
+            "天冲" -> cautions.add("Speed feels productive but leads to costly mistakes here — you'll go faster by slowing down")
+            "天英" -> cautions.add("Visibility invites criticism — make sure your work is solid before putting it on display")
+            "天辅" -> cautions.add("Teaching what you haven't practiced creates a credibility gap — apply your own advice first")
+            "天任" -> cautions.add("Patience can slide into passivity — ask yourself: am I strategically waiting, or just avoiding action?")
+            "天心" -> cautions.add("Caring for others can drain you empty — set boundaries on your time and energy before you're running on fumes")
+            "天禽" -> cautions.add("Big vision can blind you to operational details — have someone ground-check your plans")
         }
 
         when (door) {
-            "伤" -> cautions.add("Arguments escalate quickly - choose your battles")
-            "死" -> cautions.add("Clinging to the past blocks new opportunities")
-            "惊" -> cautions.add("Panic decisions are rarely correct - breathe first")
-            "杜" -> cautions.add("Assuming 'no' when it's really 'not yet' closes doors prematurely")
+            "伤" -> cautions.add("Disagreements can escalate fast — a small objection can turn into a full conflict if you don't pick your battles")
+            "死" -> cautions.add("Holding onto what's already over blocks what's trying to come in — actively release the thing you keep revisiting")
+            "惊" -> cautions.add("Panic decisions are almost always wrong — create a 24-hour rule for any major choice in this area")
+            "杜" -> cautions.add("A 'no' might actually be 'not yet' — don't close the door on something just because the timing feels off")
+            "景" -> cautions.add("Not all attention is good attention — be intentional about what you put on display and to whom")
+            "休" -> cautions.add("Rest becomes avoidance when you can't name a return date — if you don't set a deadline, you might never restart")
+            "开" -> cautions.add("Just because a door is open doesn't mean you should walk through it — be selective, not just opportunistic")
+            "生" -> cautions.add("Growth without structure becomes chaos — build systems and habits to support the expansion, or it overshoots")
         }
 
         when (god) {
-            "螣蛇" -> cautions.add("Paranoia can disguise itself as intuition - verify before acting")
-            "白虎" -> cautions.add("Aggression disguised as assertiveness damages trust")
-            "玄武" -> cautions.add("Not everyone has your best interest - verify sources")
+            "螣蛇" -> cautions.add("What feels like intuition may actually be anxiety dressed up — write down your concerns and fact-check them")
+            "白虎" -> cautions.add("Coming across as assertive when you're actually being aggressive erodes trust — pause before confrontations")
+            "玄武" -> cautions.add("Not everyone in this area has your best interests at heart — verify claims, check references, read between the lines")
+            "九天" -> cautions.add("Thinking bigger is good, but overextension is real — know your resource limits before you commit")
+            else -> { }
         }
 
         if (isStemClash(heavenStem, earthStem)) {
-            cautions.add("Stem clash ($heavenStem vs $earthStem) creates internal tension - don't force alignment")
+            cautions.add("Your intention and available resources are pulling in different directions — don't force it, wait for better timing")
         }
 
         if (cautions.isEmpty()) {
-            cautions.add("Maintain awareness - even favorable energy requires conscious direction")
+            cautions.add("Even favorable energy needs direction — set a clear intention for what you want in this area")
         }
 
         return cautions.take(2)
