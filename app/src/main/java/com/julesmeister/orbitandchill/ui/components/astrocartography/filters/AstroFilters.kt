@@ -128,7 +128,7 @@ fun FilterSection(
     ) {
         // Planet filters - matching chart style
         Text(
-            text = "Planets",
+            text = "Planet Filters",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = FilterSpacing.labelBottom)
@@ -194,7 +194,7 @@ fun FilterSection(
 
         // Line type filters - matching chart style
         Text(
-            text = "Line Types",
+            text = "Line Type Filters",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = FilterSpacing.labelBottom)

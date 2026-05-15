@@ -101,7 +101,31 @@ class TursoHttpClient {
     suspend fun syncPersons(userId: String, persons: List<Person>): SyncResult {
         return withContext(Dispatchers.IO) {
             try {
-                // Create table if not exists
+                // Create users table if not exists
+                val createUsersTableSql = """
+                    CREATE TABLE IF NOT EXISTS users (
+                        id TEXT PRIMARY KEY,
+                        email TEXT NOT NULL UNIQUE,
+                        display_name TEXT NOT NULL,
+                        photo_url TEXT,
+                        role TEXT NOT NULL DEFAULT 'USER',
+                        is_premium INTEGER DEFAULT 0,
+                        premium_expiry TEXT,
+                        birth_date TEXT,
+                        birth_time TEXT,
+                        birth_location TEXT,
+                        birth_latitude REAL,
+                        birth_longitude REAL,
+                        is_active INTEGER DEFAULT 1,
+                        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                        last_login_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+                    )
+                """.trimIndent()
+
+                executeQuery(createUsersTableSql)
+
+                // Create persons table if not exists
                 val createTableSql = """
                     CREATE TABLE IF NOT EXISTS persons (
                         id TEXT PRIMARY KEY,

@@ -50,7 +50,7 @@ fun BodygraphWithPlanetTables(
             PlanetColumn(
                 title = "Design",
                 gates = designGates,
-                accentColor = DESIGN_GATE_COLOR,
+                accentColor = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(0.18f)
             )
         }
@@ -65,7 +65,7 @@ fun BodygraphWithPlanetTables(
             PlanetColumn(
                 title = "Personality",
                 gates = personalityGates,
-                accentColor = Color(0xFF9CA3AF),
+                accentColor = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(0.18f)
             )
         }

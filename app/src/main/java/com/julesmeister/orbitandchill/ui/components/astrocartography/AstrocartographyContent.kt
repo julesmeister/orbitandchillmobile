@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.ParanCalculator
+import com.julesmeister.orbitandchill.ui.components.common.CompactToggle
 import com.julesmeister.orbitandchill.ui.components.astrocartography.analysis.LocationAnalysisSheet
 import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
@@ -142,51 +143,15 @@ fun AstrocartographyContent(
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                // View Mode Switcher - M3 tonal style
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
-                    val globalSelected = viewMode == AstroViewMode.GLOBAL
-                    val localSelected = viewMode == AstroViewMode.LOCAL
-                    
-                    FilterChip(
-                        selected = globalSelected,
-                        onClick = { viewMode = AstroViewMode.GLOBAL },
-                        label = { 
-                            Text(
-                                "Global",
-                                style = MaterialTheme.typography.labelMedium
-                            ) 
-                        },
-                        modifier = Modifier.height(32.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            containerColor = Color.Transparent,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        border = null
-                    )
-                    
-                    FilterChip(
-                        selected = localSelected,
-                        onClick = { viewMode = AstroViewMode.LOCAL },
-                        label = { 
-                            Text(
-                                "Local",
-                                style = MaterialTheme.typography.labelMedium
-                            ) 
-                        },
-                        modifier = Modifier.height(32.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            containerColor = Color.Transparent,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        border = null
-                    )
-                }
+                // View Mode Switcher - Compact Toggle style (matches Bazi)
+                CompactToggle(
+                    option1 = "Global",
+                    option2 = "Local",
+                    isOption1Selected = viewMode == AstroViewMode.GLOBAL,
+                    onToggle = { isGlobal ->
+                        viewMode = if (isGlobal) AstroViewMode.GLOBAL else AstroViewMode.LOCAL
+                    }
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -195,11 +160,9 @@ fun AstrocartographyContent(
             Text(
                 text = when (viewMode) {
                     AstroViewMode.GLOBAL -> 
-                        "Planetary lines show where specific energies are strongest worldwide. " +
-                        "MC = Career/Public, IC = Home/Private, AC = Self/Identity, DC = Relationships."
+                        "Planetary lines show where specific energies are strongest worldwide."
                     AstroViewMode.LOCAL ->
-                        "Local Space shows which direction to face or travel for planetary energies. " +
-                        "Tap the map to analyze specific directions from your location."
+                        "Local Space shows which direction to face or travel for planetary energies."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

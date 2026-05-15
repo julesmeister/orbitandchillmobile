@@ -21,33 +21,51 @@ fun CompactLanguageToggle(
     showChinese: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
+    CompactToggle(
+        option1 = "中文",
+        option2 = "EN",
+        isOption1Selected = showChinese,
+        onToggle = { onToggle(it) }
+    )
+}
+
+@Composable
+fun CompactToggle(
+    option1: String,
+    option2: String,
+    isOption1Selected: Boolean,
+    onToggle: (Boolean) -> Unit,
+    activeColor: Color = Color(0xFF10B981), // Default emerald green from Bazi
+    inactiveColor: Color = MaterialTheme.colorScheme.surfaceVariant
+) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .clickable { onToggle(!showChinese) }
+            .clickable { onToggle(!isOption1Selected) }
             .background(
-                if (showChinese) Color(0xFF10B981) else MaterialTheme.colorScheme.surfaceVariant
+                if (isOption1Selected) activeColor else inactiveColor
             )
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
-            text = "中文",
+            text = option1,
             style = MaterialTheme.typography.labelSmall,
-            color = if (showChinese) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (showChinese) FontWeight.Bold else FontWeight.Normal
+            color = if (isOption1Selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (isOption1Selected) FontWeight.Bold else FontWeight.Normal
         )
         Text(
             text = "|",
             style = MaterialTheme.typography.labelSmall,
-            color = if (showChinese) Color(0xFFA7F3D0) else MaterialTheme.colorScheme.outline
+            color = if (isOption1Selected) Color.White.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline
         )
         Text(
-            text = "EN",
+            text = option2,
             style = MaterialTheme.typography.labelSmall,
-            color = if (!showChinese) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (!showChinese) FontWeight.Bold else FontWeight.Normal
+            color = if (!isOption1Selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = if (!isOption1Selected) FontWeight.Bold else FontWeight.Normal
         )
     }
 }
+

@@ -18,6 +18,62 @@ class UserRepositoryLocal : UserRepository {
     private val users = mutableMapOf<String, User>()
     private val currentUserFlow = MutableStateFlow<User?>(null)
 
+    init {
+        // Seed with some mock users for UI development
+        val now = Instant.now()
+        val mockUsers = listOf(
+            User(
+                id = "user_1",
+                email = "admin@orbitandchill.com",
+                displayName = "System Admin",
+                photoUrl = null,
+                role = UserRole.SUPER_ADMIN,
+                isPremium = true,
+                premiumExpiry = null,
+                createdAt = now.minusSeconds(86400 * 30),
+                lastLoginAt = now,
+                isActive = true
+            ),
+            User(
+                id = "user_2",
+                email = "jules@example.com",
+                displayName = "Jules Meister",
+                photoUrl = null,
+                role = UserRole.ADMIN,
+                isPremium = true,
+                premiumExpiry = now.plusSeconds(86400 * 365),
+                createdAt = now.minusSeconds(86400 * 10),
+                lastLoginAt = now.minusSeconds(3600),
+                isActive = true
+            ),
+            User(
+                id = "user_3",
+                email = "test@example.com",
+                displayName = "Test User",
+                photoUrl = null,
+                role = UserRole.USER,
+                isPremium = false,
+                premiumExpiry = null,
+                createdAt = now.minusSeconds(86400 * 2),
+                lastLoginAt = now.minusSeconds(7200),
+                isActive = true
+            ),
+            User(
+                id = "user_4",
+                email = "banned@example.com",
+                displayName = "Banned User",
+                photoUrl = null,
+                role = UserRole.USER,
+                isPremium = false,
+                premiumExpiry = null,
+                createdAt = now.minusSeconds(86400 * 100),
+                lastLoginAt = now.minusSeconds(86400 * 50),
+                isActive = false
+            )
+        )
+        mockUsers.forEach { users[it.id] = it }
+    }
+
     override suspend fun signInWithGoogle(
         idToken: String,
         email: String,
