@@ -198,7 +198,7 @@ fun OverallCompatibilityCard(
  * Circular score display with decorative rings
  */
 @Composable
-private fun ScoreCircleDisplay(
+fun ScoreCircleDisplay(
     score: Int,
     scoreColor: Color,
     size: androidx.compose.ui.unit.Dp,

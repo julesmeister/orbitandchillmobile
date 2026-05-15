@@ -25,7 +25,12 @@ object BaziCalculationService {
     )
 
     fun calculateChart(birthDateTime: LocalDateTime, timezone: String = "UTC", currentAge: Int? = null): BaziChart {
-        val zonedTime = birthDateTime.atZone(java.time.ZoneId.of(timezone))
+        val zoneId = try {
+            java.time.ZoneId.of(timezone)
+        } catch (e: Exception) {
+            java.time.ZoneId.of("UTC")
+        }
+        val zonedTime = birthDateTime.atZone(zoneId)
         
         val year = zonedTime.year
         val month = zonedTime.monthValue

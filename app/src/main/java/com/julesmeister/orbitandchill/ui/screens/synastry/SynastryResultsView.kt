@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 
 /**
- * Main synastry results view with tab selector (Compatibility / Aspects / Composite / Matrix)
+ * Main synastry results view with tab selector (Compatibility / Aspects / Composite / Bazi)
  */
 @Composable
 fun SynastryResultsView(
@@ -148,7 +148,7 @@ fun SynastryResultsView(
                 )
             }
             2 -> {
-                // Composite chart view (if meeting exists) or Matrix (if no meeting)
+                // Composite chart view (if meeting exists) or Bazi (if no meeting)
                 if (compositeChart != null) {
                     CompositeAspectsView(
                         person1 = person1,
@@ -156,15 +156,15 @@ fun SynastryResultsView(
                         compositeChart = compositeChart
                     )
                 } else {
-                    SynastryMatrixView(
+                    SynastryBaziView(
                         person1 = person1,
                         person2 = person2
                     )
                 }
             }
             3 -> {
-                // Matrix comparison view (only if composite exists)
-                SynastryMatrixView(
+                // Bazi comparison view (only if composite exists)
+                SynastryBaziView(
                     person1 = person1,
                     person2 = person2
                 )
@@ -196,7 +196,7 @@ fun SynastryResultsView(
 }
 
 /**
- * Tab selector component - Compatibility / Aspects / Composite / Matrix
+ * Tab selector component - Compatibility / Aspects / Composite / Bazi
  */
 @Composable
 private fun TabSelector(
@@ -317,7 +317,7 @@ private fun TabSelector(
             }
         }
 
-        // Matrix tab (index 3, or index 2 if no composite)
+        // Bazi tab (index 3, or index 2 if no composite)
         val matrixIndex = if (hasCompositeChart) 3 else 2
         val isLastTab = true
         Surface(
@@ -342,7 +342,7 @@ private fun TabSelector(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Matrix",
+                    text = "Bazi",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (selectedTabIndex == matrixIndex) FontWeight.Bold else FontWeight.Medium,
                     color = if (selectedTabIndex == matrixIndex)
