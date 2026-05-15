@@ -36,14 +36,26 @@ object AdManager {
     }
 
     fun shouldShowAds(context: Context): Boolean {
-        return !UserPreferences.isSubscriptionActive(context) && !UserPreferences.getHideAds(context)
+        val isPremium = UserPreferences.isSubscriptionActive(context)
+        val hideAdsGlobal = UserPreferences.getHideAds(context)
+        return !isPremium && !hideAdsGlobal
     }
 
-    fun getBannerAdUnitId(isTestMode: Boolean): String {
+    fun shouldShowBannerAds(context: Context): Boolean {
+        return shouldShowAds(context) && UserPreferences.getAdBannerEnabled(context)
+    }
+
+    fun shouldShowInterstitialAds(context: Context): Boolean {
+        return shouldShowAds(context) && UserPreferences.getAdInterstitialEnabled(context)
+    }
+
+    fun getBannerAdUnitId(context: Context): String {
+        val isTestMode = UserPreferences.getAdTestMode(context)
         return if (isTestMode) TEST_BANNER_AD_UNIT else AdUnits.BANNER
     }
 
-    fun getInterstitialAdUnitId(isTestMode: Boolean): String {
+    fun getInterstitialAdUnitId(context: Context): String {
+        val isTestMode = UserPreferences.getAdTestMode(context)
         return if (isTestMode) TEST_INTERSTITIAL_AD_UNIT else AdUnits.INTERSTITIAL
     }
 

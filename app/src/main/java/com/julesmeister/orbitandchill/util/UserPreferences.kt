@@ -31,6 +31,13 @@ object UserPreferences {
     private const val KEY_HIDE_ADS = "hide_ads"
     private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
     private const val KEY_IS_ADMIN = "is_admin"
+    
+    // Ad Control keys
+    private const val KEY_AD_BANNER_ENABLED = "ad_banner_enabled"
+    private const val KEY_AD_INTERSTITIAL_ENABLED = "ad_interstitial_enabled"
+    private const val KEY_AD_REWARD_ENABLED = "ad_reward_enabled"
+    private const val KEY_AD_FREQUENCY_MINUTES = "ad_frequency_minutes"
+    private const val KEY_AD_TEST_MODE = "ad_test_mode"
 
     // Subscription keys
     private const val KEY_SUBSCRIPTION_ACTIVE = "subscription_active"
@@ -299,6 +306,48 @@ object UserPreferences {
 
     fun getIsAdmin(context: Context): Boolean {
         return getPreferences(context).getBoolean(KEY_IS_ADMIN, false)
+    }
+
+    // ==================== Ad Management (Admin) ====================
+
+    fun setAdBannerEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_AD_BANNER_ENABLED, enabled).apply()
+    }
+
+    fun getAdBannerEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_AD_BANNER_ENABLED, true)
+    }
+
+    fun setAdInterstitialEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_AD_INTERSTITIAL_ENABLED, enabled).apply()
+    }
+
+    fun getAdInterstitialEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_AD_INTERSTITIAL_ENABLED, true)
+    }
+
+    fun setAdRewardEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_AD_REWARD_ENABLED, enabled).apply()
+    }
+
+    fun getAdRewardEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_AD_REWARD_ENABLED, true)
+    }
+
+    fun setAdFrequencyMinutes(context: Context, minutes: Int) {
+        getPreferences(context).edit().putInt(KEY_AD_FREQUENCY_MINUTES, minutes).apply()
+    }
+
+    fun getAdFrequencyMinutes(context: Context): Int {
+        return getPreferences(context).getInt(KEY_AD_FREQUENCY_MINUTES, 15)
+    }
+
+    fun setAdTestMode(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_AD_TEST_MODE, enabled).apply()
+    }
+
+    fun getAdTestMode(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_AD_TEST_MODE, false)
     }
 
     /**

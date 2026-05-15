@@ -6,6 +6,7 @@ import com.julesmeister.orbitandchill.data.model.User
 import com.julesmeister.orbitandchill.data.model.UserRole
 import com.julesmeister.orbitandchill.data.repository.UserRepository
 import com.julesmeister.orbitandchill.data.repository.UserRepositoryLocal
+import com.julesmeister.orbitandchill.data.repository.UserRepositoryTurso
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -18,7 +19,7 @@ sealed class UserManagementUiState {
 }
 
 class UserManagementViewModel : ViewModel() {
-    private val userRepository: UserRepository = UserRepositoryLocal()
+    private val userRepository: UserRepository = UserRepositoryTurso(com.julesmeister.orbitandchill.data.turso.TursoHttpClient())
 
     private val _users = MutableStateFlow<List<User>>(emptyList())
     private val _searchQuery = MutableStateFlow("")

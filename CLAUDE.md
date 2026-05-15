@@ -370,6 +370,13 @@ val apsis = searchLunarApsis(time) // For Lilith
 
 ## Recent Major Updates
 
+### May 2026 - Production Integration & Remote Database
+- **Turso Integration**: Switched to `UserRepositoryTurso` for production user management.
+- **Cloud Sync**: Integrated `PersonSyncRepository` for automatic backup of chart data.
+- **Bazi Synastry**: Implemented advanced compatibility logic with priority weighting.
+- **UI Polish**: Standardized `WavyDivider` (2dp/15dp) across all feature cards.
+- **City Database**: Expanded `WorldCities.kt` to include 370+ global major cities.
+
 ### October 2025 - Tablet Adaptive Layouts & File Refactoring
 - **Synastry screen**: Side-by-side person selectors on tablets, red heart icon
 - **PersonsScreen**: Magnifying bubble indicator for alphabet scroller
@@ -405,10 +412,13 @@ val apsis = searchLunarApsis(time) // For Lilith
 - 726+ interpretations (86% coverage from React app)
 - Interactive planet information dialogs
 - Moon magic system with correspondences
-- Person management with Room database
-- Location picker with global coverage
+- Person management with Room database & **Turso Cloud Sync**
+- Remote User Management for Admins (Turso connected)
+- Bazi Compatibility & Synastry Framework
+- Expanded World Cities database (370+ cities)
 - Tablet-responsive adaptive layouts
 - Modular, maintainable codebase architecture
+- **Monetization & Ad System documentation** ✅
 
 ### In Progress / Next Priorities
 1. **Complete interpretation porting**:
@@ -455,6 +465,6 @@ val apsis = searchLunarApsis(time) // For Lilith
 
 ---
 
-**Last Updated**: October 17, 2025
-**Project Status**: Production Ready
+**Last Updated**: May 16, 2026
+**Project Status**: Production Ready (Remote Connected)
 **Build Status**: ✅ BUILD SUCCESSFUL

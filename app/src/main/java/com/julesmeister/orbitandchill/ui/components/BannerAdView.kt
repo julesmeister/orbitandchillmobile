@@ -19,13 +19,12 @@ import com.julesmeister.orbitandchill.service.monetization.AdManager
 @Composable
 fun BannerAdView(
     modifier: Modifier = Modifier,
-    adUnitId: String? = null,
-    isTestMode: Boolean = false
+    adUnitId: String? = null
 ) {
     val context = LocalContext.current
-    if (!AdManager.shouldShowAds(context)) return
+    if (!AdManager.shouldShowBannerAds(context)) return
 
-    val unitId = adUnitId ?: AdManager.getBannerAdUnitId(isTestMode)
+    val unitId = adUnitId ?: AdManager.getBannerAdUnitId(context)
 
     Box(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
         AndroidView(
@@ -43,15 +42,15 @@ fun BannerAdView(
 }
 
 @Composable
-fun CompactBannerAd(modifier: Modifier = Modifier, isTestMode: Boolean = false) {
+fun CompactBannerAd(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    if (!AdManager.shouldShowAds(context)) return
+    if (!AdManager.shouldShowBannerAds(context)) return
 
     AndroidView(
         modifier = modifier.fillMaxWidth().height(32.dp),
         factory = { ctx ->
             AdView(ctx).apply {
-                setAdUnitId(AdManager.getBannerAdUnitId(isTestMode))
+                setAdUnitId(AdManager.getBannerAdUnitId(context))
                 setAdSize(AdSize.BANNER)
                 loadAd(AdRequest.Builder().build())
             }

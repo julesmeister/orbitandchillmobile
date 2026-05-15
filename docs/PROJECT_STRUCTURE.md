@@ -12,31 +12,35 @@ orbitandchillmobile/
 │   │   ├── Person.kt ✅
 │   │   ├── PersonDao.kt ✅
 │   │   ├── AppDatabase.kt ✅
-│   │   └── Converters.kt ✅
+│   │   ├── Converters.kt ✅
+│   │   ├── WorldCities.kt ✅ (370+ major cities)
+│   │   └── repository/
+│   │       ├── PersonRepository.kt ✅
+│   │       ├── PersonSyncRepository.kt ✅ (Turso Cloud Sync)
+│   │       ├── UserRepository.kt ✅
+│   │       ├── UserRepositoryLocal.kt ✅ (Mock)
+│   │       └── UserRepositoryTurso.kt ✅ (Production Remote)
 │   ├── service/
-│   │   ├── AstronomyService.kt ✅ (legacy, to be replaced)
 │   │   ├── AstroCalculationService.kt ✅
+│   │   ├── BaziCompatibilityService.kt ✅ (Synastry Logic)
 │   │   ├── CelestialPointsService.kt ✅
 │   │   ├── HouseSystemService.kt ✅
-│   │   ├── ChartRenderingService.kt ✅ (natal charts)
-│   │   ├── ChartConstants.kt ✅ (colors, symbols)
-│   │   ├── ChartHelpers.kt ✅ (utility functions)
-│   │   ├── BiWheelChartService.kt ✅ (transit charts)
-│   │   ├── TransitService.kt ✅ (transit calculations)
-│   │   ├── MoonTransitService.kt ✅ (moon transits & phases)
-│   │   └── MoonCorrespondences.kt ✅ (magical correspondences)
+│   │   ├── ChartRenderingService.kt ✅
+│   │   ├── BiWheelChartService.kt ✅
+│   │   ├── TransitService.kt ✅
+│   │   ├── MoonTransitService.kt ✅
+│   │   └── MoonCorrespondences.kt ✅
 │   ├── ui/
 │   │   ├── screens/
 │   │   │   ├── ChartScreen.kt ✅
 │   │   │   ├── PersonsScreen.kt ✅
 │   │   │   ├── MoonScreen.kt ✅
-│   │   │   └── SynastryScreen.kt ⏳ (future)
+│   │   │   ├── SynastryScreen.kt ✅ (Bazi & Astro Compatibility)
+│   │   │   └── settings/admin/UserManagementScreen.kt ✅ (Turso Connected)
 │   │   ├── components/
-│   │   │   ├── FormTextField.kt ✅
-│   │   │   ├── FormDatePicker.kt ✅
-│   │   │   ├── FormTimePicker.kt ✅
-│   │   │   ├── ChartContentView.kt ✅ (chart display)
-│   │   │   └── AspectsComponents.kt ✅ (aspects & transits UI)
+│   │   │   ├── WavyDivider.kt ✅ (Signature UI element)
+│   │   │   ├── AspectsComponents.kt ✅
+│   │   │   └── lifestory/ ✅ (Modular feature cards)
 │   │   └── dialogs/
 │   │       ├── AddPersonDialog.kt ✅
 │   │       └── LocationPickerDialog.kt ✅
@@ -247,6 +251,19 @@ orbitandchillmobile/
   - `calculateChart()` - Asynchronous chart generation with **proper UTC conversion** using person's timezone
   - Error handling with user-friendly messages
   - Converts local birth time to UTC before astronomical calculations
+
+- [x] **BaziCompatibilityService.kt** - Synastry Analysis
+  - `calculateCompatibility()` - Multi-factor scoring
+  - Element Harmony (30%), Spouse Palace (25%), Day Master (15%)
+  - Priority-based analysis with strengths and challenges logic
+  - Contextual advice based on Day Master interactions
+
+- [x] **Turso Cloud Sync** - Remote Data Integration
+  - `TursoHttpClient` - HTTP-based SQL pipeline execution
+  - `UserRepositoryTurso` - Remote user authentication and management
+  - `PersonSyncRepository` - Two-way sync between Room DB and Turso
+  - `UserManagementViewModel` - Admin tools connected to remote database
+
 
 ### 📋 Future/Pending
 

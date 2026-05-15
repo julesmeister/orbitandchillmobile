@@ -15,7 +15,9 @@ import com.google.gson.JsonSerializer
 import com.google.gson.reflect.TypeToken
 import com.julesmeister.orbitandchill.data.AppDatabase
 import com.julesmeister.orbitandchill.data.Person
-import com.julesmeister.orbitandchill.repository.PersonRepository
+import com.julesmeister.orbitandchill.data.PersonDao
+import com.julesmeister.orbitandchill.data.turso.TursoHttpClient
+import com.julesmeister.orbitandchill.repository.PersonSyncRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +29,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 class PersonsViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository: PersonRepository
+    private val repository: PersonSyncRepository
     val persons: StateFlow<List<Person>>
 
     // Reuse single Gson instance (10-20% faster JSON operations)
@@ -45,7 +47,10 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         val personDao = AppDatabase.getDatabase(application).personDao()
-        repository = PersonRepository(personDao)
+        repository = PersonSyncRepository(
+            personDao = personDao,
+            tursoClient = TursoHttpClient()
+        )
         persons = repository.allPersons.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
