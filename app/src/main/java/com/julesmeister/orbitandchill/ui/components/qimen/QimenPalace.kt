@@ -172,8 +172,6 @@ fun NinePalacesChart(
                     ProfessionalPalaceCell(6, qimenChart.pan.find { it.position == 6 }, showChinese, Modifier.weight(1f))
                 }
             }
-
-            }
         }
     }
 }
@@ -277,6 +275,4 @@ private fun ProfessionalPalaceCell(
             modifier = Modifier.align(Alignment.End)
         )
     }
-}
-
 }
