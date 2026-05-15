@@ -173,36 +173,6 @@ fun NinePalacesChart(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                GateLegendItem("休", showChinese)
-                GateLegendItem("生", showChinese)
-                GateLegendItem("伤", showChinese)
-                GateLegendItem("杜", showChinese)
-                GateLegendItem("景", showChinese)
-                GateLegendItem("死", showChinese)
-                GateLegendItem("惊", showChinese)
-                GateLegendItem("开", showChinese)
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                GodLegendItem("值符", showChinese)
-                GodLegendItem("螣蛇", showChinese)
-                GodLegendItem("太阴", showChinese)
-                GodLegendItem("六合", showChinese)
-                GodLegendItem("白虎", showChinese)
-                GodLegendItem("玄武", showChinese)
-                GodLegendItem("九地", showChinese)
-                GodLegendItem("九天", showChinese)
             }
         }
     }
@@ -309,25 +279,4 @@ private fun ProfessionalPalaceCell(
     }
 }
 
-@Composable
-private fun GateLegendItem(symbol: String, showChinese: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = QimenInterpretations.Translations.getDoor(symbol, showChinese),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-@Composable
-private fun GodLegendItem(symbol: String, showChinese: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = QimenInterpretations.Translations.getGod(symbol, showChinese),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
-    }
 }
