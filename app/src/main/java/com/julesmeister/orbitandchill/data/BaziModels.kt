@@ -37,16 +37,16 @@ data class PillarCell(
 )
 
 enum class Stem(val chinese: String, val englishName: String, val element: Element, val number: Int) {
-    JIA_YANG("甲", "Jia", Element.WOOD, 1),
-    YI_YIN("乙", "Yi", Element.WOOD, 2),
-    BING_YANG("丙", "Bing", Element.FIRE, 3),
-    DING_YIN("丁", "Ding", Element.FIRE, 4),
-    WU_YANG("戊", "Wu", Element.EARTH, 5),
-    JI_YIN("己", "Ji", Element.EARTH, 6),
-    GENG_YANG("庚", "Geng", Element.METAL, 7),
-    XIN_YIN("辛", "Xin", Element.METAL, 8),
-    REN_YANG("壬", "Ren", Element.WATER, 9),
-    GUI_YIN("癸", "Gui", Element.WATER, 10)
+    JIA_YANG("甲", "Yang Wood", Element.WOOD, 1),
+    YI_YIN("乙", "Yin Wood", Element.WOOD, 2),
+    BING_YANG("丙", "Yang Fire", Element.FIRE, 3),
+    DING_YIN("丁", "Yin Fire", Element.FIRE, 4),
+    WU_YANG("戊", "Yang Earth", Element.EARTH, 5),
+    JI_YIN("己", "Yin Earth", Element.EARTH, 6),
+    GENG_YANG("庚", "Yang Metal", Element.METAL, 7),
+    XIN_YIN("辛", "Yin Metal", Element.METAL, 8),
+    REN_YANG("壬", "Yang Water", Element.WATER, 9),
+    GUI_YIN("癸", "Yin Water", Element.WATER, 10)
 }
 
 enum class Branch(val chinese: String, val element: Element, val zodiac: String) {

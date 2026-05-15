@@ -28,7 +28,6 @@ fun BaziDayMaster(baziChart: BaziChart) {
 
     val dayMasterStem = baziChart.dayPillar.stem
     val dayMasterDisplay = if (showChinese) baziChart.dayMaster else dayMasterStem.englishName
-    val dayMasterElementDisplay = if (showChinese) baziChart.dayMasterElement.chinese else baziChart.dayMasterElement.englishName
     val polarityText = if (showChinese) {
         if (dayMasterStem.name.endsWith("_YANG")) "阳" else "阴"
     } else {
@@ -66,7 +65,7 @@ fun BaziDayMaster(baziChart: BaziChart) {
                 )
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = dayMasterElementDisplay,
+                        text = if (showChinese) baziChart.dayMasterElement.chinese else baziChart.dayMasterElement.englishName,
                         style = MaterialTheme.typography.titleLarge,
                         color = baziChart.dayMasterElement.color
                     )
