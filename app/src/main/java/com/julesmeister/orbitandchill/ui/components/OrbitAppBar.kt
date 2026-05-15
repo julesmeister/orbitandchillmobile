@@ -21,10 +21,14 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -91,6 +95,95 @@ class CollapsibleAppBarState {
 @Composable
 fun rememberCollapsibleAppBarState(): CollapsibleAppBarState {
     return remember { CollapsibleAppBarState() }
+}
+
+// ── Hideable App Bar State ────────────────────────────────────────────────────
+
+/**
+ * Manages hide/show offset for the entire app bar.
+ * The bar hides when scrolling down and reappears when scrolling up,
+ * with a smooth spring snap animation when the user lifts their finger.
+ * Attach [nestedScrollConnection] to the Scaffold modifier.
+ */
+@Stable
+class HideableAppBarState {
+    var heightPx by mutableFloatStateOf(0f)
+        internal set
+    var offsetPx by mutableFloatStateOf(0f)
+        internal set
+
+    val nestedScrollConnection = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (heightPx <= 0f) return Offset.Zero
+            val prev = offsetPx
+            val newOffset = (offsetPx + available.y).coerceIn(-heightPx, 0f)
+            val consumed = newOffset - prev
+            if (consumed != 0f) {
+                offsetPx = newOffset
+            }
+            return Offset(0f, consumed)
+        }
+
+        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+            val target = if (offsetPx < -heightPx / 2f) -heightPx else 0f
+            if (offsetPx != target && heightPx > 0f) {
+                animate(
+                    initialValue = offsetPx,
+                    targetValue = target,
+                    initialVelocity = 0f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    )
+                ) { value, _ ->
+                    offsetPx = value
+                }
+            }
+            return Velocity.Zero
+        }
+    }
+}
+
+@Composable
+fun rememberHideableAppBarState(): HideableAppBarState {
+    return remember { HideableAppBarState() }
+}
+
+/**
+ * Hideable app bar zone — the indigo bar smoothly slides off-screen when the
+ * user scrolls down and back into view when they scroll up.
+ * The status bar area stays pinned so content never overlaps it.
+ * Attach [hideableState.nestedScrollConnection] to the Scaffold modifier.
+ */
+@Composable
+fun OrbitAppBarZone(
+    hideableState: HideableAppBarState,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = modifier.fillMaxWidth().background(Color.White)) {
+        Spacer(Modifier.statusBarsPadding())
+        Layout(
+            content = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(elevation = 4.dp, shape = AppBarShape, clip = false)
+                        .clip(AppBarShape)
+                        .background(OrbitAppBarBg),
+                    content = content,
+                )
+            },
+            modifier = Modifier.clipToBounds(),
+        ) { measurables, constraints ->
+            val placeable = measurables.first().measure(constraints)
+            hideableState.heightPx = placeable.height.toFloat()
+            val visibleHeight = (placeable.height + hideableState.offsetPx.roundToInt()).coerceAtLeast(0)
+            layout(constraints.maxWidth, visibleHeight) {
+                placeable.place(0, hideableState.offsetPx.roundToInt())
+            }
+        }
+    }
 }
 
 /**
@@ -204,6 +297,9 @@ fun OrbitAppBarTitle(
  * Drop-in replacement for Material TopAppBar with the Lotel visual style.
  * Uses windowInsets = WindowInsets(0) on the inner TopAppBar so that status bar
  * insets are handled by the Scaffold (not drawn behind with indigo).
+ *
+ * Pass [hideableState] to enable hide-on-scroll behaviour; attach
+ * [HideableAppBarState.nestedScrollConnection] to the Scaffold modifier.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -212,8 +308,9 @@ fun OrbitTopAppBar(
     subtitle: String = "",
     navigationIcon: @Composable (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    hideableState: HideableAppBarState? = null,
 ) {
-    OrbitAppBarZone {
+    val barContent: @Composable ColumnScope.() -> Unit = {
         TopAppBar(
             title = { OrbitAppBarTitle(title, subtitle) },
             navigationIcon = { navigationIcon?.invoke() },
@@ -227,5 +324,11 @@ fun OrbitTopAppBar(
             windowInsets = WindowInsets(0),
         )
         Spacer(Modifier.height(8.dp))
+    }
+
+    if (hideableState != null) {
+        OrbitAppBarZone(hideableState = hideableState, content = barContent)
+    } else {
+        OrbitAppBarZone(content = barContent)
     }
 }

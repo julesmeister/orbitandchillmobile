@@ -10,12 +10,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.AstronomyInfo
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.viewmodel.AstronomyViewModel
 import java.time.format.DateTimeFormatter
 
@@ -25,8 +27,10 @@ fun AstronomyScreen(
     viewModel: AstronomyViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val appBarState = rememberHideableAppBarState()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
             OrbitTopAppBar(
                 title = "Orbit & Chill",
@@ -37,7 +41,8 @@ fun AstronomyScreen(
                         contentDescription = "Refresh",
                         onClick = { viewModel.loadAstronomyData() }
                     )
-                }
+                },
+                hideableState = appBarState
             )
         }
     ) { paddingValues ->

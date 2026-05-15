@@ -24,7 +24,7 @@ fun BaziLuckPillars(baziChart: BaziChart, currentAge: Int, onLuckPillarInfoClick
     val luckPillars = baziChart.summary.luckPillars
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "大运 Luck Pillars (10-year cycles)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(text = "Luck Pillars (10-year cycles)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             CompactInfoButton(text = "Luck Pillars", onClick = onLuckPillarInfoClick)
         }
         luckPillars.take(4).forEach { luckPillar ->
@@ -60,7 +60,7 @@ fun BaziHiddenStems(baziChart: BaziChart, onHiddenStemInfoClick: () -> Unit = {}
     val hiddenStems = baziChart.summary.hiddenStems
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "藏干 Hidden Stems (secret talents)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(text = "Hidden Stems (secret talents)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             CompactInfoButton(text = "Hidden Stems", onClick = onHiddenStemInfoClick)
         }
         hiddenStems.forEach { hiddenStem ->

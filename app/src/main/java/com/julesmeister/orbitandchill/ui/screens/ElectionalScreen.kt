@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
@@ -16,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.ui.components.OrbitBackButton
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.ui.screens.electional.*
 import com.julesmeister.orbitandchill.viewmodel.ElectionalUiState
 import com.julesmeister.orbitandchill.viewmodel.ElectionalViewModel
@@ -44,8 +46,10 @@ fun ElectionalScreen(
     val uiState by viewModel.uiState.collectAsState()
     val persons by viewModel.persons.collectAsState()
     val selectedPerson by viewModel.selectedPerson.collectAsState()
+    val appBarState = rememberHideableAppBarState()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
             OrbitTopAppBar(
                 title = "Electional Astrology",
@@ -59,7 +63,8 @@ fun ElectionalScreen(
                         }
                     })
                 },
-                actions = {}
+                actions = {},
+                hideableState = appBarState
             )
         }
     ) { paddingValues ->

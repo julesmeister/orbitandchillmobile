@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -90,6 +91,7 @@ fun ChartScreen(
     val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val appBarState = rememberHideableAppBarState()
 
     var expanded by remember { mutableStateOf(false) }
     var moreMenuExpanded by remember { mutableStateOf(false) }
@@ -159,9 +161,10 @@ fun ChartScreen(
     }
 
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            OrbitAppBarZone {
+            OrbitAppBarZone(hideableState = appBarState) {
                 TopAppBar(
                     title = {
                         val personName = selectedPerson?.name

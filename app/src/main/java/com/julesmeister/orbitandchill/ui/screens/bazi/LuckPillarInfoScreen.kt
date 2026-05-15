@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -122,24 +121,18 @@ private fun LuckPillarDetailCard(
         subtitle = interpretation.position,
         titleColor = pillarColor,
         positionLabel = "$index",
-        headerBadges = {
-            OrbitTonalBadge(text = interpretation.timeframe, icon = Icons.Default.AutoAwesome, color = MaterialTheme.colorScheme.tertiary)
-        },
         sections = {
-            InfoSection(icon = Icons.Default.Psychology, title = "What This Energy Means", color = MaterialTheme.colorScheme.primary) {
+            InfoSection(icon = Icons.Default.Psychology, title = "What This Decade Feels Like", color = MaterialTheme.colorScheme.primary) {
                 Text(text = interpretation.stemMeaning, style = MaterialTheme.typography.bodyMedium)
                 Text(text = interpretation.branchMeaning, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.TrendingUp, title = "How It Affects YOUR Life", color = MaterialTheme.colorScheme.primary) {
-                Text(text = interpretation.lifeApplication, style = MaterialTheme.typography.bodyMedium)
-            }
-            InfoSection(icon = Icons.Default.CheckCircle, title = "Your Natural Strengths", color = Color(0xFF22C55E)) {
+            InfoSection(icon = Icons.Default.CheckCircle, title = "What Comes Naturally", color = Color(0xFF22C55E)) {
                 Text(text = interpretation.strengths, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.Warning, title = "Potential Challenges", color = Color(0xFFEF4444)) {
+            InfoSection(icon = Icons.Default.Warning, title = "Watch Out For", color = Color(0xFFEF4444)) {
                 Text(text = interpretation.challenges, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.AutoAwesome, title = "How to Work With This Energy", color = Color(0xFF6366F1)) {
+            InfoSection(icon = Icons.Default.AutoAwesome, title = "How to Play This Decade", color = Color(0xFF6366F1)) {
                 Text(text = interpretation.advice, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
@@ -152,12 +145,12 @@ private fun GuideCard() {
         title = "How Luck Pillars Work",
         icon = Icons.Default.TrendingUp,
         bulletPoints = listOf(
-            "Your first luck pillar starts at age 10 (or earlier/later based on birth chart)",
-            "Each pillar flows in sequence - forward or backward based on your birth year polarity",
-            "Supportive elements (producing your Day Master) bring ease and opportunities",
-            "Challenging elements (controlling your Day Master) require conscious effort and growth",
-            "When a luck pillar's stem or branch matches your natal chart, that energy is amplified",
-            "The transition between luck pillars often brings significant life changes"
+            "Your first pillar kicks in around age 10 \u2014 exact timing depends on your birth chart",
+            "Pillars flow in order (forward or backward) based on your birth year polarity",
+            "When a pillar\u2019s element supports your Day Master, things tend to flow easier",
+            "When it clashes, you\u2019re in resistance training \u2014 harder, but you come out stronger",
+            "If a stem or branch matches your natal chart, that energy gets amplified",
+            "Transition years between pillars often shake things up \u2014 expect shift, not stability"
         )
     )
 }

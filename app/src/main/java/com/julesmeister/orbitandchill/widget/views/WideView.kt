@@ -3,7 +3,6 @@ package com.julesmeister.orbitandchill.widget.views
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
@@ -24,6 +23,17 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.julesmeister.orbitandchill.service.PlanetaryHour
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
+import com.julesmeister.orbitandchill.widget.common.CosmicCardBg
+import com.julesmeister.orbitandchill.widget.common.CosmicDayRulerBadge
+import com.julesmeister.orbitandchill.widget.common.CosmicProgressBar
+import com.julesmeister.orbitandchill.widget.common.CosmicSurfaceLight
+import com.julesmeister.orbitandchill.widget.common.CosmicTextPrimary
+import com.julesmeister.orbitandchill.widget.common.CosmicTextSecondary
+import com.julesmeister.orbitandchill.widget.common.CosmicTextTertiary
+import com.julesmeister.orbitandchill.widget.common.WidgetDimensions
+import com.julesmeister.orbitandchill.widget.common.WidgetSizes
+import com.julesmeister.orbitandchill.widget.common.WidgetTier
+import com.julesmeister.orbitandchill.widget.common.calculateProgress
 import com.julesmeister.orbitandchill.widget.getExtendedHours
 import com.julesmeister.orbitandchill.widget.parseColor
 import java.time.format.DateTimeFormatter
@@ -35,96 +45,128 @@ fun WideView(
     timeRemaining: String,
     hoursData: PlanetaryHoursData
 ) {
-    val surroundingHours = getExtendedHours(hoursData).take(6)  // Show 6 planets in timeline
+    val surroundingHours = getExtendedHours(hoursData).take(6)
+    val s = WidgetSizes.forTier(WidgetTier.WIDE)
 
-    // Compact wide layout for 3 layers height (165dp)
     Column(
         modifier = GlanceModifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Main info - compact
-        CompactMainSection(currentHour, hourColor, timeRemaining)
+        WideCosmicMainSection(currentHour, hourColor, timeRemaining, hoursData, s)
 
-        Spacer(GlanceModifier.height(6.dp))
+        Spacer(GlanceModifier.height(s.sectionGap))
 
-        // Timeline - single row, compact
         if (surroundingHours.isNotEmpty()) {
-            CompactWideTimeline(surroundingHours, surroundingHours.indexOfFirst { it.isCurrent }.coerceAtLeast(0))
+            WideCosmicTimeline(surroundingHours, surroundingHours.indexOfFirst { it.isCurrent }.coerceAtLeast(0), s)
         }
 
-        Spacer(GlanceModifier.height(6.dp))
+        Spacer(GlanceModifier.height(s.sectionGap))
 
-        // Day info - compact single line
-        CompactDayInfo(hoursData, hourColor)
+        CosmicDayRulerBadge(hoursData, hourColor, isCompactWidth = false)
     }
 }
 
 @Composable
-private fun CompactMainSection(currentHour: PlanetaryHour, hourColor: Color, timeRemaining: String) {
+private fun WideCosmicMainSection(
+    currentHour: PlanetaryHour,
+    hourColor: Color,
+    timeRemaining: String,
+    hoursData: PlanetaryHoursData,
+    s: WidgetDimensions
+) {
     Box(
         modifier = GlanceModifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .background(Color.White)
-            .cornerRadius(16.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .background(CosmicCardBg)
+            .cornerRadius(s.cardCorner)
+            .padding(horizontal = s.cardPadding + 2.dp, vertical = s.cardPadding)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = GlanceModifier.fillMaxWidth()
         ) {
-            // Planet symbol
             Box(
                 modifier = GlanceModifier
-                    .size(44.dp)
-                    .background(hourColor.copy(alpha = 0.15f))
-                    .cornerRadius(12.dp)
-                    .padding(4.dp),
+                    .size(s.planetIconBox)
+                    .background(hourColor.copy(alpha = 0.2f))
+                    .cornerRadius(s.cardCorner)
+                    .padding(2.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = currentHour.symbol,
-                    style = TextStyle(color = ColorProvider(hourColor), fontSize = 22.sp)
+                    style = TextStyle(color = ColorProvider(hourColor), fontSize = s.planetIconFont, fontWeight = FontWeight.Bold)
                 )
             }
 
-            Spacer(GlanceModifier.width(12.dp))
+            Spacer(GlanceModifier.width(s.iconToTextGap))
 
-            // Planet info
-            Column {
-                Text(
-                    text = currentHour.planet,
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF1E293B)),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+            Column(modifier = GlanceModifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = currentHour.planet,
+                        style = TextStyle(
+                            color = ColorProvider(CosmicTextPrimary),
+                            fontSize = s.planetName,
+                            fontWeight = FontWeight.Bold
+                        )
                     )
-                )
-                Spacer(GlanceModifier.height(2.dp))
-                Text(
-                    text = currentHour.timeRange,
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF64748B)),
-                        fontSize = 12.sp
+                    Spacer(GlanceModifier.width(5.dp))
+                    Text(
+                        text = if (currentHour.isDayHour) "☀ Day" else "☾ Night",
+                        style = TextStyle(
+                            color = ColorProvider(
+                                if (currentHour.isDayHour) Color(0xFFFFD700) else Color(0xFFC0C0C0)
+                            ),
+                            fontSize = s.dayNightIcon
+                        )
                     )
+                }
+
+                Spacer(GlanceModifier.height(s.innerGap))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = currentHour.timeRange,
+                        style = TextStyle(
+                            color = ColorProvider(CosmicTextSecondary),
+                            fontSize = s.secondaryText
+                        )
+                    )
+                    Spacer(GlanceModifier.width(5.dp))
+                    Text(
+                        text = "Hour ${currentHour.hour}",
+                        style = TextStyle(
+                            color = ColorProvider(CosmicTextTertiary),
+                            fontSize = s.tertiaryText
+                        )
+                    )
+                }
+
+                Spacer(GlanceModifier.height(s.innerGap + 2.dp))
+
+                CosmicProgressBar(
+                    progressFraction = calculateProgress(currentHour),
+                    hourColor = hourColor,
+                    height = s.progressBarHeight
                 )
             }
 
-            Spacer(GlanceModifier.width(12.dp))
+            Spacer(GlanceModifier.width(8.dp))
 
-            // Countdown
             Box(
                 modifier = GlanceModifier
-                    .background(hourColor.copy(alpha = 0.15f))
-                    .cornerRadius(10.dp)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .background(hourColor.copy(alpha = 0.2f))
+                    .cornerRadius(s.countdownCorner)
+                    .padding(horizontal = s.countdownPaddingH, vertical = s.countdownPaddingV),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = timeRemaining,
                     style = TextStyle(
                         color = ColorProvider(hourColor),
-                        fontSize = 14.sp,
+                        fontSize = s.countdownFont,
                         fontWeight = FontWeight.Bold
                     )
                 )
@@ -134,24 +176,23 @@ private fun CompactMainSection(currentHour: PlanetaryHour, hourColor: Color, tim
 }
 
 @Composable
-private fun CompactWideTimeline(hours: List<PlanetaryHour>, currentHourIndex: Int) {
-    // Compact single row timeline
+private fun WideCosmicTimeline(hours: List<PlanetaryHour>, currentHourIndex: Int, s: WidgetDimensions) {
     Box(
         modifier = GlanceModifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .background(Color.White)
-            .cornerRadius(12.dp)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .background(CosmicCardBg)
+            .cornerRadius(s.timelineCorner)
+            .padding(horizontal = s.timelinePadding, vertical = s.timelinePadding)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = GlanceModifier.fillMaxWidth()
         ) {
             hours.forEachIndexed { index, hour ->
-                CompactTimelineItem(hour, index, currentHourIndex)
+                WideCosmicTimelineItem(hour, index, currentHourIndex, s)
                 if (index < hours.size - 1) {
-                    Spacer(GlanceModifier.width(4.dp))
+                    Spacer(GlanceModifier.width(3.dp))
                 }
             }
         }
@@ -159,74 +200,61 @@ private fun CompactWideTimeline(hours: List<PlanetaryHour>, currentHourIndex: In
 }
 
 @Composable
-private fun CompactTimelineItem(hour: PlanetaryHour, index: Int, currentHourIndex: Int) {
+private fun WideCosmicTimelineItem(hour: PlanetaryHour, index: Int, currentHourIndex: Int, s: WidgetDimensions) {
     val isCurrent = index == currentHourIndex
+    val isPast = index < currentHourIndex
     val hourColor = parseColor(hour.color)
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = GlanceModifier
-                .size(if (isCurrent) 32.dp else 28.dp)
+                .size(if (isCurrent) s.timelineDotCurrent else s.timelineDotOther)
                 .background(
-                    if (isCurrent) hourColor.copy(alpha = 0.15f)
-                    else Color(0xFFF1F5F9)
+                    when {
+                        isCurrent -> hourColor.copy(alpha = 0.25f)
+                        isPast -> CosmicSurfaceLight
+                        else -> CosmicSurfaceLight
+                    }
                 )
-                .cornerRadius(if (isCurrent) 8.dp else 6.dp),
+                .cornerRadius(if (isCurrent) (s.timelineDotCurrent.value / 3).dp else (s.timelineDotOther.value / 3).dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = hour.symbol,
                 style = TextStyle(
-                    color = ColorProvider(if (isCurrent) hourColor else Color(0xFF94A3B8)),
-                    fontSize = if (isCurrent) 14.sp else 12.sp,
-                    fontWeight = if (isCurrent) FontWeight.Medium else FontWeight.Normal
+                    color = ColorProvider(
+                        when {
+                            isCurrent -> hourColor
+                            isPast -> CosmicTextTertiary
+                            else -> CosmicTextSecondary
+                        }
+                    ),
+                    fontSize = if (isCurrent) s.timelineFontCurrent else s.timelineFontOther,
+                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
                 )
             )
         }
 
-        Spacer(GlanceModifier.height(2.dp))
+        Spacer(GlanceModifier.height(s.innerGap))
 
         Text(
             text = hour.startTime.format(DateTimeFormatter.ofPattern("HH:mm")),
             style = TextStyle(
-                color = ColorProvider(if (isCurrent) Color(0xFF1E293B) else Color(0xFF94A3B8)),
-                fontSize = 9.sp,
+                color = ColorProvider(if (isCurrent) CosmicTextPrimary else CosmicTextTertiary),
+                fontSize = s.timelineTimeFont,
                 fontWeight = if (isCurrent) FontWeight.Medium else FontWeight.Normal
             )
         )
 
         if (isCurrent) {
-            Spacer(GlanceModifier.height(2.dp))
+            Spacer(GlanceModifier.height(s.innerGap))
             Box(
                 modifier = GlanceModifier
-                    .width(12.dp)
-                    .height(2.dp)
+                    .width(s.timelineIndicatorWidth)
+                    .height(s.timelineIndicatorHeight)
                     .background(hourColor)
                     .cornerRadius(1.dp)
             ) {}
         }
-    }
-}
-
-@Composable
-private fun CompactDayInfo(hoursData: PlanetaryHoursData, hourColor: Color) {
-    // Compact single line day info
-    Box(
-        modifier = GlanceModifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .background(hourColor.copy(alpha = 0.12f))
-            .cornerRadius(12.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "${hoursData.dayRuler} - ${hoursData.date.format(DateTimeFormatter.ofPattern("MMM d, yyyy"))}",
-            style = TextStyle(
-                color = ColorProvider(hourColor),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium
-            )
-        )
     }
 }

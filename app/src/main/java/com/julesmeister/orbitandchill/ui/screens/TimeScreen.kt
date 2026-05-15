@@ -8,12 +8,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.ui.screens.time.ElectionalWidget
 import com.julesmeister.orbitandchill.ui.screens.time.PlanetaryHoursWidget
 import com.julesmeister.orbitandchill.viewmodel.ElectionalViewModel
@@ -43,9 +45,12 @@ fun TimeScreen(
     val hoursState by hoursViewModel.uiState.collectAsState()
     val persons by electionalViewModel.persons.collectAsState()
 
+    val appBarState = rememberHideableAppBarState()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
-            OrbitTopAppBar(title = "Time", subtitle = "Planetary Hours & Electional")
+            OrbitTopAppBar(title = "Time", subtitle = "Planetary Hours & Electional", hideableState = appBarState)
         }
     ) { paddingValues ->
         Column(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -15,6 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.ui.components.OrbitBackButton
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.ui.screens.healthforecast.*
 import com.julesmeister.orbitandchill.viewmodel.ChartViewModel
 import com.julesmeister.orbitandchill.viewmodel.HealthForecastViewModel
@@ -68,6 +70,7 @@ fun HealthForecastScreen(
 
     var selectedTimeFrame by remember { mutableStateOf(ForecastTimeFrame.SIX_MONTHS) }
     var sortBy by remember { mutableStateOf(ForecastSortBy.SEVERITY) }
+    val appBarState = rememberHideableAppBarState()
 
     LaunchedEffect(person?.id) {
         person?.let {
@@ -77,11 +80,13 @@ fun HealthForecastScreen(
     }
 
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
             OrbitTopAppBar(
                 title = "Health Forecast",
                 subtitle = person?.name ?: "",
-                navigationIcon = { OrbitBackButton(onClick = onBack) }
+                navigationIcon = { OrbitBackButton(onClick = onBack) },
+                hideableState = appBarState
             )
         }
     ) { padding ->

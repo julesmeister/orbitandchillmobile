@@ -22,12 +22,12 @@ import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
 import com.julesmeister.orbitandchill.ui.components.OrbitSegmentedSelector
-import com.julesmeister.orbitandchill.ui.components.rememberCollapsibleAppBarState
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.viewmodel.MoonTransitUiState
 import com.julesmeister.orbitandchill.viewmodel.MoonTransitViewModel
 
 /**
- * Main Moon Screen with collapsible app bar containing moon phase + tab selector
+ * Main Moon Screen with hideable app bar
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,55 +36,48 @@ fun MoonScreen(viewModel: MoonTransitViewModel = viewModel()) {
     var selectedTab by remember { mutableStateOf("Transits") }
     var isCalendarView by remember { mutableStateOf(false) }
     val uiState by viewModel.uiState.collectAsState()
-    val appBarState = rememberCollapsibleAppBarState()
+    val appBarState = rememberHideableAppBarState()
 
     Scaffold(
         modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
-            OrbitAppBarZone(
-                collapsibleState = appBarState,
-                pinnedContent = {
-                    TopAppBar(
-                        title = { OrbitAppBarTitle(title = "Moon Magic", subtitle = "Transits & Correspondences") },
-                        actions = {
-                            if (selectedTab == "Transits") {
-                                OrbitAppBarAction(
-                                    icon = if (isCalendarView) Icons.AutoMirrored.Filled.FormatListBulleted
-                                    else Icons.Default.CalendarMonth,
-                                    contentDescription = if (isCalendarView) "List view" else "Calendar view",
-                                    onClick = { isCalendarView = !isCalendarView }
-                                )
-                            }
+            OrbitAppBarZone(hideableState = appBarState) {
+                TopAppBar(
+                    title = { OrbitAppBarTitle(title = "Moon Magic", subtitle = "Transits & Correspondences") },
+                    actions = {
+                        if (selectedTab == "Transits") {
                             OrbitAppBarAction(
-                                icon = Icons.Default.Refresh,
-                                contentDescription = "Refresh",
-                                onClick = { viewModel.refresh() }
+                                icon = if (isCalendarView) Icons.AutoMirrored.Filled.FormatListBulleted
+                                else Icons.Default.CalendarMonth,
+                                contentDescription = if (isCalendarView) "List view" else "Calendar view",
+                                onClick = { isCalendarView = !isCalendarView }
                             )
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                        windowInsets = WindowInsets(0),
-                    )
-                },
-                collapsibleContent = {
-                    // Moon phase card + segmented selector collapse on scroll
-                    if (uiState is MoonTransitUiState.Success) {
-                        val successState = uiState as MoonTransitUiState.Success
-                        CompactMoonPhaseBar(
-                            phase = successState.currentPhase,
-                            sign = successState.currentSign
+                        }
+                        OrbitAppBarAction(
+                            icon = Icons.Default.Refresh,
+                            contentDescription = "Refresh",
+                            onClick = { viewModel.refresh() }
                         )
-                    }
-
-                    // Tab selector (white chips on indigo, matching lotel filter tabs)
-                    OrbitSegmentedSelector(
-                        options = tabOptions,
-                        selected = selectedTab,
-                        onSelect = { selectedTab = it },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        accentColor = Color(0xFF6366F1),
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    windowInsets = WindowInsets(0),
+                )
+                if (uiState is MoonTransitUiState.Success) {
+                    val successState = uiState as MoonTransitUiState.Success
+                    CompactMoonPhaseBar(
+                        phase = successState.currentPhase,
+                        sign = successState.currentSign
                     )
-                },
-            )
+                }
+                OrbitSegmentedSelector(
+                    options = tabOptions,
+                    selected = selectedTab,
+                    onSelect = { selectedTab = it },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    accentColor = Color(0xFF6366F1),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
         },
         bottomBar = {
             BannerAdView()

@@ -143,28 +143,51 @@ private fun HiddenStemDetailCard(
                 text = "${hiddenStem.branch} ${detail.name.substringAfter(" ")}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = hiddenStem.element.color
             )
             Text(
-                text = "$position Pillar - Hidden Stem: ${hiddenStem.hiddenStem}",
+                text = detail.positionMeaning,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
 
-            InfoSection(icon = Icons.Default.Psychology, title = "What This Energy Means", color = MaterialTheme.colorScheme.primary) {
-                Text(text = hiddenStem.trait, style = MaterialTheme.typography.bodyMedium)
+            InfoSection(icon = Icons.Default.Psychology, title = "What This Means for You", color = MaterialTheme.colorScheme.primary) {
                 Text(text = detail.meaning, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.CheckCircle, title = "Hidden Talents", color = Color(0xFF22C55E)) {
+            InfoSection(icon = Icons.Default.CheckCircle, title = "What Comes Naturally", color = Color(0xFF22C55E)) {
                 Text(text = detail.talents, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.Warning, title = "Potential Challenges", color = Color(0xFFEF4444)) {
+            InfoSection(icon = Icons.Default.Warning, title = "Watch Out For", color = Color(0xFFEF4444)) {
                 Text(text = detail.challenges, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.AutoAwesome, title = "How to Activate This Energy", color = Color(0xFF6366F1)) {
+            InfoSection(icon = Icons.Default.AutoAwesome, title = "How to Unlock It", color = Color(0xFF6366F1)) {
                 Text(text = detail.activation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            }
+
+            if (detail.hiddenStems.isNotEmpty()) {
+                WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    detail.hiddenStems.forEach { stem ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "${stem.stem.chinese} ${stem.stem.element.englishName}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = stem.stem.element.color
+                            )
+                            Text(
+                                text = stem.strength,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -176,12 +199,13 @@ private fun GuideCard() {
         title = "How Hidden Stems Work",
         icon = Icons.Default.Psychology,
         bulletPoints = listOf(
-            "Each earthly branch contains 1-3 hidden heavenly stems",
-            "The main hidden stem (本气) represents the branch's dominant energy",
-            "Secondary stems (中气) add complementary qualities",
-            "Residual stems (余气) represent fading energy from the previous season",
-            "When a hidden stem appears in your luck pillars or annual pillars, that talent activates",
-            "Hidden stems explain why people with the same Day Master can behave very differently"
+            "Each branch hides 1\u20133 heavenly stems beneath the surface",
+            "Main stems are dominant; secondary and residual add nuance",
+            "Year Pillar: shapes how the world sees you and your ancestry",
+            "Month Pillar: drives your career style and social ambitions",
+            "Day Pillar: wired into your closest relationships and true self",
+            "Hour Pillar: governs your dreams, later life, and your kids",
+            "When a hidden stem matches a luck pillar, that talent wakes up"
         )
     )
 }

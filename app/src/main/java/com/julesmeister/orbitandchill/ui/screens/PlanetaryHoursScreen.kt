@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -22,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.service.PlanetaryHour
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.ui.screens.planetaryhours.*
 import com.julesmeister.orbitandchill.viewmodel.PlanetaryHoursViewModel
 
@@ -32,8 +34,10 @@ fun PlanetaryHoursScreen(
     viewModel: PlanetaryHoursViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val appBarState = rememberHideableAppBarState()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
             OrbitTopAppBar(
                 title = "Planetary Hours",
@@ -45,7 +49,8 @@ fun PlanetaryHoursScreen(
                         contentDescription = "Refresh to Today",
                         onClick = { viewModel.resetToToday() }
                     )
-                }
+                },
+                hideableState = appBarState
             )
         }
     ) { paddingValues ->

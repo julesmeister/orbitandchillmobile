@@ -1,7 +1,6 @@
 package com.julesmeister.orbitandchill.widget
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
@@ -12,6 +11,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
 import com.julesmeister.orbitandchill.service.PlanetaryHoursService
+import com.julesmeister.orbitandchill.widget.common.CosmicSurface
 import com.julesmeister.orbitandchill.widget.common.EmptyState
 import com.julesmeister.orbitandchill.widget.common.ErrorState
 import com.julesmeister.orbitandchill.widget.views.WideView
@@ -30,7 +30,7 @@ internal fun WideWidgetContent(hoursData: PlanetaryHoursData?) {
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(Color(0xFFF8FAFC))
+            .background(CosmicSurface)
             .clickable {
                 val intent = android.content.Intent(context, com.julesmeister.orbitandchill.MainActivity::class.java).apply {
                     flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP

@@ -1,7 +1,6 @@
 package com.julesmeister.orbitandchill.service.bazi
 
 import com.julesmeister.orbitandchill.data.Branch
-import com.julesmeister.orbitandchill.data.Element
 import com.julesmeister.orbitandchill.data.Stem
 
 /**
@@ -13,20 +12,28 @@ object HiddenStemInterpretations {
     fun getHiddenStemOverview(): HiddenStemOverview {
         return HiddenStemOverview(
             title = "Understanding Hidden Stems",
-            description = "Hidden stems reveal the energies operating beneath the surface of your chart — the talents you haven't fully claimed yet, the drives you don't always recognize, and the potential that activates when the right timing arrives.",
+            description = "Every branch in your chart hides stems underneath \u2014 talents you haven\u2019t fully claimed, drives you don\u2019t always recognize, and potential that wakes up when the timing\u2019s right.",
             sections = listOf(
-                "Each branch contains 1-3 hidden stems with different strengths",
-                "The main hidden stem (本气) is the dominant energy of that branch",
-                "Secondary stems (中气, 余气) add nuance and complexity",
-                "Hidden stems reveal talents you may not consciously recognize",
-                "When a hidden stem appears in your luck pillars, that talent activates"
+                "Each branch hides 1\u20133 stems with different strengths",
+                "Main stems are the dominant energy; secondary/residual add nuance",
+                "Which pillar they\u2019re in changes *where* that talent shows up in your life",
+                "These activate when the same stem appears in your luck pillars"
             )
         )
+    }
+
+    fun getPositionMeaning(position: String): String = when (position) {
+        "Year" -> "This hidden talent shapes how the world sees you \u2014 your public reputation, ancestry, and the vibe people pick up before they know you."
+        "Month" -> "This is your career and social GPS \u2014 it influences your work style, ambitions, and how you operate in groups."
+        "Day" -> "This one runs deep \u2014 it\u2019s wired into your closest relationships and sense of self. It\u2019s the talent most tied to who you really are."
+        "Hour" -> "This is your endgame energy \u2014 it governs your dreams, retirement, and what you\u2019re quietly becoming. Also shows up in how your kids turn out."
+        else -> "This hidden talent adds depth to an important layer of your chart."
     }
 
     fun getHiddenStemInterpretation(branch: Branch, position: String): HiddenStemDetail {
         val hiddenStems = getHiddenStemsForBranch(branch)
         val meaning = getHiddenStemMeaning(branch)
+        val positionMeaning = getPositionMeaning(position)
         val talents = getTalents(branch)
         val challenges = getChallenges(branch)
         val activation = getActivationAdvice(branch)
@@ -34,7 +41,7 @@ object HiddenStemInterpretations {
         return HiddenStemDetail(
             name = "${branch.chinese} ${branch.zodiac} Hidden Stems",
             position = "$position Pillar",
-            timeframe = "Latent Energy",
+            positionMeaning = positionMeaning,
             hiddenStems = hiddenStems,
             meaning = meaning,
             talents = talents,
@@ -101,63 +108,63 @@ object HiddenStemInterpretations {
     }
 
     private fun getHiddenStemMeaning(branch: Branch): String = when (branch) {
-        Branch.ZI -> "The Rat's hidden Yin Water represents deep emotional wisdom that operates beneath conscious awareness. You have an intuitive understanding of people's hidden motivations."
-        Branch.CHOU -> "The Ox's hidden stems combine Earth, Water, and Metal - creating a foundation of practical wisdom, emotional depth, and analytical precision. You build wealth through patient accumulation."
-        Branch.YIN -> "The Tiger's hidden Wood, Fire, and Earth create a powerful combination of ambition, creative expression, and grounded action. You're a natural pioneer who turns vision into reality."
-        Branch.MAO -> "The Rabbit's hidden Wood stems create a foundation of creative flexibility and diplomatic skill. You navigate social situations with grace while maintaining underlying ambition."
-        Branch.CHEN -> "The Dragon's hidden Earth, Wood, and Water create a complex energy of accumulation, creativity, and strategic thinking. You build empires through patient, calculated moves."
-        Branch.SI -> "The Snake's hidden Fire, Metal, and Earth create a foundation of intelligence, decisiveness, and practicality. You're a strategic thinker who acts with precision."
-        Branch.WU -> "The Horse's hidden Fire and Earth create passionate drive grounded in nurturing support. You inspire others while maintaining emotional warmth."
-        Branch.WEI -> "The Goat's hidden Earth, Fire, and Wood create a nurturing, creative, and growth-oriented energy. You express yourself through art, home, and caring for others."
-        Branch.SHEN -> "The Monkey's hidden Metal, Water, and Earth create analytical precision, strategic flow, and structured thinking. You solve complex problems with clever adaptability."
-        Branch.YOU -> "The Rooster's hidden Metal and Fire create refined precision combined with artistic elegance. You excel at quality control and perfecting systems."
-        Branch.XU -> "The Dog's hidden Earth, Metal, and Fire create loyalty, organizational skill, and inner conviction. You protect what matters through structured integrity."
-        Branch.HAI -> "The Pig's hidden Water and Wood create expansive wisdom combined with growth-oriented thinking. You understand life's deeper currents and flow with them."
+        Branch.ZI -> "You pick up on things others miss \u2014 hidden motives, unspoken tension, the real story behind the story. Trust that instinct."
+        Branch.CHOU -> "You\u2019re quietly resourceful: patient enough to build, disciplined enough to keep, perceptive enough to know when to pivot."
+        Branch.YIN -> "You\u2019re a sleeper powerhouse \u2014 ambition hiding behind charm, vision backed by the guts to actually follow through."
+        Branch.MAO -> "You navigate social terrain like water \u2014 graceful on the surface, driven underneath. Charm is your stealth weapon."
+        Branch.CHEN -> "You think in empires. Patient, strategic, and quietly commanding \u2014 you build things that outlast the trend."
+        Branch.SI -> "You see three moves ahead and act with surgical timing. Your power is in what you don\u2019t show."
+        Branch.WU -> "You light people up \u2014 and genuinely care while doing it. Warmth and drive in one package."
+        Branch.WEI -> "You create beauty and belonging wherever you go. Home, art, relationships \u2014 you make things worth coming back to."
+        Branch.SHEN -> "You see shortcuts others can\u2019t, solve problems before they\u2019re problems, and adapt faster than anyone expects."
+        Branch.YOU -> "You have an eye others don\u2019t \u2014 for flaws, for quality, for the detail that makes the difference between good and great."
+        Branch.XU -> "You\u2019re the person people want in their corner. Principled, organized, and fiercely loyal to what matters."
+        Branch.HAI -> "You understand the currents others can\u2019t even see \u2014 emotional, spiritual, interpersonal. Depth is your default setting."
     }
 
     private fun getTalents(branch: Branch): String = when (branch) {
-        Branch.ZI -> "Emotional intelligence, reading between the lines, intuitive decision-making, understanding hidden dynamics."
-        Branch.CHOU -> "Resource management, patient wealth building, analytical thinking, emotional resilience."
-        Branch.YIN -> "Leadership, creative vision, pioneering spirit, turning ideas into action."
-        Branch.MAO -> "Diplomacy, creative expression, social navigation, peaceful conflict resolution."
-        Branch.CHEN -> "Strategic planning, wealth accumulation, structural thinking, long-term vision."
-        Branch.SI -> "Strategic analysis, decisive action, intelligence, working effectively behind the scenes."
-        Branch.WU -> "Inspiring others, passionate leadership, emotional warmth, dynamic energy."
-        Branch.WEI -> "Creative nurturing, artistic expression, home-building, emotional support."
-        Branch.SHEN -> "Problem-solving, adaptability, analytical thinking, innovative solutions."
-        Branch.YOU -> "Precision work, quality control, artistic refinement, system optimization."
-        Branch.XU -> "Loyalty, protective leadership, organizational skills, standing up for values."
-        Branch.HAI -> "Intuitive wisdom, emotional flow, understanding life patterns, generous spirit."
+        Branch.ZI -> "\u2022 Reading people instantly \u2022 Making big calls on instinct \u2022 Seeing what\u2019s really going on"
+        Branch.CHOU -> "\u2022 Building things that last \u2022 Managing resources wisely \u2022 Staying calm when others panic"
+        Branch.YIN -> "\u2022 Turning ideas into action \u2022 Leading without trying \u2022 Convincing anyone to follow"
+        Branch.MAO -> "\u2022 Defusing tension effortlessly \u2022 Creating beauty \u2022 Getting people on the same page"
+        Branch.CHEN -> "\u2022 Strategic long-term thinking \u2022 Commanding respect quietly \u2022 Building systems that scale"
+        Branch.SI -> "\u2022 Three-steps-ahead planning \u2022 Saying a lot with a little \u2022 Perfect timing on decisions"
+        Branch.WU -> "\u2022 Energizing any room \u2022 Making people feel included \u2022 Turning passion into results"
+        Branch.WEI -> "\u2022 Making spaces feel like home \u2022 Expressing emotion through craft \u2022 Nurturing without losing yourself"
+        Branch.SHEN -> "\u2022 Finding shortcuts nobody sees \u2022 Pivoting fast \u2022 Making complex things simple"
+        Branch.YOU -> "\u2022 Spotting what\u2019s off \u2022 Elevating good to great \u2022 Making things look effortless"
+        Branch.XU -> "\u2022 Standing your ground \u2022 Organizing chaos \u2022 Being the person others count on"
+        Branch.HAI -> "\u2022 Sensing the emotional weather \u2022 Knowing the right thing to say \u2022 Flowing around obstacles"
     }
 
     private fun getChallenges(branch: Branch): String = when (branch) {
-        Branch.ZI -> "Overthinking emotions, getting lost in others' problems, difficulty expressing feelings directly."
-        Branch.CHOU -> "Overworking for security, emotional suppression, difficulty trusting others with resources."
-        Branch.YIN -> "Impulsiveness, taking on too much, difficulty with patience and steady progress."
-        Branch.MAO -> "Avoiding conflict, people-pleasing, difficulty asserting boundaries."
-        Branch.CHEN -> "Over-controlling, hoarding resources, difficulty letting go of plans."
-        Branch.SI -> "Over-analyzing, being too secretive, difficulty trusting others with plans."
-        Branch.WU -> "Restlessness, burning out from constant activity, difficulty with routine."
-        Branch.WEI -> "Over-giving, neglecting own needs, difficulty with direct confrontation."
-        Branch.SHEN -> "Over-complicating, restlessness, difficulty committing to one path."
-        Branch.YOU -> "Perfectionism, being overly critical, difficulty accepting imperfection."
-        Branch.XU -> "Rigidity, being overly protective, difficulty adapting to change."
-        Branch.HAI -> "Over-indulgence, difficulty with boundaries, getting swept up in emotions."
+        Branch.ZI -> "\u2022 Over-analyzing every feeling \u2022 Absorbing others\u2019 stress \u2022 Knowing too much to act"
+        Branch.CHOU -> "\u2022 Hoarding instead of investing \u2022 Suppressing emotion \u2022 Staying in dead situations too long"
+        Branch.YIN -> "\u2022 Committing before thinking \u2022 Burnout from doing too much \u2022 Forgetting to pace yourself"
+        Branch.MAO -> "\u2022 Avoiding necessary conflict \u2022 People-pleasing instead of leading \u2022 Smoothing over what needs confrontation"
+        Branch.CHEN -> "\u2022 Micromanaging your vision \u2022 Refusing to abandon a plan \u2022 Controlling instead of delegating"
+        Branch.SI -> "\u2022 Keeping too many secrets \u2022 Over-planning instead of acting \u2022 Trusting no one with your plans"
+        Branch.WU -> "\u2022 Burning out from nonstop motion \u2022 Ignoring routine \u2022 Leaving things unfinished for the next rush"
+        Branch.WEI -> "\u2022 Giving until you\u2019re empty \u2022 Avoiding hard conversations \u2022 Putting everyone else first"
+        Branch.SHEN -> "\u2022 Overcomplicating simple things \u2022 Dodging commitment \u2022 Chasing novelty over depth"
+        Branch.YOU -> "\u2022 Perfect-is-the-enemy-of-done \u2022 Judging others by impossible standards \u2022 Nitpicking what already works"
+        Branch.XU -> "\u2022 Defending what doesn\u2019t deserve it \u2022 Refusing to bend \u2022 Staying loyal past the point of health"
+        Branch.HAI -> "\u2022 Drifting instead of choosing \u2022 Absorbing everyone\u2019s emotion \u2022 Knowing what\u2019s wrong but not changing it"
     }
 
     private fun getActivationAdvice(branch: Branch): String = when (branch) {
-        Branch.ZI -> "Meditate regularly, journal your emotions, and trust your intuitive insights. Your hidden wisdom activates when you create space for reflection."
-        Branch.CHOU -> "Build systems for wealth accumulation, practice emotional awareness, and share your resources wisely. Your hidden talents activate through patient, consistent effort."
-        Branch.YIN -> "Take bold action on your visions, lead with confidence, and ground your ambitions in practical steps. Your hidden energy activates when you commit to a path."
-        Branch.MAO -> "Express yourself creatively, build harmonious relationships, and use diplomacy to navigate conflicts. Your hidden talents activate through artistic and social expression."
-        Branch.CHEN -> "Plan for the long term, invest strategically, and build structures that last. Your hidden energy activates when you think in decades, not days."
-        Branch.SI -> "Research deeply, plan strategically, and act with precision. Your hidden talents activate when you work behind the scenes before revealing your plans."
-        Branch.WU -> "Channel your passion into focused projects, take breaks to recharge, and use your dynamic energy to inspire others. Your hidden energy activates through movement and expression."
-        Branch.WEI -> "Create beauty in your environment, nurture relationships, and express yourself through art. Your hidden talents activate through creative and caring actions."
-        Branch.SHEN -> "Solve complex problems, adapt to new situations, and use your analytical mind innovatively. Your hidden energy activates when you're challenged to think differently."
-        Branch.YOU -> "Refine your craft, optimize systems, and pursue excellence. Your hidden talents activate when you focus on quality over quantity."
-        Branch.XU -> "Stand up for your values, organize your environment, and protect what matters. Your hidden energy activates through loyal service and structured integrity."
-        Branch.HAI -> "Flow with life's changes, trust your intuition, and share your wisdom generously. Your hidden talents activate when you embrace emotional depth and spiritual awareness."
+        Branch.ZI -> "Journal your gut reads \u2014 you\u2019ll see how often you\u2019re right. Space and silence unlock your best thinking."
+        Branch.CHOU -> "Build systems, then trust them. Your patience is a superpower only if you don\u2019t let it become a cage."
+        Branch.YIN -> "Commit to one thing and finish it. Your energy multiplies when you stop scattering it."
+        Branch.MAO -> "Use your charm on purpose \u2014 negotiate, create, pitch. Stop smoothing over what genuinely bothers you."
+        Branch.CHEN -> "Think in decades, but ship this week. Your power is wasted on planning without action."
+        Branch.SI -> "Share one plan you\u2019ve been sitting on. Your best moves happen when you stop over-guarding them."
+        Branch.WU -> "Pick your battles and rest between them. You\u2019re most magnetic when you\u2019re not running on fumes."
+        Branch.WEI -> "Create something tangible \u2014 a meal, a space, a piece of art. That\u2019s where your energy flows best."
+        Branch.SHEN -> "Channel your cleverness into one project that matters..Depth beats breadth when you\u2019re this smart."
+        Branch.YOU -> "Ship it. Your standards are already higher than everyone else\u2019s \u2014 let that be enough."
+        Branch.XU -> "Protect what matters, but question what you\u2019re protecting. Some walls need doors."
+        Branch.HAI -> "Stop floating and choose. Your depth is a gift, but it needs direction to become power."
     }
 }
 
@@ -170,7 +177,7 @@ data class HiddenStemOverview(
 data class HiddenStemDetail(
     val name: String,
     val position: String,
-    val timeframe: String,
+    val positionMeaning: String,
     val hiddenStems: List<HiddenStemInfo>,
     val meaning: String,
     val talents: String,

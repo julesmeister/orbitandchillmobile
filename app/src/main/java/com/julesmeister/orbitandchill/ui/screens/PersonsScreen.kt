@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -36,6 +37,7 @@ import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarAction
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +64,7 @@ fun PersonsScreen(
     // Snackbar state for success feedback
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val appBarState = rememberHideableAppBarState()
 
     // File picker launcher for import
     val importFileLauncher = rememberLauncherForActivityResult(
@@ -73,10 +76,11 @@ fun PersonsScreen(
     }
 
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         containerColor = com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            OrbitAppBarZone {
+            OrbitAppBarZone(hideableState = appBarState) {
                 TopAppBar(
                     title = { OrbitAppBarTitle("Persons", "${persons.size} saved") },
                     actions = {

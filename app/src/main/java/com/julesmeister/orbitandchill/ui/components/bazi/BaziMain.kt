@@ -67,7 +67,7 @@ fun BaziContent(
         BaziPillarInterpretations(baziChart)
         BaziWesternMapping(baziChart)
         BaziCharacterTraits(baziChart)
-        BaziActionableAdvice(baziChart)
+        
         BaziLifeStage(baziChart, currentAge)
         BaziElementAnalysis(baziChart)
         BaziLuckPillars(baziChart, currentAge) { onLuckPillarInfoClick(baziChart.summary.luckPillars) }

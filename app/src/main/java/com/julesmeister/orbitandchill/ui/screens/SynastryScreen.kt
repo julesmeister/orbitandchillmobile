@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -23,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.screens.synastry.*
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
+import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 import com.julesmeister.orbitandchill.viewmodel.RelationshipViewModel
 import com.julesmeister.orbitandchill.viewmodel.SynastryUiState
@@ -110,9 +112,12 @@ fun SynastryScreen() {
     // Consider it a tablet if width >= 600dp OR WindowWidthSizeClass is EXPANDED
     val isTablet = screenWidthDp >= 600 || windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
+    val appBarState = rememberHideableAppBarState()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
-            OrbitTopAppBar(title = "Synastry", subtitle = "Compatibility Analysis")
+            OrbitTopAppBar(title = "Synastry", subtitle = "Compatibility Analysis", hideableState = appBarState)
         }
     ) { paddingValues ->
         if (persons.isEmpty()) {
