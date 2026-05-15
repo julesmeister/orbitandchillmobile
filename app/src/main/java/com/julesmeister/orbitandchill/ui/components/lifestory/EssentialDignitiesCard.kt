@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Essential Dignities Card
@@ -75,9 +76,10 @@ internal fun EssentialDignitiesCard(
                 }
             }
 
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = Color(0xFFE8E8E8) // Match container (0xFFF5F5F5) but darker
+            WavyDivider(
+                color = Color(0xFFE8E8E8), // Match container (0xFFF5F5F5) but darker
+                amplitude = 2.dp,
+                wavelength = 15.dp
             )
 
             // Summary section

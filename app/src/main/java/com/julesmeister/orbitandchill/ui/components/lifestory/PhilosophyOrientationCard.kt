@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Philosophy Orientation Card
@@ -76,7 +77,11 @@ internal fun PhilosophyOrientationCard(philosophy: PhilosophyOrientation) {
                 }
             }
 
-            HorizontalDivider(color = philosophyColor.copy(alpha = 0.15f))
+            WavyDivider(
+                color = philosophyColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             // Philosophy summary
             Surface(

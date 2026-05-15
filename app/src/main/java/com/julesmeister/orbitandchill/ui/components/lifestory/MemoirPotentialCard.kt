@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.EnhancedChaptersAnalysis
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Memoir Potential Card
@@ -75,7 +76,11 @@ internal fun MemoirPotentialCard(enhancedChapters: EnhancedChaptersAnalysis) {
                 }
             }
 
-            HorizontalDivider(color = memoirColor.copy(alpha = 0.15f))
+            WavyDivider(
+                color = memoirColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             // Public storytelling potential
             Surface(

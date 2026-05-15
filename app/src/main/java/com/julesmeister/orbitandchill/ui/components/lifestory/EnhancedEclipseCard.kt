@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.EnhancedEclipseInfo
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Enhanced Eclipse Card
@@ -85,7 +86,11 @@ internal fun EnhancedEclipseBirthCard(eclipse: EnhancedEclipseInfo) {
                 }
             }
 
-            HorizontalDivider(color = eclipseColor.copy(alpha = 0.15f))
+            WavyDivider(
+                color = eclipseColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             // Base interpretation
             Text(
@@ -119,7 +124,11 @@ internal fun EnhancedEclipseBirthCard(eclipse: EnhancedEclipseInfo) {
                             )
                         }
 
-                        HorizontalDivider(color = eclipseColor.copy(alpha = 0.1f))
+                        WavyDivider(
+                            color = eclipseColor.copy(alpha = 0.1f),
+                            amplitude = 1.5.dp,
+                            wavelength = 12.dp
+                        )
 
                         // Significant Transits
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -148,7 +157,11 @@ internal fun EnhancedEclipseBirthCard(eclipse: EnhancedEclipseInfo) {
                             }
                         }
 
-                        HorizontalDivider(color = eclipseColor.copy(alpha = 0.1f))
+                        WavyDivider(
+                            color = eclipseColor.copy(alpha = 0.1f),
+                            amplitude = 1.5.dp,
+                            wavelength = 12.dp
+                        )
 
                         // Advice
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Angular Planets Card
@@ -74,7 +75,11 @@ internal fun AngularPlanetsCard(angularPlanets: AngularPlanetsAnalysis) {
                 }
             }
 
-            HorizontalDivider(color = angularColor.copy(alpha = 0.15f))
+            WavyDivider(
+                color = angularColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             // Summary
             Surface(

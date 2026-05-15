@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.LifeRoleSynthesis
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Life Story Role Card - Shows the synthesized "avatar" narrative
@@ -72,7 +73,11 @@ internal fun LifeRoleCard(lifeRole: LifeRoleSynthesis.LifeRole) {
                 }
             }
 
-            HorizontalDivider(color = roleColor.copy(alpha = 0.15f))
+            WavyDivider(
+                color = roleColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             // Role description
             Text(

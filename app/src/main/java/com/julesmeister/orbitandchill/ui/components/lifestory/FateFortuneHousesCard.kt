@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Fate vs Fortune Houses Card
@@ -73,9 +74,10 @@ internal fun FateFortuneHousesCard(fateFortune: FateFortuneAnalysis) {
                 }
             }
 
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+            WavyDivider(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
             )
 
             // Overall Pattern

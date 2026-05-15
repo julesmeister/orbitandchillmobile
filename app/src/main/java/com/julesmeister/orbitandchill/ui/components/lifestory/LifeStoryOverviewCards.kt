@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
 
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
+
 // ═════════════════════════════════════════════════════════════════════════════
 // OVERVIEW CARDS
 // ═════════════════════════════════════════════════════════════════════════════
@@ -77,7 +79,11 @@ internal fun LifeStoryOverviewCard(
                 }
             }
 
-            HorizontalDivider(color = elementColor.copy(alpha = 0.15f))
+            WavyDivider(
+                color = elementColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

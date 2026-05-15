@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Unique Placements Card
@@ -98,7 +99,11 @@ internal fun UniquePlacementsCard(uniquePlacements: UniquePlacementsAnalysis) {
                 }
             }
 
-            HorizontalDivider(color = uniqueColor.copy(alpha = 0.15f))
+            WavyDivider(
+                color = uniqueColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             // Summary
             Surface(

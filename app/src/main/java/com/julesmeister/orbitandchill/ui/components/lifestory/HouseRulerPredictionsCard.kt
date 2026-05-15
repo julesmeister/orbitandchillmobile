@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * House Ruler Predictions Card
@@ -73,9 +74,10 @@ internal fun HouseRulerPredictionsCard(
                 }
             }
 
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = Color(0xFFF5EAC1) // Faint divider matching container
+            WavyDivider(
+                color = Color(0xFFF5EAC1), // Faint divider matching container
+                amplitude = 2.dp,
+                wavelength = 15.dp
             )
 
             // All 12 house ruler predictions (Ruler of X in Y)
@@ -183,13 +185,13 @@ private fun PredictionSection(
 
         // Wavy separator - only show if not the last item
         if (!isLast) {
-            WavyLine(
+            WavyDivider(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
                 color = Color(0xFFF5EAC1), // Same as container (0xFFFFF8E1) but darker
-                amplitude = 3.dp,
-                wavelength = 20.dp
+                amplitude = 2.dp,
+                wavelength = 15.dp
             )
         }
     }
@@ -249,41 +251,3 @@ private fun getHouseColor(houseNum: Int): Color {
     }
 }
 
-/**
- * Wavy line separator - decorative curvy line between house ruler predictions
- */
-@Composable
-private fun WavyLine(
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
-    amplitude: androidx.compose.ui.unit.Dp = 3.dp,
-    wavelength: androidx.compose.ui.unit.Dp = 20.dp,
-    strokeWidth: androidx.compose.ui.unit.Dp = 1.5.dp
-) {
-    val amplitudePx = with(androidx.compose.ui.platform.LocalDensity.current) { amplitude.toPx() }
-    val wavelengthPx = with(androidx.compose.ui.platform.LocalDensity.current) { wavelength.toPx() }
-    val strokeWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { strokeWidth.toPx() }
-    
-    androidx.compose.foundation.Canvas(modifier = modifier.height((amplitude * 2) + 4.dp)) {
-        val width = size.width
-        val height = size.height
-        val centerY = height / 2
-        
-        val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(0f, centerY)
-            
-            var x = 0f
-            while (x < width) {
-                val y = centerY + kotlin.math.sin((x / wavelengthPx) * 2 * kotlin.math.PI).toFloat() * amplitudePx
-                lineTo(x, y)
-                x += 5f // Step size for smooth curve
-            }
-        }
-        
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(width = strokeWidthPx)
-        )
-    }
-}
