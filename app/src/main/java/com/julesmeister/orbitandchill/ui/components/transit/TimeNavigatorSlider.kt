@@ -170,7 +170,8 @@ fun CompactTimeNavigatorSlider(
     selectedDateTime: LocalDateTime,
     onDateTimeChange: (LocalDateTime) -> Unit,
     selectedTimeSpan: TimeSpan,
-    accentColor: Color = MaterialTheme.colorScheme.primary
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    showDateLabel: Boolean = true
 ) {
     val isHourMode = selectedTimeSpan == TimeSpan.ONE_DAY
     val totalUnits = if (isHourMode) 24f else selectedTimeSpan.days.toFloat()
@@ -199,17 +200,19 @@ fun CompactTimeNavigatorSlider(
 
     val displayDateTime = if (sliderPosition != centerOffset) previewDateTime else selectedDateTime
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = displayDateTime.format(dateFormatter),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            color = accentColor
-        )
+    if (showDateLabel) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = displayDateTime.format(dateFormatter),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                color = accentColor
+            )
+        }
     }
 
     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {

@@ -217,7 +217,7 @@ fun TabContentForAdvancedIndex(
                     )
                 }
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    com.julesmeister.orbitandchill.ui.components.qimen.QimenContent(qimenChart, person.birthDateTime, person.timezone, { onNinePalacesInfoClick(qimenChart) }, onMainPalaceInfoClick)
+                    com.julesmeister.orbitandchill.ui.components.qimen.QimenContent(qimenChart, person.timezone, { onNinePalacesInfoClick(qimenChart) }, onMainPalaceInfoClick)
                 }
             } else {
                 CurrentDayTabPlaceholder("Qimen requires a person's birth chart")

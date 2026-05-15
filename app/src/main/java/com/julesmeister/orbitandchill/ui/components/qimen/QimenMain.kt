@@ -15,12 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
-import java.time.LocalDateTime
 
 @Composable
 fun QimenContent(
     qimenChart: QimenChart,
-    birthDateTime: LocalDateTime,
     timezone: String,
     onNinePalacesInfoClick: () -> Unit = {},
     onMainPalaceInfoClick: () -> Unit = {}
@@ -45,6 +43,6 @@ fun QimenContent(
         FortuneAnalysis(qimenChart)
         RecommendationsCard(qimenChart)
         GeJuFormationsCard(qimenChart)
-        TimingAnalysisCard(qimenChart, birthDateTime, timezone)
+        TimingAnalysisCard(qimenChart, timezone)
     }
 }
