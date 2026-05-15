@@ -172,7 +172,7 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
 @Composable
 private fun WeeklyHeatmapTable(heatmap: WeekHeatmap, onCellClick: (LocalDateTime) -> Unit) {
     val selectedHours = listOf(0, 3, 6, 9, 12, 15, 18, 21)
-    val hourLabels = mapOf(0 to "12a", 3 to "3a", 6 to "6a", 9 to "9a", 12 to "12p", 15 to "3p", 18 to "6p", 21 to "9p")
+    val hourLabels = mapOf(0 to "12:00a", 3 to "3:00a", 6 to "6:00a", 9 to "9:00a", 12 to "12:00p", 15 to "3:00p", 18 to "6:00p", 21 to "9:00p")
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(2.dp)
