@@ -154,6 +154,7 @@ internal fun calculateTimingForDateTime(dateTime: java.time.LocalDateTime, timez
 data class WeekDayScore(
     val dayLabel: String,
     val dateLabel: String,
+    val dateTime: java.time.LocalDateTime,
     val score: Float,
     val hourScores: List<Float>
 )
@@ -192,7 +193,7 @@ internal fun generateWeeklyHeatmap(weekStart: java.time.LocalDateTime, natalChar
             scoreFromPalace(hourPalace, natalStarOnDayMaster, natalGodOnDayMaster)
         }
 
-        WeekDayScore(dayLabel, dateLabel, dayScore, hourScores)
+        WeekDayScore(dayLabel, dateLabel, day.withHour(12), dayScore, hourScores)
     }
 
     return WeekHeatmap(weekDays, hoursOfDay)

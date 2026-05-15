@@ -164,53 +164,68 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
             }
             WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
             Text(text = "Weekly Energy Heatmap", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            WeeklyHeatmapTable(weekHeatmap)
+            WeeklyHeatmapTable(weekHeatmap, onCellClick = { selectedDateTime = it })
         }
     }
 }
 
 @Composable
-private fun WeeklyHeatmapTable(heatmap: WeekHeatmap) {
-    val cellSize = 14.dp
-    val rowLabelWidth = 42.dp
+private fun WeeklyHeatmapTable(heatmap: WeekHeatmap, onCellClick: (LocalDateTime) -> Unit) {
     val selectedHours = listOf(0, 3, 6, 9, 12, 15, 18, 21)
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(modifier = Modifier.width(rowLabelWidth))
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(1.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Spacer(modifier = Modifier.weight(0.22f))
             selectedHours.forEach { h ->
-                Box(modifier = Modifier.width(cellSize), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "${h}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                        text = if (h == 0) "0" else if (h < 12) "${h}a" else if (h == 12) "12p" else "${h - 12}p",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Day", style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Box(modifier = Modifier.weight(0.6f), contentAlignment = Alignment.CenterEnd) {
+                Text("Day", style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            }
         }
         heatmap.weekDays.forEach { day ->
-            Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.width(rowLabelWidth)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(1.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(0.22f)) {
                     Text(text = day.dayLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), fontWeight = FontWeight.SemiBold, lineHeight = 12.sp)
-                    Text(text = day.dateLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 12.sp)
+                    Text(text = day.dateLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 11.sp)
                 }
                 selectedHours.forEach { h ->
                     val score = day.hourScores[h]
-                    HeatmapCell(score = score, modifier = Modifier.size(cellSize))
+                    HeatmapCell(
+                        score = score,
+                        onCellClick = { onCellClick(day.dateTime.withHour(h)) },
+                        modifier = Modifier.weight(1f).aspectRatio(1f)
+                    )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = String.format("%.0f", day.score * 100),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = when {
-                        day.score >= 0.7f -> MaterialTheme.colorScheme.primary
-                        day.score >= 0.4f -> MaterialTheme.colorScheme.tertiary
-                        else -> MaterialTheme.colorScheme.error
-                    }
-                )
+                Box(modifier = Modifier.weight(0.6f), contentAlignment = Alignment.CenterEnd) {
+                    Text(
+                        text = String.format("%.0f", day.score * 100),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = when {
+                            day.score >= 0.7f -> MaterialTheme.colorScheme.primary
+                            day.score >= 0.4f -> MaterialTheme.colorScheme.tertiary
+                            else -> MaterialTheme.colorScheme.error
+                        }
+                    )
+                }
             }
         }
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -221,7 +236,7 @@ private fun WeeklyHeatmapTable(heatmap: WeekHeatmap) {
 }
 
 @Composable
-private fun HeatmapCell(score: Float, modifier: Modifier = Modifier) {
+private fun HeatmapCell(score: Float, onCellClick: () -> Unit, modifier: Modifier = Modifier) {
     val color = when {
         score >= 0.8f -> MaterialTheme.colorScheme.primary
         score >= 0.6f -> MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
@@ -229,5 +244,10 @@ private fun HeatmapCell(score: Float, modifier: Modifier = Modifier) {
         score >= 0.2f -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
-    Box(modifier = modifier.clip(RoundedCornerShape(3.dp)).background(color))
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(3.dp))
+            .background(color)
+            .clickable(onClick = onCellClick)
+    )
 }
