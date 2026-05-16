@@ -35,10 +35,16 @@ object CrossReferenceService {
         // Related dignity information
         val dignity = DignityInterpretationService.getDignity(p, s)
         if (dignity != null) {
+            val dignityName = when (dignity) {
+                DignityType.DOMICILE -> "Domicile"
+                DignityType.EXALTATION -> "Exalted"
+                DignityType.DETRIMENT -> "Detriment"
+                DignityType.FALL -> "Fall"
+            }
             references.add(CrossReference(
                 type = "dignity",
-                title = "$planet ${dignity.displayName} in $sign",
-                description = "How ${dignity.displayName.toLowerCase()} affects $planet's expression"
+                title = "$planet $dignityName in $sign",
+                description = "How ${dignityName.lowercase()} affects $planet's expression"
             ))
         }
         
@@ -132,10 +138,16 @@ object CrossReferenceService {
         ))
         
         // Related aspects
+        val dignityName = when (dignityType) {
+            DignityType.DOMICILE -> "domicile"
+            DignityType.EXALTATION -> "exalted"
+            DignityType.DETRIMENT -> "detriment"
+            DignityType.FALL -> "fall"
+        }
         references.add(CrossReference(
             type = "aspects",
             title = "$planet Aspects",
-            description = "How $planet's ${dignityType.displayName.toLowerCase()} state affects its aspects"
+            description = "How $planet's $dignityName state affects its aspects"
         ))
         
         return references

@@ -1,10 +1,15 @@
 package com.julesmeister.orbitandchill.ui.components.chartheader
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -22,10 +28,16 @@ import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.ui.components.qualities.getOrdinalHouse
 import com.julesmeister.orbitandchill.service.MoonTransitService
 import com.julesmeister.orbitandchill.service.calculateElementalBalance
 import com.julesmeister.orbitandchill.service.getElementEmoji
 import java.time.format.DateTimeFormatter
+
+private val standardPlanets = listOf(
+    "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter",
+    "Saturn", "Uranus", "Neptune", "Pluto"
+)
 
 /**
  * Phone chart header layout with compact information
@@ -129,7 +141,7 @@ fun PhoneChartHeader(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Location with chart system switcher
+        // Location with chart system switcher and copy button
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -147,11 +159,22 @@ fun PhoneChartHeader(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Chart System Switcher
-            ChartSystemSwitcher(
-                selectedSystem = chartData?.chartSystem ?: chartSystem,
-                onSystemChanged = onSystemChanged ?: {}
-            )
+            // Copy button and Chart System Switcher
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Copy button
+                chartData?.let { data ->
+                    CopyQualitiesButton(chartData = data)
+                }
+
+                // Chart System Switcher
+                ChartSystemSwitcher(
+                    selectedSystem = chartData?.chartSystem ?: chartSystem,
+                    onSystemChanged = onSystemChanged ?: {}
+                )
+            }
         }
 
         // Elemental Balance (compact) - if chart data available
@@ -240,4 +263,82 @@ fun PhoneChartHeader(
             }
         }
     }
+}
+
+@Composable
+private fun CopyQualitiesButton(chartData: NatalChartData) {
+    val context = LocalContext.current
+
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(Color.White.copy(alpha = 0.15f))
+            .clickable {
+                copyChartQualitiesToClipboard(context, chartData)
+            }
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.ContentCopy,
+            contentDescription = "Copy chart qualities",
+            tint = Color.White.copy(alpha = 0.8f),
+            modifier = Modifier.size(14.dp)
+        )
+        Text(
+            text = "COPY",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = Color.White.copy(alpha = 0.8f)
+        )
+    }
+}
+
+private fun copyChartQualitiesToClipboard(context: Context, chartData: NatalChartData) {
+    val copyString = generateChartCopyString(chartData)
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val clip = ClipData.newPlainText("Chart Qualities", copyString)
+    clipboard.setPrimaryClip(clip)
+    Toast.makeText(context, "Chart qualities copied!", Toast.LENGTH_SHORT).show()
+}
+
+private fun generateChartCopyString(chartData: NatalChartData): String {
+    val sb = StringBuilder()
+    sb.appendLine("=== NATAL CHART QUALITIES ===")
+    sb.appendLine()
+
+    // Get planets that are in the standard list
+    val planetMap = chartData.planets.associateBy { it.name.lowercase() }
+
+    for (planetName in standardPlanets) {
+        val planet = planetMap[planetName.lowercase()]
+        if (planet != null) {
+            val house = getOrdinalHouse(planet.house)
+            val retro = if (planet.retrograde && planetName.lowercase() !in listOf("sun", "moon")) " (R)" else ""
+            sb.appendLine("${planetName}: ${planet.sign} ${house}$retro")
+        }
+    }
+
+    // Add angles
+    val ascendant = chartData.planets.find { it.name.lowercase() == "ascendant" }
+    val mc = chartData.planets.find { it.name.lowercase() == "mc" }
+
+    sb.appendLine()
+    sb.appendLine("--- ANGLES ---")
+    ascendant?.let {
+        sb.appendLine("Ascendant: ${it.sign} ${getOrdinalHouse(it.house)}")
+    }
+    mc?.let {
+        sb.appendLine("Midheaven: ${it.sign} ${getOrdinalHouse(it.house)}")
+    }
+
+    // Add houses
+    sb.appendLine()
+    sb.appendLine("--- HOUSE CUSPS ---")
+    chartData.houses.forEach { house ->
+        sb.appendLine("House ${house.number}: ${house.sign}")
+    }
+
+    return sb.toString()
 }
