@@ -339,7 +339,7 @@ object BaziInterpretations {
         return "Life Stage: $stage (ages $ageRange). $stageGuidance"
     }
 
-    fun getActionableAdvice(dayMasterElement: Element, dominant: Element?, weak: Element?): String {
+    fun getActionableAdvice(dayMasterElement: Element, dominant: Element?, weak: Element?): ActionableAdvice {
         val strengths = when (dayMasterElement) {
             Element.WOOD -> "START things - your energy is in initiation. Don't wait for perfect conditions."
             Element.FIRE -> "SHARE your light - speak up, perform, teach. Your energy is meant to be seen."
@@ -348,23 +348,27 @@ object BaziInterpretations {
             Element.WATER -> "TRUST your flow - adapt, pivot, go with the current. Don't force outcomes."
         }
         
-        val warnings = when (dayMasterElement) {
-            Element.WOOD -> "AVOID: impatience, starting too many projects, burning out before finishing."
-            Element.FIRE -> "AVOID: burnout from overextending, oversharing, seeking too much external validation."
-            Element.EARTH -> "AVOID: being too rigid, resisting change, staying in bad situations too long."
-            Element.METAL -> "AVOID: being too critical, holding grudges, emotional detachment from loved ones."
-            Element.WATER -> "AVOID: being too passive, over-adapting to others, losing your center in relationships."
+        val avoidItems = when (dayMasterElement) {
+            Element.WOOD -> listOf("Impatience", "Starting too many projects", "Burning out before finishing")
+            Element.FIRE -> listOf("Burnout from overextending", "Oversharing", "Seeking too much external validation")
+            Element.EARTH -> listOf("Being too rigid", "Resisting change", "Staying in bad situations too long")
+            Element.METAL -> listOf("Being too critical", "Holding grudges", "Emotional detachment from loved ones")
+            Element.WATER -> listOf("Being too passive", "Over-adapting to others", "Losing your center in relationships")
         }
         
         val development = when (weak) {
-            Element.WOOD -> "DEVELOP: patience and follow-through. Start fewer things, finish more."
-            Element.FIRE -> "DEVELOP: emotional depth and listening. Let others speak more."
-            Element.EARTH -> "DEVELOP: flexibility and spontaneity. Add adventure to your routine."
-            Element.METAL -> "DEVELOP: emotional warmth. Balance logic with feeling."
-            Element.WATER -> "DEVELOP: boundaries and saying no. Protect your energy."
-            else -> "DEVELOP: balance across all elements."
+            Element.WOOD -> "Patience and follow-through. Start fewer things, finish more."
+            Element.FIRE -> "Emotional depth and listening. Let others speak more."
+            Element.EARTH -> "Flexibility and spontaneity. Add adventure to your routine."
+            Element.METAL -> "Emotional warmth. Balance logic with feeling."
+            Element.WATER -> "Boundaries and saying no. Protect your energy."
+            else -> "Balance across all elements."
         }
         
-        return "USE YOUR STRENGTH: $strengths $warnings $development"
+        return ActionableAdvice(
+            strength = strengths,
+            avoidItems = avoidItems,
+            develop = development
+        )
     }
 }

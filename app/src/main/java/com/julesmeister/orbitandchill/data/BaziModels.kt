@@ -98,7 +98,13 @@ data class BaziSummary(
     val marriageTiming: String,
     val pillarWesternMapping: String,
     val lifeStageGuidance: String,
-    val actionableAdvice: String
+    val actionableAdvice: ActionableAdvice
+)
+
+data class ActionableAdvice(
+    val strength: String,
+    val avoidItems: List<String>,
+    val develop: String
 )
 
 data class LuckPillar(

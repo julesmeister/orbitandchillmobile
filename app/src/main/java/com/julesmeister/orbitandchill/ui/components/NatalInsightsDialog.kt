@@ -113,10 +113,11 @@ fun ColumnScope.NatalInsightsContent(
     insights.nodePurpose?.let { node ->
         InsightSectionHeader("Your Soul's Purpose", Color(0xFF6366F1), delay)
         delay += 50L
+        val body = "FROM PAST LIVES: ${node.fromPastLives}\n\nSOUL'S WORK: ${node.soulWork}\n\nTHE GIFT: ${node.theGift}\n\nTHE TRAP: ${node.theTrap}\n\nYOUR PATH: ${node.yourPath}"
         InsightBubble(
             title = "North Node in ${node.northNodeSign.replaceFirstChar { it.uppercase() }}, House ${node.northNodeHouse}",
             subtitle = "South Node in ${node.southNodeSign.replaceFirstChar { it.uppercase() }}, House ${node.southNodeHouse}",
-            body = node.purposeSummary,
+            body = body,
             color = Color(0xFF6366F1), delay = delay, leftEdge = false
         )
         delay += 50L

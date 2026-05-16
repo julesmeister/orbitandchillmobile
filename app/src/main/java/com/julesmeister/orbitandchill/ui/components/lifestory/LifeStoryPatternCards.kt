@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.NatalInsightsService
+import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
 
 // ═════════════════════════════════════════════════════════════════════════════
 // PATTERN CARDS
@@ -154,7 +155,7 @@ internal fun CorePatternsSection(
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "Core Wound (Chiron)",
@@ -167,11 +168,45 @@ internal fun CorePatternsSection(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Text(
-                            text = chiron.woundSummary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        val parts = chiron.woundSummary.split("\n\n")
+                        parts.forEach { part ->
+                            val isWound = part.startsWith("YOUR WOUND:")
+                            val isHealing = part.startsWith("YOUR HEALING PATH:")
+                            val isDaily = part.startsWith("IN DAILY LIFE:")
+                            val label = when {
+                                isWound -> "Your Wound"
+                                isHealing -> "Your Healing"
+                                isDaily -> "In Daily Life"
+                                else -> null
+                            }
+                            val content = part.substringAfter(": ").trim()
+                            if (label != null) {
+                                val color = when {
+                                    isWound -> Color(0xFFEF4444)
+                                    isHealing -> Color(0xFF22C55E)
+                                    isDaily -> Color(0xFF6366F1)
+                                    else -> Color(0xFF8B5CF6)
+                                }
+                                val icon = when {
+                                    isWound -> Icons.Default.FavoriteBorder
+                                    isHealing -> Icons.Default.Healing
+                                    isDaily -> Icons.Default.Today
+                                    else -> Icons.Default.Psychology
+                                }
+                                OrbitTonalBadge(text = label, icon = icon, color = color)
+                                Text(
+                                    text = content,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            } else {
+                                Text(
+                                    text = part,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -183,7 +218,7 @@ internal fun CorePatternsSection(
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "Soul's Purpose (North Node)",
@@ -201,11 +236,16 @@ internal fun CorePatternsSection(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Text(
-                            text = node.purposeSummary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        OrbitTonalBadge(text = "From Past Lives", icon = Icons.Default.History, color = Color(0xFF8B5CF6))
+                        Text(text = node.fromPastLives, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                        OrbitTonalBadge(text = "Soul's Work", icon = Icons.Default.Psychology, color = Color(0xFFEC4899))
+                        Text(text = node.soulWork, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                        OrbitTonalBadge(text = "The Gift", icon = Icons.Default.AutoAwesome, color = Color(0xFF22C55E))
+                        Text(text = node.theGift, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                        OrbitTonalBadge(text = "The Trap", icon = Icons.Default.WarningAmber, color = Color(0xFFEF4444))
+                        Text(text = node.theTrap, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                        OrbitTonalBadge(text = "Your Path", icon = Icons.Default.TrendingUp, color = Color(0xFF6366F1))
+                        Text(text = node.yourPath, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }

@@ -25,8 +25,10 @@ class UserManagementViewModel : ViewModel() {
     private val _searchQuery = MutableStateFlow("")
     private val _isLoading = MutableStateFlow(true)
     private val _error = MutableStateFlow<String?>(null)
+    private val _currentUser = MutableStateFlow<User?>(null)
 
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+    val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
     val uiState: StateFlow<UserManagementUiState> = combine(_users, _searchQuery, _isLoading, _error) { users, query, loading, error ->
         when {

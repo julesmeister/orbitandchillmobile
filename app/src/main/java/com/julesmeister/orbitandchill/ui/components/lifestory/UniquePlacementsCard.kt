@@ -130,11 +130,20 @@ internal fun UniquePlacementsCard(uniquePlacements: UniquePlacementsAnalysis) {
 private fun UniqueMarkerItem(marker: UniqueMarker, color: Color) {
     val icon = when (marker.type) {
         "EclipseBirth" -> Icons.Default.BrightnessHigh
-        "SurrogacySignature" -> Icons.Default.ChildCare
-        "SurgeryIndicator" -> Icons.Default.LocalHospital
+        "SurrogacySignature" -> Icons.Default.Favorite
+        "SurgeryIndicator" -> Icons.Default.FitnessCenter
         "GrandStellium" -> Icons.Default.Star
         "SaturnNeptuneContact" -> Icons.Default.Waves
         else -> Icons.Default.AutoAwesome
+    }
+
+    val displayTitle = when (marker.type) {
+        "EclipseBirth" -> if (marker.description.contains("solar")) "Solar Eclipse Birth" else "Lunar Eclipse Birth"
+        "SurrogacySignature" -> "Creative-Career Nurturing"
+        "SurgeryIndicator" -> "Physical Drive Pattern"
+        "GrandStellium" -> "Energy Concentration"
+        "SaturnNeptuneContact" -> "Structure vs Dreams"
+        else -> "Unique Marker"
     }
 
     Surface(
@@ -165,14 +174,7 @@ private fun UniqueMarkerItem(marker: UniqueMarker, color: Color) {
                 }
 
                 Text(
-                    text = when (marker.type) {
-                        "EclipseBirth" -> "Eclipse Birth"
-                        "SurrogacySignature" -> "Nurturing Signature"
-                        "SurgeryIndicator" -> "Medical Experiences"
-                        "GrandStellium" -> "Grand Stellium"
-                        "SaturnNeptuneContact" -> "Transformation Potential"
-                        else -> "Unique Marker"
-                    },
+                    text = displayTitle,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface

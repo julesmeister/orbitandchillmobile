@@ -90,11 +90,8 @@ fun LifeStoryContent(
         // NEW: House Ruler Predictions - Classical "Ruler of X in Y" interpretations
         HouseRulerPredictionsCard(predictions = lifeStory.houseRulerPredictions)
 
-        // NEW: Enhanced 2nd Saturn Return (for ages 55-62)
+        // Enhanced 2nd Saturn Return (for ages 55-62)
         EnhancedSaturnReturnCard(enhancedChapters = lifeStory.enhancedChapters)
-
-        // NEW: Memoir/Storytelling Potential (for all ages with potential)
-        MemoirPotentialCard(enhancedChapters = lifeStory.enhancedChapters)
 
         // Enhanced Eclipse Birth Card (replaces old EclipseBirthCard)
         lifeStory.eclipseBirth?.let { eclipse ->

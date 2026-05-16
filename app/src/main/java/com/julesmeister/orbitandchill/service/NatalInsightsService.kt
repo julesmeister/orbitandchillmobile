@@ -72,7 +72,11 @@ object NatalInsightsService {
         val northNodeHouse: Int,
         val southNodeSign: String,
         val southNodeHouse: Int,
-        val purposeSummary: String
+        val fromPastLives: String,
+        val soulWork: String,
+        val theGift: String,
+        val theTrap: String,
+        val yourPath: String
     )
 
     /**
@@ -280,22 +284,83 @@ object NatalInsightsService {
 
     private fun getChironInsight(chartData: NatalChartData): ChironInsight? {
         val chiron = chartData.planets.find { it.name.lowercase() == "chiron" } ?: return null
-        val summary = when (chiron.house) {
-            1 -> "Your core wound is about your right to exist and be seen as yourself."
-            2 -> "Your core wound is about self-worth and feeling valued."
-            3 -> "Your core wound is about being heard and having your ideas matter."
-            4 -> "Your core wound is about belonging, family, and feeling emotionally safe."
-            5 -> "Your core wound is about creative expression and receiving love."
-            6 -> "Your core wound is about feeling capable, useful, and healthy."
-            7 -> "Your core wound is about relationships and feeling worthy of love."
-            8 -> "Your core wound is about trust, intimacy, and surviving loss."
-            9 -> "Your core wound is about faith, meaning, and feeling your beliefs matter."
-            10 -> "Your core wound is about achievement, recognition, and authority."
-            11 -> "Your core wound is about belonging to a group and feeling accepted."
-            12 -> "Your core wound is about boundaries, spiritual connection, and self-sacrifice."
-            else -> "Your Chiron placement reveals your deepest wound and greatest healing gift."
-        }
+        val sign = chiron.sign.lowercase()
+        val house = chiron.house
+        
+        val summary = buildChironExplanation(house, sign)
         return ChironInsight(chiron.sign, chiron.house, summary)
+    }
+
+    private fun buildChironExplanation(house: Int, sign: String): String {
+        val (wound, healing, daily) = when (house) {
+            1 -> Triple(
+                "You carry a wound around identity—feeling like you don't have the right to just BE yourself. Maybe you had to earn belonging, or your sense of self was constantly questioned.",
+                "Your healing comes through simply existing as you are, without justification. What you resist about yourself is often what needs accepting.",
+                "You might catch yourself performing for others' approval, or not knowing what YOU actually want. Start small: what would you do if no one was watching?"
+            )
+            2 -> Triple(
+                "Your wound centers on worth—feeling you have to earn the right to have, be valued, or even exist comfortably. Money and security may feel loaded.",
+                "Your healing is learning that your worth isn't earned—it's intrinsic. The abundance you seek starts with believing you deserve it.",
+                "You might notice self-sabotage around money, or staying in situations that undervalue you. Ask: 'Would I treat a friend this way?'"
+            )
+            3 -> Triple(
+                "Your wound is about being heard—growing up feeling your voice didn't matter or that expressing yourself led to dismissal or criticism.",
+                "Your healing comes through finding your voice AND learning that your thoughts don't have to be perfect to be valid. Speaking is the practice.",
+                "You might hold back in conversations or catastrophize about minor misunderstandings. Practice: say one unfiltered thought today without over-explaining."
+            )
+            4 -> Triple(
+                "Your wound centers on home and safety—perhaps instability, an absent parent, or feeling you couldn't be emotionally vulnerable without consequence.",
+                "Your healing involves creating the emotional safety you didn't receive. This often means facing family patterns rather than repeating them.",
+                "You might over-give to others' emotional needs or shut down when things get too close. Building a chosen family or safe space is part of your work."
+            )
+            5 -> Triple(
+                "Your wound is about creative expression and being loved for who you are—not for what you do or produce. Maybe your joy was conditional.",
+                "Your healing comes through creating for the joy of it, not for approval. You are lovable simply for existing, not for performing.",
+                "You might tie your self-worth to output or hide your creative side from fear of judgment. Ask: 'What would I create if no one ever saw it?'"
+            )
+            6 -> Triple(
+                "Your wound is about competence and usefulness—feeling you have to earn your place by being of service or doing things 'right.'",
+                "Your healing is learning that you don't have to prove your worth through work. Rest and self-care are part of the package, not rewards.",
+                "You might overwork when stressed or feel guilty taking time off. Learning to receive help is part of the healing."
+            )
+            7 -> Triple(
+                "Your wound centers on partnerships—you may have learned that love is conditional, or that being 'chosen' requires losing yourself.",
+                "Your healing involves learning that healthy partnerships don't require self-abandonment. Your worth isn't determined by another's presence.",
+                "You might people-please in relationships or attract partners who reflect your unhealed worth wound. Watch for patterns."
+            )
+            8 -> Triple(
+                "Your wound is about trust, intimacy, and transformation—perhaps experiencing loss, betrayal, or feeling you couldn't let people in.",
+                "Your healing comes through leaning into intimacy rather than avoiding it. Your intensity is a gift when channeled, not a curse.",
+                "You might compartmentalize emotional intimacy or fear losing yourself in close connections. The wound holds the key to deep connection."
+            )
+            9 -> Triple(
+                "Your wound centers on meaning—perhaps growing up without stability of beliefs, or being made to feel your worldview was wrong.",
+                "Your healing involves building a personal philosophy you actually believe, not just adopting others' truths. Questioning is part of it.",
+                "You might swing between dogmatism and relativism, or feel like you don't have the 'right' beliefs. Your search IS the path."
+            )
+            10 -> Triple(
+                "Your wound is about recognition and authority—feeling you have to prove yourself to matter, or that achievement equals worth.",
+                "Your healing comes from understanding that your worth doesn't depend on public recognition. The inner authority matters more than the title.",
+                "You might over-identify with work or feel invisible without visible success. Ask: 'What would I do if no one ever knew?'"
+            )
+            11 -> Triple(
+                "Your wound is about belonging—feeling like an outsider or that you don't fit anywhere, even in groups that should feel like home.",
+                "Your healing involves finding your unique community AND learning you don't need group approval to be valid. Authenticity attracts belonging.",
+                "You might people-please in groups or isolate to avoid rejection. The 'weird' thing about you is often the gift."
+            )
+            12 -> Triple(
+                "Your wound is about boundaries—perhaps absorbing others' emotions, being depleted by giving, or losing yourself in service.",
+                "Your healing involves learning you can serve without sacrificing, and that your inner world is worth protecting. Solitude is medicine.",
+                "You might over-give and feel resentment, or have difficulty saying no. The spiritual gift requires grounded boundaries."
+            )
+            else -> Triple(
+                "Your core wound and healing path are unique to your chart—exploring your Chiron placement reveals the specific nature.",
+                "The wound contains the medicine. What you heal in yourself becomes your gift to others.",
+                "Your wounds aren't mistakes—they're the doorway to your purpose."
+            )
+        }
+        
+        return "YOUR WOUND: $wound\n\nYOUR HEALING PATH: $healing\n\nIN DAILY LIFE: $daily"
     }
 
     private fun getNodeInsight(chartData: NatalChartData): NodeInsight? {
@@ -307,25 +372,107 @@ object NatalInsightsService {
         }
         val snSign = sn?.sign ?: getOppositeSign(nn.sign)
         val snHouse = sn?.house ?: ((nn.house + 5) % 12 + 1)
-
-        val summary = "You're moving FROM ${snSign.replaceFirstChar { it.uppercase() }} patterns (comfort zone, old habits) TOWARD ${nn.sign.replaceFirstChar { it.uppercase() }} growth (your soul's purpose). " +
-            when (nn.sign.lowercase()) {
-                "aries" -> "Learn to be independent, take initiative, and stand on your own."
-                "taurus" -> "Learn to slow down, build stability, and trust your own worth."
-                "gemini" -> "Learn to communicate, stay curious, and embrace diverse perspectives."
-                "cancer" -> "Learn to nurture, feel deeply, and create emotional safety."
-                "leo" -> "Learn to shine, create fearlessly, and lead from the heart."
-                "virgo" -> "Learn to serve, pay attention to details, and ground your spirituality."
-                "libra" -> "Learn to partner, compromise, and see life through others' eyes."
-                "scorpio" -> "Learn to go deep, embrace transformation, and trust emotional intensity."
-                "sagittarius" -> "Learn to explore, expand your worldview, and trust the journey."
-                "capricorn" -> "Learn to build, take responsibility, and create lasting structures."
-                "aquarius" -> "Learn to innovate, serve the collective, and embrace your uniqueness."
-                "pisces" -> "Learn to surrender, trust intuition, and connect to something greater."
-                else -> "Follow your North Node's calling toward growth."
-            }
-
-        return NodeInsight(nn.sign, nn.house, snSign, snHouse, summary)
+        
+        val nnSign = nn.sign.lowercase()
+        val (fromPastLives, soulWork, theGift, theTrap, yourPath) = buildNorthNodeExplanation(nnSign, snSign, nn.house, snHouse)
+        
+        return NodeInsight(nn.sign, nn.house, snSign, snHouse, fromPastLives, soulWork, theGift, theTrap, yourPath)
+    }
+    
+    private fun buildNorthNodeExplanation(nnSign: String, snSign: String, nnHouse: Int, snHouse: Int): List<String> {
+        return when (nnSign) {
+            "aries" -> listOf(
+                "You carry a 'pioneer' energy from past lives—perhaps too independent, rushing ahead without support, or learning hard lessons about self-reliance.",
+                "Your soul's work now is learning healthy interdependence—not isolating, but allowing others in while staying yourself.",
+                "The growth: Take initiative, but also learn to receive. Your independence is a gift; weaponizing it is the trap.",
+                "The trap: Using 'I don't need anyone' as armor. True growth: lead by example while staying connected.",
+                "Seek situations where you can be first without being alone. Build a team around your vision."
+            )
+            "taurus" -> listOf(
+                "You carry past-life values around stability and security—perhaps accumulating too much attachment or being too rigid about what's 'yours.'",
+                "Your growth involves releasing control over outcomes and finding worth that doesn't depend on external security.",
+                "The growth: Build material foundations, but stay flexible. Your stability is the gift; attachment to specifics is the trap.",
+                "The trap: 'If I just had X, I'd be fine.' True growth: find peace regardless of circumstances.",
+                "Practice: What if you lost everything tomorrow and had to start fresh? Can you still be okay?"
+            )
+            "gemini" -> listOf(
+                "You carry a restless, curious energy—perhaps scattered across too many interests or not committing deeply to anything.",
+                "Your growth is about depth amidst diversity—collecting wisdom is good, but synthesizing it into a coherent whole matters more.",
+                "The growth: Stay curious, but follow threads to resolution. Your versatility is the gift; superficiality is the trap.",
+                "The trap: 'I'll learn it later' or collecting information without application. True growth: teach what you learn.",
+                "Pick ONE topic and go deep this year. Let your many interests serve one central purpose."
+            )
+            "cancer" -> listOf(
+                "You carry emotional sensitivity from past lives—perhaps absorbing too much, over-giving emotionally, or being emotionally depleted.",
+                "Your growth involves learning healthy emotional boundaries and creating your own emotional safety without abandoning yourself.",
+                "The growth: Your emotional depth is your gift; codependency is the trap. Learn to feel without losing yourself.",
+                "The trap: Defining yourself entirely through others or using emotions to manipulate. True growth: create your own home emotionally.",
+                "Build a personal emotional practice—journaling, therapy, or a safe ritual that grounds you independent of others."
+            )
+            "leo" -> listOf(
+                "You carry creative power from past lives—perhaps having it and losing it, or being diminished when you couldn't shine.",
+                "Your growth involves claiming your creative authority without ego—shining because it's who you are, not for validation.",
+                "The growth: Your creative fire is the gift; performing for applause is the trap. Create for the joy of it.",
+                "The trap: Needing to be the star or tying worth to recognition. True growth: shine and let others shine too.",
+                "Create something—not for anyone else, but because it's who you are. The work IS the point."
+            )
+            "virgo" -> listOf(
+                "You carry a servant energy—perhaps serving to earn worth, or being hyper-critical of self and others.",
+                "Your growth is about healthy service and learning that you're worthy even when you're not 'useful.'",
+                "The growth: Your attention to detail is a gift; perfectionism is the trap. Serve from overflow, not obligation.",
+                "The trap: 'I'm not enough as I am' or criticizing others for things you'd never do yourself. True growth: serve joyfully.",
+                "Do one thing 'imperfectly' on purpose today. Progress over perfection—it's the practice that matters."
+            )
+            "libra" -> listOf(
+                "You carry partnership patterns—perhaps losing yourself in relationships or avoiding them entirely.",
+                "Your growth involves learning to partner while maintaining self—and choosing relationships that elevate rather than diminish.",
+                "The growth: Your ability to see through others' eyes is a gift; people-pleasing is the trap. Partner from wholeness.",
+                "The trap: 'What do THEY want?' instead of 'What do I want?' or staying in partnerships that cost your truth.",
+                "Practice: Make one decision today based purely on your preference, not what will keep the peace."
+            )
+            "scorpio" -> listOf(
+                "You carry intensity—perhaps having experienced transformation at deep levels, or using intensity to control.",
+                "Your growth is about channeling transformation toward growth rather than destruction, and trusting the process.",
+                "The growth: Your depth is your gift; obsession is the trap. Go deep, but release what doesn't serve you.",
+                "The trap: 'I need to know everything' or using intimacy as leverage. True growth: transform and let go.",
+                "What do you need to let die to be reborn? The fear is part of the path, not a sign to stop."
+            )
+            "sagittarius" -> listOf(
+                "You carry a traveler/teacher energy—perhaps being preachy, not walking your talk, or believing your truth is THE truth.",
+                "Your growth involves embodying your philosophy and being humble enough to learn while teaching.",
+                "The growth: Your big-picture thinking is the gift; moral superiority is the trap. Expand AND ground.",
+                "The trap: 'My way is the right way' or traveling to avoid inner work. True growth: bring wisdom home.",
+                "Where have you been avoiding commitment because it feels like 'settling'? Not everything needs to be exploratory."
+            )
+            "capricorn" -> listOf(
+                "You carry responsibility—perhaps taking on too much, or being overly rigid about achievement and status.",
+                "Your growth is about earning legacy without losing yourself to the climb—achievement AND presence.",
+                "The growth: Your discipline is the gift; being a workaholic is the trap. Build something that lasts.",
+                "The trap: 'I must achieve to matter' or seeing others as inferior. True growth: lead with humility.",
+                "What would you do if you already 'made it'? The answer often reveals what you're actually building toward."
+            )
+            "aquarius" -> listOf(
+                "You carry rebel energy—perhaps being detached from emotion or pushing for change without heart.",
+                "Your growth involves using your unique perspective to serve collective good while staying emotionally engaged.",
+                "The growth: Your innovation is the gift; cold detachment is the trap. Bring heart to the revolution.",
+                "The trap: 'I'm different, I don't need people' or sacrificing individuals for 'the cause.' True growth: lead through connection.",
+                "What idea do you have that you're not sharing because it might make you look 'too normal'?"
+            )
+            "pisces" -> listOf(
+                "You carry spiritual sensitivity—perhaps being lost in the fog, or using spirituality to escape reality.",
+                "Your growth involves anchoring your gifts in the material world—being in the world but not of it.",
+                "The growth: Your intuition and compassion are gifts; escapism is the trap. Ground your vision.",
+                "The trap: 'I'll do it later when I'm more ready' or dissolving into others' reality. True growth: be the light AND the anchor.",
+                "What would you do if you fully trusted your intuition? Then—do one concrete thing to make it real today."
+            )
+            else -> listOf(
+                "You're on a path of soul growth. Your past lives shaped you; this lifetime is about integrating those lessons.",
+                "Your growth involves moving from your comfort zone (${snSign.replaceFirstChar { it.uppercase() }}) toward uncharted territory (${nnSign.replaceFirstChar { it.uppercase() }}).",
+                "The old patterns feel safe but keep you stuck. The new path feels scary but holds expansion.",
+                "The trap: Staying in what's familiar even when it doesn't serve you. True growth: feel the fear and move anyway.",
+                "Your soul chose this path for a reason—the discomfort is part of the journey, not a sign to turn back."
+            )
+        }
     }
 
     private fun getOppositeSign(sign: String): String {

@@ -143,32 +143,6 @@ internal fun EnhancedSaturnReturnCard(enhancedChapters: EnhancedChaptersAnalysis
                 }
             }
 
-            // Public revelation potential
-            if (saturnReturn.publicRevelationPotential) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF10B981).copy(alpha = 0.08f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MenuBook,
-                            contentDescription = null,
-                            tint = Color(0xFF10B981),
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = "Your chart indicates potential for memoir writing or public storytelling during this period",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
             // Guidance
             Surface(
                 shape = RoundedCornerShape(10.dp),

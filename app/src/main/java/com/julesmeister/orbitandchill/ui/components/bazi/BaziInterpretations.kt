@@ -71,29 +71,26 @@ fun BaziCharacterTraits(baziChart: BaziChart) {
 @Composable
 fun BaziActionableAdvice(baziChart: BaziChart) {
     val summary = baziChart.summary
-    val advice = BaziInterpretations.getActionableAdvice(baziChart.dayMasterElement, summary.dominantElement, summary.weakElement)
+    val advice = summary.actionableAdvice
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Your Path Forward", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            val strengthText = advice.substringAfter("USE YOUR STRENGTH: ").substringBefore(" $")
-            val avoidText = advice.substringAfter("AVOID: ").substringBefore(" $")
-            val developText = advice.substringAfter("DEVELOP: ")
             Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(8.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(text = "DO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-                    Text(text = strengthText, style = MaterialTheme.typography.bodySmall)
+                    Text(text = advice.strength, style = MaterialTheme.typography.bodySmall)
                 }
             }
             Surface(color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(text = "AVOID", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error, modifier = Modifier.background(MaterialTheme.colorScheme.error.copy(alpha = 0.2f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-                    Text(text = avoidText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = advice.avoidItems.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Surface(color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
                 Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(text = "GROW", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-                    Text(text = developText, style = MaterialTheme.typography.bodySmall)
+                    Text(text = advice.develop, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

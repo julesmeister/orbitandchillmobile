@@ -24,7 +24,7 @@ object UniquePlacementsAnalyzer {
     ): UniquePlacementsAnalysis {
         val markers = mutableListOf<UniqueMarker>()
 
-        // 1. Surrogacy/Gestational Carrier Signature
+        // 1. 5th House Moon + 10th Ruler in 5th - Creative-Career Nurturing Pattern
         val fifthHousePlanets = chartData.planets.filter { it.house == 5 }
         val moonInFifth = fifthHousePlanets.find { it.name.equals("Moon", ignoreCase = true) }
         val rulerOfTenth = HouseRulerAnalyzer.getRulerOfHouse(10)
@@ -33,14 +33,14 @@ object UniquePlacementsAnalyzer {
         if (moonInFifth != null && rulerOfTenthPlacement?.house == 5) {
             markers.add(UniqueMarker(
                 type = "SurrogacySignature",
-                description = "Nurturing through 5th house with career connection",
+                description = "Moon in 5th house + career ruler in 5th",
                 planetsInvolved = listOf("Moon", rulerOfTenth),
                 house = 5,
-                interpretation = "You may have a unique connection to nurturing others' children or supporting family creation in unconventional ways. This signature sometimes appears for gestational carriers or those who help others build families."
+                interpretation = "Your nurturing instincts (Moon) connect strongly with creative self-expression (5th house), and your career-driven planet also lands in the 5th. This suggests your work might involve children, creativity, or bringing ideas to life—and you'd care deeply about it. You may express your 'parenting' energy through creative projects or teaching rather than traditional parenthood."
             ))
         }
 
-        // 2. Multiple Surgeries Indicator
+        // 2. Mars in 1st house (day chart) - Physical Drive Pattern
         val sun = chartData.planets.find { it.name.equals("Sun", ignoreCase = true) }
         val isDayChart = sun?.let { it.house in 7..12 } ?: true
         val marsInFirst = chartData.planets.find { it.name.equals("Mars", ignoreCase = true) && it.house == 1 }
@@ -48,10 +48,10 @@ object UniquePlacementsAnalyzer {
         if (marsInFirst != null && isDayChart) {
             markers.add(UniqueMarker(
                 type = "SurgeryIndicator",
-                description = "Mars in 1st house in day chart",
+                description = "Mars in 1st house (day chart)",
                 planetsInvolved = listOf("Mars"),
                 house = 1,
-                interpretation = "You may experience more surgical procedures or physical interventions than average. This placement often indicates a distinctive relationship with your physical body through medical experiences."
+                interpretation = "Mars in the 1st house gives a strong drive to act, assert, and initiate. In a day chart, this energy is explicit—you're naturally more direct and physical. This can show up as high energy, a competitive nature, or a body that runs hot. You may have a more visible relationship with physical activity, sports, or physical work. The 'surgeries' part may be overblown in traditional astrology, but your body definitely signals when something's off—you're not great at ignoring pain or pushing through without consequences."
             ))
         }
 
@@ -60,13 +60,17 @@ object UniquePlacementsAnalyzer {
         val moonForEclipse = chartData.planets.find { it.name.lowercase() == "moon" }
         if (sunForEclipse != null && moonForEclipse != null) {
             val separation = EclipseAnalyzer.calculateAngularSeparation(sunForEclipse.longitude, moonForEclipse.longitude)
+            val isSolarEclipse = separation < 3.0
+            val eclipseType = if (isSolarEclipse) "solar" else "lunar"
+            
             if (separation < 3.0 || abs(separation - 180.0) < 3.0) {
+                val interpretation = buildEclipseBirthInterpretation(eclipseType)
                 markers.add(UniqueMarker(
                     type = "EclipseBirth",
-                    description = "Born during an eclipse",
+                    description = "Born during a $eclipseType eclipse",
                     planetsInvolved = listOf("Sun", "Moon"),
                     house = 0,
-                    interpretation = "You were born during a rare celestial alignment. Eclipse births often correlate with distinctive life paths marked by significant beginnings, endings, and turning points."
+                    interpretation = interpretation
                 ))
             }
         }
@@ -77,12 +81,17 @@ object UniquePlacementsAnalyzer {
         if (grandStellium != null) {
             val house = grandStellium.key
             val planets = chartData.planets.filter { it.house == house }.map { it.name }
+            val houseName = HouseRulerAnalyzer.getFullHouseName(house)
+            val planetList = planets.joinToString(", ")
+            
+            val interpretation = buildStelliumInterpretation(house, houseName, planets)
+            
             markers.add(UniqueMarker(
                 type = "GrandStellium",
-                description = "$house house contains ${planets.size} planets",
+                description = "$house house contains ${planets.size} planets: $planetList",
                 planetsInvolved = planets,
                 house = house,
-                interpretation = "You have an extraordinary concentration of energy in your ${HouseRulerAnalyzer.getFullHouseName(house).split(" ").first()}. This makes this life area overwhelmingly significant and distinctive in your story."
+                interpretation = interpretation
             ))
         }
 
@@ -92,12 +101,18 @@ object UniquePlacementsAnalyzer {
         if (saturn != null && neptune != null) {
             val aspect = EclipseAnalyzer.calculateAngularSeparation(saturn.longitude, neptune.longitude)
             if (aspect < 10.0 || abs(aspect - 180.0) < 10.0 || abs(aspect - 90.0) < 10.0) {
+                val aspectType = when {
+                    aspect < 10.0 -> "conjunction"
+                    abs(aspect - 180.0) < 10.0 -> "opposition"
+                    else -> "square"
+                }
+                val interpretation = buildSaturnNeptuneInterpretation(aspectType, saturn.house, neptune.house)
                 markers.add(UniqueMarker(
                     type = "SaturnNeptuneContact",
-                    description = "Saturn-Neptune ${if (aspect < 10.0) "conjunction" else if (abs(aspect - 180.0) < 10.0) "opposition" else "square"}",
+                    description = "Saturn-Neptune $aspectType (Saturn in ${getHouseName(saturn.house)}, Neptune in ${getHouseName(neptune.house)})",
                     planetsInvolved = listOf("Saturn", "Neptune"),
                     house = 0,
-                    interpretation = "You have a distinctive signature for depth, mystery, and potential for profound transformation. This combination can indicate both vulnerability to escapist patterns and exceptional capacity for helping others through similar struggles."
+                    interpretation = interpretation
                 ))
             }
         }
@@ -123,10 +138,94 @@ object UniquePlacementsAnalyzer {
 
     private fun buildUniqueSummary(markers: List<UniqueMarker>, rarityScore: Int): String {
         return when {
-            markers.isEmpty() -> "Your chart shows a balanced distribution of planetary energies without extreme distinctive markers. Your life story unfolds through steady, organic development rather than unusual patterns."
-            rarityScore >= 75 -> "Your birth chart contains highly distinctive configurations that set your life story apart. You have ${markers.size} significant unique markers indicating an uncommon life path with distinctive themes and turning points."
-            rarityScore >= 50 -> "Your chart shows several notable unique placements that distinguish your life story. You have ${markers.size} distinctive markers that make your path characteristically your own."
-            else -> "Your chart contains ${markers.size} distinctive marker${if (markers.size > 1) "s" else ""} that add unique flavor to your life story, even within a generally typical configuration."
+            markers.isEmpty() -> "Your chart spreads planetary energy across multiple areas—no single life domain dominates. This means your path isn't about mastering one thing but weaving many threads together. You adapt, shift, and grow through a variety of experiences rather than one major theme."
+            rarityScore >= 75 -> "Your chart stands out. You have ${markers.size} configurations that most people don't have—and that shapes everything. Your life likely includes experiences that feel 'different' or 'intense' compared to others. That's not coincidence—it's your chart. The challenge is using these distinctive energies consciously."
+            rarityScore >= 50 -> "You have ${markers.size} notable patterns that set you apart. Your chart isn't 'normal' in a good way—you've got specific areas where energy concentrates or distinctive configurations that create unique life themes. These will show up as recurring threads in your story."
+            else -> "Your chart has ${markers.size} small but real markers that make your path yours. Nothing dramatic, but definite. These might seem subtle now but watch for how they shape your particular way of moving through life."
+        }
+    }
+
+    private fun buildStelliumInterpretation(house: Int, houseName: String, planets: List<String>): String {
+        val houseThemes = mapOf(
+            1 to "Your identity and how you present yourself to the world",
+            2 to "Your values, money, and what you consider worth investing in",
+            3 to "Your communication style, daily routines, and relationships with siblings",
+            4 to "Your home, family, roots, and inner emotional world",
+            5 to "Your creative expression, romance, and how you experience joy",
+            6 to "Your work, health habits, and how you serve others",
+            7 to "Your closest partnerships and how you relate to others",
+            8 to "Your shared resources, transformations, and deepest desires",
+            9 to "Your beliefs, higher education, and thirst for meaning",
+            10 to "Your career, public image, and what you want to be remembered for",
+            11 to "Your friendships, group affiliations, and hopes for the future",
+            12 to "Your spiritual life, subconscious patterns, and what you hide from others"
+        )
+        
+        val theme = houseThemes[house] ?: "life"
+        val planetCount = planets.size
+        
+        val challengeGuidance = when (house) {
+            1 -> "You may feel others perceive you strongly—work on balancing self-expression with listening."
+            2 -> "Financial matters will be a recurring theme—develop practical skills rather than relying on luck."
+            3 -> "You process through talking—ensure you have outlets for your thoughts."
+            4 -> "Family dynamics shape much of your journey—healing ancestral patterns is key."
+            5 -> "Your creative gifts are prominent—find ways to express them rather than suppressing them."
+            6 -> "Work serves as a coping mechanism—ensure you're working on what genuinely matters to you."
+            7 -> "Partnerships accelerate your growth—choose consciously and work through conflicts."
+            8 -> "Transformation is your teacher—avoid resisting change even when it's uncomfortable."
+            9 -> "Meaning matters more than comfort—follow your questions even when answers are unclear."
+            10 -> "Your public life carries significant weight—check your motivation behind achievements."
+            11 -> "You attract unusual friendships and group experiences—surround yourself with people who challenge growth."
+            12 -> "Your inner world is vast and often hidden—journaling or therapy can help process what you carry."
+            else -> "This area of life will be a central theme you return to throughout your journey."
+        }
+        
+        return "You have $planetCount planets clustered in your ${houseName.lowercase().replace(" house", "")} house—that's a lot of energy focused on ${theme}. This is the loudest voice in your chart, and it won't be quiet. People with this configuration often describe feeling an almost magnetic pull toward these life areas, like they can't NOT engage with them. The challenge? When one area gets all the attention, other life areas can feel neglected—you'll need to consciously develop balance.\n\n$challengeGuidance"
+    }
+
+    private fun buildSaturnNeptuneInterpretation(aspectType: String, saturnHouse: Int, neptuneHouse: Int): String {
+        val base = if (aspectType == "conjunction") {
+            "Saturn and Neptune are blended in your chart—you've got both the drive to build something real AND the pull toward something bigger than yourself. This isn't an easy combo."
+        } else if (aspectType == "opposition") {
+            "Saturn and Neptune are pulling in opposite directions in your chart—one part of you wants structure and stability, another part dreams of transcendence. You may swing between these energies."
+        } else {
+            "Saturn and Neptune are at tension in your chart—you feel the push-pull between being practical and being idealistic. This creates internal friction that can fuel transformation if you work with it."
+        }
+        
+        val dailyReality = "\n\nIn daily life, this might show up as: you set ambitious goals but doubt whether they're 'realistic,' or you build something only to wonder if it matters. You might oscillate between cynicism and faith—feeling one way for a while, then flipping to the other."
+        
+        val guidance = if (aspectType == "conjunction") {
+            "\n\nYour path isn't about choosing between reality AND dreams—it's about finding a form for your vision. Whether it's art, business, spirituality, or healing, ask yourself: 'How can I make this dream tangible?' That question is your work."
+        } else {
+            "\n\nYour growth comes through integrating both energies rather than choosing one. Practical spirituality—applying inner work to outer life—is your path. When you catch yourself in extremes, that's your cue to find the middle ground."
+        }
+        
+        return base + dailyReality + guidance
+    }
+
+    private fun getHouseName(house: Int): String {
+        return when (house) {
+            1 -> "1st"
+            2 -> "2nd"
+            3 -> "3rd"
+            4 -> "4th"
+            5 -> "5th"
+            6 -> "6th"
+            7 -> "7th"
+            8 -> "8th"
+            9 -> "9th"
+            10 -> "10th"
+            11 -> "11th"
+            12 -> "12th"
+            else -> "${house}th"
+        }
+    }
+
+    private fun buildEclipseBirthInterpretation(eclipseType: String): String {
+        return if (eclipseType == "solar") {
+            "You were born during a solar eclipse—when the Moon blocked the Sun. In astrology, this marks a reset of your identity and life direction. Solar eclipse births often feel like their life unfolds in chapters rather than a continuous flow—moments of sudden change, new beginnings, and reinvention.\n\nYou may have always felt slightly 'different' from others, as if your life doesn't follow the typical rhythm. That's not in your head—it's baked into your chart. Eclipses bring transformation, and being born during one suggests your life will include significant turning points.\n\nThe key? Don't resist the resets. Your path isn't about building one stable life—it's about embracing each new chapter. The intensity you're drawn to is part of your purpose."
+        } else {
+            "You were born during a lunar eclipse—when the Earth's shadow fell on the Moon. This marks a heightened emotional sensitivity and an inner life that runs deep. Lunar eclipse births often have powerful intuition and a strong connection to their emotional world.\n\nYou may have experienced emotional intensity from an early age—feeling things more viscerally than peers, or picking up on undercurrents others missed. This isn't a weakness; it's a gift, though it can feel overwhelming at times.\n\nThe key? Your growth comes through emotional mastery—learning to navigate your feelings rather than being controlled by them. Healing, whether your own or others', is likely a central theme. You see what others hide."
         }
     }
 }

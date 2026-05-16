@@ -30,11 +30,7 @@ import com.julesmeister.orbitandchill.ui.components.WavyDivider
 @Composable
 fun BaziGuidance(baziChart: BaziChart) {
     val summary = baziChart.summary
-    val advice = com.julesmeister.orbitandchill.service.bazi.BaziInterpretations.getActionableAdvice(baziChart.dayMasterElement, summary.dominantElement, summary.weakElement)
-    val strengthText = advice.substringAfter("USE YOUR STRENGTH: ").substringBefore(" $")
-    val avoidRaw = advice.substringAfter("AVOID: ").substringBefore(" $")
-    val avoidItems = avoidRaw.split(",").map { it.trim() }.filter { it.isNotBlank() }
-    val developText = advice.substringAfter("DEVELOP: ")
+    val advice = summary.actionableAdvice
 
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -67,7 +63,7 @@ fun BaziGuidance(baziChart: BaziChart) {
                         icon = Icons.Default.CheckCircle,
                         color = Color(0xFF22C55E)
                     )
-                    Text(text = strengthText, style = MaterialTheme.typography.bodySmall)
+                    Text(text = advice.strength, style = MaterialTheme.typography.bodySmall)
                 }
             }
 
@@ -81,7 +77,7 @@ fun BaziGuidance(baziChart: BaziChart) {
                         icon = Icons.Default.WarningAmber,
                         color = MaterialTheme.colorScheme.error
                     )
-                    avoidItems.forEach { item ->
+                    advice.avoidItems.forEach { item ->
                         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = "\u2022",
@@ -89,7 +85,7 @@ fun BaziGuidance(baziChart: BaziChart) {
                                 color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.padding(top = 1.dp)
                             )
-                            Text(text = item.replaceFirstChar { it.uppercaseChar() }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text = item, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -105,7 +101,7 @@ fun BaziGuidance(baziChart: BaziChart) {
                         icon = Icons.Default.TrendingUp,
                         color = MaterialTheme.colorScheme.tertiary
                     )
-                    Text(text = developText, style = MaterialTheme.typography.bodySmall)
+                    Text(text = advice.develop, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
