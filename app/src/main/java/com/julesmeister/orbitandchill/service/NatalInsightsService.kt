@@ -119,17 +119,184 @@ object NatalInsightsService {
         val mcSign = longitudeToSign(chartData.midheaven)
         val chartPointSigns = listOf(ascSign, mcSign)
 
+        // Get raw data
+        val rawChartRuler = ChartRulerService.getChartRuler(chartData)
+        val rawStelliums = detectStelliums(planets)
+        val rawParentalWounds = findParentalWounds(chartData)
+        val rawElementBalance = analyzeElements(planets, chartPointSigns)
+        val rawModalityBalance = analyzeModalities(planets, chartPointSigns)
+        val rawUnaspectedPlanets = findUnaspectedPlanets(chartData)
+        val rawChironWound = getChironInsight(chartData)
+        val rawNodePurpose = getNodeInsight(chartData)
+        val rawPlanetaryJoys = calculatePlanetaryJoys(chartData)
+
+        // Synthesize interpreted insights
+        val interpretedChartRuler = rawChartRuler?.let { synthesizeChartRulerInsight(it, chartData) }
+        val interpretedStelliums = rawStelliums.map { synthesizeStelliumInsight(it) }
+        val interpretedParentalWounds = rawParentalWounds.map { synthesizeParentalWoundInsight(it) }
+        val interpretedElementBalance = synthesizeElementInsight(rawElementBalance)
+        val interpretedModalityBalance = synthesizeModalityInsight(rawModalityBalance)
+        val interpretedChironWound = rawChironWound?.let { synthesizeChironInsight(it) }
+        val interpretedNodePurpose = rawNodePurpose?.let { synthesizeNodeInsight(it) }
+        val interpretedPlanetaryJoys = rawPlanetaryJoys.map { synthesizePlanetaryJoyInsight(it) }
+
         return NatalInsights(
-            chartRuler = ChartRulerService.getChartRuler(chartData),
-            stelliums = detectStelliums(planets),
-            parentalWounds = findParentalWounds(chartData),
-            elementBalance = analyzeElements(planets, chartPointSigns),
-            modalityBalance = analyzeModalities(planets, chartPointSigns),
-            unaspectedPlanets = findUnaspectedPlanets(chartData),
-            chironWound = getChironInsight(chartData),
-            nodePurpose = getNodeInsight(chartData),
-            planetaryJoys = calculatePlanetaryJoys(chartData)
+            chartRuler = interpretedChartRuler,
+            stelliums = interpretedStelliums,
+            parentalWounds = interpretedParentalWounds,
+            elementBalance = interpretedElementBalance,
+            modalityBalance = interpretedModalityBalance,
+            unaspectedPlanets = rawUnaspectedPlanets, // Keep raw for display
+            chironWound = interpretedChironWound,
+            nodePurpose = interpretedNodePurpose,
+            planetaryJoys = interpretedPlanetaryJoys
         )
+    }
+
+    private fun synthesizeChartRulerInsight(raw: ChartRulerService.ChartRulerInfo, chartData: NatalChartData): ChartRulerService.ChartRulerInfo {
+        // Enhance the chart ruler with deeper interpretation
+        val enhancedNarrative = """
+        Your Chart Ruler is ${raw.rulerDisplayName} in the ${raw.rulerHouse}nd house, ruled by ${raw.ascendantSign.replaceFirstChar { it.uppercase() }} rising.
+        This means your life's direction and how you initiate action comes through the lens of ${raw.rulerDisplayName.lowercase()} energy.
+        ${raw.narrative}
+
+        In practical terms, this placement suggests that you approach life's challenges and opportunities by first considering: 
+        ${getChartRulerPracticalAdvice(raw.rulerDisplayName.lowercase(), raw.rulerHouse)}
+        """.trimIndent()
+
+        return raw.copy(narrative = enhancedNarrative.trim())
+    }
+
+    private fun getChartRulerPracticalAdvice(ruler: String, house: Int): String {
+        return when (ruler) {
+            "sun" -> "expressing your authentic self creatively and confidently"
+            "moon" -> "honoring your emotional needs and intuition"
+            "mercury" -> "communicating your thoughts clearly and gathering information"
+            "venus" -> "seeking harmony, beauty, and connection in relationships"
+            "mars" -> "taking direct action and asserting your needs"
+            "jupiter" -> "expanding your horizons through learning and exploration"
+            "saturn" -> "building solid foundations through disciplined effort"
+            "uranus" -> "embracing change and innovation in your approach"
+            "neptune" -> "trusting your intuition and spiritual guidance"
+            "pluto" -> "engaging in deep transformation and personal growth"
+            else -> "understanding your core motivations"
+        }
+    }
+
+    private fun synthesizeStelliumInsight(raw: Stellium): Stellium {
+        // Enhance stellium with more practical guidance
+        val enhancedNarrative = """
+        ${raw.narrative}
+
+        This concentration of energy suggests you have tremendous potential in this area, but may also face challenges with balance.
+        To work constructively with this stellium:
+        - Recognize when this energy becomes overwhelming or one-sided
+        - Seek activities that allow you to express these planetary energies in balanced ways
+        - Consider how this stellium interacts with the rest of your chart for holistic understanding
+        """.trimIndent()
+
+        return raw.copy(narrative = enhancedNarrative.trim())
+    }
+
+    private fun synthesizeParentalWoundInsight(raw: ParentalWound): ParentalWound {
+        val enhancedInterpretation = raw.interpretation.copy(
+            wound = "${raw.interpretation.wound}\n\nHealing Insight: Recognize that these patterns developed as survival strategies and can be transformed with conscious awareness.",
+            pattern = "${raw.interpretation.pattern}\n\nGrowth Opportunity: This pattern reveals where you have untapped strength once healed.",
+            healing = "${raw.interpretation.healing}\n\nDaily Practice: Notice when this pattern activates and consciously choose a different response."
+        )
+        return raw.copy(interpretation = enhancedInterpretation)
+    }
+
+    private fun synthesizeElementInsight(raw: ElementSummary): ElementSummary {
+        val enhancedNarrative = """
+        You lead with ${raw.dominant} energy. ${when (raw.dominant) {
+            "Fire" -> "You're naturally enthusiastic, courageous, and action-oriented. You inspire others with your passion and confidence."
+            "Earth" -> "You're practical, reliable, and grounded. You excel at creating tangible results and providing stability."
+            "Air" -> "You're intellectual, communicative, and adaptable. You thrive on mental stimulation and social connection."
+            "Water" -> "You're intuitive, emotional, and empathetic. You deeply feel your way through life and understand others' emotions."
+            else -> "You have a unique elemental balance that shapes your approach to life."
+        }}
+        ${if (raw.lacking != null) {
+            "You may sometimes feel a lack of ${raw.lacking.lowercase()} energy, which can show up as ${when (raw.lacking) {
+                "Fire" -> "difficulty initiating action or maintaining enthusiasm"
+                "Earth" -> "challenges with practical follow-through or financial stability"
+                "Air" -> "struggles with abstract thinking or social communication"
+                "Water" -> "difficulty accessing or expressing emotions"
+                else -> "challenges in this area of life"
+            }}. Consider developing this element through: ${when (raw.lacking) {
+                "Fire" -> "physical activity, creative expression, and taking calculated risks"
+                "Earth" -> "budgeting, organizing your space, and engaging in practical crafts"
+                "Air" -> "learning new subjects, practicing clear communication, and engaging in social groups"
+                "Water" -> "therapy, artistic expression, and spending time near water"
+                else -> "activities that balance your elemental nature"
+            }}."
+        } else {
+            "You have access to all four elements, giving you versatility in how you approach life's challenges."
+        }}
+        """.trimIndent()
+
+        return raw.copy(narrative = enhancedNarrative.trim())
+    }
+
+    private fun synthesizeModalityInsight(raw: ModalitySummary): ModalitySummary {
+        val enhancedNarrative = """
+        Your dominant modality is ${raw.dominant}. ${when (raw.dominant) {
+            "Cardinal" -> "You're a natural initiator and leader who excels at starting new projects and setting directions."
+            "Fixed" -> "You're incredibly persistent and stable, able to see projects through to completion and maintain long-term commitments."
+            "Mutable" -> "You're adaptable and flexible, able to adjust to changing circumstances and go with the flow."
+            else -> "You have a unique modality balance that shapes your approach to life."
+        }}
+        ${if (raw.lacking != null && raw.lacking != raw.dominant) {
+            "You may find it challenging to express ${raw.lacking.lowercase()} energy, which can manifest as ${when (raw.lacking) {
+                "Cardinal" -> "difficulty starting new initiatives or taking leadership roles"
+                "Fixed" -> "resistance to change or difficulty maintaining long-term commitments"
+                "Mutable" -> "inconsistency or difficulty adapting to changing circumstances"
+                else -> "challenges in this area of life"
+            }}. To develop this modality: ${when (raw.lacking) {
+                "Cardinal" -> "practice setting small goals and initiating simple projects"
+                "Fixed" -> "work on following through with commitments and establishing routines"
+                "Mutable" -> "cultivate flexibility through trying new approaches and adapting to change"
+                else -> "activities that balance your modality nature"
+            }}."
+        } else {
+            "You have a balanced approach to initiating, sustaining, and adapting to life's changes."
+        }}
+        """.trimIndent()
+
+        return raw.copy(narrative = enhancedNarrative.trim())
+    }
+
+    private fun synthesizeChironInsight(raw: ChironInsight): ChironInsight {
+        val enhancedSummary = """
+        ${raw.woundSummary}
+
+        The Gift in Your Wound: What feels like your deepest vulnerability is actually where you have the greatest potential to heal and help others.
+        Working With Chiron: Notice when themes of ${raw.sign.lowercase()} and house ${raw.house} come up in your life - these are opportunities for conscious healing.
+        """.trimIndent()
+
+        return raw.copy(woundSummary = enhancedSummary.trim())
+    }
+
+    private fun synthesizeNodeInsight(raw: NodeInsight): NodeInsight {
+        val enhancedPath = """
+        ${raw.yourPath}
+
+        Key Insight: Your North Node represents your evolutionary direction - it may feel uncomfortable at first because it's asking you to grow beyond your comfort zone.
+        Working With Your Nodes: South Node patterns feel familiar but may hold you back; North Node direction feels unfamiliar but leads to growth.
+        """.trimIndent()
+
+        return raw.copy(yourPath = enhancedPath.trim())
+    }
+
+    private fun synthesizePlanetaryJoyInsight(raw: PlanetaryJoy): PlanetaryJoy {
+        val enhancedManifestation = """
+        ${raw.manifestation}
+
+        When Activated: When this planet transits through or aspects its house of joy, you'll feel a natural sense of ease and fulfillment in this area of life.
+        Cultivation Tips: Engage in activities related to this planet's themes in its house of joy to strengthen this natural blessing.
+        """.trimIndent()
+
+        return raw.copy(manifestation = enhancedManifestation.trim())
     }
 
     // ── Stellium Detection ──────────────────────────────────────────────
