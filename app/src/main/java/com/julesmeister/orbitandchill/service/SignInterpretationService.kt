@@ -34,6 +34,33 @@ object SignInterpretationService {
         return interpretations[sign.lowercase()] ?: "Interpretation not available for $planet in $sign"
     }
 
+    /**
+     * Get interpretation with practical scenario for a planet in a specific sign
+     * @param planet Planet name (lowercase)
+     * @param sign Sign name (lowercase)
+     * @return Combined interpretation and scenario text
+     */
+    fun getInterpretationWithScenario(planet: String, sign: String): String {
+        val baseInterpretation = getInterpretation(planet, sign)
+        val scenario = SignScenariosService.getScenario(planet, sign)
+
+        return if (scenario.isNotEmpty()) {
+            "$baseInterpretation\n\n$scenario"
+        } else {
+            baseInterpretation
+        }
+    }
+
+    /**
+     * Get related interpretations for a planet in a sign
+     * @param planet Planet name (lowercase)
+     * @param sign Sign name (lowercase)
+     * @return List of cross-references to related interpretations
+     */
+    fun getRelatedInterpretations(planet: String, sign: String): List<CrossReference> {
+        return CrossReferenceService.getRelatedForPlanetInSign(planet, sign)
+    }
+
     // ===== SUN INTERPRETATIONS (Core Identity) =====
     private val sunInterpretations = mapOf(
         "aries" to "You're a natural go-getter. When you see something that needs doing? You jump in. You'd rather lead than follow. Waiting around for permission? Not your thing. You bring fresh energy to everything - it's like you reset the room when you walk in. Your challenge is learning to chill and hear people out before charging ahead. But your superpower? You inspire others to actually DO something instead of just talking about it. You thrive when you're competing, creating, or blazing new trails.",

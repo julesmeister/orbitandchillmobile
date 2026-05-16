@@ -57,6 +57,33 @@ object HouseInterpretationService {
     }
 
     /**
+     * Get interpretation with practical scenario for a planet in a house
+     * @param planet Planet name (lowercase)
+     * @param house House number (1-12)
+     * @return Combined interpretation and scenario text
+     */
+    fun getPlanetInHouseInterpretationWithScenario(planet: String, house: Int): String {
+        val baseInterpretation = getPlanetInHouseInterpretation(planet, house)
+        val scenario = HouseScenariosService.getScenario(planet, house)
+
+        return if (scenario.isNotEmpty()) {
+            "$baseInterpretation\n\n$scenario"
+        } else {
+            baseInterpretation
+        }
+    }
+
+    /**
+     * Get related interpretations for a planet in a house
+     * @param planet Planet name (lowercase)
+     * @param house House number (1-12)
+     * @return List of cross-references to related interpretations
+     */
+    fun getRelatedInterpretations(planet: String, house: Int): List<CrossReference> {
+        return CrossReferenceService.getRelatedForPlanetInHouse(planet, house)
+    }
+
+    /**
      * Get interpretation for a sign on a house cusp
      * @param house House number (1-12)
      * @param sign Sign name (lowercase: aries, taurus, gemini, etc.)
