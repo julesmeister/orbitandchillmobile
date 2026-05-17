@@ -32,6 +32,7 @@ import com.julesmeister.orbitandchill.ui.components.qualities.getOrdinalHouse
 import com.julesmeister.orbitandchill.service.MoonTransitService
 import com.julesmeister.orbitandchill.service.calculateElementalBalance
 import com.julesmeister.orbitandchill.service.getElementEmoji
+import com.julesmeister.orbitandchill.util.UserPreferences
 import java.time.format.DateTimeFormatter
 
 private val standardPlanets = listOf(
@@ -164,10 +165,8 @@ fun PhoneChartHeader(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Copy button
-                chartData?.let { data ->
-                    CopyQualitiesButton(chartData = data)
-                }
+                // Copy button - always visible, works when chartData available
+                CopyQualitiesButton(chartData = chartData)
 
                 // Chart System Switcher
                 ChartSystemSwitcher(
@@ -266,15 +265,22 @@ fun PhoneChartHeader(
 }
 
 @Composable
-private fun CopyQualitiesButton(chartData: NatalChartData) {
+private fun CopyQualitiesButton(chartData: NatalChartData?) {
     val context = LocalContext.current
+    val hasData = chartData != null && chartData.planets.isNotEmpty()
+    val isPremium = remember { UserPreferences.isSubscriptionActive(context) }
+    val showButton = hasData && isPremium
 
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
             .background(Color.White.copy(alpha = 0.15f))
             .clickable {
-                copyChartQualitiesToClipboard(context, chartData)
+                when {
+                    !isPremium -> Toast.makeText(context, "Premium feature - Subscribe to copy chart", Toast.LENGTH_SHORT).show()
+                    !hasData -> Toast.makeText(context, "Select a person to copy chart", Toast.LENGTH_SHORT).show()
+                    else -> copyChartQualitiesToClipboard(context, chartData!!)
+                }
             }
             .padding(horizontal = 6.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -283,14 +289,14 @@ private fun CopyQualitiesButton(chartData: NatalChartData) {
         Icon(
             imageVector = Icons.Default.ContentCopy,
             contentDescription = "Copy chart qualities",
-            tint = Color.White.copy(alpha = 0.8f),
+            tint = if (showButton) Color.White.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.4f),
             modifier = Modifier.size(14.dp)
         )
         Text(
             text = "COPY",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
-            color = Color.White.copy(alpha = 0.8f)
+            color = if (showButton) Color.White.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.4f)
         )
     }
 }
