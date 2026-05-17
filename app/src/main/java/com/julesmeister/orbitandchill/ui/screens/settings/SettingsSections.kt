@@ -102,11 +102,34 @@ internal fun ExportVisibilitySection(
     hideExportCareerPdf: Boolean,
     onHideExportCareerPdfChanged: (Boolean) -> Unit,
     hideExportCareerImage: Boolean,
-    onHideExportCareerImageChanged: (Boolean) -> Unit
+    onHideExportCareerImageChanged: (Boolean) -> Unit,
+    copyEnabled: Boolean,
+    onCopyEnabledChanged: (Boolean) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSectionTitle("Export Visibility")
         OrbitListCard {
+            OrbitListRow(
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.ContentCopy,
+                        contentDescription = null,
+                        tint = OrbitPrimary
+                    )
+                },
+                label = "Enable Copy Chart",
+                description = "Show copy button in chart header",
+                trailing = {
+                    OrbitSwitch(
+                        checked = copyEnabled,
+                        onCheckedChange = onCopyEnabledChanged
+                    )
+                },
+                onClick = { onCopyEnabledChanged(!copyEnabled) }
+            )
+
+            OrbitListDivider()
+
             OrbitListRow(
                 icon = {
                     Icon(

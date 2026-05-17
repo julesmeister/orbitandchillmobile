@@ -34,6 +34,7 @@ fun SettingsScreen(
     var hideAds by remember { mutableStateOf(UserPreferences.getHideAds(context)) }
     var notificationsEnabled by remember { mutableStateOf(UserPreferences.getNotificationsEnabled(context)) }
     var adminMode by remember { mutableStateOf(UserPreferences.getIsAdmin(context)) }
+    var copyEnabled by remember { mutableStateOf(UserPreferences.getCopyEnabled(context)) }
 
     var showAdSettings by remember { mutableStateOf(false) }
 
@@ -101,6 +102,11 @@ fun SettingsScreen(
                 onHideExportCareerImageChanged = {
                     hideExportCareerImage = it
                     UserPreferences.setHideExportCareerImage(context, it)
+                },
+                copyEnabled = copyEnabled,
+                onCopyEnabledChanged = {
+                    copyEnabled = it
+                    UserPreferences.setCopyEnabled(context, it)
                 }
             )
 

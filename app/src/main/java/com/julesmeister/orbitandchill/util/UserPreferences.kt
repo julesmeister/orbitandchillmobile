@@ -31,6 +31,7 @@ object UserPreferences {
     private const val KEY_HIDE_ADS = "hide_ads"
     private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
     private const val KEY_IS_ADMIN = "is_admin"
+    private const val KEY_COPY_ENABLED = "copy_enabled"
     
     // Ad Control keys
     private const val KEY_AD_BANNER_ENABLED = "ad_banner_enabled"
@@ -306,6 +307,14 @@ object UserPreferences {
 
     fun getIsAdmin(context: Context): Boolean {
         return getPreferences(context).getBoolean(KEY_IS_ADMIN, false)
+    }
+
+    fun setCopyEnabled(context: Context, enabled: Boolean) {
+        getPreferences(context).edit().putBoolean(KEY_COPY_ENABLED, enabled).apply()
+    }
+
+    fun getCopyEnabled(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_COPY_ENABLED, true)
     }
 
     // ==================== Ad Management (Admin) ====================
