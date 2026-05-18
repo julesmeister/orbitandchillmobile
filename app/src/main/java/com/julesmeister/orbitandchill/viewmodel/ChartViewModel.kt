@@ -60,7 +60,7 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
     init {
         // Load saved chart system and last selected person on initialization
         loadChartSystem()
-        loadLastSelectedPerson()
+        loadLastSelectedPersonOrDefaultToCurrentDay()
     }
 
     /**
@@ -128,8 +128,9 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Load the last selected person from SharedPreferences
+     * If no person exists, default to showing current day chart
      */
-    private fun loadLastSelectedPerson() {
+    private fun loadLastSelectedPersonOrDefaultToCurrentDay() {
         viewModelScope.launch {
             try {
                 val lastPersonId = UserPreferences.getLastSelectedPersonId(getApplication())
@@ -139,10 +140,16 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
                     if (person != null) {
                         _selectedPerson.value = person
                         calculateChart(person)
+                        return@launch
                     }
                 }
+                // No person found - show current day chart by default
+                _isCurrentDayChartMode.value = true
+                calculateCurrentDayChart()
             } catch (e: Exception) {
-                // If loading fails, just start with empty state
+                // If loading fails, show current day chart
+                _isCurrentDayChartMode.value = true
+                calculateCurrentDayChart()
             }
         }
     }
