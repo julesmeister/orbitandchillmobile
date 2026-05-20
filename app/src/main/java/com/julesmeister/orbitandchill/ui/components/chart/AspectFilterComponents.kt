@@ -3,6 +3,9 @@ package com.julesmeister.orbitandchill.ui.components.chart
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,7 +35,9 @@ fun AspectFilterButtons(
     hideNonMatrixFilters: Boolean = false,
     selectedPlanets: Set<String> = setOf("sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"),
     onPlanetsChanged: (Set<String>) -> Unit = {},
-    horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp
+    horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
     FlowRow(
         modifier = Modifier
@@ -41,6 +46,29 @@ fun AspectFilterButtons(
         horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
         verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
+        // Eye toggle - show/hide filter badges
+        if (onFiltersVisibilityChanged != null) {
+            FilterChip(
+                selected = filtersVisible,
+                onClick = onFiltersVisibilityChanged,
+                modifier = Modifier.height(28.dp),
+                label = {
+                    Icon(
+                        imageVector = if (filtersVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (filtersVisible) "Hide filters" else "Show filters",
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = null
+            )
+        }
+
         // Only show non-Matrix filters when Matrix view is not active
         if (!hideNonMatrixFilters) {
             ClearAllAspectsChip(onClear = { onAspectsChanged(emptySet()) })
@@ -68,7 +96,7 @@ fun AspectFilterButtons(
         )
 
         // Aspect type filter chips when not in Matrix view
-        if (!hideNonMatrixFilters) {
+        if (!hideNonMatrixFilters && filtersVisible) {
             AspectTypeChips(
                 selectedAspects = selectedAspects,
                 onAspectsChanged = onAspectsChanged,
@@ -77,7 +105,7 @@ fun AspectFilterButtons(
         }
 
         // Planet filters when not in Matrix view
-        if (!hideNonMatrixFilters) {
+        if (!hideNonMatrixFilters && filtersVisible) {
             AllPlanetsToggleChip(
                 selectedPlanets = selectedPlanets,
                 onPlanetsChanged = onPlanetsChanged

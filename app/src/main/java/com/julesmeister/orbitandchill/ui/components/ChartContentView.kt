@@ -106,6 +106,7 @@ fun ChartContentView(
     var selectedPlanets by remember {
         mutableStateOf(PLANETS.toSet())
     }
+    var headerFiltersVisible by remember { mutableStateOf(true) }
 
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
@@ -257,7 +258,9 @@ fun ChartContentView(
                             aspectCounts = aspectCounts,
                             hideNonMatrixFilters = showMatrixView,
                             selectedPlanets = selectedPlanets,
-                            onPlanetsChanged = { selectedPlanets = it }
+                            onPlanetsChanged = { selectedPlanets = it },
+                            filtersVisible = headerFiltersVisible,
+                            onFiltersVisibilityChanged = { headerFiltersVisible = !headerFiltersVisible }
                         )
                     }
                 }

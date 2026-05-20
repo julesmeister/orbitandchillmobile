@@ -42,6 +42,7 @@ fun CompositeAspectsView(
 
     // Tone filter state - "all" by default
     var selectedTone by remember { mutableStateOf("all") }
+    var filtersVisible by remember { mutableStateOf(true) }
 
     // Filter composite aspects
     val aspectsForCounting = remember(compositeChart.compositeAspects, selectedPlanets, selectedAspectTypes) {
@@ -388,7 +389,9 @@ private fun CompositeAspectsContent(
             onAspectTypesChanged = onAspectTypesChanged,
             selectedTone = selectedTone,
             onToneChanged = onToneChanged,
-            toneCounts = toneCounts
+            toneCounts = toneCounts,
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
         )
 
         // Display scored aspects ordered by importance - single column
@@ -461,7 +464,9 @@ private fun CompositeChartCard(
         com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
             selectedAspects = selectedAspects,
             onAspectsChanged = onAspectsChanged,
-            horizontalPadding = 0.dp
+            horizontalPadding = 0.dp,
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
         )
 
         // Canvas-based composite chart

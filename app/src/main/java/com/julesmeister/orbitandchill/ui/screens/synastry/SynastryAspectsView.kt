@@ -43,6 +43,7 @@ fun SynastryAspectsView(
 
     // Tone filter state - "all" by default
     var selectedTone by remember { mutableStateOf("all") }
+    var filtersVisible by remember { mutableStateOf(true) }
 
     // First, get aspects without tone filter to calculate counts - use derivedStateOf for expensive filtering
     val aspectsForCounting = remember(synastryAspects, selectedPlanets, selectedAspectTypes) {
@@ -144,7 +145,9 @@ fun SynastryAspectsView(
                 onAspectTypesChanged = { selectedAspectTypes = it },
                 selectedTone = selectedTone,
                 onToneChanged = { selectedTone = it },
-                toneCounts = toneCounts
+                toneCounts = toneCounts,
+                filtersVisible = filtersVisible,
+                onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
             )
 
             // Display scored aspects ordered by importance
@@ -241,7 +244,9 @@ private fun SynastryChartCard(
         com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
             selectedAspects = selectedAspects,
             onAspectsChanged = onAspectsChanged,
-            horizontalPadding = 0.dp
+            horizontalPadding = 0.dp,
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
         )
 
         // Canvas-based synastry chart
