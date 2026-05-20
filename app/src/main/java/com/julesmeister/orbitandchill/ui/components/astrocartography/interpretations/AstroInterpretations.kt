@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Interpretation cards for astrocartography planetary lines
@@ -88,7 +89,7 @@ private fun InterpretationCard(interpretation: LineInterpretation) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         )
     ) {
         Column(

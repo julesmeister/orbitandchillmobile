@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.ui.components.FilterSpacing
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Filter components for Astrocartography
@@ -157,7 +158,7 @@ fun FilterSection(
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                    containerColor = OrbitCardBg.copy(alpha = 0.5f),
                     labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 border = null

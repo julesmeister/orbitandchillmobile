@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.CircuitryAnalysis
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CIRCUITRY CARD
@@ -111,7 +112,7 @@ private fun CircuitSection(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = OrbitCardBg
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

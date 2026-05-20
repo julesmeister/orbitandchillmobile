@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.CareerPathScore
 import com.julesmeister.orbitandchill.service.career.CareerElementalProfile
 import com.julesmeister.orbitandchill.service.career.WorkEnvironmentScore
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CAREER PROFILE CARDS - Batch 2
@@ -37,7 +38,7 @@ internal fun CareerPathsCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -150,7 +151,7 @@ internal fun ElementalBalanceCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp)
     ) {

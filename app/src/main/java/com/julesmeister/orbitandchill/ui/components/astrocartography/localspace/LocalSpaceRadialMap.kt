@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.*
 import kotlin.math.*
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Local Space Radial Map - Shows planetary directions radiating from center point
@@ -48,7 +49,7 @@ fun LocalSpaceRadialMap(
     ElevatedCard(
         modifier = modifier,
         colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            containerColor = OrbitCardBg
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {

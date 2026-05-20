@@ -8,10 +8,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 @Composable
 fun BaziWesternMapping(baziChart: BaziChart) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Western Astrology Mapping", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             

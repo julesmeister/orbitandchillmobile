@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.love.LoveQualityScore
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.common.AnalysisChip
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Card displaying ranked love qualities with scores.
@@ -33,7 +34,7 @@ internal fun RankedLoveQualitiesCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp)
     ) {

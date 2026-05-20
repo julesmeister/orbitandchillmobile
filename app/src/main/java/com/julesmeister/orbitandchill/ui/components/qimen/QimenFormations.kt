@@ -18,13 +18,14 @@ import com.julesmeister.orbitandchill.data.QimenChart
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.transit.CompactTimeNavigatorSlider
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
 fun GeJuFormationsCard(qimenChart: QimenChart) {
     val formations = calculateGeJuFormations(qimenChart)
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -68,7 +69,7 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
     val weekHeatmap = remember(selectedDateTime, qimenChart, timezone) {
         generateWeeklyHeatmap(selectedDateTime, qimenChart, timezone)
     }
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

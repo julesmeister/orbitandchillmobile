@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.HouseRulerDerivation
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * House Ruler Derivations Card
@@ -105,7 +106,7 @@ private fun HouseRulerDerivationItem(
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = OrbitCardBg
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -119,7 +120,7 @@ private fun HouseRulerDerivationItem(
                 // Ruled house
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    color = OrbitCardBg
                 ) {
                     Text(
                         text = derivation.ruledHouseName.split(" ").first(),

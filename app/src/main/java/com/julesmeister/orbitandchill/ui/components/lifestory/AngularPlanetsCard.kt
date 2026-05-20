@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Angular Planets Card
@@ -84,7 +85,7 @@ internal fun AngularPlanetsCard(angularPlanets: AngularPlanetsAnalysis) {
             // Summary
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Text(
                     text = angularPlanets.angularHouseSummary,
@@ -201,7 +202,7 @@ private fun AngularPlanetItem(planet: AngularPlanetInfo) {
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = OrbitCardBg,
             modifier = Modifier.size(36.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {

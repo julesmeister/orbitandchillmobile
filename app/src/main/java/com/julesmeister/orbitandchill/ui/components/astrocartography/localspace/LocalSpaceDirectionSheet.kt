@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.astrocartography.LocalSpaceCalculator
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Bottom sheet showing analysis of a tapped direction in Local Space
@@ -255,7 +256,7 @@ private fun InfluenceBadge(level: LocalInfluenceLevel) {
 private fun NoInfluencesCard() {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = OrbitCardBg
         ),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -282,7 +283,7 @@ private fun NoInfluencesCard() {
 private fun DirectionalTipsCard(direction: CardinalDirection) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         modifier = Modifier.fillMaxWidth()
     ) {

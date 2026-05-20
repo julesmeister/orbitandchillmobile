@@ -31,6 +31,7 @@ import com.julesmeister.orbitandchill.ui.components.OrbitListRow
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 import com.julesmeister.orbitandchill.ui.components.OrbitSectionLabel
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Components for moon magical correspondences
@@ -429,7 +430,7 @@ fun InfoCard(title: String, description: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = OrbitCardBg,
         tonalElevation = 1.dp
     ) {
         Column(

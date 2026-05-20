@@ -24,11 +24,12 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.service.bazi.BaziInterpretations
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 @Composable
 fun BaziPillarInterpretations(baziChart: BaziChart) {
     val pillars = listOf("Year" to baziChart.yearPillar, "Month" to baziChart.monthPillar, "Day" to baziChart.dayPillar, "Hour" to baziChart.hourPillar)
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Pillar Meanings", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             pillars.forEach { (name, pillar) ->
@@ -44,7 +45,7 @@ fun BaziPillarInterpretations(baziChart: BaziChart) {
 
 @Composable
 fun BaziCharacterTraits(baziChart: BaziChart) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Character Traits", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
@@ -72,7 +73,7 @@ fun BaziCharacterTraits(baziChart: BaziChart) {
 fun BaziActionableAdvice(baziChart: BaziChart) {
     val summary = baziChart.summary
     val advice = summary.actionableAdvice
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Your Path Forward", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(8.dp)) {
@@ -99,7 +100,7 @@ fun BaziActionableAdvice(baziChart: BaziChart) {
 
 @Composable
 fun BaziLifeStage(baziChart: BaziChart, currentAge: Int) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text = "Life Stage Guidance", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(text = BaziInterpretations.getLifeStageGuidance(currentAge, baziChart.dayMasterElement), style = MaterialTheme.typography.bodyMedium)
@@ -110,7 +111,7 @@ fun BaziLifeStage(baziChart: BaziChart, currentAge: Int) {
 @Composable
 fun BaziElementAnalysis(baziChart: BaziChart) {
     val summary = baziChart.summary
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = "Element Analysis", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(text = "Season: ${summary.season}", style = MaterialTheme.typography.bodyMedium)

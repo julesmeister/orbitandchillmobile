@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Fate vs Fortune Houses Card
@@ -31,7 +32,7 @@ internal fun FateFortuneHousesCard(fateFortune: FateFortuneAnalysis) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -83,7 +84,7 @@ internal fun FateFortuneHousesCard(fateFortune: FateFortuneAnalysis) {
             // Overall Pattern
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Text(
                     text = fateFortune.overallFortunePattern,

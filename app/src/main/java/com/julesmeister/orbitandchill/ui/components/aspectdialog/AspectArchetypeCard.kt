@@ -30,6 +30,7 @@ import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.ArchetypeCategory
 import com.julesmeister.orbitandchill.service.AspectArchetypeService
 import com.julesmeister.orbitandchill.service.DetectedArchetype
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Card displaying detected aspect archetypes
@@ -46,7 +47,7 @@ fun AspectArchetypeCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

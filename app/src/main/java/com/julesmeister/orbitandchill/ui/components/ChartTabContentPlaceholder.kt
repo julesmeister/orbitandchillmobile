@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Placeholder shown when Current Day Chart mode is active and user tries to access
@@ -28,7 +29,7 @@ fun CurrentDayTabPlaceholder(message: String) {
     ) {
         Card(
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                containerColor = OrbitCardBg
             )
         ) {
             Column(

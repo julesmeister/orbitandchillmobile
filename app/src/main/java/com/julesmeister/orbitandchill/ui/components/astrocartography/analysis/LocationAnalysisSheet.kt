@@ -28,6 +28,7 @@ import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.AstrocartographyCalculator
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import java.text.DecimalFormat
 
 /**
@@ -301,7 +302,7 @@ private fun LineProximityCard(line: LineProximityResult) {
 
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         modifier = Modifier.fillMaxWidth()
     ) {

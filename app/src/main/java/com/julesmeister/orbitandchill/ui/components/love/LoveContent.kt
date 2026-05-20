@@ -18,6 +18,7 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.love.LoveService
 import com.julesmeister.orbitandchill.ui.components.common.ImportanceLevel
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import com.julesmeister.orbitandchill.ui.utils.ScreenSpacing
 
 /**
@@ -102,7 +103,7 @@ private fun LoveImportanceSummary(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
     ) {

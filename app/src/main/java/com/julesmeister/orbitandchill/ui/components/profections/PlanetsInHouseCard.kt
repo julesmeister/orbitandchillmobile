@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.ProfectionResult
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 @Composable
 internal fun PlanetsInProfectedHouseCard(profection: ProfectionResult) {
@@ -20,7 +21,7 @@ internal fun PlanetsInProfectedHouseCard(profection: ProfectionResult) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                containerColor = OrbitCardBg
             ),
             shape = RoundedCornerShape(12.dp)
         ) {

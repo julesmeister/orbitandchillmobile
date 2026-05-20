@@ -55,6 +55,7 @@ val OrbitSelectorBg = Color(0xFFE8EDF2)
 val OrbitSurfaceBg = Color(0xFFF1F5F9)
 val OrbitPrimary = Color(0xFF6366F1)
 val OrbitPrimaryContainer = Color(0xFFE0E7FF)
+val OrbitCardBg = Color(0xFFE3F2FD)
 
 // ── Tight Line Heights ─────────────────────────────────────────────────────────
 // Use these for title/subtitle pairs in list rows so lines sit closer together

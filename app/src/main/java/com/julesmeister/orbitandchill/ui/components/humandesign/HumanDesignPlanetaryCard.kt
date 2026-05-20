@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.GateActivation
 import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN PLANETARY CARD
@@ -57,7 +58,7 @@ internal fun HumanDesignPlanetaryCard(
             // Explanation
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -115,7 +116,7 @@ private fun PlanetItem(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = OrbitCardBg
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

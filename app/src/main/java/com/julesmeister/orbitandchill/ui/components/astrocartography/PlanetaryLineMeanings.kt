@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.PlanetColors
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Planetary Line Meanings Section - Reference guide for astrocartography
@@ -62,7 +63,7 @@ fun PlanetaryLineMeaningsSection() {
 private fun LineTypeMeaningCard(title: String, description: String) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         modifier = Modifier.fillMaxWidth()
     ) {

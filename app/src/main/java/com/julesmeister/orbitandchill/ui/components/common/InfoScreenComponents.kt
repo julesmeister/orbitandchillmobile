@@ -33,6 +33,7 @@ import com.julesmeister.orbitandchill.ui.components.CardSectionHeader
 import com.julesmeister.orbitandchill.ui.components.OrbitBadgeRow
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Shared info screen components used by PillarInfoScreen, NinePalacesInfoScreen, etc.
@@ -152,7 +153,7 @@ fun InfoSection(
 @Composable
 fun InfoGuideCard(
     title: String,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    containerColor: Color = OrbitCardBg,
     icon: ImageVector = Icons.Default.Psychology,
     bulletPoints: List<String>
 ) {

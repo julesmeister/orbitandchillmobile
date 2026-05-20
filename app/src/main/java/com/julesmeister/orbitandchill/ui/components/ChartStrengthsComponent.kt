@@ -16,6 +16,7 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.service.ChartScoringService
 import com.julesmeister.orbitandchill.ui.components.strengths.ChartBalanceBar
 import com.julesmeister.orbitandchill.ui.components.strengths.ScoreCard
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import kotlin.math.abs
 
 @Composable
@@ -154,7 +155,7 @@ private fun PhoneBalanceLayout(
             .padding(bottom = 16.dp),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         )
     ) {
         Column(

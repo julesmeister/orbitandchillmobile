@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.EnhancedChaptersAnalysis
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Memoir Potential Card
@@ -108,7 +109,7 @@ internal fun MemoirPotentialCard(enhancedChapters: EnhancedChaptersAnalysis) {
             // Suggested approach
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),

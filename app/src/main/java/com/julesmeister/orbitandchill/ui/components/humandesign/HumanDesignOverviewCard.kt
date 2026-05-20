@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.Authority
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignType
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN OVERVIEW CARD
@@ -132,7 +133,7 @@ private fun StrategySection(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = OrbitCardBg
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

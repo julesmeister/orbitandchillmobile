@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.BaziCompatibilityService
 import com.julesmeister.orbitandchill.ui.components.bazi.BaziFourPillars
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import com.julesmeister.orbitandchill.service.bazi.BaziCompatibilityInterpretations
 import java.time.format.DateTimeFormatter
 
@@ -33,7 +34,7 @@ fun BaziPriorityGuideCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(16.dp),
         border = androidx.compose.foundation.BorderStroke(
@@ -298,7 +299,7 @@ fun BaziPersonCard(person: Person, chart: com.julesmeister.orbitandchill.data.Ba
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(20.dp)
     ) {

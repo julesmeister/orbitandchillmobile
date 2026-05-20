@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
 import com.julesmeister.orbitandchill.service.humandesign.IncarnationCross
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // INCARNATION CROSS CARD
@@ -71,7 +72,7 @@ internal fun IncarnationCrossCard(cross: IncarnationCross) {
             // Explanation
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -149,7 +150,7 @@ private fun GateMeaningRow(
 
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = OrbitCardBg
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

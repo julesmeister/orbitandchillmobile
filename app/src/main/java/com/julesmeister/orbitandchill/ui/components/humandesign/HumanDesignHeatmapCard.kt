@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.GateActivation
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GATE ACTIVATION HEATMAP CARD
@@ -75,7 +76,7 @@ internal fun HumanDesignHeatmapCard(activatedGates: Set<Int>) {
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -116,7 +117,7 @@ internal fun HumanDesignHeatmapCard(activatedGates: Set<Int>) {
             // Explanation
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),

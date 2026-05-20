@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.LifeRoleSynthesis
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Life Story Role Card - Shows the synthesized "avatar" narrative
@@ -182,7 +183,7 @@ internal fun LifeRoleCard(lifeRole: LifeRoleSynthesis.LifeRole) {
             // Narrative Arc
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = OrbitCardBg
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -217,7 +218,7 @@ private fun ThemeChips(themes: List<String>) {
         themes.forEach { theme ->
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = OrbitCardBg
             ) {
                 Text(
                     text = theme,

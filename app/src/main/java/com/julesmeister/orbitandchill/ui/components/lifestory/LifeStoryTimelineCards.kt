@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // TIMELINE CARDS
@@ -34,7 +35,7 @@ internal fun LifeChaptersTimeline(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -307,7 +308,7 @@ private fun TimelineChapterContent(
         ) {
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = OrbitCardBg
             ) {
                 Column(
                     modifier = Modifier.padding(12.dp),
@@ -416,7 +417,7 @@ private fun TimelineRulerContent(
         Surface(
             modifier = Modifier.padding(top = 8.dp),
             shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
+            color = OrbitCardBg
         ) {
             Column(
                 modifier = Modifier.padding(12.dp),

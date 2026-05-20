@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.*
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // MARS TRANSIT INJURY TRACKER CARD
@@ -88,7 +89,7 @@ fun MarsInjuryTrackerCard(
             analysis.currentMarsSign?.let { sign ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
+                    color = OrbitCardBg
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),

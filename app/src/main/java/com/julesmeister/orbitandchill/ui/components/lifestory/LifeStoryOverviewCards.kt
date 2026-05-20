@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
 
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // OVERVIEW CARDS
@@ -108,7 +109,7 @@ internal fun LifeStoryOverviewCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Text(
                     text = narrativeSummary,

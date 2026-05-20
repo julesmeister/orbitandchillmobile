@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import com.julesmeister.orbitandchill.service.ProfectionResult
 import java.time.format.DateTimeFormatter
 
@@ -109,7 +110,7 @@ internal fun CurrentYearCard(profection: ProfectionResult) {
             // House theme
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = OrbitCardBg
             ) {
                 Text(
                     text = profection.houseTheme,
@@ -136,7 +137,7 @@ internal fun YearProgressCard(profection: ProfectionResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(12.dp)
     ) {

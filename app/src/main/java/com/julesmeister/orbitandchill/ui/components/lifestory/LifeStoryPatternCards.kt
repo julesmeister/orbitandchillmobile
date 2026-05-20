@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.NatalInsightsService
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // PATTERN CARDS
@@ -70,7 +71,7 @@ internal fun StelliumsSection(stelliums: List<NatalInsightsService.Stellium>) {
             stelliums.forEach { stellium ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    color = OrbitCardBg
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -107,7 +108,7 @@ internal fun CorePatternsSection(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -304,7 +305,7 @@ internal fun ParentalPatternsSection(
             wounds.forEach { wound ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    color = OrbitCardBg
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -338,7 +339,7 @@ internal fun UnaspectedPlanetsSection(planets: List<String>) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp)
     ) {

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.HangingGate
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HANGING GATES CARD
@@ -71,7 +72,7 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                 // No hanging gates
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
+                    color = OrbitCardBg
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -97,7 +98,7 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
+                    color = OrbitCardBg
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),

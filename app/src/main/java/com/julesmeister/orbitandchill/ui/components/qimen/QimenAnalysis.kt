@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 @Composable
 fun FortuneAnalysis(qimenChart: QimenChart) {
@@ -19,7 +20,7 @@ fun FortuneAnalysis(qimenChart: QimenChart) {
     
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         )
     ) {
         Column(
@@ -66,7 +67,7 @@ fun RecommendationsCard(qimenChart: QimenChart) {
 
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         )
     ) {
         Column(

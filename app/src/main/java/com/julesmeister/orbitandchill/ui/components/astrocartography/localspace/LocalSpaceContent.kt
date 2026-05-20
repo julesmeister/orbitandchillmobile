@@ -25,6 +25,7 @@ import com.julesmeister.orbitandchill.service.astrocartography.LocalSpaceCalcula
 import com.julesmeister.orbitandchill.ui.components.FilterSpacing
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import com.julesmeister.orbitandchill.util.LocationHelper
 import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.launch
@@ -382,7 +383,7 @@ private fun PlanetFilterChips(
 private fun CenterInfoCard(centerInfo: LocalSpaceCenterInfo) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = OrbitCardBg
         )
     ) {
         Column(
@@ -471,7 +472,7 @@ private fun QuickDirectionsCard(
     
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         )
     ) {
         Column(

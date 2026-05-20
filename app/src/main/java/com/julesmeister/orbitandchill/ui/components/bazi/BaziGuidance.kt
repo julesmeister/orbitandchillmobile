@@ -26,13 +26,14 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 @Composable
 fun BaziGuidance(baziChart: BaziChart) {
     val summary = baziChart.summary
     val advice = summary.actionableAdvice
 
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(text = "Guidance & Advice", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 

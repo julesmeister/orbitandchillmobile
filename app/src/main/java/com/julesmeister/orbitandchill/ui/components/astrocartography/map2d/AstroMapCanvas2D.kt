@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * World Map Canvas for drawing planetary lines on a world map
@@ -40,7 +41,7 @@ fun WorldMapCard(
     ElevatedCard(
         modifier = modifier,
         colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            containerColor = OrbitCardBg
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp

@@ -59,7 +59,7 @@ fun GradientCard(
 fun SurfaceCard(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 16.dp,
-    backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    backgroundColor: Color = OrbitCardBg,
     padding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {

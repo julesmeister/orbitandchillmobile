@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.SaturnReturnStatus
 import com.julesmeister.orbitandchill.service.career.JupiterReturnStatus
 import com.julesmeister.orbitandchill.service.career.CareerTransitWindow
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ═════════════════════════════════════════════════════════════════════════════
 // ADVANCED CAREER CARDS - Career Timing Layer
@@ -39,7 +40,7 @@ internal fun TimingLayerCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -82,7 +83,7 @@ internal fun TimingLayerCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = OrbitCardBg
             ) {
                 Text(
                     text = timingSummary,

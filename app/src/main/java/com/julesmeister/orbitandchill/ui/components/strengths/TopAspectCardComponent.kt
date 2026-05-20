@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.ChartScoringService
 import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import kotlin.math.abs
 
 /**
@@ -34,7 +35,7 @@ fun TopAspectCard(scoredAspect: ChartScoringService.ScoredAspect) {
             containerColor = when {
                 score > 0 -> Color(0xFFD4F4DD).copy(alpha = 0.3f)
                 score < 0 -> Color(0xFFFFE4D6).copy(alpha = 0.3f)
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                else -> OrbitCardBg
             }
         )
     ) {
@@ -86,7 +87,7 @@ fun TopAspectCard(scoredAspect: ChartScoringService.ScoredAspect) {
                 color = when {
                     score > 0 -> AppColors.PositiveScore
                     score < 0 -> AppColors.NegativeScore
-                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    else -> OrbitCardBg
                 }
             ) {
                 Row(

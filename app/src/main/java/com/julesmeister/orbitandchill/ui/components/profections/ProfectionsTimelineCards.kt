@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.ProfectionResult
 import com.julesmeister.orbitandchill.service.ProfectionYear
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 // ── 12-Year Timeline ───────────────────────────────────────────────────
 
@@ -20,7 +21,7 @@ internal fun TimelineCard(profection: ProfectionResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -107,7 +108,7 @@ internal fun InterpretationCard(profection: ProfectionResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = OrbitCardBg
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
