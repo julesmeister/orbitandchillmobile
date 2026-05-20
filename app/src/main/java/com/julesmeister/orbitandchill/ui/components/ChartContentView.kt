@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.constants.PLANETS
+import com.julesmeister.orbitandchill.ui.components.FILTER_PLANET_DATA
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.GroupedTransitAspects
@@ -104,7 +104,7 @@ fun ChartContentView(
     var showCelestialAspects by remember { mutableStateOf(false) }
     var showMatrixView by remember { mutableStateOf(false) }
     var selectedPlanets by remember {
-        mutableStateOf(PLANETS.toSet())
+        mutableStateOf(FILTER_PLANET_DATA.map { it.first }.toSet())
     }
     var headerFiltersVisible by remember { mutableStateOf(true) }
 

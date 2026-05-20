@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -19,274 +20,239 @@ import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.chart.AspectShapeIcon
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
-/**
- * Standard spacing values for filter chip layouts.
- * Based on the chart hero filter row spacing.
- */
 object FilterSpacing {
-    /** Horizontal gap between chips in a FlowRow */
     val chipHorizontalGap: Dp = 8.dp
-    /** Vertical gap between wrapped rows of chips in a FlowRow */
     val chipVerticalGap: Dp = 6.dp
-    /** Space between filter groups (e.g., planet filters → aspect filters) */
     val betweenGroups: Dp = 12.dp
-    /** Bottom padding on filter section labels */
     val labelBottom: Dp = 8.dp
-    /** Space after the last filter group before content */
     val afterFilters: Dp = 16.dp
-    /** Standard chip height to keep rows compact */
     val chipHeight: Dp = 28.dp
 }
 
-/**
- * Planet filter buttons component
- * Displays colorful filter chips for planets with Clear All button
- */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-fun PlanetFilterButtons(
-    selectedPlanets: Set<String>,
-    onPlanetsChanged: (Set<String>) -> Unit,
-    showGlyphs: Boolean = true,
-    filtersVisible: Boolean = true,
-    onFiltersVisibilityChanged: (() -> Unit)? = null
-) {
-    // Planet colors - pastel tones matching astrological associations
-    val planetData = listOf(
-        "Sun" to androidx.compose.ui.graphics.Color(0xFFFDD835),      // Bright sunny yellow
-        "Moon" to androidx.compose.ui.graphics.Color(0xFFE0E0E0),     // Soft silver
-        "Mercury" to androidx.compose.ui.graphics.Color(0xFF4FC3F7),  // Light sky blue
-        "Venus" to androidx.compose.ui.graphics.Color(0xFFFF80AB),    // Pastel pink
-        "Mars" to androidx.compose.ui.graphics.Color(0xFFEF5350),     // Soft red
-        "Jupiter" to androidx.compose.ui.graphics.Color(0xFFBA68C8),  // Pastel purple
-        "Saturn" to androidx.compose.ui.graphics.Color(0xFF90A4AE),   // Soft blue-gray
-        "Uranus" to androidx.compose.ui.graphics.Color(0xFF4DD0E1),   // Pastel cyan
-        "Neptune" to androidx.compose.ui.graphics.Color(0xFF7E57C2),  // Soft indigo
-        "Pluto" to androidx.compose.ui.graphics.Color(0xFFAB47BC)     // Pastel magenta
+val FILTER_PLANET_DATA = listOf(
+    "Sun" to Color(0xFFFDD835),
+    "Moon" to Color(0xFFE0E0E0),
+    "Mercury" to Color(0xFF4FC3F7),
+    "Venus" to Color(0xFFFF80AB),
+    "Mars" to Color(0xFFEF5350),
+    "Jupiter" to Color(0xFFBA68C8),
+    "Saturn" to Color(0xFF90A4AE),
+    "Uranus" to Color(0xFF4DD0E1),
+    "Neptune" to Color(0xFF7E57C2),
+    "Pluto" to Color(0xFFAB47BC)
+)
+
+val FILTER_ASPECT_DATA = listOf(
+    "conjunction" to Color(0xFFFDD835),
+    "opposition" to Color(0xFFEF5350),
+    "trine" to Color(0xFF66BB6A),
+    "square" to Color(0xFFFF8A65),
+    "sextile" to Color(0xFF7E57C2)
+)
+
+private val FilterChipColors
+    @Composable get() = FilterChipDefaults.filterChipColors(
+        containerColor = Color.Transparent,
+        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
-    androidx.compose.foundation.layout.FlowRow(
-        modifier = Modifier
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
-        verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
-    ) {
-        // Eye toggle - show/hide filter badges
-        if (onFiltersVisibilityChanged != null) {
-            FilterChip(
-                selected = filtersVisible,
-                onClick = onFiltersVisibilityChanged,
-                modifier = Modifier.height(FilterSpacing.chipHeight),
-                label = {
-                    Icon(
-                        imageVector = if (filtersVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        contentDescription = if (filtersVisible) "Hide filters" else "Show filters",
-                        modifier = Modifier.size(16.dp)
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = Color.Transparent,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                border = null
+@Composable
+fun EyeToggleChip(
+    filtersVisible: Boolean,
+    onClick: () -> Unit
+) {
+    FilterChip(
+        selected = filtersVisible,
+        onClick = onClick,
+        modifier = Modifier.height(FilterSpacing.chipHeight),
+        label = {
+            Icon(
+                imageVector = if (filtersVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                contentDescription = if (filtersVisible) "Hide filters" else "Show filters",
+                modifier = Modifier.size(16.dp)
             )
-        }
+        },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = Color.Transparent,
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        border = null
+    )
+}
 
-        // Clear All button with pastel background
+@Composable
+fun ClearAllChip(onClear: () -> Unit) {
+    FilterChip(
+        selected = false,
+        onClick = onClear,
+        modifier = Modifier.height(FilterSpacing.chipHeight),
+        label = {
+            Text(text = "Clear All", style = MaterialTheme.typography.labelMedium)
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.Clear,
+                contentDescription = "Clear all",
+                modifier = Modifier.size(16.dp)
+            )
+        },
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
+            labelColor = MaterialTheme.colorScheme.onErrorContainer
+        ),
+        border = null
+    )
+}
+
+@Composable
+fun AllPlanetsToggleChip(
+    selectedPlanets: Set<String>,
+    onPlanetsChanged: (Set<String>) -> Unit
+) {
+    val allSelected = selectedPlanets.size == FILTER_PLANET_DATA.size
+    FilterChip(
+        selected = allSelected,
+        onClick = {
+            if (allSelected) onPlanetsChanged(emptySet())
+            else onPlanetsChanged(FILTER_PLANET_DATA.map { it.first }.toSet())
+        },
+        modifier = Modifier.height(FilterSpacing.chipHeight),
+        label = {
+            Text(
+                text = if (allSelected) "Clear Planets" else "All Planets",
+                style = MaterialTheme.typography.labelMedium
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+        },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = Color.Transparent,
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        border = if (allSelected) {
+            FilterChipDefaults.filterChipBorder(enabled = true, selected = true)
+        } else null
+    )
+}
+
+@Composable
+fun PlanetFilterChips(
+    selectedPlanets: Set<String>,
+    onPlanetsChanged: (Set<String>) -> Unit,
+    showGlyphs: Boolean = true
+) {
+    FILTER_PLANET_DATA.forEach { (planetName, planetColor) ->
         FilterChip(
-            selected = false,
+            selected = planetName in selectedPlanets,
             onClick = {
-                onPlanetsChanged(emptySet())
+                val newSelection = if (planetName in selectedPlanets) selectedPlanets - planetName else selectedPlanets + planetName
+                onPlanetsChanged(newSelection)
             },
             modifier = Modifier.height(FilterSpacing.chipHeight),
             label = {
-                Text(
-                    text = "Clear All",
-                    style = MaterialTheme.typography.labelMedium
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Clear,
-                    contentDescription = "Clear all planets",
-                    modifier = Modifier.size(16.dp)
-                )
-            },
-            colors = FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                labelColor = MaterialTheme.colorScheme.onErrorContainer
-            ),
-            border = null
-        )
-
-        if (filtersVisible) {
-            planetData.forEach { (planetName, planetColor) ->
-                FilterChip(
-                    selected = planetName in selectedPlanets,
-                    onClick = {
-                        val newSelection = if (planetName in selectedPlanets) {
-                            selectedPlanets - planetName
-                        } else {
-                            selectedPlanets + planetName
-                        }
-                        onPlanetsChanged(newSelection)
-                    },
-                    modifier = Modifier.height(FilterSpacing.chipHeight),
-                    label = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                        ) {
-                            if (showGlyphs) {
-                                Text(com.julesmeister.orbitandchill.service.TransitService.getPlanetGlyph(planetName))
-                            }
-                            Text(planetName)
-                        }
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = planetColor.copy(alpha = 0.3f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    ),
-                    border = if (planetName in selectedPlanets) {
-                        FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = true
-                        )
-                    } else {
-                        null
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (showGlyphs) {
+                        Text(com.julesmeister.orbitandchill.service.TransitService.getPlanetGlyph(planetName))
                     }
-                )
-            }
-        }
+                    Text(planetName)
+                }
+            },
+            leadingIcon = if (!showGlyphs) {
+                {
+                    Box(
+                        modifier = Modifier
+                            .size(14.dp)
+                            .background(color = planetColor, shape = CircleShape)
+                    )
+                }
+            } else null,
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = planetColor.copy(alpha = 0.3f),
+                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                containerColor = Color.Transparent,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            border = if (planetName in selectedPlanets) {
+                FilterChipDefaults.filterChipBorder(enabled = true, selected = true)
+            } else null
+        )
     }
 }
 
-/**
- * Aspect type filter buttons component
- * Displays colorful filter chips for aspect types with Clear All button
- */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun AspectTypeFilterButtons(
+fun AspectTypeFilterChips(
     selectedAspects: Set<String>,
     onAspectsChanged: (Set<String>) -> Unit,
-    filtersVisible: Boolean = true,
-    onFiltersVisibilityChanged: (() -> Unit)? = null
+    aspectCounts: Map<String, Int> = emptyMap()
 ) {
-    // Aspect colors - soft pastel tones for better visual harmony
-    val aspectData = listOf(
-        "conjunction" to androidx.compose.ui.graphics.Color(0xFFFDD835),  // Bright yellow
-        "opposition" to androidx.compose.ui.graphics.Color(0xFFEF5350),   // Soft red
-        "trine" to androidx.compose.ui.graphics.Color(0xFF66BB6A),        // Soft green
-        "square" to androidx.compose.ui.graphics.Color(0xFFFF8A65),       // Soft orange
-        "sextile" to androidx.compose.ui.graphics.Color(0xFF7E57C2)       // Soft purple
-    )
-
-    androidx.compose.foundation.layout.FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
-        verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
-    ) {
-        // Eye toggle - show/hide filter badges
-        if (onFiltersVisibilityChanged != null) {
-            FilterChip(
-                selected = filtersVisible,
-                onClick = onFiltersVisibilityChanged,
-                modifier = Modifier.height(FilterSpacing.chipHeight),
-                label = {
-                    Icon(
-                        imageVector = if (filtersVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        contentDescription = if (filtersVisible) "Hide filters" else "Show filters",
-                        modifier = Modifier.size(16.dp)
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = Color.Transparent,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                border = null
-            )
-        }
-
-        // Clear All button
+    FILTER_ASPECT_DATA.forEach { (aspectName, aspectColor) ->
         FilterChip(
-            selected = false,
+            selected = aspectName in selectedAspects,
             onClick = {
-                onAspectsChanged(emptySet())
+                val newSelection = if (aspectName in selectedAspects) selectedAspects - aspectName else selectedAspects + aspectName
+                onAspectsChanged(newSelection)
             },
             modifier = Modifier.height(FilterSpacing.chipHeight),
             label = {
-                Text(
-                    text = "Clear All",
-                    style = MaterialTheme.typography.labelMedium
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Clear,
-                    contentDescription = "Clear all aspects",
-                    modifier = Modifier.size(16.dp)
-                )
-            },
-            colors = FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                labelColor = MaterialTheme.colorScheme.onErrorContainer
-            ),
-            border = null
-        )
-
-        if (filtersVisible) {
-            aspectData.forEach { (aspectName, aspectColor) ->
-            FilterChip(
-                selected = aspectName in selectedAspects,
-                onClick = {
-                    val newSelection = if (aspectName in selectedAspects) {
-                        selectedAspects - aspectName
-                    } else {
-                        selectedAspects + aspectName
-                    }
-                    onAspectsChanged(newSelection)
-                },
-                modifier = Modifier.height(FilterSpacing.chipHeight),
-                label = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = aspectName.capitalizedFirst(),
                         style = MaterialTheme.typography.labelMedium
                     )
-                },
-                leadingIcon = {
-                    AspectShapeIcon(aspectType = aspectName, color = aspectColor)
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = aspectColor.copy(alpha = 0.3f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                border = if (aspectName in selectedAspects) {
-                    FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = true
-                    )
-                } else {
-                    null
+                    val count = aspectCounts[aspectName] ?: 0
+                    if (count > 0) {
+                        Box(
+                            modifier = Modifier
+                                .size(16.dp)
+                                .background(
+                                    color = if (aspectName in selectedAspects) aspectColor.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = count.toString(),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (aspectName in selectedAspects) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                lineHeight = 9.sp,
+                                modifier = Modifier.offset(y = (-0.5).dp)
+                            )
+                        }
+                    }
                 }
-            )
-        }
-        }
+            },
+            leadingIcon = {
+                AspectShapeIcon(aspectType = aspectName, color = aspectColor)
+            },
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = aspectColor.copy(alpha = 0.3f),
+                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                containerColor = Color.Transparent,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            ),
+            border = if (aspectName in selectedAspects) {
+                FilterChipDefaults.filterChipBorder(enabled = true, selected = true)
+            } else null
+        )
     }
 }
 
-/**
- * Tone filter buttons component
- * Displays filter chips for harmonious, challenging, neutral, and all aspects with counts
- */
 @Composable
 fun ToneFilterButtons(
     selectedTone: String,
@@ -297,12 +263,11 @@ fun ToneFilterButtons(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Tone colors - soft pastels matching aspect filter colors
         val toneOptions = listOf(
-            "all" to ("All" to androidx.compose.ui.graphics.Color(0xFF90A4AE)),        // Soft blue-gray
-            "harmonious" to ("Harmonious" to androidx.compose.ui.graphics.Color(0xFF66BB6A)),  // Soft green (matches trine)
-            "challenging" to ("Challenging" to androidx.compose.ui.graphics.Color(0xFFEF5350)), // Soft red (matches opposition)
-            "neutral" to ("Neutral" to androidx.compose.ui.graphics.Color(0xFFFDD835))  // Bright yellow (matches conjunction)
+            "all" to ("All" to Color(0xFF90A4AE)),
+            "harmonious" to ("Harmonious" to Color(0xFF66BB6A)),
+            "challenging" to ("Challenging" to Color(0xFFEF5350)),
+            "neutral" to ("Neutral" to Color(0xFFFDD835))
         )
 
         toneOptions.forEach { (toneValue, toneData) ->
@@ -316,33 +281,24 @@ fun ToneFilterButtons(
                 label = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium
-                        )
+                        Text(text = label, style = MaterialTheme.typography.labelMedium)
                         if (count > 0) {
                             Box(
                                 modifier = Modifier
                                     .size(16.dp)
                                     .background(
-                                        color = if (selectedTone == toneValue)
-                                            color.copy(alpha = 0.6f)
-                                        else
-                                            MaterialTheme.colorScheme.surfaceVariant,
+                                        color = if (selectedTone == toneValue) color.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceVariant,
                                         shape = CircleShape
                                     ),
-                                contentAlignment = androidx.compose.ui.Alignment.Center
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = count.toString(),
                                     fontSize = 9.sp,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                    color = if (selectedTone == toneValue)
-                                        MaterialTheme.colorScheme.onSurface
-                                    else
-                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (selectedTone == toneValue) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 9.sp,
                                     modifier = Modifier.offset(y = (-0.5).dp)
                                 )
@@ -353,25 +309,17 @@ fun ToneFilterButtons(
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = color.copy(alpha = 0.3f),
                     selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    containerColor = Color.Transparent,
                     labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 border = if (selectedTone == toneValue) {
-                    FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = true
-                    )
-                } else {
-                    null
-                }
+                    FilterChipDefaults.filterChipBorder(enabled = true, selected = true)
+                } else null
             )
         }
     }
 }
 
-/**
- * Helper function to determine aspect tone
- */
 fun getAspectTone(aspectType: String): String {
     return when (aspectType.lowercase()) {
         "trine", "sextile" -> "harmonious"

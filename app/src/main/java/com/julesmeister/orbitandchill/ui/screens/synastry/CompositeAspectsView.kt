@@ -108,7 +108,9 @@ fun CompositeAspectsView(
             onAspectsChanged = { selectedAspects = it },
             onPlanetClick = { planetName ->
                 selectedPlanet = planetName
-            }
+            },
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -137,7 +139,9 @@ fun CompositeAspectsView(
                         selectedTone = selectedTone,
                         onToneChanged = { selectedTone = it },
                         isTablet = isTablet,
-                        onAspectClick = { selectedAspect = it }
+                        onAspectClick = { selectedAspect = it },
+                        filtersVisible = filtersVisible,
+                        onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
                     )
                 }
                 1 -> {
@@ -283,8 +287,11 @@ private fun CompositeAspectsContent(
     selectedTone: String,
     onToneChanged: (String) -> Unit,
     isTablet: Boolean,
-    onAspectClick: (com.julesmeister.orbitandchill.data.ChartAspect) -> Unit
+    onAspectClick: (com.julesmeister.orbitandchill.data.ChartAspect) -> Unit,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
+    var localFiltersVisible by remember { mutableStateOf(filtersVisible) }
     // Filter composite aspects
     val aspectsForCounting = remember(compositeChart.compositeAspects, selectedPlanets, selectedAspectTypes) {
         compositeChart.compositeAspects.filter { aspect ->
@@ -390,8 +397,8 @@ private fun CompositeAspectsContent(
             selectedTone = selectedTone,
             onToneChanged = onToneChanged,
             toneCounts = toneCounts,
-            filtersVisible = filtersVisible,
-            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
+            filtersVisible = localFiltersVisible,
+            onFiltersVisibilityChanged = { localFiltersVisible = !localFiltersVisible }
         )
 
         // Display scored aspects ordered by importance - single column
@@ -430,9 +437,11 @@ private fun CompositeChartCard(
     compositeChart: CompositeChartService.CompositeChartData,
     selectedAspects: Set<String>,
     onAspectsChanged: (Set<String>) -> Unit,
-    onPlanetClick: (String) -> Unit
+    onPlanetClick: (String) -> Unit,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
-    // Convert composite chart data to NatalChartData format for rendering
+    var localFiltersVisible by remember { mutableStateOf(filtersVisible) }
     val compositeNatalData = remember(compositeChart) {
         com.julesmeister.orbitandchill.data.NatalChartData(
             planets = compositeChart.compositePlanets,
@@ -465,8 +474,8 @@ private fun CompositeChartCard(
             selectedAspects = selectedAspects,
             onAspectsChanged = onAspectsChanged,
             horizontalPadding = 0.dp,
-            filtersVisible = filtersVisible,
-            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
+            filtersVisible = localFiltersVisible,
+            onFiltersVisibilityChanged = { localFiltersVisible = !localFiltersVisible }
         )
 
         // Canvas-based composite chart

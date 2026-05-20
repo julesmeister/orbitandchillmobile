@@ -6,16 +6,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.ui.components.AspectTypeFilterButtons
-import com.julesmeister.orbitandchill.ui.components.FilterSpacing
-import com.julesmeister.orbitandchill.ui.components.PlanetFilterButtons
-import com.julesmeister.orbitandchill.ui.components.ToneFilterButtons
+import com.julesmeister.orbitandchill.ui.components.*
 
-/**
- * Filter section for the aspects table.
- * Displays planet, aspect type, and tone filters in adaptive layout
- * (row on tablet, column on phone).
- */
 @Composable
 fun AspectsFilterSection(
     isTablet: Boolean,
@@ -57,6 +49,7 @@ fun AspectsFilterSection(
     Spacer(modifier = Modifier.height(FilterSpacing.afterFilters))
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TabletFilterLayout(
     selectedPlanets: Set<String>,
@@ -66,48 +59,50 @@ private fun TabletFilterLayout(
     selectedTone: String,
     onToneChanged: (String) -> Unit,
     toneCounts: Map<String, Int>,
-    filtersVisible: Boolean = true,
-    onFiltersVisibilityChanged: (() -> Unit)? = null
+    filtersVisible: Boolean,
+    onFiltersVisibilityChanged: (() -> Unit)?
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Planet filter column
         Column(modifier = Modifier.weight(1f)) {
             FilterLabel("Filter by Planet")
-            PlanetFilterButtons(
-                selectedPlanets = selectedPlanets,
-                onPlanetsChanged = onPlanetsChanged,
-                showGlyphs = false,
-                filtersVisible = filtersVisible,
-                onFiltersVisibilityChanged = onFiltersVisibilityChanged
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+                verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
+            ) {
+                if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
+                ClearAllChip { onPlanetsChanged(emptySet()) }
+                if (filtersVisible) {
+                    AllPlanetsToggleChip(selectedPlanets, onPlanetsChanged)
+                    PlanetFilterChips(selectedPlanets, onPlanetsChanged, showGlyphs = false)
+                }
+            }
         }
 
-        // Aspect type filter column
         Column(modifier = Modifier.weight(1f)) {
             FilterLabel("Filter by Aspect Type")
-            AspectTypeFilterButtons(
-                selectedAspects = selectedAspectTypes,
-                onAspectsChanged = onAspectTypesChanged,
-                filtersVisible = filtersVisible,
-                onFiltersVisibilityChanged = onFiltersVisibilityChanged
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+                verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
+            ) {
+                if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
+                ClearAllChip { onAspectTypesChanged(emptySet()) }
+                if (filtersVisible) {
+                    AspectTypeFilterChips(selectedAspectTypes, onAspectTypesChanged)
+                }
+            }
         }
 
-        // Tone filter column
         Column(modifier = Modifier.weight(1f)) {
             FilterLabel("Filter by Tone")
-            ToneFilterButtons(
-                selectedTone = selectedTone,
-                onToneChanged = onToneChanged,
-                toneCounts = toneCounts
-            )
+            ToneFilterButtons(selectedTone, onToneChanged, toneCounts)
         }
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PhoneFilterLayout(
     selectedPlanets: Set<String>,
@@ -117,37 +112,40 @@ private fun PhoneFilterLayout(
     selectedTone: String,
     onToneChanged: (String) -> Unit,
     toneCounts: Map<String, Int>,
-    filtersVisible: Boolean = true,
-    onFiltersVisibilityChanged: (() -> Unit)? = null
+    filtersVisible: Boolean,
+    onFiltersVisibilityChanged: (() -> Unit)?
 ) {
-    // Planet filter
     FilterLabel("Filter by Planet")
-    PlanetFilterButtons(
-        selectedPlanets = selectedPlanets,
-        onPlanetsChanged = onPlanetsChanged,
-        showGlyphs = false,
-        filtersVisible = filtersVisible,
-        onFiltersVisibilityChanged = onFiltersVisibilityChanged
-    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+        verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
+    ) {
+        if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
+        ClearAllChip { onPlanetsChanged(emptySet()) }
+        if (filtersVisible) {
+            AllPlanetsToggleChip(selectedPlanets, onPlanetsChanged)
+            PlanetFilterChips(selectedPlanets, onPlanetsChanged, showGlyphs = false)
+        }
+    }
+
     Spacer(modifier = Modifier.height(FilterSpacing.betweenGroups))
 
-    // Aspect type filter
     FilterLabel("Filter by Aspect Type")
-    AspectTypeFilterButtons(
-        selectedAspects = selectedAspectTypes,
-        onAspectsChanged = onAspectTypesChanged,
-        filtersVisible = filtersVisible,
-        onFiltersVisibilityChanged = onFiltersVisibilityChanged
-    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+        verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
+    ) {
+        if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
+        ClearAllChip { onAspectTypesChanged(emptySet()) }
+        if (filtersVisible) {
+            AspectTypeFilterChips(selectedAspectTypes, onAspectTypesChanged)
+        }
+    }
+
     Spacer(modifier = Modifier.height(FilterSpacing.betweenGroups))
 
-    // Tone filter
     FilterLabel("Filter by Tone")
-    ToneFilterButtons(
-        selectedTone = selectedTone,
-        onToneChanged = onToneChanged,
-        toneCounts = toneCounts
-    )
+    ToneFilterButtons(selectedTone, onToneChanged, toneCounts)
 }
 
 @Composable

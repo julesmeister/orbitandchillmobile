@@ -116,7 +116,9 @@ fun SynastryAspectsView(
             },
             onSynastryPlanetClick = { planetName ->
                 selectedPerson2Planet = planetName
-            }
+            },
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -228,8 +230,11 @@ private fun SynastryChartCard(
     selectedAspects: Set<String>,
     onAspectsChanged: (Set<String>) -> Unit,
     onPlanetClick: (String) -> Unit,
-    onSynastryPlanetClick: (String) -> Unit
+    onSynastryPlanetClick: (String) -> Unit,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
+    var localFiltersVisible by remember { mutableStateOf(filtersVisible) }
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -245,8 +250,8 @@ private fun SynastryChartCard(
             selectedAspects = selectedAspects,
             onAspectsChanged = onAspectsChanged,
             horizontalPadding = 0.dp,
-            filtersVisible = filtersVisible,
-            onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
+            filtersVisible = localFiltersVisible,
+            onFiltersVisibilityChanged = { localFiltersVisible = !localFiltersVisible }
         )
 
         // Canvas-based synastry chart
