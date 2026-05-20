@@ -20,7 +20,9 @@ fun TransitFiltersSection(
     onAspectsChanged: (Set<String>) -> Unit,
     selectedTone: String,
     onToneChanged: (String) -> Unit,
-    transitAspects: List<TransitAspect>
+    transitAspects: List<TransitAspect>,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
     // Calculate tone counts from transit data
     val toneCounts = mapOf(
@@ -41,7 +43,9 @@ fun TransitFiltersSection(
             onAspectTypesChanged = onAspectsChanged,
             selectedTone = selectedTone,
             onToneChanged = onToneChanged,
-            toneCounts = toneCounts
+            toneCounts = toneCounts,
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = onFiltersVisibilityChanged
         )
     }
 }

@@ -44,6 +44,7 @@ fun TransitsContent(
 
     // Tone filter state - "all" by default
     var selectedTone by remember { mutableStateOf("all") }
+    var filtersVisible by remember { mutableStateOf(true) }
 
     // Calculate transits for selected date/time
     val currentTransits = remember(selectedDateTime) {
@@ -239,7 +240,9 @@ fun TransitsContent(
                 onAspectsChanged = { selectedAspects = it },
                 selectedTone = selectedTone,
                 onToneChanged = { selectedTone = it },
-                transitAspects = transitAspects
+                transitAspects = transitAspects,
+                filtersVisible = filtersVisible,
+                onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
             )
         } else {
             // Just a small spacer for THEMES mode

@@ -25,7 +25,9 @@ fun AspectsFilterSection(
     onAspectTypesChanged: (Set<String>) -> Unit,
     selectedTone: String,
     onToneChanged: (String) -> Unit,
-    toneCounts: Map<String, Int>
+    toneCounts: Map<String, Int>,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
     if (isTablet) {
         TabletFilterLayout(
@@ -35,7 +37,9 @@ fun AspectsFilterSection(
             onAspectTypesChanged = onAspectTypesChanged,
             selectedTone = selectedTone,
             onToneChanged = onToneChanged,
-            toneCounts = toneCounts
+            toneCounts = toneCounts,
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = onFiltersVisibilityChanged
         )
     } else {
         PhoneFilterLayout(
@@ -45,7 +49,9 @@ fun AspectsFilterSection(
             onAspectTypesChanged = onAspectTypesChanged,
             selectedTone = selectedTone,
             onToneChanged = onToneChanged,
-            toneCounts = toneCounts
+            toneCounts = toneCounts,
+            filtersVisible = filtersVisible,
+            onFiltersVisibilityChanged = onFiltersVisibilityChanged
         )
     }
     Spacer(modifier = Modifier.height(FilterSpacing.afterFilters))
@@ -59,7 +65,9 @@ private fun TabletFilterLayout(
     onAspectTypesChanged: (Set<String>) -> Unit,
     selectedTone: String,
     onToneChanged: (String) -> Unit,
-    toneCounts: Map<String, Int>
+    toneCounts: Map<String, Int>,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -71,7 +79,9 @@ private fun TabletFilterLayout(
             PlanetFilterButtons(
                 selectedPlanets = selectedPlanets,
                 onPlanetsChanged = onPlanetsChanged,
-                showGlyphs = false
+                showGlyphs = false,
+                filtersVisible = filtersVisible,
+                onFiltersVisibilityChanged = onFiltersVisibilityChanged
             )
         }
 
@@ -80,7 +90,9 @@ private fun TabletFilterLayout(
             FilterLabel("Filter by Aspect Type")
             AspectTypeFilterButtons(
                 selectedAspects = selectedAspectTypes,
-                onAspectsChanged = onAspectTypesChanged
+                onAspectsChanged = onAspectTypesChanged,
+                filtersVisible = filtersVisible,
+                onFiltersVisibilityChanged = onFiltersVisibilityChanged
             )
         }
 
@@ -104,14 +116,18 @@ private fun PhoneFilterLayout(
     onAspectTypesChanged: (Set<String>) -> Unit,
     selectedTone: String,
     onToneChanged: (String) -> Unit,
-    toneCounts: Map<String, Int>
+    toneCounts: Map<String, Int>,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
     // Planet filter
     FilterLabel("Filter by Planet")
     PlanetFilterButtons(
         selectedPlanets = selectedPlanets,
         onPlanetsChanged = onPlanetsChanged,
-        showGlyphs = false
+        showGlyphs = false,
+        filtersVisible = filtersVisible,
+        onFiltersVisibilityChanged = onFiltersVisibilityChanged
     )
     Spacer(modifier = Modifier.height(FilterSpacing.betweenGroups))
 
@@ -119,7 +135,9 @@ private fun PhoneFilterLayout(
     FilterLabel("Filter by Aspect Type")
     AspectTypeFilterButtons(
         selectedAspects = selectedAspectTypes,
-        onAspectsChanged = onAspectTypesChanged
+        onAspectsChanged = onAspectTypesChanged,
+        filtersVisible = filtersVisible,
+        onFiltersVisibilityChanged = onFiltersVisibilityChanged
     )
     Spacer(modifier = Modifier.height(FilterSpacing.betweenGroups))
 

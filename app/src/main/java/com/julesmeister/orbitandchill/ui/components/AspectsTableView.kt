@@ -54,6 +54,7 @@ fun AspectsTable(
         mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile"))
     }
     var selectedTone by remember { mutableStateOf("all") }
+    var filtersVisible by remember { mutableStateOf(true) }
 
     // Filter, score, and paginate aspects
     val filterResult = filterAspects(chartData.aspects, selectedPlanets, selectedAspectTypes, selectedTone)
@@ -105,7 +106,9 @@ fun AspectsTable(
                     onAspectTypesChanged = { selectedAspectTypes = it },
                     selectedTone = selectedTone,
                     onToneChanged = { selectedTone = it },
-                    toneCounts = filterResult.toneCounts
+                    toneCounts = filterResult.toneCounts,
+                    filtersVisible = filtersVisible,
+                    onFiltersVisibilityChanged = { filtersVisible = !filtersVisible }
                 )
             }
 

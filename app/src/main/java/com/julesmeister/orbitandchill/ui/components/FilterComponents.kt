@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -44,7 +46,9 @@ object FilterSpacing {
 fun PlanetFilterButtons(
     selectedPlanets: Set<String>,
     onPlanetsChanged: (Set<String>) -> Unit,
-    showGlyphs: Boolean = true
+    showGlyphs: Boolean = true,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
     // Planet colors - pastel tones matching astrological associations
     val planetData = listOf(
@@ -66,6 +70,29 @@ fun PlanetFilterButtons(
         horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
         verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
+        // Eye toggle - show/hide filter badges
+        if (onFiltersVisibilityChanged != null) {
+            FilterChip(
+                selected = filtersVisible,
+                onClick = onFiltersVisibilityChanged,
+                modifier = Modifier.height(FilterSpacing.chipHeight),
+                label = {
+                    Icon(
+                        imageVector = if (filtersVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (filtersVisible) "Hide filters" else "Show filters",
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = null
+            )
+        }
+
         // Clear All button with pastel background
         FilterChip(
             selected = false,
@@ -93,15 +120,47 @@ fun PlanetFilterButtons(
             border = null
         )
 
-        planetData.forEach { (planetName, planetColor) ->
-            FilterChip(
-                selected = planetName in selectedPlanets,
-                onClick = {
-                    val newSelection = if (planetName in selectedPlanets) {
-                        selectedPlanets - planetName
+        if (filtersVisible) {
+            planetData.forEach { (planetName, planetColor) ->
+                FilterChip(
+                    selected = planetName in selectedPlanets,
+                    onClick = {
+                        val newSelection = if (planetName in selectedPlanets) {
+                            selectedPlanets - planetName
+                        } else {
+                            selectedPlanets + planetName
+                        }
+                        onPlanetsChanged(newSelection)
+                    },
+                    modifier = Modifier.height(FilterSpacing.chipHeight),
+                    label = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            if (showGlyphs) {
+                                Text(com.julesmeister.orbitandchill.service.TransitService.getPlanetGlyph(planetName))
+                            }
+                            Text(planetName)
+                        }
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = planetColor.copy(alpha = 0.3f),
+                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    border = if (planetName in selectedPlanets) {
+                        FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = true
+                        )
                     } else {
-                        selectedPlanets + planetName
+                        null
                     }
+                )
+            }
+        }
                     onPlanetsChanged(newSelection)
                 },
                 modifier = Modifier.height(FilterSpacing.chipHeight),
@@ -143,7 +202,9 @@ fun PlanetFilterButtons(
 @Composable
 fun AspectTypeFilterButtons(
     selectedAspects: Set<String>,
-    onAspectsChanged: (Set<String>) -> Unit
+    onAspectsChanged: (Set<String>) -> Unit,
+    filtersVisible: Boolean = true,
+    onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
     // Aspect colors - soft pastel tones for better visual harmony
     val aspectData = listOf(
@@ -159,6 +220,29 @@ fun AspectTypeFilterButtons(
         horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
         verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
+        // Eye toggle - show/hide filter badges
+        if (onFiltersVisibilityChanged != null) {
+            FilterChip(
+                selected = filtersVisible,
+                onClick = onFiltersVisibilityChanged,
+                modifier = Modifier.height(FilterSpacing.chipHeight),
+                label = {
+                    Icon(
+                        imageVector = if (filtersVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (filtersVisible) "Hide filters" else "Show filters",
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = null
+            )
+        }
+
         // Clear All button
         FilterChip(
             selected = false,
@@ -186,7 +270,8 @@ fun AspectTypeFilterButtons(
             border = null
         )
 
-        aspectData.forEach { (aspectName, aspectColor) ->
+        if (filtersVisible) {
+            aspectData.forEach { (aspectName, aspectColor) ->
             FilterChip(
                 selected = aspectName in selectedAspects,
                 onClick = {
@@ -222,6 +307,7 @@ fun AspectTypeFilterButtons(
                     null
                 }
             )
+        }
         }
     }
 }
