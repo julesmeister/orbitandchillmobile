@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
@@ -160,36 +161,6 @@ fun PlanetFilterButtons(
                     }
                 )
             }
-        }
-                    onPlanetsChanged(newSelection)
-                },
-                modifier = Modifier.height(FilterSpacing.chipHeight),
-                label = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        if (showGlyphs) {
-                            Text(com.julesmeister.orbitandchill.service.TransitService.getPlanetGlyph(planetName))
-                        }
-                        Text(planetName)
-                    }
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = planetColor.copy(alpha = 0.3f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                border = if (planetName in selectedPlanets) {
-                    FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = true
-                    )
-                } else {
-                    null  // No border when unselected
-                }
-            )
         }
     }
 }
