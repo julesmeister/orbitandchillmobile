@@ -40,7 +40,7 @@ fun AnglePointRow(
         "IC" -> Color(0xFFFFF3E0)
         "MC" -> Color(0xFFE8F5E9)
         "DC" -> Color(0xFFFCE4EC)
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        else -> Color.White
     }
 
     val angleTextColor = when (point.name.uppercase()) {

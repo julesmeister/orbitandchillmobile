@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.AppColors
@@ -42,7 +43,7 @@ fun TransitAspectRow(
             // Left section: Transit planet → Natal planet (60%)
             SplitSection(
                 weight = 0.6f,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = Color.White
             ) {
                 Row(
                     modifier = Modifier
@@ -106,7 +107,7 @@ fun TransitAspectRow(
             // Third section: Orb and status
             SplitSection(
                 weight = 0.25f,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = Color.White
             ) {
                 Column(
                     modifier = Modifier
@@ -135,7 +136,7 @@ fun TransitAspectRow(
                 color = when {
                     score > 0 -> AppColors.PositiveScore.copy(alpha = 0.15f)
                     score < 0 -> AppColors.NegativeScore.copy(alpha = 0.15f)
-                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    else -> Color.White
                 }
             ) {
                 Box(

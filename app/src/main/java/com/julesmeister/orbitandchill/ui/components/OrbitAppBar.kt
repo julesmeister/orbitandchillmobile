@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.core.Spring
@@ -33,8 +34,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-// Orbit app bar colors — deep indigo matching Lotel style
-val OrbitAppBarBg = Color(0xFF4338CA)
+// Orbit app bar colors — soft M3 gradient matching cosmic theme
+val OrbitAppBarGradient = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFF7E5FE8),
+        Color(0xFF7B5FD4),
+        Color(0xFF5E44B0),
+    ),
+    start = Offset(0f, 0f),
+    end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+)
 private val AppBarButtonBg = Color.White.copy(alpha = 0.15f)
 private val AppBarShape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
 
@@ -59,7 +68,7 @@ fun OrbitAppBarZone(
                 .fillMaxWidth()
                 .shadow(elevation = 4.dp, shape = AppBarShape, clip = false)
                 .clip(AppBarShape)
-                .background(OrbitAppBarBg),
+                .background(OrbitAppBarGradient),
             content = content,
         )
     }
@@ -170,7 +179,7 @@ fun OrbitAppBarZone(
                         .fillMaxWidth()
                         .shadow(elevation = 4.dp, shape = AppBarShape, clip = false)
                         .clip(AppBarShape)
-                        .background(OrbitAppBarBg),
+                        .background(OrbitAppBarGradient),
                     content = content,
                 )
             },
@@ -208,7 +217,7 @@ fun OrbitAppBarZone(
                 .fillMaxWidth()
                 .shadow(elevation = 4.dp, shape = AppBarShape, clip = false)
                 .clip(AppBarShape)
-                .background(OrbitAppBarBg),
+                .background(OrbitAppBarGradient),
         ) {
         pinnedContent()
         Layout(

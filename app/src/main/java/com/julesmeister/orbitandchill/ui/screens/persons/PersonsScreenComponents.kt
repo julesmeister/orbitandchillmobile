@@ -205,7 +205,7 @@ fun PersonItemContent(
                     modifier = Modifier
                         .size(40.dp)
                         .background(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            color = androidx.compose.ui.graphics.Color(0xFFF3EFF8),
                             shape = RoundedCornerShape(20.dp)
                         )
                 ) {

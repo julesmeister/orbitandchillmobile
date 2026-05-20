@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,7 +69,7 @@ fun QualityRow(
             // Left section: Planet name + glyph in dashed circle (30%)
             SplitSection(
                 weight = 0.3f,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = Color.White
             ) {
                 Row(
                     modifier = Modifier
@@ -151,7 +152,7 @@ fun QualityRow(
             // Middle-right section: House (10%)
             SplitSection(
                 weight = 0.1f,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = Color.White
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),

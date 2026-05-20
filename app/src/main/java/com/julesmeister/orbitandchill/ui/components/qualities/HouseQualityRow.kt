@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.HousePosition
@@ -38,7 +39,7 @@ fun HouseQualityRow(
             // Left section: House number (35%)
             SplitSection(
                 weight = 0.35f,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                color = Color.White
             ) {
                 Box(
                     modifier = Modifier

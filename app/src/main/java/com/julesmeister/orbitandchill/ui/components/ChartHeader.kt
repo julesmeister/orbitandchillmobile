@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,11 +64,14 @@ fun ChartHeader(
             .padding(if (isTablet) 16.dp else 12.dp)
             .clip(RoundedCornerShape(if (isTablet) 16.dp else 12.dp))
             .background(
-                brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                brush = Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFF5936B4),
-                        Color(0xFF362A84)
-                    )
+                        Color(0xFF7E5FE8),
+                        Color(0xFF7B5FD4),
+                        Color(0xFF5E44B0),
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
                 )
             )
             .padding(if (isTablet) 20.dp else 16.dp)

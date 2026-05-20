@@ -27,7 +27,7 @@ fun CompositeAspectRow(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = Color.White
         ),
         shape = RoundedCornerShape(12.dp)
     ) {

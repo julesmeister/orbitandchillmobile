@@ -153,6 +153,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
             } else {
                 NavigationSuiteScaffold(
                     layoutType = NavigationSuiteType.NavigationBar,
+                    containerColor = androidx.compose.ui.graphics.Color(0xFFF0ECFA),
                     navigationSuiteItems = {
                         AppDestinations.entries.forEach {
                             item(
