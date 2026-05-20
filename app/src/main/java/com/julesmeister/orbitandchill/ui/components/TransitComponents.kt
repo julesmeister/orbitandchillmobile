@@ -24,9 +24,6 @@ fun TransitsContent(
     showCelestialAspects: Boolean = false,
     onHealthForecastClick: () -> Unit = {}
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val sharedPrefs = remember { context.getSharedPreferences("transit_prefs", android.content.Context.MODE_PRIVATE) }
-
     var selectedGroupedTransit by remember { mutableStateOf<com.julesmeister.orbitandchill.data.GroupedTransitAspects?>(null) }
     var selectedTransitAspect by remember { mutableStateOf<com.julesmeister.orbitandchill.data.TransitAspect?>(null) }
     var viewMode by remember { mutableStateOf(TransitViewMode.GROUPED) }
@@ -151,12 +148,6 @@ fun TransitsContent(
         )
 
         Spacer(modifier = Modifier.height(16.dp))
-
-        // Current Planetary Positions Section
-        TransitPositionsSection(
-            currentTransits = currentTransits,
-            sharedPrefs = sharedPrefs
-        )
 
         Spacer(modifier = Modifier.height(16.dp))
 

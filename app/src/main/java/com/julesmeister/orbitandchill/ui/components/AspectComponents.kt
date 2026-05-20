@@ -19,7 +19,8 @@ import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 /**
  * Individual aspect row component with split-button design
  * Displays planet pair, aspect type, orb, and score.
- * Also serves as synastry aspect row when [person1Name]/[person2Name] are provided.
+ * - Synastry mode: provide [person1Name]/[person2Name]
+ * - Transit mode: provide [orbStatus] (e.g. "Applying"/"Separating")
  */
 @Composable
 fun AspectRow(
@@ -32,20 +33,30 @@ fun AspectRow(
     planetSigns: Map<String, String> = emptyMap(),
     person1Name: String = "",
     person2Name: String = "",
+    orbStatus: String = "",
     onClick: () -> Unit = {}
 ) {
     val isSynastry = person1Name.isNotBlank() || person2Name.isNotBlank()
+    val isTransit = orbStatus.isNotBlank()
     val aspectColors = getAspectColors(aspectType)
     val dims = getRowDimensions(isTablet)
     val sign1 = planetSigns[planet1.lowercase()]?.substring(0, 3)?.capitalizedFirst() ?: ""
     val sign2 = planetSigns[planet2.lowercase()]?.substring(0, 3)?.capitalizedFirst() ?: ""
+
+    val planetWeight = when {
+        isSynastry -> 0.55f
+        else -> 0.6f
+    }
+    val aspectWeight = if (isTransit) 0.3f else 0.4f
+    val orbWeight = if (isTransit) 0.25f else 0.2f
+    val scoreWeight = if (isTransit) 0.15f else 0.2f
 
     SplitButtonRow(
         dims = dims,
         onClick = onClick,
         sections = listOf(
             SplitSection(
-                weight = if (isSynastry) 0.55f else 0.6f,
+                weight = planetWeight,
                 color = Color.White
             ) {
                 Row(
@@ -61,36 +72,47 @@ fun AspectRow(
                         showLabel = false
                     )
                     if (isTablet) {
-                        if (isSynastry) {
-                            Column(horizontalAlignment = Alignment.Start) {
-                                Text(
-                                    text = planet1.capitalizedFirst(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = person1Name.take(10),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 9.sp
-                                )
+                        when {
+                            isSynastry -> {
+                                Column(horizontalAlignment = Alignment.Start) {
+                                    Text(
+                                        text = planet1.capitalizedFirst(),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = person1Name.take(10),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 9.sp
+                                    )
+                                }
                             }
-                        } else {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            isTransit -> {
                                 Text(
                                     text = planet1.capitalizedFirst(),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                if (sign1.isNotEmpty()) {
+                            }
+                            else -> {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        text = sign1,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Normal,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = planet1.capitalizedFirst(),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
+                                    if (sign1.isNotEmpty()) {
+                                        Text(
+                                            text = sign1,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Normal,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -100,36 +122,47 @@ fun AspectRow(
                         size = if (isTablet) 16.dp else 14.dp
                     )
                     if (isTablet) {
-                        if (isSynastry) {
-                            Column(horizontalAlignment = Alignment.Start) {
-                                Text(
-                                    text = planet2.capitalizedFirst(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = person2Name.take(10),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 9.sp
-                                )
+                        when {
+                            isSynastry -> {
+                                Column(horizontalAlignment = Alignment.Start) {
+                                    Text(
+                                        text = planet2.capitalizedFirst(),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = person2Name.take(10),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 9.sp
+                                    )
+                                }
                             }
-                        } else {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            isTransit -> {
                                 Text(
                                     text = planet2.capitalizedFirst(),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                if (sign2.isNotEmpty()) {
+                            }
+                            else -> {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        text = sign2,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Normal,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = planet2.capitalizedFirst(),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
+                                    if (sign2.isNotEmpty()) {
+                                        Text(
+                                            text = sign2,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Normal,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -144,7 +177,7 @@ fun AspectRow(
 
             // Middle section: Aspect type (color coded)
             SplitSection(
-                weight = 0.4f,
+                weight = aspectWeight,
                 color = aspectColors.first,
                 tonalElevation = 0.dp
             ) {
@@ -161,27 +194,49 @@ fun AspectRow(
                 }
             },
 
-            // Third section: Orb
+            // Third section: Orb (with optional status subtitle for transits)
             SplitSection(
-                weight = 0.2f,
+                weight = orbWeight,
                 color = Color.White
             ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "${String.format("%.1f", orb)}°",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                if (isTransit) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 8.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "${String.format("%.1f", orb)}°",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = orbStatus,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "${String.format("%.1f", orb)}°",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             },
 
             // Fourth section: Score
             SplitSection(
-                weight = 0.2f,
+                weight = scoreWeight,
                 color = when {
                     score > 0 -> AppColors.PositiveScore.copy(alpha = 0.15f)
                     score < 0 -> AppColors.NegativeScore.copy(alpha = 0.15f)
