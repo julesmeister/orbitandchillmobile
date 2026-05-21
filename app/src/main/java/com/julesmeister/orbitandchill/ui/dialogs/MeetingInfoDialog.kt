@@ -271,14 +271,12 @@ fun MeetingInfoDialog(
                             LocalDateTime.of(meetingDate, meetingTime)
                         } else null
 
-                        // Determine timezone based on longitude (simple approximation)
+                        // Determine timezone based on coordinates
                         val timezone = if (meetingPlace.isNotEmpty()) {
-                            when {
-                                longitude in 100.0..135.0 && latitude in -10.0..25.0 -> "Asia/Manila"
-                                longitude in -125.0..-65.0 && latitude in 25.0..50.0 -> "America/New_York"
-                                longitude in -125.0..-110.0 && latitude in 32.0..42.0 -> "America/Los_Angeles"
-                                else -> "UTC"
-                            }
+                            com.julesmeister.orbitandchill.util.determineTimezoneFromCoordinates(
+                                latitude = latitude,
+                                longitude = longitude
+                            )
                         } else null
 
                         onSave(

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
@@ -55,7 +56,30 @@ val OrbitSelectorBg = Color(0xFFE8EDF2)
 val OrbitSurfaceBg = Color(0xFFF1F5F9)
 val OrbitPrimary = Color(0xFF6366F1)
 val OrbitPrimaryContainer = Color(0xFFE0E7FF)
-val OrbitCardBg = Color(0xFFE3F2FD)
+val OrbitCardBg = Color(0xFFEDE7F6)
+
+val OrbitCardGradientColors = listOf(Color(0xFFF5EFFA), Color(0xFFEDE7F6))
+
+@Composable
+fun OrbitGradientCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(16.dp),
+    contentPadding: Dp = 16.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.verticalGradient(OrbitCardGradientColors))
+            .padding(contentPadding)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            content = content
+        )
+    }
+}
 
 // ── Tight Line Heights ─────────────────────────────────────────────────────────
 // Use these for title/subtitle pairs in list rows so lines sit closer together

@@ -75,12 +75,10 @@ fun AddPersonDialog(
                 birthTime ?: LocalTime.now()
             )
 
-            val timezone = when {
-                longitude in 100.0..135.0 && latitude in -10.0..25.0 -> "Asia/Manila"
-                longitude in -125.0..-65.0 && latitude in 25.0..50.0 -> "America/New_York"
-                longitude in -125.0..-110.0 && latitude in 32.0..42.0 -> "America/Los_Angeles"
-                else -> "UTC"
-            }
+            val timezone = com.julesmeister.orbitandchill.util.determineTimezoneFromCoordinates(
+                latitude = latitude,
+                longitude = longitude
+            )
 
             val person = Person(
                 id = existingPerson?.id ?: UUID.randomUUID().toString(),

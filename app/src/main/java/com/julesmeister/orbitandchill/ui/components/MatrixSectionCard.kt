@@ -83,6 +83,12 @@ fun MatrixSectionCard(
                 }
             }
 
+            WavyDivider(
+                color = vibrantColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
+
             // Display all arcana interpretations in this section
             section.arcanaNumbers.forEach { (arcanaNumber, emoji) ->
                 ArcanaInterpretationContent(

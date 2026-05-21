@@ -39,6 +39,8 @@ internal fun DrawScope.drawPlanetInfoStacks(
     val minutesColor = Color(0xFF64748B)
     val retrogradeColor = Color(0xFFDC2626)
 
+    val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
+
     // Filter planets based on:
     // 1. Apply planet filter (selected planets)
     // 2. Filter celestial points based on showCelestialPoints flag
@@ -47,10 +49,10 @@ internal fun DrawScope.drawPlanetInfoStacks(
         val isCelestial = isCelestialPoint(planet.name)
 
         // Include only if in selected planets
-        if (normalized !in selectedPlanets && !isCelestial) return@filter false
+        if (normalized !in selectedPlanetsLower && !isCelestial) return@filter false
 
         // Filter celestial points based on toggle (but always show if explicitly selected)
-        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanets) return@filter false
+        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanetsLower) return@filter false
 
         true
     }.forEach { planet ->
@@ -152,6 +154,8 @@ internal fun DrawScope.drawPlanetMarkers(
     val retrogradeColor = Color(0xFFFF0000)
     val pointerColor = Color(0xFF475569)
 
+    val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
+
     // Filter planets based on:
     // 1. Apply planet filter (selected planets)
     // 2. Filter celestial points based on showCelestialPoints flag
@@ -160,10 +164,10 @@ internal fun DrawScope.drawPlanetMarkers(
         val isCelestial = isCelestialPoint(planet.name)
 
         // Include only if in selected planets
-        if (normalized !in selectedPlanets && !isCelestial) return@filter false
+        if (normalized !in selectedPlanetsLower && !isCelestial) return@filter false
 
         // Filter celestial points based on toggle (but always show if explicitly selected)
-        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanets) return@filter false
+        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanetsLower) return@filter false
 
         true
     }.forEach { planet ->
@@ -232,6 +236,8 @@ internal fun DrawScope.drawPlanetTicks(
     val innerCircleRadius = 210.0
     val tickInnerRadius = 200.0
 
+    val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
+
     // Filter planets based on:
     // 1. Apply planet filter (selected planets)
     // 2. Filter celestial points based on showCelestialPoints flag
@@ -240,10 +246,10 @@ internal fun DrawScope.drawPlanetTicks(
         val isCelestial = isCelestialPoint(planet.name)
 
         // Include only if in selected planets
-        if (normalized !in selectedPlanets && !isCelestial) return@filter false
+        if (normalized !in selectedPlanetsLower && !isCelestial) return@filter false
 
         // Filter celestial points based on toggle (but always show if explicitly selected)
-        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanets) return@filter false
+        if (isCelestial && !showCelestialPoints && normalized !in selectedPlanetsLower) return@filter false
 
         true
     }.forEach { planet ->

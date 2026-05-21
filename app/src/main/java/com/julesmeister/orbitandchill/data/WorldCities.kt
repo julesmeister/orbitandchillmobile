@@ -10,7 +10,8 @@ data class WorldCity(
     val region: String,  // Continent/region
     val latitude: Double,
     val longitude: Double,
-    val population: Long? = null
+    val population: Long? = null,
+    val timezone: String? = null // IANA timezone identifier
 )
 
 object WorldCities {
@@ -33,6 +34,7 @@ object WorldCities {
         WorldCity("Columbus", "USA", "North America", 39.9612, -82.9988, 906000),
         WorldCity("Charlotte", "USA", "North America", 35.2271, -80.8431, 885000),
         WorldCity("San Francisco", "USA", "North America", 37.7749, -122.4194, 875000),
+        WorldCity("Oakland", "USA", "North America", 37.8044, -122.2712, 433000),
         WorldCity("Indianapolis", "USA", "North America", 39.7684, -86.1581, 864000),
         WorldCity("Seattle", "USA", "North America", 47.6062, -122.3321, 754000),
         WorldCity("Denver", "USA", "North America", 39.7392, -104.9903, 717000),
