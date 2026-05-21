@@ -4,12 +4,9 @@ import android.Manifest
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,12 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.astrocartography.LocalSpaceCalculator
-import com.julesmeister.orbitandchill.ui.components.FilterSpacing
-import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
-import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
+import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.PlanetFilterChips
 import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import com.julesmeister.orbitandchill.util.LocationHelper
-import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import kotlin.math.*
@@ -322,44 +316,6 @@ private fun InfoCard() {
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PlanetFilterChips(
-    selectedPlanets: Set<String>,
-    onPlanetToggle: (String) -> Unit
-) {
-    val planets = listOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")
-    
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        planets.forEach { planet ->
-            val isSelected = planet in selectedPlanets
-            val color = PlanetColors.getColor(planet)
-            
-            FilterChip(
-                selected = isSelected,
-                onClick = { onPlanetToggle(planet) },
-                label = { Text(planet) },
-                leadingIcon = if (isSelected) {
-                    {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(color, CircleShape)
-                        )
-                    }
-                } else null,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = color.copy(alpha = 0.2f),
-                    selectedLabelColor = color
-                )
-            )
         }
     }
 }

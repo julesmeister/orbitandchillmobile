@@ -93,14 +93,10 @@ fun BirthLocationCard(
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun FilterSection(
+fun PlanetFilterChips(
     selectedPlanets: Set<String>,
     onPlanetToggle: (String) -> Unit,
-    selectedLineTypes: Set<AstroLineType>,
-    onLineTypeToggle: (AstroLineType) -> Unit,
-    showParans: Boolean = true,
-    onShowParansToggle: () -> Unit = {},
-    paransCount: Int = 0
+    modifier: Modifier = Modifier
 ) {
     // Planet colors matching chart filter style
     val planetData = listOf(
@@ -116,15 +112,8 @@ fun FilterSection(
         "Pluto" to Color(0xFFAB47BC)
     )
 
-    val lineTypes = listOf(
-        AstroLineType.MC to "MC (Career)",
-        AstroLineType.IC to "IC (Home)",
-        AstroLineType.AC to "AC (Self)",
-        AstroLineType.DC to "DC (Relationships)"
-    )
-
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(FilterSpacing.betweenGroups)
     ) {
         // Planet filters - matching chart style
@@ -186,6 +175,35 @@ fun FilterSection(
                 )
             }
         }
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun FilterSection(
+    selectedPlanets: Set<String>,
+    onPlanetToggle: (String) -> Unit,
+    selectedLineTypes: Set<AstroLineType>,
+    onLineTypeToggle: (AstroLineType) -> Unit,
+    showParans: Boolean = true,
+    onShowParansToggle: () -> Unit = {},
+    paransCount: Int = 0
+) {
+    val lineTypes = listOf(
+        AstroLineType.MC to "MC (Career)",
+        AstroLineType.IC to "IC (Home)",
+        AstroLineType.AC to "AC (Self)",
+        AstroLineType.DC to "DC (Relationships)"
+    )
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(FilterSpacing.betweenGroups)
+    ) {
+        PlanetFilterChips(
+            selectedPlanets = selectedPlanets,
+            onPlanetToggle = onPlanetToggle
+        )
 
         // Wavy separator between planets and line types
         WavyDivider(
