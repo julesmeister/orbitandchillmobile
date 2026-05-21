@@ -45,17 +45,13 @@ fun GlobalAstrocartographyContent(
         }
 
         // Best Places Summary - Energy-based city ranking
-        Box(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            BestPlacesSummaryCard(
-                astroData = astroData,
-                selectedPlanets = selectedPlanets,
-                onCityClick = { city ->
-                    // City clicked - could zoom map if needed
-                }
-            )
-        }
+        BestPlacesSummaryCard(
+            astroData = astroData,
+            selectedPlanets = selectedPlanets,
+            onCityClick = { city ->
+                // City clicked - could zoom map if needed
+            }
+        )
 
         // Full Screen 3D Globe Map with planetary lines
         Globe3DMapCard(

@@ -36,7 +36,7 @@ fun CompactToggle(
     isOption1Selected: Boolean,
     onToggle: (Boolean) -> Unit,
     activeColor: Color = Color(0xFF10B981), // Default emerald green from Bazi
-    inactiveColor: Color = MaterialTheme.colorScheme.surfaceVariant
+    inactiveColor: Color = MaterialTheme.colorScheme.primary
 ) {
     Row(
         modifier = Modifier
@@ -52,20 +52,19 @@ fun CompactToggle(
         Text(
             text = option1,
             style = MaterialTheme.typography.labelSmall,
-            color = if (isOption1Selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (isOption1Selected) Color.White else Color.White.copy(alpha = 0.7f),
             fontWeight = if (isOption1Selected) FontWeight.Bold else FontWeight.Normal
         )
         Text(
             text = "|",
             style = MaterialTheme.typography.labelSmall,
-            color = if (isOption1Selected) Color.White.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline
+            color = Color.White.copy(alpha = 0.5f)
         )
         Text(
             text = option2,
             style = MaterialTheme.typography.labelSmall,
-            color = if (!isOption1Selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (!isOption1Selected) Color.White else Color.White.copy(alpha = 0.7f),
             fontWeight = if (!isOption1Selected) FontWeight.Bold else FontWeight.Normal
         )
     }
 }
-

@@ -228,16 +228,16 @@ private fun addParanMarker(style: Style, paran: Paran, index: Int) {
  */
 internal fun PlanetColors.getHexColor(planet: String): String {
     return when (planet) {
-        "Sun" -> "#FDD835"     // Yellow (matches filter)
-        "Moon" -> "#E0E0E0"    // Light gray (matches filter)
-        "Mercury" -> "#4FC3F7" // Light blue (matches filter)
-        "Venus" -> "#FF80AB"   // Pink (matches filter)
-        "Mars" -> "#EF5350"    // Coral red (matches filter)
-        "Jupiter" -> "#BA68C8" // Light purple (matches filter)
-        "Saturn" -> "#90A4AE"  // Blue-gray (matches filter)
-        "Uranus" -> "#4DD0E1"  // Cyan (matches filter)
-        "Neptune" -> "#7E57C2" // Deep purple (matches filter)
-        "Pluto" -> "#AB47BC"   // Purple (matches filter)
-        else -> "#FFFFFF"      // White
+        "Sun" -> "#FFA500"
+        "Moon" -> "#C0C0C0"
+        "Mercury" -> "#8B8B83"
+        "Venus" -> "#E39FF6"
+        "Mars" -> "#FF4444"
+        "Jupiter" -> "#8B6914"
+        "Saturn" -> "#2F4F4F"
+        "Uranus" -> "#40E0D0"
+        "Neptune" -> "#4682B4"
+        "Pluto" -> "#800080"
+        else -> "#FFFFFF"
     }
 }

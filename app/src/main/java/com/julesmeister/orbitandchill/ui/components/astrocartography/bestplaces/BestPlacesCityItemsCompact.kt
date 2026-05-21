@@ -41,7 +41,7 @@ private fun CompactCityItemPhone(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        color = com.julesmeister.orbitandchill.ui.components.OrbitCardBg
     ) {
         Column(
             modifier = Modifier
@@ -90,7 +90,7 @@ private fun CompactCityItemTablet(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        color = com.julesmeister.orbitandchill.ui.components.OrbitCardBg
     ) {
         Row(
             modifier = Modifier

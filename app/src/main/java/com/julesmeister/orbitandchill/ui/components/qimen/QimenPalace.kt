@@ -122,18 +122,13 @@ fun NinePalacesChart(
     onShowChineseChange: (Boolean) -> Unit = {},
     onNinePalacesInfoClick: () -> Unit = {}
 ) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Row(
+        Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -186,7 +181,6 @@ fun NinePalacesChart(
             }
         }
     }
-}
 
 @Composable
 private fun ProfessionalPalaceCell(
@@ -255,7 +249,6 @@ private fun ProfessionalPalaceCell(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(2.dp))
                 .padding(2.dp)
         ) {
             Column {

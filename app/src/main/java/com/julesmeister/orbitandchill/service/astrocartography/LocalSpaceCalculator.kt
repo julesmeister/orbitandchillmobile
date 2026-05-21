@@ -1,6 +1,5 @@
 package com.julesmeister.orbitandchill.service.astrocartography
 
-import android.util.Log
 import com.julesmeister.orbitandchill.data.*
 import io.github.cosinekitty.astronomy.*
 import java.time.LocalDateTime
@@ -44,22 +43,37 @@ object LocalSpaceCalculator {
         locationName: String? = null
     ): LocalSpaceResult {
         
-        // Convert to astronomy Time
-        val time = birthDateTime?.let {
-            val zoneId = java.time.ZoneId.of(birthTimezone)
-            val zonedDateTime = it.atZone(zoneId)
-            val utcInstant = zonedDateTime.toInstant()
-            val utcDateTime = LocalDateTime.ofInstant(utcInstant, ZoneOffset.UTC)
-            
-            Time(
-                utcDateTime.year,
-                utcDateTime.monthValue,
-                utcDateTime.dayOfMonth,
-                utcDateTime.hour,
-                utcDateTime.minute,
-                utcDateTime.second.toDouble()
+        // Validate inputs
+        if (centerLat.isNaN() || centerLng.isNaN() || centerLat !in -90.0..90.0 || centerLng !in -180.0..180.0) {
+            return LocalSpaceResult(
+                centerLatitude = if (centerLat.isNaN()) 0.0 else centerLat.coerceIn(-90.0, 90.0),
+                centerLongitude = if (centerLng.isNaN()) 0.0 else centerLng.coerceIn(-180.0, 180.0),
+                centerLocationName = locationName,
+                lines = emptyList(),
+                centerInfo = LocalSpaceCenterInfo(null, null, null, null)
             )
-        } ?: Time(2000, 1, 1, 12, 0, 0.0)
+        }
+        
+        // Convert to astronomy Time
+        val time = try {
+            birthDateTime?.let {
+                val zoneId = java.time.ZoneId.of(birthTimezone)
+                val zonedDateTime = it.atZone(zoneId)
+                val utcInstant = zonedDateTime.toInstant()
+                val utcDateTime = LocalDateTime.ofInstant(utcInstant, ZoneOffset.UTC)
+                
+                Time(
+                    utcDateTime.year,
+                    utcDateTime.monthValue,
+                    utcDateTime.dayOfMonth,
+                    utcDateTime.hour,
+                    utcDateTime.minute,
+                    utcDateTime.second.toDouble()
+                )
+            } ?: Time(2000, 1, 1, 12, 0, 0.0)
+        } catch (_: Exception) {
+            Time(2000, 1, 1, 12, 0, 0.0)
+        }
 
         // Create observer at center point
         val observer = Observer(centerLat, centerLng, 0.0)
@@ -71,11 +85,6 @@ object LocalSpaceCalculator {
 
         // Find planets at key points (zenith, nadir, rising, setting)
         val centerInfo = findCenterInfo(lines)
-
-        Log.d("LocalSpace", "Calculated ${lines.size} lines from ($centerLat, $centerLng)")
-        lines.forEach { line ->
-            Log.d("LocalSpace", "${line.planet}: Az=${"%.1f".format(line.azimuthDegrees)}°, Alt=${"%.1f".format(line.altitudeDegrees)}°")
-        }
 
         return LocalSpaceResult(
             centerLatitude = centerLat,
@@ -123,8 +132,7 @@ object LocalSpaceCalculator {
                 isAboveHorizon = altitude > 0,
                 distanceKm = lineDistanceKm
             )
-        } catch (e: Exception) {
-            Log.e("LocalSpace", "Error calculating line for ${getPlanetName(body)}: ${e.message}")
+        } catch (_: Exception) {
             null
         }
     }
@@ -138,7 +146,7 @@ object LocalSpaceCalculator {
      * @param latDegrees Observer latitude in degrees (-90 to +90)
      * @param lstHours Local Sidereal Time in hours (0-24)
      * @return Pair of (azimuth in degrees 0-360, altitude in degrees -90 to +90)
-     *         Azimuth: 0=North, 90=East, 180=South, 270=West
+     *         Azimuth: 0=North, 90=East, 180°=South, 270°=West
      */
     private fun calculateHorizontalCoordinates(
         raHours: Double,
@@ -160,21 +168,33 @@ object LocalSpaceCalculator {
         
         // Calculate altitude
         val sinAlt = sin(decRad) * sin(latRad) + cos(decRad) * cos(latRad) * cos(haRad)
-        val altitude = Math.toDegrees(asin(sinAlt))
+        val altitude = Math.toDegrees(asin(sinAlt.coerceIn(-1.0, 1.0)))
         
-        // Calculate azimuth
-        val sinAz = -cos(decRad) * sin(haRad) / cos(Math.toRadians(altitude))
-        val cosAz = (sin(decRad) - sin(latRad) * sinAlt) / (cos(latRad) * cos(Math.toRadians(altitude)))
-        var azimuth = Math.toDegrees(atan2(sinAz, cosAz))
+        // Calculate azimuth - guard against division by zero when object is at zenith/nadir
+        val cosAlt = cos(Math.toRadians(altitude))
+        val azimuth: Double
+        if (abs(cosAlt) < 1e-10) {
+            // Object is directly overhead or underfoot - azimuth is undefined, use 0° (North)
+            azimuth = 0.0
+        } else {
+            val sinAz = -cos(decRad) * sin(haRad) / cosAlt
+            val cosAz = (sin(decRad) - sin(latRad) * sinAlt) / (cos(latRad) * cosAlt)
+            azimuth = Math.toDegrees(atan2(sinAz, cosAz))
+        }
         
+        var resultAz = azimuth
         // Convert to compass azimuth (0=North, clockwise)
         // Standard astronomical azimuth: 0=South, 90=West, etc. (different convention)
         // Our formula gives 0=South, so convert to compass
-        azimuth = 180.0 - azimuth
-        if (azimuth < 0) azimuth += 360.0
-        if (azimuth >= 360.0) azimuth -= 360.0
+        resultAz = 180.0 - resultAz
+        if (resultAz < 0) resultAz += 360.0
+        if (resultAz >= 360.0) resultAz -= 360.0
         
-        return Pair(azimuth, altitude)
+        // Final validation - ensure no NaN/Infinity leaks out
+        val safeAzimuth = if (resultAz.isFinite()) resultAz else 0.0
+        val safeAltitude = if (altitude.isFinite()) altitude.coerceIn(-90.0, 90.0) else 0.0
+        
+        return Pair(safeAzimuth, safeAltitude)
     }
 
     /**

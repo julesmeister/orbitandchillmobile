@@ -7,16 +7,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.ParanCalculator
+import com.julesmeister.orbitandchill.ui.components.common.AnalysisSectionHeader
 import com.julesmeister.orbitandchill.ui.components.common.CompactToggle
 import com.julesmeister.orbitandchill.ui.components.astrocartography.analysis.LocationAnalysisSheet
 import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
@@ -54,8 +52,12 @@ fun AstrocartographyContent(
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // View mode state - Global or Local Space
-    var viewMode by remember { mutableStateOf(AstroViewMode.GLOBAL) }
+    // View mode state - Global or Local Space (persisted)
+    var viewMode by remember {
+        mutableStateOf(
+            if (UserPreferences.getAstroViewMode(context)) AstroViewMode.GLOBAL else AstroViewMode.LOCAL
+        )
+    }
 
     // Calculate astrocartography data with parans
     val astroData = remember(chartData, birthLat, birthLng, birthDateTime, birthTimezone) {
@@ -129,105 +131,130 @@ fun AstrocartographyContent(
             // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
     ) {
         // Header with view mode switcher
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Astrocartography",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                // View Mode Switcher - Compact Toggle style (matches Bazi)
+        AnalysisSectionHeader(
+            title = "Astrocartography",
+            subtitle = when (viewMode) {
+                AstroViewMode.GLOBAL ->
+                    "Planetary lines show where specific energies are strongest worldwide."
+                AstroViewMode.LOCAL ->
+                    "Local Space shows which direction to face or travel for planetary energies."
+            },
+            modifier = Modifier.padding(horizontal = 16.dp),
+            trailingContent = {
                 CompactToggle(
                     option1 = "Global",
                     option2 = "Local",
                     isOption1Selected = viewMode == AstroViewMode.GLOBAL,
                     onToggle = { isGlobal ->
                         viewMode = if (isGlobal) AstroViewMode.GLOBAL else AstroViewMode.LOCAL
+                        UserPreferences.saveAstroViewMode(context, isGlobal)
                     }
                 )
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Mode description
-            Text(
-                text = when (viewMode) {
-                    AstroViewMode.GLOBAL -> 
-                        "Planetary lines show where specific energies are strongest worldwide."
-                    AstroViewMode.LOCAL ->
-                        "Local Space shows which direction to face or travel for planetary energies."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Show either Global or Local content based on view mode
-        when (viewMode) {
-            AstroViewMode.GLOBAL -> {
-                GlobalAstrocartographyContent(
-                    astroData = astroData,
-                    selectedPlanets = selectedPlanets,
-                    selectedLineTypes = selectedLineTypes,
-                    showParans = showParans,
-                    onPlanetToggle = { planet ->
-                        selectedPlanets = if (planet in selectedPlanets) {
-                            selectedPlanets - planet
-                        } else {
-                            selectedPlanets + planet
-                        }
-                    },
-                    onLineTypeToggle = { type ->
-                        selectedLineTypes = if (type in selectedLineTypes) {
-                            selectedLineTypes - type
-                        } else {
-                            selectedLineTypes + type
-                        }
-                    },
-                    onShowParansToggle = { showParans = !showParans },
-                    onMapTap = { lat, lng ->
-                        clickedLocation = Pair(lat, lng)
-                    },
-                    onMapReadyForLocation = { zoomToLocation ->
-                        coroutineScope.launch {
-                            if (LocationHelper.hasLocationPermission(context)) {
-                                val location = LocationHelper.getCurrentLocation(context)
-                                if (location != null) {
-                                    currentLocation = location
-                                    zoomToLocation(location.first, location.second)
-                                } else {
-                                    showLocationDeniedMessage = true
-                                }
-                            } else {
-                                locationPermissionLauncher.launch(
-                                    arrayOf(
-                                        Manifest.permission.ACCESS_FINE_LOCATION,
-                                        Manifest.permission.ACCESS_COARSE_LOCATION
-                                    )
-                                )
-                            }
-                        }
-                    }
-                )
+        // Use a transition delay to ensure the old MapView is fully destroyed
+        // before the new one is created, preventing overlapping native GL contexts.
+        var displayMode by remember { mutableStateOf(viewMode) }
+        var isTransitioning by remember { mutableStateOf(false) }
+
+        LaunchedEffect(viewMode) {
+            if (viewMode != displayMode && !isTransitioning) {
+                isTransitioning = true
+                kotlinx.coroutines.delay(300) // Allow old MapView native cleanup
+                displayMode = viewMode
+                isTransitioning = false
             }
-            AstroViewMode.LOCAL -> {
-                LocalSpaceContent(
-                    chartData = chartData,
-                    birthLat = birthLat,
-                    birthLng = birthLng,
-                    birthPlace = birthPlace,
-                    birthDateTime = birthDateTime,
-                    birthTimezone = birthTimezone
-                )
+        }
+
+        if (isTransitioning) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(400.dp),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Switching view...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        } else {
+            key(displayMode) {
+                when (displayMode) {
+                    AstroViewMode.GLOBAL -> {
+                        GlobalAstrocartographyContent(
+                            astroData = astroData,
+                            selectedPlanets = selectedPlanets,
+                            selectedLineTypes = selectedLineTypes,
+                            showParans = showParans,
+                            onPlanetToggle = { planet ->
+                                selectedPlanets = if (planet in selectedPlanets) {
+                                    selectedPlanets - planet
+                                } else {
+                                    selectedPlanets + planet
+                                }
+                            },
+                            onLineTypeToggle = { type ->
+                                selectedLineTypes = if (type in selectedLineTypes) {
+                                    selectedLineTypes - type
+                                } else {
+                                    selectedLineTypes + type
+                                }
+                            },
+                            onShowParansToggle = { showParans = !showParans },
+                            onMapTap = { lat, lng ->
+                                clickedLocation = Pair(lat, lng)
+                            },
+                            onMapReadyForLocation = { zoomToLocation ->
+                                coroutineScope.launch {
+                                    if (LocationHelper.hasLocationPermission(context)) {
+                                        val location = LocationHelper.getCurrentLocation(context)
+                                        if (location != null) {
+                                            currentLocation = location
+                                            zoomToLocation(location.first, location.second)
+                                        } else {
+                                            showLocationDeniedMessage = true
+                                        }
+                                    } else {
+                                        locationPermissionLauncher.launch(
+                                            arrayOf(
+                                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                                Manifest.permission.ACCESS_COARSE_LOCATION
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    AstroViewMode.LOCAL -> {
+                        LocalSpaceContent(
+                            chartData = chartData,
+                            birthLat = birthLat,
+                            birthLng = birthLng,
+                            birthPlace = birthPlace,
+                            birthDateTime = birthDateTime,
+                            birthTimezone = birthTimezone,
+                            selectedPlanets = selectedPlanets,
+                            onPlanetToggle = { planet ->
+                                selectedPlanets = if (planet in selectedPlanets) {
+                                    selectedPlanets - planet
+                                } else {
+                                    selectedPlanets + planet
+                                }
+                            }
+                        )
+                    }
+                }
             }
         }
     }

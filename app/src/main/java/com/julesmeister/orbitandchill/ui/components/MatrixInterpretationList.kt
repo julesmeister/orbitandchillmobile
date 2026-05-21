@@ -6,9 +6,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.MatrixCalculation
+import com.julesmeister.orbitandchill.ui.components.common.AnalysisSectionHeader
 import kotlinx.coroutines.delay
 
 /**
@@ -80,22 +80,11 @@ fun MatrixInterpretationList(
     ) {
         // Header
         if (showHeader) {
-            Text(
-                text = "Matrix Interpretations",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+            AnalysisSectionHeader(
+                title = "Matrix Interpretations",
+                subtitle = "Discover the cosmic blueprint of your life through each position in your Matrix of Destiny",
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
-
-            // Description
-            Text(
-                text = "Discover the cosmic blueprint of your life through each position in your Matrix of Destiny",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
             Spacer(modifier = Modifier.height(8.dp))
         }
 

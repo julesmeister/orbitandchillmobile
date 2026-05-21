@@ -21,6 +21,9 @@ object UserPreferences {
     private const val KEY_ASTRO_SELECTED_LINE_TYPES = "astro_selected_line_types"
     private const val KEY_ASTRO_SHOW_PARANS = "astro_show_parans"
 
+    // Astro view mode key (global/local)
+    private const val KEY_ASTRO_VIEW_MODE = "astro_view_mode"
+
     // Chart system key
     private const val KEY_CHART_SYSTEM = "chart_system"
 
@@ -154,6 +157,18 @@ object UserPreferences {
      */
     fun getAstroShowParans(context: Context): Boolean {
         return getPreferences(context).getBoolean(KEY_ASTRO_SHOW_PARANS, true)
+    }
+
+    // ==================== Astro View Mode ====================
+
+    fun saveAstroViewMode(context: Context, isGlobal: Boolean) {
+        getPreferences(context).edit()
+            .putBoolean(KEY_ASTRO_VIEW_MODE, isGlobal)
+            .apply()
+    }
+
+    fun getAstroViewMode(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_ASTRO_VIEW_MODE, true)
     }
 
     // ==================== Chart System ====================

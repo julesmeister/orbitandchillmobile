@@ -24,6 +24,40 @@ import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 // ═════════════════════════════════════════════════════════════════════════════
 
 /**
+ * Tab-section header with bold title, subtitle, and optional trailing content.
+ * Used by Matrix, Astrocartography, and similar analysis tabs.
+ */
+@Composable
+fun AnalysisSectionHeader(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    trailingContent: @Composable (() -> Unit)? = null
+) {
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            trailingContent?.invoke()
+        }
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+        )
+    }
+}
+
+/**
  * Standard card header with icon, title, and subtitle
  */
 @Composable

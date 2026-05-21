@@ -30,7 +30,7 @@ internal fun ExpandedCityCard(
         onClick = { showDetails = !showDetails },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(if (isTablet) 12.dp else 16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        color = com.julesmeister.orbitandchill.ui.components.OrbitCardBg
     ) {
         if (isTablet) {
             ExpandedCityCardTablet(rank, cityEnergy, showDetails)

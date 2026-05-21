@@ -68,21 +68,19 @@ fun BestPlacesSummaryCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
             .graphicsLayer {
                 this.alpha = alpha.value
                 this.translationY = translationY.value
             }
-            .background(MaterialTheme.colorScheme.surface)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 0.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
             // Header with icon and planet count
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 0.dp),
+                    .fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -168,9 +166,7 @@ fun BestPlacesSummaryCard(
                     val planetsKey = selectedPlanets.sorted().joinToString(",")
 
                     androidx.compose.runtime.key(planetsKey) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 0.dp)
-                        ) {
+                        Column {
                             if (isExpanded) {
                                 ExpandedCityList(
                                     cities = citiesToShow,

@@ -46,7 +46,9 @@ fun LocalSpaceContent(
     birthLng: Double,
     birthPlace: String? = null,
     birthDateTime: LocalDateTime? = null,
-    birthTimezone: String = "UTC"
+    birthTimezone: String = "UTC",
+    selectedPlanets: Set<String>,
+    onPlanetToggle: (String) -> Unit
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -60,11 +62,11 @@ fun LocalSpaceContent(
     val centerLat = if (useCurrentLocation && currentLocation != null) {
         currentLocation!!.first
     } else birthLat
-    
+
     val centerLng = if (useCurrentLocation && currentLocation != null) {
         currentLocation!!.second
     } else birthLng
-    
+
     val centerName = if (useCurrentLocation && currentLocation != null) {
         "Current Location"
     } else birthPlace ?: "Birth Location"
@@ -78,16 +80,6 @@ fun LocalSpaceContent(
             birthTimezone = birthTimezone,
             locationName = centerName
         )
-    }
-
-    // State for filters
-    var selectedPlanets by remember {
-        mutableStateOf(UserPreferences.getAstroSelectedPlanets(context))
-    }
-
-    // Save preferences when filters change
-    LaunchedEffect(selectedPlanets) {
-        UserPreferences.saveAstroSelectedPlanets(context, selectedPlanets)
     }
 
     // State for direction analysis
@@ -126,7 +118,6 @@ fun LocalSpaceContent(
             useCurrentLocation = useCurrentLocation,
             onToggleLocation = {
                 if (!useCurrentLocation) {
-                    // Try to get current location
                     if (LocationHelper.hasLocationPermission(context)) {
                         coroutineScope.launch {
                             val location = LocationHelper.getCurrentLocation(context)
@@ -158,21 +149,15 @@ fun LocalSpaceContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Planet filters
+        // Planet filters — shared with Global mode
         PlanetFilterChips(
             selectedPlanets = selectedPlanets,
-            onPlanetToggle = { planet ->
-                selectedPlanets = if (planet in selectedPlanets) {
-                    selectedPlanets - planet
-                } else {
-                    selectedPlanets + planet
-                }
-            }
+            onPlanetToggle = onPlanetToggle
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Local Space Map (only map view for local space)
+        // Local Space Map
         LocalSpaceMapView(
             centerLat = centerLat,
             centerLng = centerLng,

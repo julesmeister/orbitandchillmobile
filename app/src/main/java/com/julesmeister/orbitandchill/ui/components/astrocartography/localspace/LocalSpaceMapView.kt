@@ -1,6 +1,5 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.localspace
 
-import android.content.Context
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -22,20 +21,27 @@ import com.google.gson.JsonArray
 import kotlin.math.*
 
 /**
- * Helper to get hex color for planets
+ * Safely call MapView lifecycle methods with try-catch to prevent crashes
+ */
+private fun safeMapLifecycle(mapView: MapView, block: () -> Unit) {
+    try { block() } catch (_: Exception) { }
+}
+
+/**
+ * Helper to get hex color for planets — matches PlanetColors source of truth
  */
 private fun getHexColor(planet: String): String {
     return when (planet) {
-        "Sun" -> "#FDD835"
-        "Moon" -> "#E0E0E0"
-        "Mercury" -> "#4FC3F7"
-        "Venus" -> "#FF80AB"
-        "Mars" -> "#EF5350"
-        "Jupiter" -> "#BA68C8"
-        "Saturn" -> "#90A4AE"
-        "Uranus" -> "#4DD0E1"
-        "Neptune" -> "#7E57C2"
-        "Pluto" -> "#AB47BC"
+        "Sun" -> "#FFA500"
+        "Moon" -> "#C0C0C0"
+        "Mercury" -> "#8B8B83"
+        "Venus" -> "#E39FF6"
+        "Mars" -> "#FF4444"
+        "Jupiter" -> "#8B6914"
+        "Saturn" -> "#2F4F4F"
+        "Uranus" -> "#40E0D0"
+        "Neptune" -> "#4682B4"
+        "Pluto" -> "#800080"
         else -> "#FFFFFF"
     }
 }
@@ -54,88 +60,87 @@ fun LocalSpaceMapView(
     onMapTap: (Double, Double) -> Unit = { _, _ -> },
     onMapReady: (MapView) -> Unit = {}
 ) {
-    val context = LocalContext.current
-    
     AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { ctx ->
-            // MapLibre is initialized in OrbitAndChillApplication.onCreate()
             val mapView = MapView(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
             }
-            
+            safeMapLifecycle(mapView) { mapView.onCreate(null) }
+            safeMapLifecycle(mapView) { mapView.onStart() }
+            safeMapLifecycle(mapView) { mapView.onResume() }
+
             try {
                 mapView.getMapAsync { map ->
-                    map.setStyle("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json") { style ->
-                        // Zoom to show a local area (city/region scale)
-                        map.cameraPosition = CameraPosition.Builder()
-                            .target(LatLng(centerLat, centerLng))
-                            .zoom(12.0) // City-level zoom
-                            .bearing(0.0)
-                            .tilt(0.0)
-                            .build()
-                        
-                        // Enable all gestures
-                        map.uiSettings.apply {
-                            isCompassEnabled = true
-                            isRotateGesturesEnabled = true
-                            isTiltGesturesEnabled = false // Keep 2D for Local Space
-                            isZoomGesturesEnabled = true
-                            isScrollGesturesEnabled = true
-                            isDoubleTapGesturesEnabled = true
-                            isQuickZoomGesturesEnabled = true
+                    try {
+                        map.setStyle("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json") { style ->
+                            map.cameraPosition = CameraPosition.Builder()
+                                .target(LatLng(centerLat, centerLng))
+                                .zoom(12.0)
+                                .bearing(0.0)
+                                .tilt(0.0)
+                                .build()
+
+                            map.uiSettings.apply {
+                                isCompassEnabled = true
+                                isRotateGesturesEnabled = true
+                                isTiltGesturesEnabled = false
+                                isZoomGesturesEnabled = true
+                                isScrollGesturesEnabled = true
+                                isDoubleTapGesturesEnabled = true
+                                isQuickZoomGesturesEnabled = true
+                            }
+
+                            map.addOnMapClickListener { latLng ->
+                                onMapTap(latLng.latitude, latLng.longitude)
+                                true
+                            }
+
+                            addCenterMarker(style, centerLat, centerLng)
+                            updateLocalSpaceLines(
+                                style,
+                                centerLat,
+                                centerLng,
+                                localSpaceData,
+                                selectedPlanets
+                            )
+
+                            onMapReady(mapView)
                         }
-                        
-                        // Add tap listener
-                        map.addOnMapClickListener { latLng ->
-                            onMapTap(latLng.latitude, latLng.longitude)
-                            true
-                        }
-                        
-                        // Add center point marker
-                        addCenterMarker(style, centerLat, centerLng)
-                        
-                        // Add planetary lines
-                        updateLocalSpaceLines(
-                            style,
-                            centerLat,
-                            centerLng,
-                            localSpaceData,
-                            selectedPlanets
-                        )
-                        
-                        onMapReady(mapView)
-                    }
+                    } catch (_: Exception) { }
                 }
-            } catch (e: Exception) {
-                android.util.Log.e("LocalSpaceMap", "Error initializing map: ${e.message}")
-            }
-            
+            } catch (_: Exception) { }
+
             mapView
         },
         update = { mapView ->
-            mapView.getMapAsync { map ->
-                map.getStyle { style ->
-                    // Update lines when selected planets change
-                    updateLocalSpaceLines(
-                        style,
-                        centerLat,
-                        centerLng,
-                        localSpaceData,
-                        selectedPlanets
-                    )
+            try {
+                mapView.getMapAsync { map ->
+                    try {
+                        map.getStyle { style ->
+                            updateLocalSpaceLines(
+                                style,
+                                centerLat,
+                                centerLng,
+                                localSpaceData,
+                                selectedPlanets
+                            )
+                        }
+                    } catch (_: Exception) { }
                 }
-            }
+            } catch (_: Exception) { }
         },
         onReset = { mapView ->
-            mapView.onPause()
-            mapView.onStop()
+            safeMapLifecycle(mapView) { mapView.onPause() }
+            safeMapLifecycle(mapView) { mapView.onStop() }
         },
         onRelease = { mapView ->
-            mapView.onDestroy()
+            safeMapLifecycle(mapView) { mapView.onPause() }
+            safeMapLifecycle(mapView) { mapView.onStop() }
+            safeMapLifecycle(mapView) { mapView.onDestroy() }
         }
     )
 }
@@ -145,11 +150,10 @@ fun LocalSpaceMapView(
  */
 private fun addCenterMarker(style: Style, lat: Double, lng: Double) {
     val sourceId = "local_space_center"
-    
-    // Remove existing if present
-    style.getSource(sourceId)?.let { style.removeSource(it) }
+
     style.getLayer("${sourceId}_layer")?.let { style.removeLayer(it) }
-    
+    style.getSource(sourceId)?.let { style.removeSource(it) }
+
     val pointGeoJson = JsonObject().apply {
         addProperty("type", "Feature")
         add("geometry", JsonObject().apply {
@@ -161,11 +165,10 @@ private fun addCenterMarker(style: Style, lat: Double, lng: Double) {
         })
         add("properties", JsonObject())
     }
-    
+
     val source = GeoJsonSource(sourceId, pointGeoJson.toString())
     style.addSource(source)
-    
-    // Add a circle layer for the center point
+
     val circleLayer = org.maplibre.android.style.layers.CircleLayer(
         "${sourceId}_layer",
         sourceId
@@ -180,7 +183,6 @@ private fun addCenterMarker(style: Style, lat: Double, lng: Double) {
 
 /**
  * Update planetary lines on the map
- * Draws straight lines radiating from the center point at azimuth angles
  */
 private fun updateLocalSpaceLines(
     style: Style,
@@ -190,32 +192,24 @@ private fun updateLocalSpaceLines(
     selectedPlanets: Set<String>
 ) {
     try {
-        // Clear existing lines
         val sourcesToRemove = style.sources
             .filter { it.id.startsWith("local_line_") }
             .map { it.id }
-        
+
         sourcesToRemove.forEach { sourceId ->
             try {
-                style.getSource(sourceId)?.let { style.removeSource(it) }
                 style.getLayer("${sourceId}_layer")?.let { style.removeLayer(it) }
-            } catch (e: Exception) {
-                // Ignore removal errors
-            }
+                style.getSource(sourceId)?.let { style.removeSource(it) }
+            } catch (_: Exception) { }
         }
-        
-        // Calculate line length based on zoom (about 20-50km visible at city zoom)
-        val lineDistanceKm = 50.0
-        
-        // Add lines for selected planets
+
+        val lineDistanceKm = 10000.0 // Extend lines far enough to cover any zoom level
         val lines = localSpaceData.lines.filter { it.planet in selectedPlanets }
         lines.forEach { line ->
             try {
                 val color = getHexColor(line.planet)
-                
-                // Calculate end point from center + azimuth + distance
                 val endPoint = calculateEndPoint(centerLat, centerLng, line.azimuthDegrees, lineDistanceKm)
-                
+
                 addLocalSpaceLine(
                     style = style,
                     sourceId = "local_line_${line.planet}",
@@ -227,14 +221,9 @@ private fun updateLocalSpaceLines(
                     width = 4f,
                     opacity = 0.95f
                 )
-            } catch (e: Exception) {
-                // Skip individual line errors
-            }
+            } catch (_: Exception) { }
         }
-    } catch (e: Exception) {
-        // Log error but don't crash
-        android.util.Log.e("LocalSpaceMap", "Error updating lines: ${e.message}")
-    }
+    } catch (_: Exception) { }
 }
 
 /**
@@ -246,34 +235,33 @@ private fun calculateEndPoint(
     azimuthDegrees: Double,
     distanceKm: Double
 ): Pair<Double, Double> {
-    // Earth's radius in km
+    if (!azimuthDegrees.isFinite() || !startLat.isFinite() || !startLng.isFinite()) {
+        return Pair(startLat, startLng)
+    }
+
     val earthRadiusKm = 6371.0
-    
-    // Convert to radians
     val startLatRad = Math.toRadians(startLat)
     val startLngRad = Math.toRadians(startLng)
     val azimuthRad = Math.toRadians(azimuthDegrees)
-    
-    // Calculate angular distance
     val angularDistance = distanceKm / earthRadiusKm
-    
-    // Calculate end latitude
+
     val endLatRad = asin(
-        sin(startLatRad) * cos(angularDistance) +
-        cos(startLatRad) * sin(angularDistance) * cos(azimuthRad)
+        (sin(startLatRad) * cos(angularDistance) +
+        cos(startLatRad) * sin(angularDistance) * cos(azimuthRad)).coerceIn(-1.0, 1.0)
     )
-    
-    // Calculate end longitude
+
     val endLngRad = startLngRad + atan2(
         sin(azimuthRad) * sin(angularDistance) * cos(startLatRad),
         cos(angularDistance) - sin(startLatRad) * sin(endLatRad)
     )
-    
-    // Convert back to degrees
+
     val endLat = Math.toDegrees(endLatRad)
     val endLng = Math.toDegrees(endLngRad)
-    
-    return Pair(endLat, endLng)
+
+    val safeEndLat = if (endLat.isFinite()) endLat.coerceIn(-90.0, 90.0) else startLat
+    val safeEndLng = if (endLng.isFinite()) endLng.coerceIn(-180.0, 180.0) else startLng
+
+    return Pair(safeEndLat, safeEndLng)
 }
 
 /**
@@ -291,7 +279,8 @@ private fun addLocalSpaceLine(
     opacity: Float = 0.9f
 ) {
     try {
-        // Create GeoJSON for the line
+        if (style.getSource(sourceId) != null) return
+
         val lineGeoJson = JsonObject().apply {
             addProperty("type", "Feature")
             add("geometry", JsonObject().apply {
@@ -309,19 +298,17 @@ private fun addLocalSpaceLine(
             })
             add("properties", JsonObject())
         }
-        
+
         val source = GeoJsonSource(sourceId, lineGeoJson.toString())
         style.addSource(source)
-        
+
         val lineLayer = LineLayer("${sourceId}_layer", sourceId).withProperties(
             PropertyFactory.lineColor(color),
             PropertyFactory.lineWidth(width),
             PropertyFactory.lineOpacity(opacity)
         )
         style.addLayer(lineLayer)
-    } catch (e: Exception) {
-        android.util.Log.e("LocalSpaceMap", "Error adding line $sourceId: ${e.message}")
-    }
+    } catch (_: Exception) { }
 }
 
 /**
