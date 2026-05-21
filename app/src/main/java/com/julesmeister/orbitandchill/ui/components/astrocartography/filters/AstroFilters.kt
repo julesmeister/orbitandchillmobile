@@ -105,7 +105,7 @@ fun PlanetFilterChips(
         "Mercury" to Color(0xFF4FC3F7),
         "Venus" to Color(0xFFFF80AB),
         "Mars" to Color(0xFFEF5350),
-        "Jupiter" to Color(0xFFBA68C8),
+        "Jupiter" to Color(0xFF8B6914),
         "Saturn" to Color(0xFF90A4AE),
         "Uranus" to Color(0xFF4DD0E1),
         "Neptune" to Color(0xFF7E57C2),
