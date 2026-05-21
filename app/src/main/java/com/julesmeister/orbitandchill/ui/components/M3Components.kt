@@ -56,9 +56,9 @@ val OrbitSelectorBg = Color(0xFFE8EDF2)
 val OrbitSurfaceBg = Color(0xFFF1F5F9)
 val OrbitPrimary = Color(0xFF6366F1)
 val OrbitPrimaryContainer = Color(0xFFE0E7FF)
-val OrbitCardBg = Color(0xFFEDE7F6)
+val OrbitCardBg = Color(0xFF5C6BC0).copy(alpha = 0.12f)
 
-val OrbitCardGradientColors = listOf(Color(0xFFF5EFFA), Color(0xFFEDE7F6))
+val OrbitCardGradientColors = listOf(Color(0xFF5C6BC0).copy(alpha = 0.08f), Color(0xFF5C6BC0).copy(alpha = 0.12f))
 
 @Composable
 fun OrbitGradientCard(

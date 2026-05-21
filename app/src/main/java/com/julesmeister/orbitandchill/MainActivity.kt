@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -153,7 +155,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
             } else {
                 NavigationSuiteScaffold(
                     layoutType = NavigationSuiteType.NavigationBar,
-                    containerColor = androidx.compose.ui.graphics.Color(0xFFF0ECFA),
+                    containerColor = androidx.compose.ui.graphics.Color(0xFFFFFBF5),
                     navigationSuiteItems = {
                         AppDestinations.entries.forEach {
                             item(

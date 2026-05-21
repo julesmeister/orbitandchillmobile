@@ -17,10 +17,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private val TAB_LABELS = listOf("Qualities", "Houses", "Aspects", "Transits", "Profections", "Life Story", "Career", "Love", "Matrix", "Human Design", "Astrocartography", "Bazi", "Qimen")
+
+private val TabUnselectedBg = Color(0xFF5C6BC0).copy(alpha = 0.12f)
 
 /**
  * Pill-shaped scrollable tab selector for chart tabs.
@@ -44,7 +47,7 @@ fun ChartTabSelector(
                 targetValue = if (selected)
                     MaterialTheme.colorScheme.primaryContainer
                 else
-                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                    TabUnselectedBg,
                 animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                 label = "tabBg"
             )
