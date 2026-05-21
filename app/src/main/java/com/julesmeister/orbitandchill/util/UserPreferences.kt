@@ -2,8 +2,12 @@ package com.julesmeister.orbitandchill.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.julesmeister.orbitandchill.data.AstroLineType
 import com.julesmeister.orbitandchill.data.ChartSystemType
+import com.julesmeister.orbitandchill.data.RegionPricing
+import com.julesmeister.orbitandchill.data.detectUserRegion
 
 /**
  * UserPreferences - Manages app-level user preferences using SharedPreferences
@@ -48,9 +52,11 @@ object UserPreferences {
     private const val KEY_PERSON_COUNT = "person_count"
     private const val KEY_SUBSCRIPTION_EXPIRY = "subscription_expiry"
 
-    // Pricing constants
-    private const val BASE_PRICE_PHP = 100
-    private const val ADDITIONAL_PERSON_PRICE_PHP = 50
+    // Region-based pricing key
+    private const val KEY_REGION_PRICING = "region_pricing_json"
+
+    private val gson = Gson()
+    private val regionPricingType = object : TypeToken<List<RegionPricing>>() {}.type
 
     // Default values - include Mercury for more complete local space analysis
     private val DEFAULT_PLANETS = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")
@@ -243,15 +249,73 @@ object UserPreferences {
         return getPreferences(context).getInt(KEY_PERSON_COUNT, 0)
     }
 
+    // ==================== Region-Based Pricing ====================
+
     /**
-     * Calculate subscription price based on person count
+     * Save the full region pricing list.
      * @param context Application context
-     * @return Price in PHP
+     * @param pricing List of [RegionPricing] tiers
+     */
+    fun setRegionPricingList(context: Context, pricing: List<RegionPricing>) {
+        val json = gson.toJson(pricing)
+        getPreferences(context).edit().putString(KEY_REGION_PRICING, json).apply()
+    }
+
+    /**
+     * Load the full region pricing list.
+     * Falls back to a single global-default tier if nothing is stored.
+     * @param context Application context
+     * @return List of [RegionPricing] tiers
+     */
+    fun getRegionPricingList(context: Context): List<RegionPricing> {
+        val json = getPreferences(context).getString(KEY_REGION_PRICING, null)
+        return if (json != null) {
+            try {
+                gson.fromJson<List<RegionPricing>>(json, regionPricingType)
+            } catch (_: Exception) {
+                defaultRegionPricing()
+            }
+        } else {
+            defaultRegionPricing()
+        }
+    }
+
+    private fun defaultRegionPricing(): List<RegionPricing> = listOf(
+        RegionPricing(
+            regionName = "Global Default",
+            basePrice = 100,
+            additionalPrice = 50,
+            currency = "PHP",
+            isDefault = true
+        )
+    )
+
+    /**
+     * Find the pricing tier that applies to the user's detected region.
+     * Falls back to the tier marked [RegionPricing.isDefault], or the first tier.
+     * @param context Application context
+     * @return The applicable [RegionPricing]
+     */
+    fun getCurrentRegionPricing(context: Context): RegionPricing {
+        val tiers = getRegionPricingList(context)
+        val userRegion = detectUserRegion(context)
+
+        // Exact match first (country or continent name)
+        tiers.find { it.regionName.equals(userRegion, ignoreCase = true) }?.let { return it }
+
+        // Fallback to default tier
+        return tiers.find { it.isDefault } ?: tiers.first()
+    }
+
+    /**
+     * Calculate subscription price for the current user based on their region.
+     * @param context Application context
+     * @return Price in the region's currency
      */
     fun getSubscriptionPrice(context: Context): Int {
         val personCount = getPersonCount(context)
-        val additionalPersons = maxOf(0, personCount - 1)
-        return BASE_PRICE_PHP + (additionalPersons * ADDITIONAL_PERSON_PRICE_PHP)
+        val tier = getCurrentRegionPricing(context)
+        return tier.calculatePrice(personCount)
     }
 
     /**

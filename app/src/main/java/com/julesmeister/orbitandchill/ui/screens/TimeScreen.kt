@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
@@ -51,7 +52,8 @@ fun TimeScreen(
         modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
             OrbitTopAppBar(title = "Time", subtitle = "Planetary Hours & Electional", hideableState = appBarState)
-        }
+        },
+        bottomBar = { BannerAdView() }
     ) { paddingValues ->
         Column(
             modifier = Modifier

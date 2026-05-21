@@ -22,6 +22,11 @@ Ads are **HIDDEN** if:
 - **Service**: `com.julesmeister.orbitandchill.service.monetization.AdManager`
 - **UI Components**: `com.julesmeister.orbitandchill.ui.components.BannerAdView`
 - **Preferences**: `com.julesmeister.orbitandchill.util.UserPreferences` (via `hide_ads` key)
+- **Admin Screens**:
+  - `PremiumManagementScreen.kt` — grant/revoke user premium
+  - `SubscriptionPricingScreen.kt` — list and manage region-based pricing tiers
+  - `RegionPricingFormDialog.kt` — add/edit a single region tier (region name, base/extra price, currency, default flag)
+  - `AdminAdSettingsDialog.kt` — toggle ad types and test mode
 
 ---
 
@@ -35,20 +40,38 @@ Premium status is managed via local preferences and verified against the Turso r
 - PDF and Image export for charts and career reports.
 - Unlimited person profiles.
 
-### Pricing Logic
-Pricing is calculated based on the number of persons the user wants to manage:
-- **Base Price**: 100 PHP (includes 1 person).
-- **Additional Persons**: +50 PHP per person.
+### Pricing Logic (Region-Based)
+Pricing is calculated per-region (continent or country) based on the number of persons:
+- Each region has its own **Base Price** (includes 1 person) and **Additional Person Price**.
+- Each region has its own **Currency** (ISO 4217 code).
+- One tier is marked as **Default** and used when the user's region does not match any specific tier.
 
-Example:
-- 1 Person = 100 PHP
-- 5 Persons = 100 + (4 * 50) = 300 PHP
+The app detects the user's region from the device locale (`Locale.getDefault().country`), falling back to the continent or the default tier.
+
+Admins configure tiers via **Settings > Admin Panel > Subscription Pricing**.
+
+Example configuration:
+| Region | Base | Extra | Currency |
+|--------|------|-------|----------|
+| Global Default | 100 | 50 | PHP |
+| United States | 2 | 1 | USD |
+| Europe | 2 | 1 | EUR |
+| Asia | 90 | 45 | PHP |
 
 ### Persistence
 Subscription status is stored in `UserPreferences`:
 - `subscription_active`: Boolean
 - `subscription_expiry`: Long (Unix timestamp)
 - `person_count`: Int
+- `region_pricing_json`: JSON array of [RegionPricing] objects
+
+### Admin Controls
+- **Premium Management**: Grant or revoke premium access for individual users.
+- **Subscription Pricing**: Add/edit/delete region-based pricing tiers (continent, country, or custom), with live previews.
+- **Ad Settings**: Toggle banner, interstitial, and rewarded ads, plus test mode.
+
+### Region Detection
+`detectUserRegion()` in `RegionPricing.kt` uses `Locale.getDefault().country` and a `COUNTRY_TO_CONTINENT` map to resolve the user's continent. If no specific region tier matches, the **default** tier is used.
 
 ---
 

@@ -228,6 +228,7 @@ internal fun AdminSection(
 internal fun AdminPanelSection(
     onUserManagementClick: () -> Unit,
     onPremiumManagementClick: () -> Unit,
+    onSubscriptionPricingClick: () -> Unit,
     onAdSettingsClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -259,6 +260,21 @@ internal fun AdminPanelSection(
                 label = "Premium Management",
                 description = "Grant/remove premium access",
                 onClick = onPremiumManagementClick
+            )
+
+            OrbitListDivider()
+
+            OrbitListRow(
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.AttachMoney,
+                        contentDescription = null,
+                        tint = OrbitPrimary
+                    )
+                },
+                label = "Subscription Pricing",
+                description = "Set base and per-person prices",
+                onClick = onSubscriptionPricingClick
             )
 
             OrbitListDivider()

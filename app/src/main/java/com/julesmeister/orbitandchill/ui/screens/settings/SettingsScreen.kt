@@ -22,6 +22,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToUserManagement: () -> Unit = {},
     onNavigateToPremiumManagement: () -> Unit = {},
+    onNavigateToSubscriptionPricing: () -> Unit = {},
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {}
 ) {
@@ -122,6 +123,7 @@ fun SettingsScreen(
                 AdminPanelSection(
                     onUserManagementClick = onNavigateToUserManagement,
                     onPremiumManagementClick = onNavigateToPremiumManagement,
+                    onSubscriptionPricingClick = onNavigateToSubscriptionPricing,
                     onAdSettingsClick = { showAdSettings = true }
                 )
             }

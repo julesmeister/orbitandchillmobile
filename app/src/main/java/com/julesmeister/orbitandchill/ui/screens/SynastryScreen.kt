@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.screens.synastry.*
+import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
@@ -118,7 +119,8 @@ fun SynastryScreen() {
         modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
         topBar = {
             OrbitTopAppBar(title = "Synastry", subtitle = "Compatibility Analysis", hideableState = appBarState)
-        }
+        },
+        bottomBar = { BannerAdView() }
     ) { paddingValues ->
         if (persons.isEmpty()) {
             EmptySynastryState(

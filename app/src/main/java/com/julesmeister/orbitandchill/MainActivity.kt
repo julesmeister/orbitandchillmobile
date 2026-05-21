@@ -105,6 +105,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showUserManagement by rememberSaveable { mutableStateOf(false) }
     var showPremiumManagement by rememberSaveable { mutableStateOf(false) }
+    var showSubscriptionPricing by rememberSaveable { mutableStateOf(false) }
 
     // Wrap entire app in login dialog overlay
     LoginDialog(
@@ -145,12 +146,18 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                 com.julesmeister.orbitandchill.ui.screens.settings.admin.PremiumManagementScreen(
                     onNavigateBack = { showPremiumManagement = false }
                 )
+            } else if (showSubscriptionPricing) {
+                BackHandler { showSubscriptionPricing = false }
+                com.julesmeister.orbitandchill.ui.screens.settings.admin.SubscriptionPricingScreen(
+                    onNavigateBack = { showSubscriptionPricing = false }
+                )
             } else if (showSettings) {
                 BackHandler { showSettings = false }
                 SettingsScreen(
                     onNavigateBack = { showSettings = false },
                     onNavigateToUserManagement = { showUserManagement = true },
-                    onNavigateToPremiumManagement = { showPremiumManagement = true }
+                    onNavigateToPremiumManagement = { showPremiumManagement = true },
+                    onNavigateToSubscriptionPricing = { showSubscriptionPricing = true }
                 )
             } else {
                 NavigationSuiteScaffold(
