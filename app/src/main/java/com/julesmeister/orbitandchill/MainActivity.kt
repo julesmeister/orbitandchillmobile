@@ -1,13 +1,10 @@
 package com.julesmeister.orbitandchill
 
+import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
-import androidx.activity.compose.setContent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -130,7 +127,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         Log.d("GoogleSignIn", "Launcher result: ${result.resultCode}")
-        if (result.resultCode == RESULT_OK && result.data != null) {
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             coroutineScope.launch {
                 Log.d("GoogleSignIn", "Handling sign-in result...")
                 val signInResult = googleSignInHelper.handleSignInResult(result.data!!)
@@ -176,6 +173,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                 googleDisplayName = ""
                 googleEmail = ""
             }
+            Unit
         }
     }
 
