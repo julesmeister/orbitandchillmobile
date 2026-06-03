@@ -194,7 +194,28 @@ if (isTablet) {
 - `BiWheelChartService.generateBiWheelChartSVG()` - Natal + transit overlay
 - `ChartHelpers.getChartCoordinates()` - Convert astronomical longitude to SVG coordinates
 
-### 4. Modular File Organization
+### 4. Google Sign-In & Auth Bridge
+
+**Authentication flow:**
+1. User taps "Sign In with Google" in Settings
+2. `GoogleSignInHelper` launches Google account picker via `rememberLauncherForActivityResult`
+3. On success, gets ID token from `GoogleSignInAccount.idToken`
+4. `AuthBridgeClient` POSTs `{ provider: "google", token, deviceInfo }` to `BACKEND_URL/api/auth/mobile`
+5. Backend verifies token with Google's `tokeninfo?id_token=...` endpoint
+6. On success, backend returns JWT + user data; `UserSession` stores in SharedPreferences
+7. Admin (`orbitandchill@gmail.com`) auto-gains admin panel access — no manual toggle
+
+**Key files:**
+- `auth/GoogleSignInHelper.kt` — Android Google Sign-In SDK wrapper
+- `auth/AuthBridgeClient.kt` — OkHttp POST to backend `/api/auth/mobile`
+- `auth/UserSession.kt` — JWT + user info in SharedPreferences
+- `data/AppConfig.kt` — `BACKEND_BASE_URL = "https://orbitandchill.com"`, `GOOGLE_WEB_CLIENT_ID`
+
+**Backend dependency:** The web project at `orbit-and-chill` must have its `/api/auth/mobile` route deployed. The `verifyGoogleToken` function must accept ID tokens (`?id_token=...` not `?access_token=...`) and accept both `accounts.google.com` and `https://accounts.google.com` as valid issuers.
+
+**Fallback:** If backend is unreachable, the app still shows signed-in state locally (Toasts explain the sync status).
+
+### 5. Modular File Organization
 
 **Rule: Keep files under 300 lines.** When a file exceeds this:
 
@@ -419,6 +440,7 @@ val apsis = searchLunarApsis(time) // For Lilith
 - Tablet-responsive adaptive layouts
 - Modular, maintainable codebase architecture
 - **Monetization & Ad System documentation** ✅
+- **Google Sign-In & Auth Bridge** — Full auth flow with orbitandchill.com backend, admin auto-detect
 
 ### In Progress / Next Priorities
 1. **Complete interpretation porting**:
@@ -465,6 +487,6 @@ val apsis = searchLunarApsis(time) // For Lilith
 
 ---
 
-**Last Updated**: May 16, 2026
+**Last Updated**: June 3, 2026
 **Project Status**: Production Ready (Remote Connected)
 **Build Status**: ✅ BUILD SUCCESSFUL

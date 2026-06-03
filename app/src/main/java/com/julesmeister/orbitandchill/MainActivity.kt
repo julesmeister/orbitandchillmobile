@@ -3,7 +3,6 @@ package com.julesmeister.orbitandchill
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -126,33 +125,33 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        Log.d("GoogleSignIn", "Launcher result: ${result.resultCode}")
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             coroutineScope.launch {
-                Log.d("GoogleSignIn", "Handling sign-in result...")
                 val signInResult = googleSignInHelper.handleSignInResult(result.data!!)
                 if (signInResult is GoogleSignInResult.Success) {
                     val authInfo = signInResult.account.toAuthInfo()
-                    Log.i("GoogleSignIn", "Got account: email=${authInfo.email}, name=${authInfo.displayName}")
-                    Log.d("GoogleSignIn", "ID token: ${authInfo.idToken.take(30)}...")
                     android.widget.Toast.makeText(context, "Signed in as ${authInfo.displayName}", android.widget.Toast.LENGTH_SHORT).show()
-                    Log.d("GoogleSignIn", "Calling backend auth bridge...")
                     val authResponse = authBridgeClient.authenticateWithGoogle(authInfo.idToken)
                     authResponse.onSuccess { response ->
-                        Log.i("GoogleSignIn", "Backend auth ok! JWT=${response.token?.take(20)}... user=${response.user}")
                         UserSession.saveSession(context, response)
                         isGoogleSignedIn = true
                         googleDisplayName = response.user?.username ?: authInfo.displayName
                         googleEmail = response.user?.email ?: authInfo.email
                         android.widget.Toast.makeText(context, "Account synced with server!", android.widget.Toast.LENGTH_SHORT).show()
                     }.onFailure { error ->
-                        Log.e("GoogleSignIn", "Backend auth failed: ${error.message}")
-                        android.widget.Toast.makeText(context, "Sync failed, but signed in locally: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
-                        // Still save locally so user can see their account in settings
+                        android.widget.Toast.makeText(context, "Signed in locally (server sync: ${error.message})", android.widget.Toast.LENGTH_LONG).show()
                         isGoogleSignedIn = true
                         googleDisplayName = authInfo.displayName
                         googleEmail = authInfo.email
                     }
+                } else if (signInResult is GoogleSignInResult.Error) {
+                    android.widget.Toast.makeText(context, "Sign in failed: ${signInResult.message}", android.widget.Toast.LENGTH_LONG).show()
+                } else {
+                    android.widget.Toast.makeText(context, "Sign in cancelled", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
                 } else if (signInResult is GoogleSignInResult.Error) {
                     Log.e("GoogleSignIn", "Sign-in error: ${signInResult.message}")
                     android.widget.Toast.makeText(context, "Sign in failed: ${signInResult.message}", android.widget.Toast.LENGTH_LONG).show()

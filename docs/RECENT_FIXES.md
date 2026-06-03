@@ -1,4 +1,46 @@
-# Recent Critical Fixes & Improvements (January 2025)
+# Recent Critical Fixes & Improvements
+
+## ✅ Google Sign-In & Auth Bridge (June 3, 2026)
+
+### What Was Added
+Full Google Sign-In integration with the orbitandchill.com backend for user authentication and cloud sync.
+
+### Components
+1. **AppConfig.kt** — Backend URL (`https://orbitandchill.com`) and Google Web Client ID
+2. **AuthBridgeClient.kt** — OkHttp client that POSTs to `/api/auth/mobile` with the ID token
+3. **UserSession.kt** — Persists JWT + user data in SharedPreferences
+4. **GoogleSignInHelper.kt** — Already existed, wired into `OrbitAndChillApplication` and `MainActivity`
+5. **MainActivity.kt** — `rememberLauncherForActivityResult` handles the Google account picker, then calls the auth bridge on a coroutine
+
+### Auth Flow
+```
+Settings "Sign In with Google" → Google picker → ID token
+→ POST /api/auth/mobile → Backend verifies via Google tokeninfo
+→ Returns JWT + user → UserSession saves → UI updates
+```
+
+### Admin Detection
+Admin is **not** a manual toggle anymore. Only `orbitandchill@gmail.com` auto-gains admin panel access.
+
+### Debugging
+- Toast notifications show sign-in progress on screen
+- Backend check accepts `accounts.google.com` and `https://accounts.google.com` as valid issuers
+
+### Files Added
+- `auth/AuthBridgeClient.kt`
+- `auth/UserSession.kt`
+- `data/AppConfig.kt`
+- `app/oauth/client_secret.json` (gitignored)
+
+### Files Modified
+- `auth/GoogleSignInHelper.kt` — Cleaned up, added `isInitialized()`
+- `OrbitAndChillApplication.kt` — Initializes GoogleSignInHelper
+- `MainActivity.kt` — Full sign-in flow with ActivityResultLauncher
+- `SettingsScreen.kt` + `SettingsSections.kt` — Signed-in state, sign-out, admin badge
+- `AndroidManifest.xml` — Production AdMob App ID
+- `AdManager.kt` — Production banner ad unit ID
+
+---
 
 ## ✅ Native Canvas Chart Renderer - Major Performance Improvement (Latest - Oct 24, 2025)
 
