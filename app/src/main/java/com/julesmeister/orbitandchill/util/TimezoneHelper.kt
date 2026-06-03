@@ -1,18 +1,22 @@
 package com.julesmeister.orbitandchill.util
 
+import com.julesmeister.orbitandchill.data.WorldCities
+
 /**
- * Determine timezone from geographic coordinates
- * Fallback when city timezone is not available
- * Covers all major regions in the world cities database
+ * Determine timezone from geographic coordinates.
+ * Strategy: nearest city lookup via WorldCities, then bounding box fallback.
  */
 fun determineTimezoneFromCoordinates(latitude: Double, longitude: Double): String {
+    WorldCities.findNearestCity(latitude, longitude)?.timezone?.let { return it }
+
     // North America
     if (longitude in -170.0..-130.0 && latitude in 50.0..72.0) return "America/Anchorage" // Alaska
-    if (longitude in -160.0..-154.0 && latitude in 18.0..23.0) return "Pacific/Honolulu" // Hawaii
-    if (longitude in -125.0..-114.0 && latitude in 32.0..49.0) return "America/Los_Angeles" // Pacific
-    if (longitude in -114.0..-102.0 && latitude in 31.0..49.0) return "America/Denver" // Mountain
-    if (longitude in -102.0..-85.0 && latitude in 25.0..49.0) return "America/Chicago" // Central
-    if (longitude in -85.0..-65.0 && latitude in 25.0..48.0) return "America/New_York" // Eastern
+    if (longitude in -161.0..-154.0 && latitude in 18.0..23.0) return "Pacific/Honolulu" // Hawaii
+    if (longitude in -115.0..-109.0 && latitude in 31.0..37.0) return "America/Phoenix" // Arizona
+    if (longitude in -126.0..-114.0 && latitude in 32.0..50.0) return "America/Los_Angeles" // Pacific
+    if (longitude in -115.0..-102.0 && latitude in 31.0..49.0) return "America/Denver" // Mountain
+    if (longitude in -104.0..-85.0 && latitude in 24.0..50.0) return "America/Chicago" // Central
+    if (longitude in -86.0..-65.0 && latitude in 24.0..50.0) return "America/New_York" // Eastern
     if (longitude in -65.0..-52.0 && latitude in 44.0..52.0) return "America/Halifax" // Atlantic Canada
     if (longitude in -80.0..-60.0 && latitude in 18.0..25.0) return "America/Santo_Domingo" // Caribbean
     if (longitude in -100.0..-85.0 && latitude in 14.0..25.0) return "America/Mexico_City" // Mexico Central
@@ -30,8 +34,9 @@ fun determineTimezoneFromCoordinates(latitude: Double, longitude: Double): Strin
     if (longitude in -80.0..-75.0 && latitude in -5.0..5.0) return "America/Guayaquil" // Ecuador
 
     // Europe
-    if (longitude in -10.0..2.0 && latitude in 50.0..59.0) return "Europe/London" // UK/Ireland
-    if (longitude in -10.0..3.0 && latitude in 36.0..44.0) return "Europe/Madrid" // Spain/Portugal
+    if (longitude in -11.0..2.0 && latitude in 49.0..61.0) return "Europe/London" // UK/Ireland
+    if (longitude in -10.0..-6.0 && latitude in 36.0..42.2) return "Europe/Lisbon" // Portugal
+    if (longitude in -6.0..4.0 && latitude in 36.0..44.0) return "Europe/Madrid" // Spain
     if (longitude in -5.0..10.0 && latitude in 42.0..51.0) return "Europe/Paris" // France
     if (longitude in 5.0..15.0 && latitude in 45.0..55.0) return "Europe/Berlin" // Germany
     if (longitude in 10.0..19.0 && latitude in 45.0..48.0) return "Europe/Vienna" // Austria
