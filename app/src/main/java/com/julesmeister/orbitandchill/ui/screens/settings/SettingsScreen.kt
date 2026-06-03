@@ -15,10 +15,11 @@ import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.ui.screens.settings.admin.AdminAdSettingsDialog
 import com.julesmeister.orbitandchill.util.UserPreferences
 
+private const val ADMIN_EMAIL = "orbitandchill@gmail.com"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    isAdmin: Boolean = false,
     onNavigateBack: () -> Unit,
     onNavigateToUserManagement: () -> Unit = {},
     onNavigateToPremiumManagement: () -> Unit = {},
@@ -37,10 +38,11 @@ fun SettingsScreen(
     var hideExportCareerImage by remember { mutableStateOf(UserPreferences.getHideExportCareerImage(context)) }
     var hideAds by remember { mutableStateOf(UserPreferences.getHideAds(context)) }
     var notificationsEnabled by remember { mutableStateOf(UserPreferences.getNotificationsEnabled(context)) }
-    var adminMode by remember { mutableStateOf(UserPreferences.getIsAdmin(context)) }
     var copyEnabled by remember { mutableStateOf(UserPreferences.getCopyEnabled(context)) }
 
     var showAdSettings by remember { mutableStateOf(false) }
+
+    val adminMode = isGoogleSignedIn && googleEmail.equals(ADMIN_EMAIL, ignoreCase = true)
 
     Scaffold(
         containerColor = OrbitSurfaceBg,
@@ -81,7 +83,8 @@ fun SettingsScreen(
                 onSignOut = onSignOut,
                 isGoogleSignedIn = isGoogleSignedIn,
                 googleDisplayName = googleDisplayName,
-                googleEmail = googleEmail
+                googleEmail = googleEmail,
+                isAdminEmail = adminMode
             )
 
             PreferencesSection(
@@ -120,14 +123,6 @@ fun SettingsScreen(
                 }
             )
 
-            AdminSection(
-                adminMode = adminMode,
-                onAdminModeChanged = {
-                    adminMode = it
-                    UserPreferences.setIsAdmin(context, it)
-                }
-            )
-
             if (adminMode) {
                 AdminPanelSection(
                     onUserManagementClick = onNavigateToUserManagement,
@@ -143,7 +138,6 @@ fun SettingsScreen(
         }
     }
 
-    // Dialogs
     if (showAdSettings) {
         AdminAdSettingsDialog(onDismiss = { showAdSettings = false })
     }

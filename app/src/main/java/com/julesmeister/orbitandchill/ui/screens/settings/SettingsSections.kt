@@ -27,7 +27,8 @@ internal fun AccountSection(
     onSignOut: () -> Unit = {},
     isGoogleSignedIn: Boolean = false,
     googleDisplayName: String = "",
-    googleEmail: String = ""
+    googleEmail: String = "",
+    isAdminEmail: Boolean = false
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSectionTitle("Account")
@@ -36,12 +37,15 @@ internal fun AccountSection(
                 OrbitListRow(
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.Person,
+                            imageVector = if (isAdminEmail) Icons.Default.Shield else Icons.Default.Person,
                             contentDescription = null,
-                            tint = OrbitPrimary
+                            tint = if (isAdminEmail) MaterialTheme.colorScheme.primary else OrbitPrimary
                         )
                     },
-                    label = googleDisplayName.ifBlank { "Signed In" },
+                    label = buildString {
+                        append(googleDisplayName.ifBlank { "Signed In" })
+                        if (isAdminEmail) append(" (Admin)")
+                    },
                     description = googleEmail.ifBlank { "Google account linked" }
                 )
                 OrbitListDivider()
@@ -224,36 +228,6 @@ internal fun ExportVisibilitySection(
                     )
                 },
                 onClick = { onHideExportCareerImageChanged(!hideExportCareerImage) }
-            )
-        }
-    }
-}
-
-@Composable
-internal fun AdminSection(
-    adminMode: Boolean,
-    onAdminModeChanged: (Boolean) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SettingsSectionTitle("Admin")
-        OrbitListCard {
-            OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.AdminPanelSettings,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
-                label = "Admin Mode",
-                description = "Enable admin features and controls",
-                trailing = {
-                    OrbitSwitch(
-                        checked = adminMode,
-                        onCheckedChange = onAdminModeChanged
-                    )
-                },
-                onClick = { onAdminModeChanged(!adminMode) }
             )
         }
     }
