@@ -3,9 +3,8 @@ package com.julesmeister.orbitandchill.ui.dialogs.location
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +18,9 @@ import com.julesmeister.orbitandchill.data.Location
 import com.julesmeister.orbitandchill.data.LocationData
 import com.julesmeister.orbitandchill.data.LocationType
 import com.julesmeister.orbitandchill.data.WorldCities
+import com.julesmeister.orbitandchill.ui.components.OrbitFormFieldBg
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 
 /**
  * Global search components for location picker
@@ -74,14 +76,14 @@ fun GlobalSearchResults(
 
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
     ) {
         if (filteredCities.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 32.dp),
+                    .padding(vertical = 24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -95,13 +97,11 @@ fun GlobalSearchResults(
                 text = "${filteredCities.size} result${if (filteredCities.size > 1) "s" else ""}",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 12.dp)
+                modifier = Modifier.padding(bottom = 8.dp)
             )
 
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 280.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(filteredCities) { result ->
                     CitySearchResultItem(
@@ -125,19 +125,19 @@ fun CitySearchResultItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                MaterialTheme.colorScheme.surfaceVariant,
+                OrbitFormFieldBg,
                 shape = RoundedCornerShape(12.dp)
             )
             .clickable(onClick = onClick)
-            .padding(16.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Text(
             text = result.city.name,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+            color = OrbitOnSurface,
             fontWeight = FontWeight.Bold
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = buildString {
                 result.region?.let {
@@ -147,7 +147,7 @@ fun CitySearchResultItem(
                 append(result.country.name)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            color = OrbitOnSurfaceVariant
         )
     }
 }

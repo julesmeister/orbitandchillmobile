@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.window.PopupProperties
 import com.julesmeister.orbitandchill.data.Person
+import com.julesmeister.orbitandchill.data.WorldCities
 import com.julesmeister.orbitandchill.ui.components.FormDatePicker
 import com.julesmeister.orbitandchill.ui.components.FormTextField
 import com.julesmeister.orbitandchill.ui.components.FormTimePicker
@@ -48,6 +50,11 @@ fun AddPersonDialog(
     var latitude by remember { mutableStateOf(existingPerson?.latitude ?: 0.0) }
     var longitude by remember { mutableStateOf(existingPerson?.longitude ?: 0.0) }
     var showLocationPicker by remember { mutableStateOf(false) }
+    var showAutocomplete by remember { mutableStateOf(false) }
+    val autocompleteResults = remember(birthPlace) {
+        if (birthPlace.length >= 2) WorldCities.searchCities(birthPlace, limit = 8)
+        else emptyList()
+    }
 
     var nameError by remember { mutableStateOf(false) }
     var birthDateError by remember { mutableStateOf(false) }
@@ -134,11 +141,15 @@ fun AddPersonDialog(
             )
         }
 
-        // Birth Place field
+        // Birth Place field with autocomplete
         Column(modifier = Modifier.fillMaxWidth()) {
             FormTextField(
                 value = birthPlace,
-                onValueChange = { birthPlace = it; birthPlaceError = false },
+                onValueChange = {
+                    birthPlace = it
+                    birthPlaceError = false
+                    showAutocomplete = it.length >= 2
+                },
                 label = "Birth Place",
                 placeholder = "Enter city name",
                 isError = birthPlaceError,
@@ -147,6 +158,43 @@ fun AddPersonDialog(
                 onIconClick = { showLocationPicker = true },
                 helperText = "Type or use search to find coordinates"
             )
+
+            if (showAutocomplete && autocompleteResults.isNotEmpty()) {
+                DropdownMenu(
+                    expanded = true,
+                    onDismissRequest = { showAutocomplete = false },
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .heightIn(max = 240.dp),
+                    properties = PopupProperties(focusable = false)
+                ) {
+                    autocompleteResults.forEach { city ->
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text(
+                                        text = city.name,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = "${city.country}${if (city.region.isNotEmpty() && city.region != city.country) ", ${city.region}" else ""}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = OrbitOnSurfaceVariant
+                                    )
+                                }
+                            },
+                            onClick = {
+                                birthPlace = "${city.name}, ${city.country}"
+                                latitude = city.latitude
+                                longitude = city.longitude
+                                showAutocomplete = false
+                                birthPlaceError = false
+                            }
+                        )
+                    }
+                }
+            }
 
             // Coordinates input
             Spacer(modifier = Modifier.height(16.dp))

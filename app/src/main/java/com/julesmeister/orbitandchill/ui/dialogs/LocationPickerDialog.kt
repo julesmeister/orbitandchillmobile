@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,6 +15,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.window.core.layout.WindowWidthSizeClass
+import com.julesmeister.orbitandchill.ui.components.OrbitFormDialogBg
+import com.julesmeister.orbitandchill.ui.components.OrbitFormFieldBg
 import com.julesmeister.orbitandchill.ui.dialogs.location.*
 
 /**
@@ -25,6 +29,9 @@ fun LocationPickerDialog(
     onDismiss: () -> Unit,
     onLocationSelected: (LocationSelection) -> Unit
 ) {
+    val windowAdaptiveInfo = currentWindowAdaptiveInfo()
+    val isTablet = windowAdaptiveInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+
     var searchQuery by remember { mutableStateOf("") }
     var currentSelection by remember { mutableStateOf(LocationSelection()) }
     var recentCountries by remember { mutableStateOf(listOf("Philippines", "United States", "United Kingdom")) }
@@ -39,25 +46,28 @@ fun LocationPickerDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surface
+                .fillMaxWidth(0.92f)
+                .wrapContentHeight()
+                .heightIn(max = 560.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = OrbitFormDialogBg,
+            tonalElevation = 6.dp
         ) {
             Column(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxWidth()
             ) {
                 // Header with close button
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 18.dp, bottom = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "Select Location",
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     IconButton(onClick = onDismiss) {
@@ -81,12 +91,12 @@ fun LocationPickerDialog(
                 }
 
                 // Search field with clear button
-                Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                     Text(
                         text = "Search",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp)
+                        modifier = Modifier.padding(bottom = 6.dp)
                     )
 
                     Box(
@@ -98,7 +108,7 @@ fun LocationPickerDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                    OrbitFormFieldBg,
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 .padding(
@@ -160,7 +170,7 @@ fun LocationPickerDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Content based on current selection level or global search
                 if (searchQuery.isNotEmpty()) {
@@ -185,7 +195,8 @@ fun LocationPickerDialog(
                                 onCountrySelected = { country ->
                                     currentSelection = currentSelection.copy(country = country)
                                 },
-                                onRemoveRecent = removeRecentCountry
+                                onRemoveRecent = removeRecentCountry,
+                                isTablet = isTablet
                             )
                         }
                         currentSelection.region == null && currentSelection.country?.children?.isNotEmpty() == true -> {
@@ -194,6 +205,15 @@ fun LocationPickerDialog(
                                 searchQuery = searchQuery,
                                 onRegionSelected = { region ->
                                     currentSelection = currentSelection.copy(region = region)
+                                }
+                            )
+                        }
+                        currentSelection.city == null && currentSelection.region == null && currentSelection.country?.children?.isEmpty() == true -> {
+                            WorldCitiesCitySelection(
+                                country = currentSelection.country!!,
+                                onCitySelected = { city ->
+                                    currentSelection = currentSelection.copy(city = city)
+                                    onLocationSelected(currentSelection.copy(city = city))
                                 }
                             )
                         }
@@ -208,7 +228,6 @@ fun LocationPickerDialog(
                             )
                         }
                         else -> {
-                            // Country without regions - select directly
                             onLocationSelected(currentSelection)
                         }
                     }

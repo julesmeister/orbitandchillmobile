@@ -380,6 +380,42 @@ object WorldCities {
     )
 
     /**
+     * Get all cities for a specific country as Location objects.
+     */
+    fun getCitiesForCountry(countryName: String): List<Location> {
+        return CITIES
+            .filter { it.country.equals(countryName, ignoreCase = true) }
+            .sortedBy { it.name }
+            .map { city ->
+                Location(
+                    name = city.name,
+                    latitude = city.latitude,
+                    longitude = city.longitude,
+                    type = LocationType.CITY
+                )
+            }
+    }
+
+    /**
+     * Get all unique countries from the WorldCities database as Location objects.
+     * Uses the first city's coordinates for each country as an approximate center.
+     */
+    fun getAllCountriesAsLocations(): List<Location> {
+        return CITIES
+            .groupBy { it.country }
+            .map { (countryName, cities) ->
+                val majorCity = cities.maxByOrNull { it.population ?: 0 } ?: cities.first()
+                Location(
+                    name = countryName,
+                    latitude = majorCity.latitude,
+                    longitude = majorCity.longitude,
+                    type = LocationType.COUNTRY
+                )
+            }
+            .sortedBy { it.name }
+    }
+
+    /**
      * Search cities by name (case-insensitive, partial match)
      */
     fun searchCities(query: String, limit: Int = 10): List<WorldCity> {

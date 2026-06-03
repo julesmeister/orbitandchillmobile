@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitFormFieldBg
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 
 /**
  * Location item display components
@@ -26,8 +28,8 @@ fun BreadcrumbChips(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Country chip
@@ -84,7 +86,7 @@ fun LocationItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                MaterialTheme.colorScheme.surfaceVariant,
+                OrbitFormFieldBg,
                 shape = RoundedCornerShape(12.dp)
             )
             .clickable(onClick = onClick)
@@ -94,6 +96,7 @@ fun LocationItem(
         Text(
             text = name,
             style = MaterialTheme.typography.bodyLarge,
+            color = OrbitOnSurface,
             modifier = Modifier.weight(1f)
         )
     }
@@ -172,19 +175,19 @@ fun LocationGridItem(
 ) {
     Box(
         modifier = Modifier
-            .aspectRatio(2f)
+            .heightIn(min = 44.dp)
             .background(
-                MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(12.dp)
+                OrbitFormFieldBg,
+                shape = RoundedCornerShape(10.dp)
             )
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = name,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = OrbitOnSurface
         )
     }
 }
