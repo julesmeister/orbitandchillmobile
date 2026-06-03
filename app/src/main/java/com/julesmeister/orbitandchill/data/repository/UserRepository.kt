@@ -66,6 +66,11 @@ interface UserRepository {
         userId: String,
         isActive: Boolean
     ): Result<Unit>
+
+    /**
+     * Delete user permanently (Admin only)
+     */
+    suspend fun deleteUser(userId: String): Result<Unit>
     
     // ===== Premium Management (Admin) =====
     

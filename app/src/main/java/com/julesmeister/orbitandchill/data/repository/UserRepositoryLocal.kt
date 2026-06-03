@@ -179,6 +179,16 @@ class UserRepositoryLocal : UserRepository {
         }
     }
 
+    override suspend fun deleteUser(userId: String): Result<Unit> {
+        return try {
+            users.remove(userId)
+                ?: return Result.failure(IllegalArgumentException("User not found"))
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     // ===== Premium Management =====
 
     override suspend fun grantPremium(

@@ -11,28 +11,27 @@ import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.RegionPricing
 import com.julesmeister.orbitandchill.ui.components.*
-import com.julesmeister.orbitandchill.util.UserPreferences
+import com.julesmeister.orbitandchill.viewmodel.AppConfigViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubscriptionPricingScreen(
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    viewModel: AppConfigViewModel = viewModel()
 ) {
-    val context = LocalContext.current
-
-    var pricingList by remember {
-        mutableStateOf(UserPreferences.getRegionPricingList(context))
-    }
+    val pricingList by viewModel.pricingList.collectAsState()
+    val loading by viewModel.loading.collectAsState()
 
     var showFormDialog by remember { mutableStateOf(false) }
     var editingRegion by remember { mutableStateOf<RegionPricing?>(null) }
@@ -57,6 +56,11 @@ fun SubscriptionPricingScreen(
                         )
                     }
                 },
+                actions = {
+                    IconButton(onClick = { viewModel.loadFromTurso() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = OrbitOnSurface)
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = OrbitSurfaceBg)
             )
         },
@@ -73,7 +77,11 @@ fun SubscriptionPricingScreen(
             }
         }
     ) { paddingValues ->
-        if (pricingList.isEmpty()) {
+        if (loading) {
+            Box(modifier = Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = OrbitPrimary)
+            }
+        } else if (pricingList.isEmpty()) {
             EmptyRegionState(
                 onAdd = {
                     editingRegion = null
@@ -108,8 +116,7 @@ fun SubscriptionPricingScreen(
                         },
                         onDelete = {
                             val updated = pricingList.filter { it.regionName != region.regionName }
-                            pricingList = updated
-                            UserPreferences.setRegionPricingList(context, updated)
+                            viewModel.savePricingList(updated)
                         }
                     )
                 }
@@ -131,19 +138,15 @@ fun SubscriptionPricingScreen(
                 } else {
                     pricingList + saved
                 }
-                // Ensure only one default
                 val withSingleDefault = if (saved.isDefault) {
                     updated.map { if (it.regionName != saved.regionName) it.copy(isDefault = false) else it }
                 } else updated
-
-                pricingList = withSingleDefault
-                UserPreferences.setRegionPricingList(context, withSingleDefault)
+                viewModel.savePricingList(withSingleDefault)
             },
             onDelete = editingRegion?.let {
                 {
                     val updated = pricingList.filter { r -> r.regionName != it.regionName }
-                    pricingList = updated
-                    UserPreferences.setRegionPricingList(context, updated)
+                    viewModel.savePricingList(updated)
                 }
             }
         )
@@ -234,7 +237,6 @@ private fun RegionPricingCard(
                 wavelength = 15.dp
             )
 
-            // Preview for 1, 3, 5 persons
             PreviewRow(personCount = 1, region = region)
             PreviewRow(personCount = 3, region = region)
             PreviewRow(personCount = 5, region = region)

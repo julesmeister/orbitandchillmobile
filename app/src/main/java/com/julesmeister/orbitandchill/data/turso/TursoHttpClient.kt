@@ -40,21 +40,25 @@ class TursoHttpClient {
     /**
      * Execute a SQL query on Turso
      */
-    suspend fun executeQuery(sql: String, args: List<Any> = emptyList()): TursoResponse {
+    suspend fun executeQuery(sql: String, args: List<Any> = emptyList()): PipelineResponse {
         return withContext(Dispatchers.IO) {
             try {
                 if (!TursoConfig.isConfigured()) {
                     throw IllegalStateException("Turso is not configured. Please set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN")
                 }
 
-                 val requestBody = TursoRequest(
-                     statements = listOf(
-                         Statement(
-                             q = sql,
-                             params = args.map { Param(type = getParamType(it), value = it.toString()) }
-                         )
-                     )
-                 )
+                val requestBody = PipelineRequest(
+                    requests = listOf(
+                        RequestItem(
+                            type = "execute",
+                            stmt = Stmt(
+                                sql = sql,
+                                args = args.map { Arg(type = getParamType(it), value = it.toString()) }
+                            )
+                        ),
+                        RequestItem(type = "close")
+                    )
+                )
 
                 val json = gson.toJson(requestBody)
                 val body = json.toRequestBody("application/json".toMediaType())
@@ -74,7 +78,7 @@ class TursoHttpClient {
                     val responseBody = response.body?.string()
                         ?: throw IOException("Empty response from Turso")
 
-                    return@use gson.fromJson(responseBody, TursoResponse::class.java)
+                    return@use gson.fromJson(responseBody, PipelineResponse::class.java)
                 }
             } catch (e: Exception) {
                 throw TursoException("Failed to execute Turso query: ${e.message}", e)
@@ -215,17 +219,14 @@ class TursoHttpClient {
 
                 response.results.firstOrNull()?.let { result ->
                     if (result.type == "ok") {
-                        result.response?.let { resp ->
-                            (resp as? Map<*, *>)?.let { responseMap ->
-                                val columns = (responseMap["columns"] as? List<*>) ?: emptyList<String>()
-                                val rows = (responseMap["rows"] as? List<*>) ?: emptyList<List<*>>()
+                        result.response?.result?.let { queryResult ->
+                            val columns = queryResult.cols.map { it.name }
+                            val rows = queryResult.rows
+                                .map { row -> row.map { it.value } }
 
-                                rows.forEach { row ->
-                                    (row as? List<*>)?.let { values ->
-                                        val person = parsePersonFromRow(columns, values)
-                                        persons.add(person)
-                                    }
-                                }
+                            rows.forEach { values ->
+                                val person = parsePersonFromRow(columns, values)
+                                persons.add(person)
                             }
                         }
                     }
@@ -241,9 +242,9 @@ class TursoHttpClient {
     /**
      * Parse a Person from Turso row data
      */
-    private fun parsePersonFromRow(columns: List<*>, values: List<*>): Person {
+    private fun parsePersonFromRow(columns: List<String>, values: List<String?>): Person {
         val data = columns.mapIndexed { index, column ->
-            (column as? String) to values.getOrNull(index)
+            column to values.getOrNull(index)
         }.toMap()
 
         return Person(
@@ -251,44 +252,76 @@ class TursoHttpClient {
             name = data["name"] as? String ?: "",
             birthDateTime = LocalDateTime.parse(data["birth_date_time"] as? String ?: LocalDateTime.now().toString()),
             birthPlace = data["birth_place"] as? String ?: "",
-            latitude = (data["latitude"] as? Number)?.toDouble() ?: 0.0,
-            longitude = (data["longitude"] as? Number)?.toDouble() ?: 0.0,
+            latitude = (data["latitude"] as? String)?.toDoubleOrNull() ?: 0.0,
+            longitude = (data["longitude"] as? String)?.toDoubleOrNull() ?: 0.0,
             timezone = data["timezone"] as? String ?: "UTC",
             cachedPlanets = data["cached_planets"] as? String,
             cachedHouses = data["cached_houses"] as? String,
             cachedAspects = data["cached_aspects"] as? String,
-            cachedAscendant = (data["cached_ascendant"] as? Number)?.toDouble(),
-            cachedMidheaven = (data["cached_midheaven"] as? Number)?.toDouble(),
-            chartCalculatedAt = (data["chart_calculated_at"] as? Number)?.toLong(),
+            cachedAscendant = (data["cached_ascendant"] as? String)?.toDoubleOrNull(),
+            cachedMidheaven = (data["cached_midheaven"] as? String)?.toDoubleOrNull(),
+            chartCalculatedAt = (data["chart_calculated_at"] as? String)?.toLongOrNull(),
             selectedTransitDateTime = (data["selected_transit_date_time"] as? String)?.let { LocalDateTime.parse(it) },
             selectedTransitTimeSpan = data["selected_transit_time_span"] as? String
         )
     }
 }
 
-// Data classes for Turso API
+// Request data classes for Turso HTTP v2 Pipeline API
 
-data class TursoRequest(
-    val statements: List<Statement>
+data class PipelineRequest(
+    val requests: List<RequestItem>,
+    val baton: String? = null
 )
 
-data class Statement(
-    val q: String,
-    val params: List<Param> = emptyList()
+data class RequestItem(
+    val type: String,
+    val stmt: Stmt? = null
 )
 
-data class Param(
+data class Stmt(
+    val sql: String,
+    val args: List<Arg> = emptyList()
+)
+
+data class Arg(
     val type: String,
     val value: String
 )
 
-data class TursoResponse(
-    val results: List<Result>
+// Response data classes for Turso HTTP v2 Pipeline API
+
+data class PipelineResponse(
+    val baton: String? = null,
+    val base_url: String? = null,
+    val results: List<ResultItem> = emptyList()
 )
 
-data class Result(
+data class ResultItem(
     val type: String,
-    val response: Any? = null
+    val response: ResponseContent? = null
+)
+
+data class ResponseContent(
+    val type: String,
+    val result: QueryResult? = null
+)
+
+data class QueryResult(
+    val cols: List<ColumnInfo> = emptyList(),
+    val rows: List<List<RowValue>> = emptyList(),
+    val affected_row_count: Int = 0,
+    val last_insert_rowid: String? = null
+)
+
+data class ColumnInfo(
+    val name: String,
+    val decltype: String? = null
+)
+
+data class RowValue(
+    val type: String? = null,
+    val value: String? = null
 )
 
 class TursoException(message: String, cause: Throwable? = null) : Exception(message, cause)

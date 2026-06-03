@@ -196,6 +196,8 @@ fun ChartContentView(
                 ChartHeader(person = person, chartData = chartData, chartSystem = chartSystem, onSystemChanged = onSystemChanged)
             }
 
+            BannerAdView()
+
             // Birth time navigator (animated slide in/out)
             if (person != null) {
                 AnimatedVisibility(

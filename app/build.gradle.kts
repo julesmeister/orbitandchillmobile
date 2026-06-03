@@ -1,8 +1,32 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp") version "2.0.21-1.0.28"
+}
+
+val secretsFile = rootProject.file("secrets.properties")
+val appSecrets = Properties().apply {
+    if (secretsFile.exists()) {
+        load(secretsFile.inputStream())
+    }
+}
+
+val secrets = mutableMapOf<String, String>().apply {
+    val secretsFile = rootProject.file("secrets.properties")
+    if (secretsFile.exists()) {
+        secretsFile.readLines().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.isNotEmpty() && !trimmed.startsWith("#") && trimmed.contains("=")) {
+                val eq = trimmed.indexOf("=")
+                val key = trimmed.substring(0, eq).trim()
+                val value = trimmed.substring(eq + 1).trim()
+                put(key, value)
+            }
+        }
+    }
 }
 
 android {
@@ -19,6 +43,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "TURSO_DATABASE_URL", "\"${appSecrets.getProperty("TURSO_DATABASE_URL", System.getenv("TURSO_DATABASE_URL") ?: "")}\"")
+        buildConfigField("String", "TURSO_AUTH_TOKEN", "\"${appSecrets.getProperty("TURSO_AUTH_TOKEN", System.getenv("TURSO_AUTH_TOKEN") ?: "")}\"")
     }
 
     buildTypes {
@@ -39,13 +66,14 @@ android {
         // Enable Compose compiler metrics for performance debugging
         freeCompilerArgs += listOf(
             "-P",
-            "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${project.buildDir}/compose_metrics",
+            "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${project.layout.buildDirectory.get().asFile}/compose_metrics",
             "-P",
-            "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=${project.buildDir}/compose_metrics"
+            "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=${project.layout.buildDirectory.get().asFile}/compose_metrics"
         )
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     lint {
         disable += "NotificationPermission"

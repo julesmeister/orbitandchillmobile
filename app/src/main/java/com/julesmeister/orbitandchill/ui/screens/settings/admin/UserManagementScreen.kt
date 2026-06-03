@@ -25,9 +25,27 @@ fun UserManagementScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
+    var showStatsScreen by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.actionError.collect { message ->
+            message?.let { snackbarHostState.showSnackbar(it) }
+        }
+    }
+
+    if (showStatsScreen) {
+        UserStatsScreen(
+            stats = viewModel.getStats(),
+            onNavigateBack = { showStatsScreen = false },
+            onRefresh = { viewModel.loadUsers() }
+        )
+        return
+    }
 
     Scaffold(
         containerColor = OrbitSurfaceBg,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("User Management", color = OrbitOnSurface, fontWeight = FontWeight.SemiBold) },
@@ -41,6 +59,9 @@ fun UserManagementScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showStatsScreen = true }) {
+                        Icon(Icons.Default.BarChart, contentDescription = "Stats", tint = OrbitOnSurface)
+                    }
                     IconButton(onClick = { viewModel.loadUsers() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = OrbitOnSurface)
                     }
@@ -82,11 +103,12 @@ fun UserManagementScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(state.users) { user ->
+                            items(items = state.users, key = { it.id }) { user ->
                                 UserItem(
                                     user = user,
                                     onToggleStatus = { viewModel.toggleUserActiveStatus(user.id, user.isActive) },
-                                    onRoleChange = { newRole -> viewModel.updateUserRole(user.id, newRole) }
+                                    onRoleChange = { newRole -> viewModel.updateUserRole(user.id, newRole) },
+                                    onDelete = { viewModel.deleteUser(user.id) }
                                 )
                             }
                         }

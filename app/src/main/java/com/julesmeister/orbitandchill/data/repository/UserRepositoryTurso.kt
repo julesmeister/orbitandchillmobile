@@ -18,6 +18,8 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
     private val _currentUser = MutableStateFlow<User?>(null)
 
+    private val ADMIN_EMAIL = "orbitandchill@gmail.com"
+
     override suspend fun signInWithGoogle(
         idToken: String,
         email: String,
@@ -25,19 +27,19 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
         photoUrl: String?
     ): Result<User> {
         return try {
-            // Check if user exists
-            val fetchSql = "SELECT * FROM users WHERE email = ?"
-            val response = tursoClient.executeQuery(fetchSql, listOf(email))
-            
+            val normalizedEmail = email.lowercase()
+            val role = if (normalizedEmail == ADMIN_EMAIL) UserRole.SUPER_ADMIN else UserRole.USER
+
+            val fetchSql = "SELECT * FROM users WHERE LOWER(email) = LOWER(?) AND email IS NOT NULL AND email != ''"
+            val response = tursoClient.executeQuery(fetchSql, listOf(normalizedEmail))
+
             val existingUser = parseUsersFromResponse(response).firstOrNull()
 
             val user = if (existingUser != null) {
-                // Update last login
-                val updateSql = "UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?"
-                tursoClient.executeQuery(updateSql, listOf(existingUser.id))
-                existingUser.copy(lastLoginAt = Instant.now())
+                val updateSql = "UPDATE users SET last_login_at = CURRENT_TIMESTAMP, role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+                tursoClient.executeQuery(updateSql, listOf(role.name, existingUser.id))
+                existingUser.copy(lastLoginAt = Instant.now(), role = role)
             } else {
-                // Create new user
                 val userId = "user_${System.currentTimeMillis()}"
                 val insertSql = """
                     INSERT INTO users (
@@ -45,17 +47,17 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
                         created_at, last_login_at, is_active
                     ) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
                 """.trimIndent()
-                
+
                 tursoClient.executeQuery(insertSql, listOf(
-                    userId, email, displayName, photoUrl ?: "", UserRole.USER.name, 0
+                    userId, normalizedEmail, displayName, photoUrl ?: "", role.name, 0
                 ))
-                
+
                 User(
                     id = userId,
-                    email = email,
+                    email = normalizedEmail,
                     displayName = displayName,
                     photoUrl = photoUrl,
-                    role = UserRole.USER,
+                    role = role,
                     isPremium = false,
                     premiumExpiry = null,
                     createdAt = Instant.now(),
@@ -82,9 +84,14 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
     override suspend fun getAllUsers(): Result<List<User>> {
         return try {
-            val sql = "SELECT * FROM users ORDER BY created_at DESC"
+            // Auto-promote admin only if currently USER (won't undo deliberate role changes)
+            val promoteSql = "UPDATE users SET role = 'SUPER_ADMIN', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER(?) AND role = 'USER'"
+            tursoClient.executeQuery(promoteSql, listOf(ADMIN_EMAIL))
+
+            val sql = "SELECT * FROM users WHERE email IS NOT NULL AND email != '' ORDER BY created_at DESC"
             val response = tursoClient.executeQuery(sql)
-            Result.success(parseUsersFromResponse(response))
+            val users = parseUsersFromResponse(response).distinctBy { it.email }
+            Result.success(users)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -103,8 +110,13 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
     override suspend fun updateUserRole(userId: String, newRole: UserRole): Result<Unit> {
         return try {
             val sql = "UPDATE users SET role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-            tursoClient.executeQuery(sql, listOf(newRole.name, userId))
-            Result.success(Unit)
+            val response = tursoClient.executeQuery(sql, listOf(newRole.name.lowercase(), userId))
+            val result = response.results.firstOrNull()
+            if (result?.type == "error") {
+                Result.failure(Exception(result.response?.result?.cols?.firstOrNull()?.name ?: "Failed to update role"))
+            } else {
+                Result.success(Unit)
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -142,7 +154,10 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
     override suspend fun getPremiumUsers(): Result<List<User>> {
         return try {
-            val sql = "SELECT * FROM users WHERE is_premium = 1 ORDER BY premium_expiry ASC"
+            val promoteSql = "UPDATE users SET role = 'SUPER_ADMIN', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER(?) AND role = 'USER'"
+            tursoClient.executeQuery(promoteSql, listOf(ADMIN_EMAIL))
+
+            val sql = "SELECT * FROM users WHERE is_premium = 1 AND email IS NOT NULL AND email != '' ORDER BY premium_expiry ASC"
             val response = tursoClient.executeQuery(sql)
             Result.success(parseUsersFromResponse(response))
         } catch (e: Exception) {
@@ -157,44 +172,50 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
         return Result.success(Unit)
     }
 
+    override suspend fun deleteUser(userId: String): Result<Unit> {
+        return try {
+            val sql = "DELETE FROM users WHERE id = ?"
+            tursoClient.executeQuery(sql, listOf(userId))
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     /**
      * Helper to parse User objects from Turso response
      */
-    private fun parseUsersFromResponse(response: com.julesmeister.orbitandchill.data.turso.TursoResponse): List<User> {
+    private fun parseUsersFromResponse(response: com.julesmeister.orbitandchill.data.turso.PipelineResponse): List<User> {
         val users = mutableListOf<User>()
         response.results.firstOrNull()?.let { result ->
             if (result.type == "ok") {
-                result.response?.let { resp ->
-                    (resp as? Map<*, *>)?.let { responseMap ->
-                        val columns = (responseMap["columns"] as? List<*>) ?: emptyList<String>()
-                        val rows = (responseMap["rows"] as? List<*>) ?: emptyList<List<*>>()
+                result.response?.result?.let { queryResult ->
+                    val columns = queryResult.cols.map { it.name }
+                    val rows = queryResult.rows
 
-                        rows.forEach { row ->
-                            (row as? List<*>)?.let { values ->
-                                val data = columns.mapIndexed { index, column ->
-                                    (column as? String) to values.getOrNull(index)
-                                }.toMap()
+                    rows.forEach { row ->
+                        val data = columns.mapIndexed { index, column ->
+                            column to (row.getOrNull(index)?.value)
+                        }.toMap()
 
-                                val user = User(
-                                    id = data["id"] as? String ?: "",
-                                    email = data["email"] as? String ?: "",
-                                    displayName = data["display_name"] as? String ?: "",
-                                    photoUrl = data["photo_url"] as? String,
-                                    role = try { UserRole.valueOf(data["role"] as? String ?: "USER") } catch (e: Exception) { UserRole.USER },
-                                    isPremium = (data["is_premium"] as? Number)?.toInt() == 1,
-                                    premiumExpiry = (data["premium_expiry"] as? String)?.let { Instant.parse(it) },
-                                    createdAt = (data["created_at"] as? String)?.let { parseInstant(it) } ?: Instant.now(),
-                                    lastLoginAt = (data["last_login_at"] as? String)?.let { parseInstant(it) } ?: Instant.now(),
-                                    isActive = (data["is_active"] as? Number)?.toInt() == 1,
-                                    birthDate = (data["birth_date"] as? String)?.let { LocalDate.parse(it) },
-                                    birthTime = (data["birth_time"] as? String)?.let { LocalTime.parse(it) },
-                                    birthLocation = data["birth_location"] as? String,
-                                    birthLatitude = (data["birth_latitude"] as? Number)?.toDouble(),
-                                    birthLongitude = (data["birth_longitude"] as? Number)?.toDouble()
-                                )
-                                users.add(user)
-                            }
-                        }
+                        val user = User(
+                            id = data["id"] as? String ?: "",
+                            email = data["email"] as? String ?: "",
+                            displayName = data["display_name"] as? String ?: "",
+                            photoUrl = data["photo_url"] as? String,
+                            role = try { UserRole.valueOf((data["role"] as? String)?.uppercase() ?: "USER") } catch (e: Exception) { UserRole.USER },
+                            isPremium = (data["is_premium"] as? String)?.toIntOrNull() == 1,
+                            premiumExpiry = (data["premium_expiry"] as? String)?.let { Instant.parse(it) },
+                            createdAt = (data["created_at"] as? String)?.let { parseInstant(it) } ?: Instant.now(),
+                            lastLoginAt = (data["last_login_at"] as? String)?.let { parseInstant(it) } ?: Instant.now(),
+                            isActive = (data["is_active"] as? String)?.toIntOrNull() == 1,
+                            birthDate = (data["birth_date"] as? String)?.let { LocalDate.parse(it) },
+                            birthTime = (data["birth_time"] as? String)?.let { LocalTime.parse(it) },
+                            birthLocation = data["birth_location"] as? String,
+                            birthLatitude = (data["birth_latitude"] as? String)?.toDoubleOrNull(),
+                            birthLongitude = (data["birth_longitude"] as? String)?.toDoubleOrNull()
+                        )
+                        users.add(user)
                     }
                 }
             }

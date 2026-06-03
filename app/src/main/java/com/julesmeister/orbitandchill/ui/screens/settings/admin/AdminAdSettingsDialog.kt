@@ -9,12 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
-import com.julesmeister.orbitandchill.viewmodel.AdSettingsViewModel
+import com.julesmeister.orbitandchill.viewmodel.AppConfigViewModel
 
 @Composable
 internal fun AdminAdSettingsDialog(
     onDismiss: () -> Unit,
-    viewModel: AdSettingsViewModel = viewModel()
+    viewModel: AppConfigViewModel = viewModel()
 ) {
     val settings by viewModel.adSettings.collectAsState()
 
@@ -36,9 +36,9 @@ internal fun AdminAdSettingsDialog(
                         },
                         onClick = { viewModel.updateBannerEnabled(!settings.bannerEnabled) }
                     )
-                    
+
                     OrbitListDivider()
-                    
+
                     OrbitListRow(
                         icon = { Icon(Icons.Default.FeaturedVideo, contentDescription = null, tint = OrbitPrimary) },
                         label = "Interstitial Ads",
@@ -51,9 +51,9 @@ internal fun AdminAdSettingsDialog(
                         },
                         onClick = { viewModel.updateInterstitialEnabled(!settings.interstitialEnabled) }
                     )
-                    
+
                     OrbitListDivider()
-                    
+
                     OrbitListRow(
                         icon = { Icon(Icons.Default.CardGiftcard, contentDescription = null, tint = OrbitPrimary) },
                         label = "Reward Ads",
@@ -67,7 +67,7 @@ internal fun AdminAdSettingsDialog(
                         onClick = { viewModel.updateRewardEnabled(!settings.rewardEnabled) }
                     )
                 }
-                
+
                 OrbitListCard {
                     OrbitListRow(
                         icon = { Icon(Icons.Default.BugReport, contentDescription = null, tint = OrbitPrimary) },
@@ -82,7 +82,7 @@ internal fun AdminAdSettingsDialog(
                         onClick = { viewModel.updateTestMode(!settings.testMode) }
                     )
                 }
-                
+
                 Column(modifier = Modifier.padding(horizontal = 4.dp)) {
                     Text(
                         "Ad Frequency: ${settings.adFrequencyMinutes} min",

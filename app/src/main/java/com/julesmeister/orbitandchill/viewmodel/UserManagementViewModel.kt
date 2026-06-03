@@ -12,6 +12,16 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
+data class UserStats(
+    val total: Int = 0,
+    val active: Int = 0,
+    val banned: Int = 0,
+    val premium: Int = 0,
+    val admins: Int = 0,
+    val last7Days: Int = 0,
+    val last30Days: Int = 0
+)
+
 sealed class UserManagementUiState {
     object Loading : UserManagementUiState()
     data class Success(val users: List<User>) : UserManagementUiState()
@@ -26,9 +36,11 @@ class UserManagementViewModel : ViewModel() {
     private val _isLoading = MutableStateFlow(true)
     private val _error = MutableStateFlow<String?>(null)
     private val _currentUser = MutableStateFlow<User?>(null)
+    private val _actionError = MutableSharedFlow<String?>(replay = 0, extraBufferCapacity = 1)
 
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
+    val actionError: SharedFlow<String?> = _actionError.asSharedFlow()
 
     val uiState: StateFlow<UserManagementUiState> = combine(_users, _searchQuery, _isLoading, _error) { users, query, loading, error ->
         when {
@@ -71,6 +83,8 @@ class UserManagementViewModel : ViewModel() {
         viewModelScope.launch {
             userRepository.updateUserRole(userId, newRole).onSuccess {
                 loadUsers()
+            }.onFailure { e ->
+                _actionError.tryEmit(e.message ?: "Failed to update role")
             }
         }
     }
@@ -79,6 +93,8 @@ class UserManagementViewModel : ViewModel() {
         viewModelScope.launch {
             userRepository.setUserActiveStatus(userId, !currentStatus).onSuccess {
                 loadUsers()
+            }.onFailure { e ->
+                _actionError.tryEmit(e.message ?: "Failed to update status")
             }
         }
     }
@@ -88,6 +104,8 @@ class UserManagementViewModel : ViewModel() {
             val expiry = Instant.now().plus(days, ChronoUnit.DAYS)
             userRepository.grantPremium(userId, expiry).onSuccess {
                 loadUsers()
+            }.onFailure { e ->
+                _actionError.tryEmit(e.message ?: "Failed to grant premium")
             }
         }
     }
@@ -96,7 +114,33 @@ class UserManagementViewModel : ViewModel() {
         viewModelScope.launch {
             userRepository.revokePremium(userId).onSuccess {
                 loadUsers()
+            }.onFailure { e ->
+                _actionError.tryEmit(e.message ?: "Failed to revoke premium")
             }
         }
+    }
+
+    fun deleteUser(userId: String) {
+        viewModelScope.launch {
+            userRepository.deleteUser(userId).onSuccess {
+                loadUsers()
+            }.onFailure { e ->
+                _actionError.tryEmit(e.message ?: "Failed to delete user")
+            }
+        }
+    }
+
+    fun getStats(): UserStats {
+        val users = _users.value
+        val now = Instant.now()
+        return UserStats(
+            total = users.size,
+            active = users.count { it.isActive },
+            banned = users.count { !it.isActive },
+            premium = users.count { it.isPremium },
+            admins = users.count { it.role == UserRole.ADMIN || it.role == UserRole.SUPER_ADMIN },
+            last7Days = users.count { it.lastLoginAt?.isAfter(now.minus(7, ChronoUnit.DAYS)) == true },
+            last30Days = users.count { it.lastLoginAt?.isAfter(now.minus(30, ChronoUnit.DAYS)) == true }
+        )
     }
 }

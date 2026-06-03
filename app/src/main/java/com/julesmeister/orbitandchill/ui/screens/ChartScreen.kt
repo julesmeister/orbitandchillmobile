@@ -30,7 +30,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
-import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarZone
 import com.julesmeister.orbitandchill.ui.components.OrbitAppBarTitle
 import com.julesmeister.orbitandchill.ui.screens.chart.*
@@ -247,9 +246,6 @@ fun ChartScreen(
                 Spacer(Modifier.height(8.dp))
             }
         },
-        bottomBar = {
-            BannerAdView()
-        }
     ) { paddingValues ->
         when (val state = chartUiState) {
             is ChartUiState.Empty -> {

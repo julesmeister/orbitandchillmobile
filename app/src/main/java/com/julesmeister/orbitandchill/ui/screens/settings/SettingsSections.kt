@@ -84,9 +84,7 @@ internal fun AccountSection(
 @Composable
 internal fun PreferencesSection(
     notificationsEnabled: Boolean,
-    onNotificationsChanged: (Boolean) -> Unit,
-    hideAds: Boolean,
-    onHideAdsChanged: (Boolean) -> Unit
+    onNotificationsChanged: (Boolean) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSectionTitle("Preferences")
@@ -109,126 +107,6 @@ internal fun PreferencesSection(
                 },
                 onClick = { onNotificationsChanged(!notificationsEnabled) }
             )
-
-            OrbitListDivider()
-
-            OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.VisibilityOff,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
-                label = "Hide Ads",
-                description = "Remove banner and interstitial ads",
-                trailing = {
-                    OrbitSwitch(
-                        checked = hideAds,
-                        onCheckedChange = onHideAdsChanged
-                    )
-                },
-                onClick = { onHideAdsChanged(!hideAds) }
-            )
-        }
-    }
-}
-
-@Composable
-internal fun ExportVisibilitySection(
-    hideExportPdf: Boolean,
-    onHideExportPdfChanged: (Boolean) -> Unit,
-    hideExportCareerPdf: Boolean,
-    onHideExportCareerPdfChanged: (Boolean) -> Unit,
-    hideExportCareerImage: Boolean,
-    onHideExportCareerImageChanged: (Boolean) -> Unit,
-    copyEnabled: Boolean,
-    onCopyEnabledChanged: (Boolean) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SettingsSectionTitle("Export Visibility")
-        OrbitListCard {
-            OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.ContentCopy,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
-                label = "Enable Copy Chart",
-                description = "Show copy button in chart header",
-                trailing = {
-                    OrbitSwitch(
-                        checked = copyEnabled,
-                        onCheckedChange = onCopyEnabledChanged
-                    )
-                },
-                onClick = { onCopyEnabledChanged(!copyEnabled) }
-            )
-
-            OrbitListDivider()
-
-            OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.PictureAsPdf,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
-                label = "Hide Export Chart PDF",
-                description = "Remove chart PDF export from menu",
-                trailing = {
-                    OrbitSwitch(
-                        checked = hideExportPdf,
-                        onCheckedChange = onHideExportPdfChanged
-                    )
-                },
-                onClick = { onHideExportPdfChanged(!hideExportPdf) }
-            )
-
-            OrbitListDivider()
-
-            OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.PictureAsPdf,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
-                label = "Hide Export Career PDF",
-                description = "Remove career PDF export from menu",
-                trailing = {
-                    OrbitSwitch(
-                        checked = hideExportCareerPdf,
-                        onCheckedChange = onHideExportCareerPdfChanged
-                    )
-                },
-                onClick = { onHideExportCareerPdfChanged(!hideExportCareerPdf) }
-            )
-
-            OrbitListDivider()
-
-            OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Image,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
-                label = "Hide Export Career Image",
-                description = "Remove career image export from menu",
-                trailing = {
-                    OrbitSwitch(
-                        checked = hideExportCareerImage,
-                        onCheckedChange = onHideExportCareerImageChanged
-                    )
-                },
-                onClick = { onHideExportCareerImageChanged(!hideExportCareerImage) }
-            )
         }
     }
 }
@@ -238,7 +116,8 @@ internal fun AdminPanelSection(
     onUserManagementClick: () -> Unit,
     onPremiumManagementClick: () -> Unit,
     onSubscriptionPricingClick: () -> Unit,
-    onAdSettingsClick: () -> Unit
+    onAdSettingsClick: () -> Unit,
+    onGlobalSettingsClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSectionTitle("Admin Panel")
@@ -299,6 +178,21 @@ internal fun AdminPanelSection(
                 label = "Ad Settings",
                 description = "Configure ad placements",
                 onClick = onAdSettingsClick
+            )
+
+            OrbitListDivider()
+
+            OrbitListRow(
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = null,
+                        tint = OrbitPrimary
+                    )
+                },
+                label = "Global Settings",
+                description = "Hide ads, export visibility",
+                onClick = onGlobalSettingsClick
             )
         }
     }

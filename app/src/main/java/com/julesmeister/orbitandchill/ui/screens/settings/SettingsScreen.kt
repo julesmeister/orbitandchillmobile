@@ -1,7 +1,7 @@
 package com.julesmeister.orbitandchill.ui.screens.settings
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.ui.screens.settings.admin.AdminAdSettingsDialog
+import com.julesmeister.orbitandchill.ui.screens.settings.admin.AdminGlobalSettingsDialog
 import com.julesmeister.orbitandchill.util.UserPreferences
 
 private const val ADMIN_EMAIL = "orbitandchill@gmail.com"
@@ -20,6 +21,7 @@ private const val ADMIN_EMAIL = "orbitandchill@gmail.com"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    scrollState: ScrollState,
     onNavigateBack: () -> Unit,
     onNavigateToUserManagement: () -> Unit = {},
     onNavigateToPremiumManagement: () -> Unit = {},
@@ -31,16 +33,12 @@ fun SettingsScreen(
     googleEmail: String = ""
 ) {
     val context = LocalContext.current
-    val scrollState = rememberScrollState()
 
-    var hideExportPdf by remember { mutableStateOf(UserPreferences.getHideExportPdf(context)) }
-    var hideExportCareerPdf by remember { mutableStateOf(UserPreferences.getHideExportCareerPdf(context)) }
-    var hideExportCareerImage by remember { mutableStateOf(UserPreferences.getHideExportCareerImage(context)) }
-    var hideAds by remember { mutableStateOf(UserPreferences.getHideAds(context)) }
     var notificationsEnabled by remember { mutableStateOf(UserPreferences.getNotificationsEnabled(context)) }
     var copyEnabled by remember { mutableStateOf(UserPreferences.getCopyEnabled(context)) }
 
     var showAdSettings by remember { mutableStateOf(false) }
+    var showGlobalSettings by remember { mutableStateOf(false) }
 
     val adminMode = isGoogleSignedIn && googleEmail.equals(ADMIN_EMAIL, ignoreCase = true)
 
@@ -92,34 +90,6 @@ fun SettingsScreen(
                 onNotificationsChanged = {
                     notificationsEnabled = it
                     UserPreferences.setNotificationsEnabled(context, it)
-                },
-                hideAds = hideAds,
-                onHideAdsChanged = {
-                    hideAds = it
-                    UserPreferences.setHideAds(context, it)
-                }
-            )
-
-            ExportVisibilitySection(
-                hideExportPdf = hideExportPdf,
-                onHideExportPdfChanged = {
-                    hideExportPdf = it
-                    UserPreferences.setHideExportPdf(context, it)
-                },
-                hideExportCareerPdf = hideExportCareerPdf,
-                onHideExportCareerPdfChanged = {
-                    hideExportCareerPdf = it
-                    UserPreferences.setHideExportCareerPdf(context, it)
-                },
-                hideExportCareerImage = hideExportCareerImage,
-                onHideExportCareerImageChanged = {
-                    hideExportCareerImage = it
-                    UserPreferences.setHideExportCareerImage(context, it)
-                },
-                copyEnabled = copyEnabled,
-                onCopyEnabledChanged = {
-                    copyEnabled = it
-                    UserPreferences.setCopyEnabled(context, it)
                 }
             )
 
@@ -128,7 +98,8 @@ fun SettingsScreen(
                     onUserManagementClick = onNavigateToUserManagement,
                     onPremiumManagementClick = onNavigateToPremiumManagement,
                     onSubscriptionPricingClick = onNavigateToSubscriptionPricing,
-                    onAdSettingsClick = { showAdSettings = true }
+                    onAdSettingsClick = { showAdSettings = true },
+                    onGlobalSettingsClick = { showGlobalSettings = true }
                 )
             }
 
@@ -140,5 +111,9 @@ fun SettingsScreen(
 
     if (showAdSettings) {
         AdminAdSettingsDialog(onDismiss = { showAdSettings = false })
+    }
+
+    if (showGlobalSettings) {
+        AdminGlobalSettingsDialog(onDismiss = { showGlobalSettings = false })
     }
 }

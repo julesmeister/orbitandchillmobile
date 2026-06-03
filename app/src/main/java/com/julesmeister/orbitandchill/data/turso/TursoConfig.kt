@@ -1,21 +1,24 @@
 package com.julesmeister.orbitandchill.data.turso
 
+import com.julesmeister.orbitandchill.BuildConfig
+
 /**
  * Configuration for Turso database connection
+ *
+ * Values are loaded from BuildConfig (injected via secrets.properties at build time).
+ * Falls back to empty strings if not configured, which makes isConfigured() return false.
  *
  * To set up:
  * 1. Create account at https://turso.tech
  * 2. Create database: turso db create orbitandchill
  * 3. Get connection details: turso db show orbitandchill
  * 4. Create auth token: turso db tokens create orbitandchill
+ * 5. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to secrets.properties
  */
 object TursoConfig {
 
-    private const val DEFAULT_DATABASE_URL = ""
-    private const val DEFAULT_AUTH_TOKEN = ""
-
-    var databaseUrl: String = DEFAULT_DATABASE_URL
-    var authToken: String = DEFAULT_AUTH_TOKEN
+    var databaseUrl: String = BuildConfig.TURSO_DATABASE_URL
+    var authToken: String = BuildConfig.TURSO_AUTH_TOKEN
 
     val DATABASE_URL: String
         get() = databaseUrl

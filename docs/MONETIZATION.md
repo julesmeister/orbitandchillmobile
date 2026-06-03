@@ -15,18 +15,20 @@ The app uses Google AdMob for showing ads.
 Ads are controlled by the `AdManager` service. 
 Ads are **HIDDEN** if:
 1. The user has an active **Premium Subscription**.
-2. The user is an **Admin** and has toggled "Hide Ads" in Settings.
+2. The admin has toggled "Hide Ads" in **Admin Panel > Global Settings**.
 3. The app is in a critical calculation phase where ads might interfere with performance.
 
 ### Implementation Details
 - **Service**: `com.julesmeister.orbitandchill.service.monetization.AdManager`
 - **UI Components**: `com.julesmeister.orbitandchill.ui.components.BannerAdView`
-- **Preferences**: `com.julesmeister.orbitandchill.util.UserPreferences` (via `hide_ads` key)
+- **Local Cache**: `com.julesmeister.orbitandchill.util.UserPreferences`
+- **Remote Persistence**: `com.julesmeister.orbitandchill.data.turso.AppConfigRepositoryTurso` (Turso `app_config` table)
 - **Admin Screens**:
   - `PremiumManagementScreen.kt` — grant/revoke user premium
-  - `SubscriptionPricingScreen.kt` — list and manage region-based pricing tiers
+  - `SubscriptionPricingScreen.kt` — list and manage region-based pricing tiers (Turso-backed)
   - `RegionPricingFormDialog.kt` — add/edit a single region tier (region name, base/extra price, currency, default flag)
-  - `AdminAdSettingsDialog.kt` — toggle ad types and test mode
+  - `AdminAdSettingsDialog.kt` — toggle ad types and test mode (Turso-backed)
+  - `AdminGlobalSettingsDialog.kt` — toggle Hide Ads, export visibility globally (Turso-backed)
 
 ---
 
@@ -59,28 +61,70 @@ Example configuration:
 | Asia | 90 | 45 | PHP |
 
 ### Persistence
-Subscription status is stored in `UserPreferences`:
-- `subscription_active`: Boolean
-- `subscription_expiry`: Long (Unix timestamp)
-- `person_count`: Int
-- `region_pricing_json`: JSON array of [RegionPricing] objects
+All settings are persisted remotely in the Turso `app_config` table and cached locally in `UserPreferences`:
+
+| Setting | Turso Key | Type |
+|---------|-----------|------|
+| Region pricing tiers | `pricing_json` | JSON array of `RegionPricing` |
+| Hide Ads globally | `hide_ads` | Boolean |
+| Hide Export Chart PDF | `hide_export_pdf` | Boolean |
+| Hide Export Career PDF | `hide_export_career_pdf` | Boolean |
+| Hide Export Career Image | `hide_export_career_image` | Boolean |
+| Banner Ads enabled | `ad_banner_enabled` | Boolean |
+| Interstitial Ads enabled | `ad_interstitial_enabled` | Boolean |
+| Reward Ads enabled | `ad_reward_enabled` | Boolean |
+| Ad Frequency | `ad_frequency_minutes` | Integer |
+| Test Mode | `ad_test_mode` | Boolean |
+
+**Write path**: Admin screens → `AppConfigViewModel` → `AppConfigRepositoryTurso` (Turso) + `UserPreferences` (SharedPreferences cache).  
+**Read path**: All components read from `UserPreferences` (local cache). Turso is the source of truth across devices.
 
 ### Admin Controls
 - **Premium Management**: Grant or revoke premium access for individual users.
 - **Subscription Pricing**: Add/edit/delete region-based pricing tiers (continent, country, or custom), with live previews.
 - **Ad Settings**: Toggle banner, interstitial, and rewarded ads, plus test mode.
+- **Global Settings**: Toggle Hide Ads, export visibility (chart PDF, career PDF, career image) globally.
 
 ### Region Detection
 `detectUserRegion()` in `RegionPricing.kt` uses `Locale.getDefault().country` and a `COUNTRY_TO_CONTINENT` map to resolve the user's continent. If no specific region tier matches, the **default** tier is used.
 
 ---
 
-## 3. Administrative Ad Controls
+## 3. Administrative Controls
 
-Admins have access to a special "Ad Settings" panel in the Settings screen to:
+Admins access controls via **Settings > Admin Panel**:
+
+### Ad Settings
 - Toggle specific ad types (Banner/Interstitial/Reward).
 - Set Ad Frequency (default is 15 minutes).
 - Toggle **Test Mode** (uses AdMob test unit IDs instead of production IDs).
+
+### Global Settings
+- **Hide Ads**: Globally remove all ads for every device.
+- **Hide Export Chart PDF**: Remove chart PDF export from menus.
+- **Hide Export Career PDF**: Remove career PDF export from menus.
+- **Hide Export Career Image**: Remove career image export from menus.
+
+These settings used to be per-device user toggles in the user-facing Preferences section. They were moved to the admin panel and persisted in Turso so changes affect all devices.
+
+### Architecture
+
+```
+Admin Screen (writes)
+    │
+    ├──▶ AppConfigViewModel
+    │       │
+    │       ├──▶ AppConfigRepositoryTurso (Turso app_config table) ──▶ all devices
+    │       │
+    │       └──▶ UserPreferences (SharedPreferences cache) ──▶ current device reads
+    │
+    └──▶ AdManager / Components (reads from SharedPreferences)
+```
+
+When an admin saves a setting:
+1. Turso is updated (source of truth)
+2. SharedPreferences is updated immediately (local cache)
+3. Other devices pick up the Turso value when the admin next opens any admin screen (triggers a load-from-Turso sync to SharedPreferences)
 
 > [!IMPORTANT]
 > **Production Ad Units**: Currently, the production Ad Unit IDs in `AdManager.kt` are placeholders (`xxxxxxxxxxxxxxxx/yyyyyyyyyy`). These MUST be replaced with real IDs from the AdMob console before publishing to the Play Store.

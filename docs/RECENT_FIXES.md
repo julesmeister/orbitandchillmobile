@@ -1,44 +1,44 @@
 # Recent Critical Fixes & Improvements
 
-## ✅ Google Sign-In & Auth Bridge (June 3, 2026)
+## ✅ Turso-Backed Admin Config & Global Settings (June 3, 2026)
 
-### What Was Added
-Full Google Sign-In integration with the orbitandchill.com backend for user authentication and cloud sync.
+### What Changed
+All admin-configurable app settings moved from SharedPreferences-only to Turso-persisted so changes affect every device.
 
-### Components
-1. **AppConfig.kt** — Backend URL (`https://orbitandchill.com`) and Google Web Client ID
-2. **AuthBridgeClient.kt** — OkHttp client that POSTs to `/api/auth/mobile` with the ID token
-3. **UserSession.kt** — Persists JWT + user data in SharedPreferences
-4. **GoogleSignInHelper.kt** — Already existed, wired into `OrbitAndChillApplication` and `MainActivity`
-5. **MainActivity.kt** — `rememberLauncherForActivityResult` handles the Google account picker, then calls the auth bridge on a coroutine
+### Components Added
+1. **`AppConfigRepositoryTurso.kt`** — Key-value CRUD for `app_config` table in Turso
+2. **`AppConfigViewModel.kt`** — Shared ViewModel for admin config screens, writes to Turso + SharedPreferences cache
 
-### Auth Flow
-```
-Settings "Sign In with Google" → Google picker → ID token
-→ POST /api/auth/mobile → Backend verifies via Google tokeninfo
-→ Returns JWT + user → UserSession saves → UI updates
-```
+### Settings Moved to Turso
 
-### Admin Detection
-Admin is **not** a manual toggle anymore. Only `orbitandchill@gmail.com` auto-gains admin panel access.
+| Setting | Turso Key | Previously |
+|---------|-----------|-----------|
+| Region pricing tiers | `pricing_json` | SharedPreferences only |
+| Banner/Interstitial/Reward toggles | `ad_banner_enabled`, etc. | SharedPreferences only |
+| Ad frequency & test mode | `ad_frequency_minutes`, `ad_test_mode` | SharedPreferences only |
 
-### Debugging
-- Toast notifications show sign-in progress on screen
-- Backend check accepts `accounts.google.com` and `https://accounts.google.com` as valid issuers
+### Settings Moved from User to Admin
+- **Hide Ads toggle** — Removed from user-facing Preferences section. Now in new **Admin Panel > Global Settings** dialog.
+- **Export visibility toggles** (Hide Export PDF, Hide Export Career PDF, Hide Export Career Image) — Removed from user-facing Export Visibility section. Now in **Admin Panel > Global Settings** dialog.
+
+### New Admin Screens
+- `AdminGlobalSettingsDialog` — Admin-only dialog for Hide Ads, export visibility toggles. Persisted in Turso.
+
+### User SQL Filtering
+- `UserRepositoryTurso` queries now filter `WHERE email IS NOT NULL AND email != ''` to hide blank/invalid entries from User Management and Premium Management screens.
 
 ### Files Added
-- `auth/AuthBridgeClient.kt`
-- `auth/UserSession.kt`
-- `data/AppConfig.kt`
-- `app/oauth/client_secret.json` (gitignored)
+- `data/turso/AppConfigRepositoryTurso.kt`
+- `viewmodel/AppConfigViewModel.kt`
 
 ### Files Modified
-- `auth/GoogleSignInHelper.kt` — Cleaned up, added `isInitialized()`
-- `OrbitAndChillApplication.kt` — Initializes GoogleSignInHelper
-- `MainActivity.kt` — Full sign-in flow with ActivityResultLauncher
-- `SettingsScreen.kt` + `SettingsSections.kt` — Signed-in state, sign-out, admin badge
-- `AndroidManifest.xml` — Production AdMob App ID
-- `AdManager.kt` — Production banner ad unit ID
+- `data/repository/UserRepositoryTurso.kt` — SQL filter for blank users
+- `ui/screens/settings/admin/SubscriptionPricingScreen.kt` — Uses `AppConfigViewModel` (Turso-backed)
+- `ui/screens/settings/admin/AdminAdSettingsDialog.kt` — Uses `AppConfigViewModel` (Turso-backed)
+- `ui/screens/settings/admin/AdminComponents.kt` — Added `AdminGlobalSettingsDialog`, email fallback in `UserPremiumItem` and `UserItem`
+- `ui/screens/settings/SettingsScreen.kt` — Removed Hide Ads + Export Visibility from user section, added Global Settings nav
+- `ui/screens/settings/SettingsSections.kt` — Removed `ExportVisibilitySection`, updated `PreferencesSection`, added `onGlobalSettingsClick` to `AdminPanelSection`
+- `docs/MONETIZATION.md` — Updated persistence and admin controls documentation
 
 ---
 
