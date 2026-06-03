@@ -15,5 +15,9 @@
 local.properties
 secrets.properties
 
+# Release keystore
+*.jks
+*.keystore
+
 # OAuth client secrets
 /app/oauth/client_secret.json

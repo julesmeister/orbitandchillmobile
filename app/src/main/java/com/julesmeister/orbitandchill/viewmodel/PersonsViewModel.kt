@@ -18,7 +18,10 @@ import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.PersonDao
 import com.julesmeister.orbitandchill.data.turso.TursoHttpClient
 import com.julesmeister.orbitandchill.repository.PersonSyncRepository
+import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +36,7 @@ import java.time.format.DateTimeFormatter
 sealed class SyncState {
     object Idle : SyncState()
     object Syncing : SyncState()
+    object Synced : SyncState()
     data class Success(val syncedCount: Int) : SyncState()
     data class Error(val message: String) : SyncState()
 }
@@ -44,7 +48,10 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
     private val _syncState = MutableStateFlow<SyncState>(SyncState.Idle)
     val syncState: StateFlow<SyncState> = _syncState.asStateFlow()
 
-    // Reuse single Gson instance (10-20% faster JSON operations)
+    private var syncUserId: String? = null
+    private var isPremium: Boolean = false
+    private var autoSyncJob: Job? = null
+
     private val gson: Gson by lazy {
         GsonBuilder()
             .registerTypeAdapter(LocalDateTime::class.java, JsonSerializer<LocalDateTime> { src, _, _ ->
@@ -68,47 +75,79 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+        if (UserPreferences.isCloudSynced(application)) {
+            _syncState.value = SyncState.Synced
+        }
+    }
+
+    fun setSyncConfig(userId: String?, isPremium: Boolean) {
+        this.syncUserId = userId
+        this.isPremium = isPremium
+        if (userId == null || !isPremium) {
+            _syncState.value = SyncState.Idle
+        } else if (UserPreferences.isCloudSynced(getApplication())) {
+            _syncState.value = SyncState.Synced
+        }
+    }
+
+    private fun triggerAutoSync() {
+        val userId = syncUserId ?: return
+        if (!isPremium) return
+        UserPreferences.setCloudSynced(getApplication(), false)
+        _syncState.value = SyncState.Idle
+        autoSyncJob?.cancel()
+        autoSyncJob = viewModelScope.launch {
+            delay(2000)
+            performSyncInternal(userId)
+        }
     }
 
     fun addPerson(person: Person) {
         viewModelScope.launch {
             repository.insertPerson(person)
+            triggerAutoSync()
         }
     }
 
     fun updatePerson(person: Person) {
         viewModelScope.launch {
             repository.updatePerson(person)
+            triggerAutoSync()
         }
     }
 
     fun removePerson(person: Person) {
         viewModelScope.launch {
             repository.deletePerson(person)
+            triggerAutoSync()
         }
     }
 
     fun removePersonById(personId: String) {
         viewModelScope.launch {
             repository.deletePersonById(personId)
+            triggerAutoSync()
         }
     }
 
-    /**
-     * Trigger manual sync with Turso cloud
-     */
     fun performSync(userId: String) {
         viewModelScope.launch {
-            _syncState.value = SyncState.Syncing
-            val result = repository.fullSync(userId)
-            if (result.success) {
+            performSyncInternal(userId, manual = true)
+        }
+    }
+
+    private suspend fun performSyncInternal(userId: String, manual: Boolean = false) {
+        _syncState.value = SyncState.Syncing
+        val result = repository.fullSync(userId)
+        if (result.success) {
+            UserPreferences.setCloudSynced(getApplication(), true)
+            if (manual) {
                 _syncState.value = SyncState.Success(result.syncedCount)
-                // Return to idle after delay
-                kotlinx.coroutines.delay(3000)
-                _syncState.value = SyncState.Idle
-            } else {
-                _syncState.value = SyncState.Error(result.error ?: "Unknown error")
+                delay(3000)
             }
+            _syncState.value = SyncState.Synced
+        } else {
+            _syncState.value = SyncState.Error(result.error ?: "Unknown error")
         }
     }
 

@@ -36,6 +36,7 @@ import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
 import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 import com.julesmeister.orbitandchill.viewmodel.SyncState
 import com.julesmeister.orbitandchill.viewmodel.UserManagementViewModel
+import com.julesmeister.orbitandchill.util.UserPreferences
 import androidx.compose.material.icons.filled.Sync
 
 
@@ -59,7 +60,12 @@ fun PersonsScreen(
     // Auth ViewModel to get current user
     val authViewModel: UserManagementViewModel = viewModel()
     val currentUser by authViewModel.currentUser.collectAsState(initial = null)
-    
+    val isPremium = UserPreferences.isSubscriptionActive(context)
+
+    LaunchedEffect(currentUser?.id, isPremium) {
+        viewModel.setSyncConfig(currentUser?.id, isPremium)
+    }
+
     var showAddDialog by remember { mutableStateOf(false) }
     var personToEdit by remember { mutableStateOf<Person?>(null) }
     var personToDelete by remember { mutableStateOf<Person?>(null) }
@@ -108,6 +114,7 @@ fun PersonsScreen(
                 personCount = persons.size,
                 syncState = syncState,
                 currentUser = currentUser,
+                isPremium = isPremium,
                 appBarState = appBarState,
                 onExport = { viewModel.exportPersons(context) },
                 onImport = { importFileLauncher.launch("application/json") },

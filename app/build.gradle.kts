@@ -35,6 +35,18 @@ android {
         version = release(36)
     }
 
+    signingConfigs {
+        create("release") {
+            val keystoreFile = appSecrets.getProperty("KEYSTORE_FILE", "")
+            if (keystoreFile.isNotEmpty()) {
+                storeFile = file(keystoreFile)
+                storePassword = appSecrets.getProperty("KEYSTORE_PASSWORD", "")
+                keyAlias = appSecrets.getProperty("KEY_ALIAS", "")
+                keyPassword = appSecrets.getProperty("KEY_PASSWORD", "")
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "com.julesmeister.orbitandchill"
         minSdk = 29
@@ -56,6 +68,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

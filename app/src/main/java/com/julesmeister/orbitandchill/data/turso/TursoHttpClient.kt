@@ -206,6 +206,25 @@ class TursoHttpClient {
     }
 
     /**
+     * Delete persons from Turso by IDs
+     */
+    suspend fun deletePersons(userId: String, personIds: List<String>): SyncResult {
+        return withContext(Dispatchers.IO) {
+            try {
+                var deletedCount = 0
+                personIds.forEach { personId ->
+                    val sql = "DELETE FROM persons WHERE id = ? AND user_id = ?"
+                    executeQuery(sql, listOf(personId, userId))
+                    deletedCount++
+                }
+                SyncResult(success = true, deletedCount = deletedCount)
+            } catch (e: Exception) {
+                SyncResult(success = false, error = e.message)
+            }
+        }
+    }
+
+    /**
      * Fetch persons from Turso for a user
      */
     suspend fun fetchPersons(userId: String): FetchResult {

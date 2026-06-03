@@ -52,6 +52,8 @@ object UserPreferences {
     private const val KEY_PERSON_COUNT = "person_count"
     private const val KEY_SUBSCRIPTION_EXPIRY = "subscription_expiry"
 
+    private const val KEY_CLOUD_SYNCED = "cloud_synced"
+
     // Region-based pricing key
     private const val KEY_REGION_PRICING = "region_pricing_json"
 
@@ -227,6 +229,16 @@ object UserPreferences {
         val isActive = getPreferences(context).getBoolean(KEY_SUBSCRIPTION_ACTIVE, false)
         val isNotExpired = expiry == 0L || System.currentTimeMillis() < expiry
         return isActive && isNotExpired
+    }
+
+    fun setCloudSynced(context: Context, synced: Boolean) {
+        getPreferences(context).edit()
+            .putBoolean(KEY_CLOUD_SYNCED, synced)
+            .apply()
+    }
+
+    fun isCloudSynced(context: Context): Boolean {
+        return getPreferences(context).getBoolean(KEY_CLOUD_SYNCED, false)
     }
 
     /**

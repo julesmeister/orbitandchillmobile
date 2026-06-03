@@ -131,22 +131,27 @@ class PersonSyncRepository(
         }
 
         return try {
-            // Get all pending sync items
-            val pendingSync = getPendingSyncPersons()
+            val allPersons = allPersons.first()
             val pendingDeletions = getPendingDeletionIds()
 
-            // Sync to Turso using the HTTP client
-            val tursoResult = tursoClient.syncPersons(userId, pendingSync)
+            val tursoResult = tursoClient.syncPersons(userId, allPersons)
+
+            var deletedCount = 0
+            if (pendingDeletions.isNotEmpty()) {
+                val deleteResult = tursoClient.deletePersons(userId, pendingDeletions.toList())
+                if (deleteResult.success) {
+                    pendingDeletions.forEach { markDeletionSyncCompleted(it) }
+                    deletedCount = deleteResult.deletedCount
+                }
+            }
 
             if (tursoResult.success) {
-                // Mark all as completed
-                pendingSync.forEach { markSyncCompleted(it.id) }
-                pendingDeletions.forEach { markDeletionSyncCompleted(it) }
+                pendingSyncIds.clear()
 
                 SyncResult(
                     success = true,
                     syncedCount = tursoResult.syncedCount,
-                    deletedCount = pendingDeletions.size
+                    deletedCount = deletedCount
                 )
             } else {
                 SyncResult(

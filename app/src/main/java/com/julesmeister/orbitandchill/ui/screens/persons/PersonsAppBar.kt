@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Sync
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.model.User
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.viewmodel.SyncState
@@ -29,6 +31,7 @@ fun PersonsTopAppBar(
     personCount: Int,
     syncState: SyncState,
     currentUser: User?,
+    isPremium: Boolean,
     appBarState: HideableAppBarState,
     onExport: () -> Unit,
     onImport: () -> Unit,
@@ -39,8 +42,25 @@ fun PersonsTopAppBar(
     OrbitAppBarZone(hideableState = appBarState) {
         TopAppBar(
             title = {
-                val subtitle = if (syncState is SyncState.Syncing) "Syncing..." else "$personCount saved"
-                OrbitAppBarTitle("Persons", subtitle)
+                val subtitle = when (syncState) {
+                    is SyncState.Syncing -> "Syncing..."
+                    else -> "$personCount saved"
+                }
+                Column {
+                    Text("Persons", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(subtitle, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), lineHeight = 16.sp)
+                        if (syncState is SyncState.Synced) {
+                            Spacer(Modifier.width(4.dp))
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = "Synced to cloud",
+                                tint = Color(0xFF4CAF50),
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
+                }
             },
             actions = {
                 Box {
@@ -114,7 +134,7 @@ fun PersonsTopAppBar(
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
                         )
 
-                        if (currentUser != null) {
+                        if (currentUser != null && isPremium) {
                             DropdownMenuItem(
                                 text = {
                                     Text(
