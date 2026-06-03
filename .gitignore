@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# OAuth client secrets
+/app/oauth/client_secret.json
