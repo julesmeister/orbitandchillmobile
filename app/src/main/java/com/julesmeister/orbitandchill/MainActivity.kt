@@ -135,6 +135,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                     val authInfo = signInResult.account.toAuthInfo()
                     Log.i("GoogleSignIn", "Got account: email=${authInfo.email}, name=${authInfo.displayName}")
                     Log.d("GoogleSignIn", "ID token: ${authInfo.idToken.take(30)}...")
+                    android.widget.Toast.makeText(context, "Signed in as ${authInfo.displayName}", android.widget.Toast.LENGTH_SHORT).show()
                     Log.d("GoogleSignIn", "Calling backend auth bridge...")
                     val authResponse = authBridgeClient.authenticateWithGoogle(authInfo.idToken)
                     authResponse.onSuccess { response ->
@@ -143,13 +144,21 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                         isGoogleSignedIn = true
                         googleDisplayName = response.user?.username ?: authInfo.displayName
                         googleEmail = response.user?.email ?: authInfo.email
+                        android.widget.Toast.makeText(context, "Account synced with server!", android.widget.Toast.LENGTH_SHORT).show()
                     }.onFailure { error ->
                         Log.e("GoogleSignIn", "Backend auth failed: ${error.message}")
+                        android.widget.Toast.makeText(context, "Sync failed, but signed in locally: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
+                        // Still save locally so user can see their account in settings
+                        isGoogleSignedIn = true
+                        googleDisplayName = authInfo.displayName
+                        googleEmail = authInfo.email
                     }
                 } else if (signInResult is GoogleSignInResult.Error) {
                     Log.e("GoogleSignIn", "Sign-in error: ${signInResult.message}")
+                    android.widget.Toast.makeText(context, "Sign in failed: ${signInResult.message}", android.widget.Toast.LENGTH_LONG).show()
                 } else {
                     Log.w("GoogleSignIn", "Sign-in cancelled by user")
+                    android.widget.Toast.makeText(context, "Sign in cancelled", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }
