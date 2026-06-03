@@ -22,22 +22,57 @@ internal fun SettingsSectionTitle(title: String) {
 }
 
 @Composable
-internal fun AccountSection(onSignIn: () -> Unit) {
+internal fun AccountSection(
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit = {},
+    isGoogleSignedIn: Boolean = false,
+    googleDisplayName: String = "",
+    googleEmail: String = ""
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSectionTitle("Account")
-        OrbitListCard {
-            OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
-                label = "Sign In with Google",
-                description = "Sync your data across devices",
-                onClick = onSignIn
-            )
+        if (isGoogleSignedIn) {
+            OrbitListCard {
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = googleDisplayName.ifBlank { "Signed In" },
+                    description = googleEmail.ifBlank { "Google account linked" }
+                )
+                OrbitListDivider()
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Logout,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    },
+                    label = "Sign Out",
+                    description = "Disconnect your Google account",
+                    onClick = onSignOut
+                )
+            }
+        } else {
+            OrbitListCard {
+                OrbitListRow(
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = OrbitPrimary
+                        )
+                    },
+                    label = "Sign In with Google",
+                    description = "Sync your data across devices",
+                    onClick = onSignIn
+                )
+            }
         }
     }
 }

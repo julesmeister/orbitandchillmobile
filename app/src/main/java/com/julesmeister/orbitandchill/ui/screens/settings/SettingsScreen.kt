@@ -24,7 +24,10 @@ fun SettingsScreen(
     onNavigateToPremiumManagement: () -> Unit = {},
     onNavigateToSubscriptionPricing: () -> Unit = {},
     onSignIn: () -> Unit = {},
-    onSignOut: () -> Unit = {}
+    onSignOut: () -> Unit = {},
+    isGoogleSignedIn: Boolean = false,
+    googleDisplayName: String = "",
+    googleEmail: String = ""
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
@@ -73,7 +76,13 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            AccountSection(onSignIn = onSignIn)
+            AccountSection(
+                onSignIn = onSignIn,
+                onSignOut = onSignOut,
+                isGoogleSignedIn = isGoogleSignedIn,
+                googleDisplayName = googleDisplayName,
+                googleEmail = googleEmail
+            )
 
             PreferencesSection(
                 notificationsEnabled = notificationsEnabled,

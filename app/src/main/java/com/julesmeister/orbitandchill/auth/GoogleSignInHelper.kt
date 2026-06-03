@@ -16,14 +16,10 @@ import kotlinx.coroutines.tasks.await
  */
 class GoogleSignInHelper(
     private val context: Context,
-    private val webClientId: String // From Firebase Console -> Authentication -> Google -> Web client ID
+    private val webClientId: String
 ) {
     private var googleSignInClient: GoogleSignInClient? = null
 
-    /**
-     * Initialize Google Sign-In client
-     * Call this in Application.onCreate() or before using sign-in
-     */
     fun initialize() {
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(webClientId)
@@ -33,6 +29,8 @@ class GoogleSignInHelper(
 
         googleSignInClient = GoogleSignIn.getClient(context, gso)
     }
+
+    fun isInitialized(): Boolean = googleSignInClient != null
 
     /**
      * Get the sign-in intent to launch

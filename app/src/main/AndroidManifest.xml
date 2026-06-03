@@ -43,10 +43,10 @@
             </intent-filter>
         </activity>
 
-        <!-- Sample AdMob App ID: ca-app-pub-3940256099942544~3347511713 -->
+        <!-- AdMob App ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-7195157301940433~7540302020" />
 
         <!-- FileProvider for sharing PDF files -->
         <provider

@@ -2,17 +2,21 @@ package com.julesmeister.orbitandchill
 
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
@@ -26,14 +30,22 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import androidx.activity.result.contract.ActivityResultContracts
+import com.julesmeister.orbitandchill.auth.AuthBridgeClient
+import com.julesmeister.orbitandchill.auth.GoogleSignInResult
+import com.julesmeister.orbitandchill.auth.UserSession
+import com.julesmeister.orbitandchill.auth.toAuthInfo
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
 import com.julesmeister.orbitandchill.ui.screens.ElectionalScreen
 import com.julesmeister.orbitandchill.ui.screens.LoginDialog
@@ -44,6 +56,7 @@ import com.julesmeister.orbitandchill.ui.screens.settings.SettingsScreen
 import com.julesmeister.orbitandchill.ui.screens.SynastryScreen
 import com.julesmeister.orbitandchill.ui.screens.TimeScreen
 import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -58,12 +71,11 @@ class MainActivity : ComponentActivity() {
             )
         )
 
-        // Check if we need to navigate to a specific screen from widget
         pendingNavigation = intent.getStringExtra("navigate_to")
 
         setContent {
             OrbitAndChillTheme(
-                darkTheme = false  // Force light mode throughout the app
+                darkTheme = false
             ) {
                 OrbitAndChillApp(
                     startDestination = pendingNavigation,
@@ -75,11 +87,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        // Handle widget click when app is already running
         val navigateTo = intent.getStringExtra("navigate_to")
         if (navigateTo != null) {
             pendingNavigation = navigateTo
-            // Recreate the composition to pick up the new navigation
             setContent {
                 OrbitAndChillTheme(
                     darkTheme = false
@@ -97,7 +107,16 @@ class MainActivity : ComponentActivity() {
 @PreviewScreenSizes
 @Composable
 fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -> Unit = {}) {
+    val context = LocalContext.current
+    val application = context.applicationContext as OrbitAndChillApplication
+    val googleSignInHelper = application.googleSignInHelper
+    val authBridgeClient = remember { AuthBridgeClient() }
+    val coroutineScope = rememberCoroutineScope()
+
     var isAuthenticated by rememberSaveable { mutableStateOf(false) }
+    var isGoogleSignedIn by rememberSaveable { mutableStateOf(UserSession.isSignedIn(context)) }
+    var googleDisplayName by rememberSaveable { mutableStateOf(UserSession.getDisplayName(context) ?: "") }
+    var googleEmail by rememberSaveable { mutableStateOf(UserSession.getEmail(context) ?: "") }
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
     var showPlanetaryHours by rememberSaveable { mutableStateOf(startDestination == "planetary_hours") }
@@ -107,11 +126,62 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var showPremiumManagement by rememberSaveable { mutableStateOf(false) }
     var showSubscriptionPricing by rememberSaveable { mutableStateOf(false) }
 
-    // Wrap entire app in login dialog overlay
+    val googleSignInLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        Log.d("GoogleSignIn", "Launcher result: ${result.resultCode}")
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            coroutineScope.launch {
+                Log.d("GoogleSignIn", "Handling sign-in result...")
+                val signInResult = googleSignInHelper.handleSignInResult(result.data!!)
+                if (signInResult is GoogleSignInResult.Success) {
+                    val authInfo = signInResult.account.toAuthInfo()
+                    Log.i("GoogleSignIn", "Got account: email=${authInfo.email}, name=${authInfo.displayName}")
+                    Log.d("GoogleSignIn", "ID token: ${authInfo.idToken.take(30)}...")
+                    Log.d("GoogleSignIn", "Calling backend auth bridge...")
+                    val authResponse = authBridgeClient.authenticateWithGoogle(authInfo.idToken)
+                    authResponse.onSuccess { response ->
+                        Log.i("GoogleSignIn", "Backend auth ok! JWT=${response.token?.take(20)}... user=${response.user}")
+                        UserSession.saveSession(context, response)
+                        isGoogleSignedIn = true
+                        googleDisplayName = response.user?.username ?: authInfo.displayName
+                        googleEmail = response.user?.email ?: authInfo.email
+                    }.onFailure { error ->
+                        Log.e("GoogleSignIn", "Backend auth failed: ${error.message}")
+                    }
+                } else if (signInResult is GoogleSignInResult.Error) {
+                    Log.e("GoogleSignIn", "Sign-in error: ${signInResult.message}")
+                } else {
+                    Log.w("GoogleSignIn", "Sign-in cancelled by user")
+                }
+            }
+        }
+    }
+
+    val onGoogleSignIn = remember {
+        {
+            val intent = googleSignInHelper.getSignInIntent()
+            if (intent != null) {
+                googleSignInLauncher.launch(intent)
+            }
+        }
+    }
+
+    val onGoogleSignOut = remember {
+        {
+            coroutineScope.launch {
+                googleSignInHelper.signOut()
+                UserSession.clearSession(context)
+                isGoogleSignedIn = false
+                googleDisplayName = ""
+                googleEmail = ""
+            }
+        }
+    }
+
     LoginDialog(
         onAuthenticated = { isAuthenticated = true },
         content = {
-            // Stable callbacks to prevent recreation on every recomposition
             val onNavigateToPersons = androidx.compose.runtime.remember {
                 { currentDestination = AppDestinations.PERSONS }
             }
@@ -157,7 +227,12 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                     onNavigateBack = { showSettings = false },
                     onNavigateToUserManagement = { showUserManagement = true },
                     onNavigateToPremiumManagement = { showPremiumManagement = true },
-                    onNavigateToSubscriptionPricing = { showSubscriptionPricing = true }
+                    onNavigateToSubscriptionPricing = { showSubscriptionPricing = true },
+                    onSignIn = onGoogleSignIn,
+                    onSignOut = onGoogleSignOut,
+                    isGoogleSignedIn = isGoogleSignedIn,
+                    googleDisplayName = googleDisplayName,
+                    googleEmail = googleEmail
                 )
             } else {
                 NavigationSuiteScaffold(
@@ -181,8 +256,6 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                         }
                     }
                 ) {
-                    // CRITICAL FIX: Use keys to prevent unnecessary recomposition
-                    // Each screen is now stable and won't recompose when other screens update
                     androidx.compose.runtime.key(currentDestination) {
                         when (currentDestination) {
                             AppDestinations.CHART -> {
