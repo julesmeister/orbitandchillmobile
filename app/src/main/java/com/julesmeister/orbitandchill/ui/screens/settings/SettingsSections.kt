@@ -1,11 +1,14 @@
 package com.julesmeister.orbitandchill.ui.screens.settings
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.*
@@ -200,6 +203,7 @@ internal fun AdminPanelSection(
 
 @Composable
 internal fun AboutSection() {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsSectionTitle("About")
         OrbitListCard {
@@ -228,7 +232,10 @@ internal fun AboutSection() {
                 },
                 label = "Privacy Policy",
                 description = "Read our privacy policy",
-                onClick = {}
+                onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://orbitandchill.com/privacy"))
+                    context.startActivity(intent)
+                }
             )
         }
     }
