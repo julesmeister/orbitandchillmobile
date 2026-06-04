@@ -1,5 +1,63 @@
 # Project Structure & Implementation Status
 
+## Documentation Organization
+
+The `docs/` folder is grouped by purpose. This file (`PROJECT_STRUCTURE.md`) stays at the root because it's referenced by `CLAUDE.md` and the README.
+
+```
+docs/
+├── PROJECT_STRUCTURE.md          # This file — code organization & implementation status
+│
+├── architecture/                 # How the system works
+│   ├── TECHNICAL_NOTES.md        # Astronomy Engine integration, coordinate systems
+│   ├── CHART_ANATOMY.md          # Natal chart anatomy reference
+│   ├── CHART_RENDERING_ISSUES.md # Chart rendering bug log
+│   └── CHART_SYSTEM_SWITCHING.md # PLAC/DRAC/VEDIC system switching (scaffolding only)
+│
+├── features/                     # Per-feature deep dives
+│   ├── CHIRON.md                 # Chiron research & removal rationale
+│   ├── VERTEX.md                 # Vertex (Electric Ascendant)
+│   ├── PART_OF_FORTUNE.md        # Lot of Fortune (day/night formula)
+│   ├── MATRIX.md                 # Destiny Matrix feature
+│   ├── MATRIX_FUN_INTERPRETATIONS.md
+│   ├── MATRIX_SCROLL_SOLUTION.md
+│   ├── ASTROCARTOGRAPHY_POSITIONING_INVESTIGATION.md
+│   ├── CELESTIAL_POINTS_FINAL_STATUS.md
+│   ├── QIMEN_DUNJIA_RESEARCH.md  # Chinese metaphysics research
+│   ├── TIMING_TECHNIQUES.md      # Electional & timing techniques
+│   ├── ARCHETYPE_STRENGTH_SCORING.md
+│   └── transit_aspects.md        # Transit calc verification + AstroSeek compat + perf
+│
+├── performance/                  # Performance investigations & fixes
+│   ├── PERFORMANCE.md            # Consolidated scroll/render perf history
+│   └── ZODIAC_TEXT_ROTATION_DEBUG.md
+│
+├── releases/                     # Ship & monetization
+│   ├── PLAY_STORE_CHECKLIST.md
+│   ├── MONETIZATION.md
+│   └── EXPORT_IMPORT_GUIDE.md
+│
+├── legal/
+│   ├── PRIVACY_POLICY.md
+│   └── TERMS_OF_SERVICE.md
+│
+├── process/                      # Workflows
+│   ├── TESTING_GUIDE.md
+│   └── CHANGELOG.md              # Notable changes, newest first
+│
+├── playstore-assets/             # Screenshots, icons, feature graphics
+└── podcast_reference/            # Reference material
+```
+
+**Conventions:**
+- `architecture/` answers "how does it work"
+- `features/` answers "what is feature X"
+- `performance/` is for investigations that have shipped (otherwise use `CHANGELOG.md`)
+- `releases/` is for anything tied to shipping (store, monetization, data export)
+- `process/` is for repeatable workflows and chronological logs
+- `legal/` is for user-facing legal text
+- Asset folders (`playstore-assets/`, `podcast_reference/`) stay at the root
+
 ## Project Structure
 
 ```

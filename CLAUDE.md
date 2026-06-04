@@ -34,7 +34,7 @@ gradlew.bat build
 ### Testing
 - JUnit tests: `gradlew.bat test`
 - Android instrumentation tests: `gradlew.bat connectedAndroidTest`
-- Testing coverage: See docs/TESTING_GUIDE.md for manual testing workflows
+- Testing coverage: See docs/process/TESTING_GUIDE.md for manual testing workflows
 
 ## High-Level Architecture
 
@@ -336,10 +336,10 @@ class Converters {
 
 ### Documentation
 - `docs/PROJECT_STRUCTURE.md` - **Complete file organization and implementation status**
-- `docs/TECHNICAL_NOTES.md` - **Astronomy Engine integration, coordinate systems**
-- `docs/TESTING_GUIDE.md` - Manual testing workflows
-- `docs/RECENT_FIXES.md` - Recent bug fixes and improvements
-- `docs/CHART_SYSTEM_SWITCHING.md` - **Chart system (PLAC/DRAC/VEDIC) architecture — UI scaffolding only, do not wire up yet**
+- `docs/architecture/TECHNICAL_NOTES.md` - **Astronomy Engine integration, coordinate systems**
+- `docs/process/TESTING_GUIDE.md` - Manual testing workflows
+- `docs/process/CHANGELOG.md` - Notable changes, newest first
+- `docs/architecture/CHART_SYSTEM_SWITCHING.md` - **Chart system (PLAC/DRAC/VEDIC) architecture — UI scaffolding only, do not wire up yet**
 - `CHART.md` - **Natal chart system documentation** and interpretation coverage (726+ interpretations, 86% complete)
 - `SYNASTRY.md` - **Compatibility analysis framework** (planning phase)
 

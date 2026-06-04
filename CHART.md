@@ -11,7 +11,7 @@ Complete overview of the codebase structure, implementation status, and file dep
 - Data flow diagrams
 - Service layer architecture
 
-### [🔧 Technical Notes](docs/TECHNICAL_NOTES.md)
+### [🔧 Technical Notes](docs/architecture/TECHNICAL_NOTES.md)
 Technical details about astronomy calculations, coordinate systems, and build status.
 - Astronomy Engine integration and usage
 - Coordinate system explanations (Ecliptic, Equatorial, Horizontal)
@@ -19,7 +19,7 @@ Technical details about astronomy calculations, coordinate systems, and build st
 - Chiron and Lunar Nodes calculations
 - Current build status
 
-### [🧪 Testing Guide](docs/TESTING_GUIDE.md)
+### [🧪 Testing Guide](docs/process/TESTING_GUIDE.md)
 How to test the app and what features to expect.
 - Build and run instructions
 - Step-by-step testing workflow
@@ -27,7 +27,7 @@ How to test the app and what features to expect.
 - Expected astronomical output
 - Future testing priorities
 
-### [✨ Recent Fixes & Improvements](docs/RECENT_FIXES.md)
+### [✨ Changelog](docs/process/CHANGELOG.md)
 All recent critical fixes and feature additions (January 2025).
 - **Native Canvas renderer** - 90% faster chart rendering (Oct 24, 2025)
 - Moon sign calculation timezone fix (Oct 23, 2025)
@@ -40,11 +40,11 @@ All recent critical fixes and feature additions (January 2025).
 - Planet info alignment fix
 - UI polish (dropdown menu)
 
-### [🐛 Chart Rendering Issues](docs/CHART_RENDERING_ISSUES.md)
+### [🐛 Chart Rendering Issues](docs/architecture/CHART_RENDERING_ISSUES.md)
 Known rendering bugs and issues that need fixing.
 - **CRITICAL**: Zodiac arc color bleeding - Colors bleed into adjacent signs (DAMN STUBBORN!)
 
-### [🔄 Chart System Switching](docs/CHART_SYSTEM_SWITCHING.md)
+### [🔄 Chart System Switching](docs/architecture/CHART_SYSTEM_SWITCHING.md)
 Architecture and implementation plan for switching between PLACIDUS, DRACONIAN, and VEDIC chart systems.
 - **Current status**: UI scaffolding only — calculations not implemented
 - **Important**: Do not wire up switcher until calculation logic is complete
@@ -64,7 +64,7 @@ Architecture and implementation plan for switching between PLACIDUS, DRACONIAN, 
    - Major and minor aspects
    - Interactive features (clickable planets)
    - Beautiful Material 3 design
-   - **Note**: Chiron removed due to insufficient accuracy (see docs/CHIRON.md)
+   - **Note**: Chiron removed due to insufficient accuracy (see docs/features/CHIRON.md)
 
 ## ✅ Current Status
 
@@ -103,7 +103,7 @@ Architecture and implementation plan for switching between PLACIDUS, DRACONIAN, 
 - ✅ **Chiron Removed** - After research, removed from charts (now 15 bodies: 10 planets + 5 points)
 - ✅ **Transit Interpretations Rewritten** - All 15 interpretations now beginner-friendly
 
-**For detailed release notes and bug fixes, see [Recent Fixes & Improvements](docs/RECENT_FIXES.md)**
+**For detailed release notes and bug fixes, see [Changelog](docs/process/CHANGELOG.md)**
 
 ## 📊 Interpretation Services Status
 
@@ -282,7 +282,7 @@ This app uses a multi-layered interpretation system that combines traditional as
    - ⏳ Create glossary for astrological terms
    - ⏳ Add audio pronunciation for planet/sign names
 
-   _For detailed completion checklists, see [RECENT_FIXES.md](docs/RECENT_FIXES.md)_
+   _For detailed completion checklists, see [CHANGELOG.md](docs/process/CHANGELOG.md)_
 
 2. **Complete Life Guidance System** (IN PROGRESS)
    - ✅ Sun placements: 144/144 complete (100%)
@@ -316,7 +316,7 @@ This app uses a multi-layered interpretation system that combines traditional as
 
 ## 🎯 Chart Wheel Anatomy
 
-For a complete visual breakdown of the chart wheel structure with precise measurements and technical terminology, see **[Chart Anatomy Documentation](docs/CHART_ANATOMY.md)**.
+For a complete visual breakdown of the chart wheel structure with precise measurements and technical terminology, see **[Chart Anatomy Documentation](docs/architecture/CHART_ANATOMY.md)**.
 
 This reference document covers:
 - **Natal Chart Anatomy** - 6 concentric layers with exact radii (r=0 to r=570)

@@ -233,7 +233,7 @@ The interstitial and rewarded ad unit IDs in `AdManager.kt` are **placeholders**
 
 ### Privacy Policy Contact Email ✅ FIXED
 
-`docs/PRIVACY_POLICY.md` updated:
+`docs/legal/PRIVACY_POLICY.md` updated:
 - Was: `privacy@orbitandchill.example.com`
 - Now: `orbitandchill@gmail.com`
 

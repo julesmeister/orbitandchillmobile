@@ -56,13 +56,13 @@ Orbit & Chill is a powerful, professional-grade astrology and metaphysics applic
 ---
 
 ## 📜 Legal
-- **Privacy Policy**: [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md)
-- **Terms of Service**: [docs/TERMS_OF_SERVICE.md](docs/TERMS_OF_SERVICE.md)
-- **Monetization**: [docs/MONETIZATION.md](docs/MONETIZATION.md)
+- **Privacy Policy**: [docs/legal/PRIVACY_POLICY.md](docs/legal/PRIVACY_POLICY.md)
+- **Terms of Service**: [docs/legal/TERMS_OF_SERVICE.md](docs/legal/TERMS_OF_SERVICE.md)
+- **Monetization**: [docs/releases/MONETIZATION.md](docs/releases/MONETIZATION.md)
 
 ---
 
 ## 🤝 Contributing
-Contributions are welcome! Please see our [TECHNICAL_NOTES.md](docs/TECHNICAL_NOTES.md) for architectural details.
+Contributions are welcome! Please see our [TECHNICAL_NOTES.md](docs/architecture/TECHNICAL_NOTES.md) for architectural details.
 
 **Orbit & Chill** - *Your life, written in the stars.*

@@ -656,7 +656,7 @@ Error:      0.05° ✅ PERFECT!
 
 **See also:**
 - `docs/DAY_NIGHT_FIX_APPLIED.md` - Detailed test results
-- `docs/CELESTIAL_POINTS_FINAL_STATUS.md` - Overall status summary
+- `docs/features/CELESTIAL_POINTS_FINAL_STATUS.md` - Overall status summary
 
 ---
 
