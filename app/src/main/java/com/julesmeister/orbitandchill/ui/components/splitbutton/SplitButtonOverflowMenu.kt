@@ -2,6 +2,7 @@ package com.julesmeister.orbitandchill.ui.components.splitbutton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -34,7 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.util.UserPreferences
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Overflow menu for split button - transparent background, integrated into parent surface
@@ -57,6 +63,14 @@ internal fun SplitButtonOverflowMenu(
     val hideExportPdf = UserPreferences.getHideExportPdf(context)
     val hideExportCareerPdf = UserPreferences.getHideExportCareerPdf(context)
     val hideExportCareerImage = UserPreferences.getHideExportCareerImage(context)
+    val isPremium = UserPreferences.isSubscriptionActive(context)
+    val expiryMillis = UserPreferences.getSubscriptionExpiry(context)
+    val subscriptionSubtitle: String? = if (isPremium && expiryMillis > 0L) {
+        val daysLeft = ((expiryMillis - System.currentTimeMillis()) / (24L * 60 * 60 * 1000)).coerceAtLeast(0L)
+        val dateStr = SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(expiryMillis))
+        if (daysLeft <= 7) "Renews in $daysLeft day${if (daysLeft == 1L) "" else "s"} · $dateStr"
+        else "Renews $dateStr"
+    } else null
     val dropdownBg = Color(0xFF1C1B1F)
     val dropdownText = Color(0xFFE6E1E5)
     val dropdownIcon = Color(0xFF938F99)
@@ -193,15 +207,26 @@ internal fun SplitButtonOverflowMenu(
             // Subscription option
             DropdownMenuItem(
                 text = {
-                    Text(
-                        text = "Remove Ads",
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF9CCC65)
-                    )
+                    Column {
+                        Text(
+                            text = if (isPremium) "Premium Active" else "Remove Ads",
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF9CCC65),
+                            fontSize = 14.sp
+                        )
+                        if (subscriptionSubtitle != null) {
+                            Text(
+                                text = subscriptionSubtitle,
+                                fontWeight = FontWeight.Normal,
+                                color = Color(0xFF9CCC65).copy(alpha = 0.7f),
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
                 },
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Default.Star,
+                        imageVector = if (isPremium) Icons.Default.CheckCircle else Icons.Default.Star,
                         contentDescription = null,
                         tint = Color(0xFF9CCC65),
                         modifier = Modifier.size(22.dp)
