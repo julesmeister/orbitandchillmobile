@@ -156,7 +156,7 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
             if (affected == 0) {
                 return Result.failure(Exception("No user found with email '$userEmail'. ${diagnoseEmails()}"))
             }
-            refreshCurrentUserIfMatches(userEmail)
+            applyLocalSubscriptionForEmail(userEmail, isActive = true)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
@@ -172,10 +172,19 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
             if (affected == 0) {
                 return Result.failure(Exception("No user found with email '$userEmail'. ${diagnoseEmails()}"))
             }
-            refreshCurrentUserIfMatches(userEmail)
+            applyLocalSubscriptionForEmail(userEmail, isActive = false)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    private suspend fun applyLocalSubscriptionForEmail(userEmail: String, isActive: Boolean) {
+        refreshCurrentUserIfMatches(userEmail)
+        val ctx = com.julesmeister.orbitandchill.OrbitAndChillApplication.appContext ?: return
+        com.julesmeister.orbitandchill.util.UserPreferences.setSubscriptionActive(ctx, isActive)
+        if (!isActive) {
+            com.julesmeister.orbitandchill.util.UserPreferences.setSubscriptionExpiry(ctx, 0L)
         }
     }
 
@@ -217,7 +226,7 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
             val promoteSql = "UPDATE users SET role = 'SUPER_ADMIN', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER(?) AND role = 'USER'"
             tursoClient.executeQuery(promoteSql, listOf(ADMIN_EMAIL))
 
-            val sql = "SELECT * FROM users WHERE is_premium = 1 AND email IS NOT NULL AND email != '' ORDER BY premium_expiry ASC"
+            val sql = "SELECT * FROM users WHERE subscription_tier IN ('premium', 'pro') AND email IS NOT NULL AND email != '' ORDER BY username ASC"
             val response = tursoClient.executeQuery(sql)
             Result.success(parseUsersFromResponse(response))
         } catch (e: Exception) {
