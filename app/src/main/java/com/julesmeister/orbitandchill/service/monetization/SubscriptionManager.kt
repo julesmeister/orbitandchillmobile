@@ -26,14 +26,9 @@ class SubscriptionManager(private val context: Context) {
         get() = UserPreferences.getSubscriptionExpiry(context)
 
     fun getFormattedPrice(): String {
+        val tier = UserPreferences.getCurrentRegionPricing(context)
         val price = UserPreferences.getSubscriptionPrice(context)
-        return "PHP $price"
-    }
-
-    fun activateSubscription(days: Int = 30) {
-        val expiry = System.currentTimeMillis() + (days.toLong() * 24 * 60 * 60 * 1000)
-        UserPreferences.setSubscriptionActive(context, true)
-        UserPreferences.setSubscriptionExpiry(context, expiry)
+        return "${tier.currency} $price"
     }
 
     private var pendingPurchaseContinuation: CancellableContinuation<PurchaseOutcome>? = null
@@ -43,14 +38,18 @@ class SubscriptionManager(private val context: Context) {
         pendingPurchaseContinuation = null
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                val purchase = purchases?.firstOrNull {
-                    it.purchaseState == Purchase.PurchaseState.PURCHASED
-                }
-                if (purchase != null) {
-                    handlePurchase(purchase)
-                    cont.resume(PurchaseOutcome.Success)
-                } else {
-                    cont.resume(PurchaseOutcome.Error("No purchase returned"))
+                val purchase = purchases?.firstOrNull()
+                when (purchase?.purchaseState) {
+                    Purchase.PurchaseState.PURCHASED -> {
+                        handlePurchase(purchase)
+                        cont.resume(PurchaseOutcome.Success)
+                    }
+                    Purchase.PurchaseState.PENDING -> {
+                        cont.resume(PurchaseOutcome.Pending)
+                    }
+                    else -> {
+                        cont.resume(PurchaseOutcome.Error("No purchase returned"))
+                    }
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
@@ -174,15 +173,37 @@ class SubscriptionManager(private val context: Context) {
 
     private fun handlePurchase(purchase: Purchase) {
         if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-            val expiry = purchase.purchaseTime + (30L * 24 * 60 * 60 * 1000)
+            val expiry = computeExpiryFromPurchase(purchase)
             UserPreferences.setSubscriptionActive(context, true)
             UserPreferences.setSubscriptionExpiry(context, expiry)
             UserPreferences.setPurchaseToken(context, purchase.purchaseToken)
             if (!purchase.isAcknowledged) {
                 acknowledgePurchase(purchase.purchaseToken)
             }
-        } else if (purchase.purchaseState == Purchase.PurchaseState.PENDING) {
-            Log.d(tag, "Purchase is pending")
+        }
+    }
+
+    private fun computeExpiryFromPurchase(purchase: Purchase): Long {
+        val isoPeriod = purchase.accountIdentifiers
+        val rawJson = try {
+            val field = purchase.javaClass.getDeclaredField("originalJson").apply { isAccessible = true }
+            field.get(purchase) as? String
+        } catch (_: Exception) { null }
+        val parsedExpiry = rawJson?.let { json ->
+            parseExpiryFromJson(json)
+        }
+        if (parsedExpiry != null && parsedExpiry > System.currentTimeMillis()) {
+            return parsedExpiry
+        }
+        return purchase.purchaseTime + (30L * 24 * 60 * 60 * 1000)
+    }
+
+    private fun parseExpiryFromJson(json: String): Long? {
+        return try {
+            val obj = org.json.JSONObject(json)
+            obj.optLong("expiryTimeMillis", 0L).takeIf { it > 0L }
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -232,6 +253,7 @@ class SubscriptionManager(private val context: Context) {
 
     sealed class PurchaseOutcome {
         object Success : PurchaseOutcome()
+        object Pending : PurchaseOutcome()
         object Cancelled : PurchaseOutcome()
         data class Error(val message: String) : PurchaseOutcome()
     }

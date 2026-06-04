@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
@@ -30,6 +31,9 @@ import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun SubscriptionDialog(
@@ -41,10 +45,15 @@ fun SubscriptionDialog(
     val activity = context as? Activity
     val subscriptionManager = remember { SubscriptionManager(context) }
     val scope = rememberCoroutineScope()
-    val isActive = remember { UserPreferences.isSubscriptionActive(context) }
+    var isActive by remember { mutableStateOf(UserPreferences.isSubscriptionActive(context)) }
     var livePrice by remember { mutableStateOf(subscriptionManager.getFormattedPrice()) }
     var isProcessing by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var infoMessage by remember { mutableStateOf<String?>(null) }
+    val expiryMillis = UserPreferences.getSubscriptionExpiry(context)
+    val renewalDateText = if (isActive && expiryMillis > 0L) {
+        SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(expiryMillis))
+    } else null
 
     LaunchedEffect(Unit) {
         val details = subscriptionManager.queryProductDetails()
@@ -52,6 +61,7 @@ fun SubscriptionDialog(
             livePrice = details.price
         }
         subscriptionManager.restorePurchases()
+        isActive = UserPreferences.isSubscriptionActive(context)
     }
 
     Dialog(
@@ -87,7 +97,7 @@ fun SubscriptionDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Star,
+                            imageVector = if (isActive) Icons.Default.CheckCircle else Icons.Default.Star,
                             contentDescription = null,
                             tint = OrbitPrimary,
                             modifier = Modifier.size(28.dp)
@@ -107,7 +117,11 @@ fun SubscriptionDialog(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = if (isActive) "You're enjoying an ad-free experience" else "Subscribe to unlock premium features",
+                        text = when {
+                            isActive && renewalDateText != null -> "Renews $renewalDateText"
+                            isActive -> "You're enjoying an ad-free experience"
+                            else -> "Subscribe to unlock premium features"
+                        },
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Normal,
                         color = OrbitOnSurfaceVariant,
@@ -149,6 +163,16 @@ fun SubscriptionDialog(
                         )
                     }
 
+                    infoMessage?.let { msg ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = msg,
+                            fontSize = 12.sp,
+                            color = OrbitPrimary,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Button(
@@ -161,13 +185,19 @@ fun SubscriptionDialog(
                             if (isProcessing) return@Button
                             isProcessing = true
                             errorMessage = null
+                            infoMessage = null
                             scope.launch {
                                 val outcome = subscriptionManager.launchPurchaseFlow(act)
                                 isProcessing = false
                                 when (outcome) {
                                     is SubscriptionManager.PurchaseOutcome.Success -> {
+                                        isActive = true
                                         onDismiss()
                                         onPurchaseComplete()
+                                    }
+                                    is SubscriptionManager.PurchaseOutcome.Pending -> {
+                                        errorMessage = null
+                                        infoMessage = "Purchase is pending. We'll activate your premium once payment completes."
                                     }
                                     is SubscriptionManager.PurchaseOutcome.Cancelled -> {
                                         errorMessage = null
