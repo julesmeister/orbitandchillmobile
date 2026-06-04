@@ -127,7 +127,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:21.2.0")
 
     // Google Play Billing for subscriptions
-    implementation("com.android.billingclient:billing:6.2.1")
+    implementation("com.android.billingclient:billing:9.0.0")
 
     // Room Database
     implementation("androidx.room:room-runtime:2.6.1")
