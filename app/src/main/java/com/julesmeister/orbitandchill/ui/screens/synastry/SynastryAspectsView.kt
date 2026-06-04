@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.aspects.AspectsFilterSection
+import kotlinx.coroutines.launch
 
 /**
  * Synastry Aspects View - displays synastry chart and cross-chart aspects with filters
@@ -18,10 +19,19 @@ fun SynastryAspectsView(
     person1: Person,
     person2: Person,
     chart1: NatalChartData,
-    chart2: NatalChartData
+    chart2: NatalChartData,
+    snackbarHostState: SnackbarHostState
 ) {
+    val coroutineScope = rememberCoroutineScope()
+
     // Aspect filter state for chart - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+
+    // Remember what was cleared so "Restore" can bring it back
+    var lastClearedAspects by remember { mutableStateOf<Set<String>?>(null) }
+
+    // Celestial points toggle state
+    var showCelestialAspects by remember { mutableStateOf(false) }
 
     // State for clicked synastry planet (Person 2)
     var selectedPerson2Planet by remember { mutableStateOf<String?>(null) }
@@ -31,7 +41,7 @@ fun SynastryAspectsView(
     // Calculate synastry aspects - use derivedStateOf for expensive calculation
     val synastryAspects = remember {
         derivedStateOf {
-            calculateSynastryAspects(chart1, chart2)
+            calculateSynastryAspects(chart1, chart2, includeCelestialPoints = showCelestialAspects)
         }
     }.value
 
@@ -110,7 +120,39 @@ fun SynastryAspectsView(
             chart1 = chart1,
             chart2 = chart2,
             selectedAspects = selectedAspects,
-            onAspectsChanged = { selectedAspects = it },
+            onAspectsChanged = { newAspects ->
+                val previouslySelected = selectedAspects
+                val isRestoring = newAspects == lastClearedAspects && previouslySelected.isEmpty()
+                if (newAspects.isEmpty() && previouslySelected.isNotEmpty()) {
+                    // Clear All: remember what was cleared and show snackbar
+                    lastClearedAspects = previouslySelected
+                    val count = previouslySelected.size
+                    coroutineScope.launch {
+                        val result = snackbarHostState.showSnackbar(
+                            message = "Cleared $count aspect ${if (count == 1) "line" else "lines"}",
+                            actionLabel = "Restore",
+                            duration = SnackbarDuration.Short
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            // User tapped Restore in the snackbar
+                            val toRestore = lastClearedAspects
+                            if (toRestore != null) {
+                                selectedAspects = toRestore
+                                lastClearedAspects = null
+                            }
+                        }
+                    }
+                } else if (isRestoring) {
+                    // Restore was clicked - clear the saved state
+                    lastClearedAspects = null
+                }
+                selectedAspects = newAspects
+            },
+            showCelestialAspects = showCelestialAspects,
+            onCelestialAspectsChanged = { showCelestialAspects = it },
+            restoreAspects = lastClearedAspects,
+            selectedPlanets = selectedPlanets,
+            onPlanetsChanged = { selectedPlanets = it },
             onPlanetClick = { planetName ->
                 selectedPerson1Planet = planetName
             },
@@ -229,8 +271,13 @@ private fun SynastryChartCard(
     chart2: NatalChartData,
     selectedAspects: Set<String>,
     onAspectsChanged: (Set<String>) -> Unit,
-    onPlanetClick: (String) -> Unit,
-    onSynastryPlanetClick: (String) -> Unit,
+    showCelestialAspects: Boolean,
+    onCelestialAspectsChanged: (Boolean) -> Unit,
+    restoreAspects: Set<String>? = null,
+    selectedPlanets: Set<String> = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"),
+    onPlanetsChanged: (Set<String>) -> Unit = {},
+    onPlanetClick: (String) -> Unit = {},
+    onSynastryPlanetClick: (String) -> Unit = {},
     filtersVisible: Boolean = true,
     onFiltersVisibilityChanged: (() -> Unit)? = null
 ) {
@@ -245,10 +292,16 @@ private fun SynastryChartCard(
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
-        // Aspect filter buttons
+        // Aspect filter buttons - Matrix view hidden in synastry; Clear All toggles to Restore when empty
         com.julesmeister.orbitandchill.ui.components.chart.AspectFilterButtons(
             selectedAspects = selectedAspects,
             onAspectsChanged = onAspectsChanged,
+            showCelestialAspects = showCelestialAspects,
+            onCelestialAspectsChanged = onCelestialAspectsChanged,
+            hideMatrixView = true,
+            restoreAspects = restoreAspects,
+            selectedPlanets = selectedPlanets,
+            onPlanetsChanged = onPlanetsChanged,
             horizontalPadding = 0.dp,
             filtersVisible = localFiltersVisible,
             onFiltersVisibilityChanged = { localFiltersVisible = !localFiltersVisible }
@@ -260,6 +313,8 @@ private fun SynastryChartCard(
             synastryChartData = chart2,  // Person 2 (outer ring)
             isSynastryView = true,
             selectedAspects = selectedAspects,
+            showCelestialAspects = showCelestialAspects,
+            selectedPlanets = selectedPlanets,
             onPlanetClick = onPlanetClick,  // Person 1's planet clicked
             onSynastryPlanetClick = onSynastryPlanetClick,  // Person 2's planet clicked
             modifier = Modifier

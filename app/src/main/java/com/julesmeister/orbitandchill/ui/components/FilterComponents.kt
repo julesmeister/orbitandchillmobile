@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
@@ -83,18 +84,22 @@ fun EyeToggleChip(
 }
 
 @Composable
-fun ClearAllChip(onClear: () -> Unit) {
+fun ClearAllChip(
+    onClear: () -> Unit,
+    label: String = "Clear All",
+    icon: ImageVector = Icons.Default.Clear
+) {
     FilterChip(
         selected = false,
         onClick = onClear,
         modifier = Modifier.height(FilterSpacing.chipHeight),
         label = {
-            Text(text = "Clear All", style = MaterialTheme.typography.labelMedium)
+            Text(text = label, style = MaterialTheme.typography.labelMedium)
         },
         leadingIcon = {
             Icon(
-                imageVector = Icons.Default.Clear,
-                contentDescription = "Clear all",
+                imageVector = icon,
+                contentDescription = label,
                 modifier = Modifier.size(16.dp)
             )
         },

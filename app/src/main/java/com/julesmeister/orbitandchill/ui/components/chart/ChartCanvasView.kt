@@ -233,7 +233,9 @@ fun ChartCanvasView(
                         chartData,
                         synastryChartData,
                         selectedAspects,
-                        clickableRegions
+                        clickableRegions,
+                        showCelestialAspects,
+                        selectedPlanets
                     )
                 } else {
                     // Draw natal aspects
@@ -279,9 +281,9 @@ fun ChartCanvasView(
 
             // 8c. If synastry view, draw synastry (person 2) planets in outer ring
             if (isSynastryView && synastryChartData != null) {
-                drawSynastryPlanets(chartAscendant, synastryChartData, textMeasurer, clickableRegions)
-                drawSynastryPlanetTicks(chartAscendant, synastryChartData)
-                drawSynastryPlanetLabels(chartAscendant, synastryChartData, textMeasurer)
+                drawSynastryPlanets(chartAscendant, synastryChartData, textMeasurer, clickableRegions, selectedPlanets)
+                drawSynastryPlanetTicks(chartAscendant, synastryChartData, selectedPlanets)
+                drawSynastryPlanetLabels(chartAscendant, synastryChartData, textMeasurer, selectedPlanets)
             }
 
             // 9. Draw cardinal angle labels (ASC, DSC, IC, MC)

@@ -73,7 +73,7 @@ private fun TabletFilterLayout(
                 verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
             ) {
                 if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
-                ClearAllChip { onPlanetsChanged(emptySet()) }
+                ClearAllChip(onClear = { onPlanetsChanged(emptySet()) })
                 if (filtersVisible) {
                     AllPlanetsToggleChip(selectedPlanets, onPlanetsChanged)
                     PlanetFilterChips(selectedPlanets, onPlanetsChanged, showGlyphs = false)
@@ -88,7 +88,7 @@ private fun TabletFilterLayout(
                 verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
             ) {
                 if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
-                ClearAllChip { onAspectTypesChanged(emptySet()) }
+                ClearAllChip(onClear = { onAspectTypesChanged(emptySet()) })
                 if (filtersVisible) {
                     AspectTypeFilterChips(selectedAspectTypes, onAspectTypesChanged)
                 }
@@ -121,7 +121,7 @@ private fun PhoneFilterLayout(
         verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
         if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
-        ClearAllChip { onPlanetsChanged(emptySet()) }
+        ClearAllChip(onClear = { onPlanetsChanged(emptySet()) })
         if (filtersVisible) {
             AllPlanetsToggleChip(selectedPlanets, onPlanetsChanged)
             PlanetFilterChips(selectedPlanets, onPlanetsChanged, showGlyphs = false)
@@ -136,7 +136,7 @@ private fun PhoneFilterLayout(
         verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
     ) {
         if (onFiltersVisibilityChanged != null) EyeToggleChip(filtersVisible, onFiltersVisibilityChanged)
-        ClearAllChip { onAspectTypesChanged(emptySet()) }
+        ClearAllChip(onClear = { onAspectTypesChanged(emptySet()) })
         if (filtersVisible) {
             AspectTypeFilterChips(selectedAspectTypes, onAspectTypesChanged)
         }

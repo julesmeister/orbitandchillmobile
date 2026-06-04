@@ -19,17 +19,27 @@ data class SynastryAspect(
  * Calculate synastry aspects between two charts
  * Cross-chart aspects: Person A's planets aspecting Person B's planets
  */
-fun calculateSynastryAspects(chart1: NatalChartData, chart2: NatalChartData): List<SynastryAspect> {
+fun calculateSynastryAspects(
+    chart1: NatalChartData,
+    chart2: NatalChartData,
+    includeCelestialPoints: Boolean = false
+): List<SynastryAspect> {
     val synastryAspects = mutableListOf<SynastryAspect>()
 
-    // Major planets for synastry (excluding angles and minor asteroids)
+    // Planets to include based on celestial toggle
     val majorPlanets = listOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
+    val celestialPoints = listOf("Lilith", "Chiron", "NorthNode", "SouthNode", "PartOfFortune", "Vertex")
+    val includedPlanets = if (includeCelestialPoints) {
+        (majorPlanets + celestialPoints)
+    } else {
+        majorPlanets
+    }
 
     val chart1Planets = chart1.planets.filter { planet ->
-        majorPlanets.any { it.equals(planet.name, ignoreCase = true) }
+        includedPlanets.any { it.equals(planet.name, ignoreCase = true) }
     }
     val chart2Planets = chart2.planets.filter { planet ->
-        majorPlanets.any { it.equals(planet.name, ignoreCase = true) }
+        includedPlanets.any { it.equals(planet.name, ignoreCase = true) }
     }
 
     // Aspect definitions with orbs

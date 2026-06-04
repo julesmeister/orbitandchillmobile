@@ -13,27 +13,34 @@ import com.julesmeister.orbitandchill.data.Transit
 
 /**
  * Draw synastry planets (person 2) in outer ring - reuses transit planet rendering
+ * Filters out planets not in selectedPlanets (case-insensitive)
  */
 @OptIn(ExperimentalTextApi::class)
 internal fun DrawScope.drawSynastryPlanets(
     ascendant: Double,
     synastryChartData: NatalChartData,
     textMeasurer: TextMeasurer,
-    clickableRegions: MutableList<ClickableRegion>
+    clickableRegions: MutableList<ClickableRegion>,
+    selectedPlanets: Set<String> = emptySet()
 ) {
+    val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
     // Convert NatalChartData planets to Transit format for rendering
-    val synastryAsTransits = synastryChartData.planets.map { planet ->
-        // Calculate degree within sign from full longitude
-        val degreeInSign = planet.longitude % 30.0
+    val synastryAsTransits = synastryChartData.planets
+        .filter { planet ->
+            selectedPlanetsLower.isEmpty() || planet.name.lowercase() in selectedPlanetsLower
+        }
+        .map { planet ->
+            // Calculate degree within sign from full longitude
+            val degreeInSign = planet.longitude % 30.0
 
-        Transit(
-            planetName = planet.name,
-            sign = planet.sign,
-            degree = degreeInSign,
-            retrograde = planet.retrograde,
-            transitDateTime = java.time.LocalDateTime.now()  // Dummy value, not used for rendering
-        )
-    }
+            Transit(
+                planetName = planet.name,
+                sign = planet.sign,
+                degree = degreeInSign,
+                retrograde = planet.retrograde,
+                transitDateTime = java.time.LocalDateTime.now()  // Dummy value, not used for rendering
+            )
+        }
     drawTransitPlanets(ascendant, synastryAsTransits, textMeasurer, clickableRegions)
 }
 
@@ -42,19 +49,25 @@ internal fun DrawScope.drawSynastryPlanets(
  */
 internal fun DrawScope.drawSynastryPlanetTicks(
     ascendant: Double,
-    synastryChartData: NatalChartData
+    synastryChartData: NatalChartData,
+    selectedPlanets: Set<String> = emptySet()
 ) {
-    val synastryAsTransits = synastryChartData.planets.map { planet ->
-        val degreeInSign = planet.longitude % 30.0
+    val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
+    val synastryAsTransits = synastryChartData.planets
+        .filter { planet ->
+            selectedPlanetsLower.isEmpty() || planet.name.lowercase() in selectedPlanetsLower
+        }
+        .map { planet ->
+            val degreeInSign = planet.longitude % 30.0
 
-        Transit(
-            planetName = planet.name,
-            sign = planet.sign,
-            degree = degreeInSign,
-            retrograde = planet.retrograde,
-            transitDateTime = java.time.LocalDateTime.now()
-        )
-    }
+            Transit(
+                planetName = planet.name,
+                sign = planet.sign,
+                degree = degreeInSign,
+                retrograde = planet.retrograde,
+                transitDateTime = java.time.LocalDateTime.now()
+            )
+        }
     drawTransitPlanetTicks(ascendant, synastryAsTransits)
 }
 
@@ -65,18 +78,24 @@ internal fun DrawScope.drawSynastryPlanetTicks(
 internal fun DrawScope.drawSynastryPlanetLabels(
     ascendant: Double,
     synastryChartData: NatalChartData,
-    textMeasurer: TextMeasurer
+    textMeasurer: TextMeasurer,
+    selectedPlanets: Set<String> = emptySet()
 ) {
-    val synastryAsTransits = synastryChartData.planets.map { planet ->
-        val degreeInSign = planet.longitude % 30.0
+    val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
+    val synastryAsTransits = synastryChartData.planets
+        .filter { planet ->
+            selectedPlanetsLower.isEmpty() || planet.name.lowercase() in selectedPlanetsLower
+        }
+        .map { planet ->
+            val degreeInSign = planet.longitude % 30.0
 
-        Transit(
-            planetName = planet.name,
-            sign = planet.sign,
-            degree = degreeInSign,
-            retrograde = planet.retrograde,
-            transitDateTime = java.time.LocalDateTime.now()
-        )
-    }
+            Transit(
+                planetName = planet.name,
+                sign = planet.sign,
+                degree = degreeInSign,
+                retrograde = planet.retrograde,
+                transitDateTime = java.time.LocalDateTime.now()
+            )
+        }
     drawTransitPlanetLabels(ascendant, synastryAsTransits, textMeasurer)
 }

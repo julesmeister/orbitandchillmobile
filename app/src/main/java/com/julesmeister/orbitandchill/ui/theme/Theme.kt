@@ -22,13 +22,13 @@ private val LightColorScheme = lightColorScheme(
     primary = Purple40,
     secondary = PurpleGrey40,
     tertiary = Pink40,
-    surface = Color(0xFFFFFBF5),
-    surfaceContainerLowest = Color(0xFFFFFBF5),
-    surfaceContainerLow = Color(0xFFFFFBF5),
-    surfaceContainer = Color(0xFFFFFBF5),
-    surfaceContainerHigh = Color(0xFFFFFBF5),
-    surfaceContainerHighest = Color(0xFFFFFBF5),
-    surfaceVariant = Color(0xFFFFFBF5),
+    surface = Color(0xFFFBFBFE),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF2F2FA),
+    surfaceContainer = Color(0xFFEBEBF5),
+    surfaceContainerHigh = Color(0xFFE3E3EF),
+    surfaceContainerHighest = Color(0xFFDBDBEA),
+    surfaceVariant = Color(0xFFE3E3EF),
     onSurface = Color(0xFF1D1B20),
     onSurfaceVariant = Color(0xFF49454F),
 )
@@ -43,13 +43,13 @@ fun OrbitAndChillTheme(
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context).copy(
-                surface = Color(0xFFFFFBF5),
-                surfaceContainerLowest = Color(0xFFFFFBF5),
-                surfaceContainerLow = Color(0xFFFFFBF5),
-                surfaceContainer = Color(0xFFFFFBF5),
-                surfaceContainerHigh = Color(0xFFFFFBF5),
-                surfaceContainerHighest = Color(0xFFFFFBF5),
-                surfaceVariant = Color(0xFFFFFBF5),
+                surface = Color(0xFFFBFBFE),
+                surfaceContainerLowest = Color(0xFFFFFFFF),
+                surfaceContainerLow = Color(0xFFF2F2FA),
+                surfaceContainer = Color(0xFFEBEBF5),
+                surfaceContainerHigh = Color(0xFFE3E3EF),
+                surfaceContainerHighest = Color(0xFFDBDBEA),
+                surfaceVariant = Color(0xFFE3E3EF),
             )
         }
 

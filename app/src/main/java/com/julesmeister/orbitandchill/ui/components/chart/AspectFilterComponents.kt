@@ -4,6 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -11,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.*
@@ -29,6 +33,10 @@ fun AspectFilterButtons(
     isTransitView: Boolean = false,
     aspectCounts: Map<String, Int> = emptyMap(),
     hideNonMatrixFilters: Boolean = false,
+    hideMatrixView: Boolean = false,
+    clearAllLabel: String = "Clear All",
+    clearAllIcon: ImageVector = Icons.Default.Clear,
+    restoreAspects: Set<String>? = null,
     selectedPlanets: Set<String> = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"),
     onPlanetsChanged: (Set<String>) -> Unit = {},
     horizontalPadding: androidx.compose.ui.unit.Dp = 16.dp,
@@ -47,7 +55,19 @@ fun AspectFilterButtons(
         }
 
         if (!hideNonMatrixFilters) {
-            ClearAllChip(onClear = { onAspectsChanged(emptySet()) })
+            // When restoreAspects is set and current selection is empty, chip acts as Restore
+            val canRestore = restoreAspects != null && selectedAspects.isEmpty()
+            ClearAllChip(
+                onClear = {
+                    if (canRestore) {
+                        onAspectsChanged(restoreAspects!!)
+                    } else {
+                        onAspectsChanged(emptySet())
+                    }
+                },
+                label = if (canRestore) "Restore" else clearAllLabel,
+                icon = if (canRestore) Icons.Default.Restore else clearAllIcon
+            )
 
             if (isTransitView) {
                 SimpleFilterChip(
@@ -64,10 +84,12 @@ fun AspectFilterButtons(
             )
         }
 
-        MatrixViewChip(
-            showMatrixView = showMatrixView,
-            onMatrixViewChanged = onMatrixViewChanged
-        )
+        if (!hideMatrixView) {
+            MatrixViewChip(
+                showMatrixView = showMatrixView,
+                onMatrixViewChanged = onMatrixViewChanged
+            )
+        }
 
         if (!hideNonMatrixFilters && filtersVisible) {
             AspectTypeFilterChips(

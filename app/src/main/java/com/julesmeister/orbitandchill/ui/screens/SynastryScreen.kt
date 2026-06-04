@@ -114,9 +114,11 @@ fun SynastryScreen() {
     val isTablet = screenWidthDp >= 600 || windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
 
     val appBarState = rememberHideableAppBarState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     Scaffold(
         modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             OrbitTopAppBar(title = "Synastry", subtitle = "Compatibility Analysis", hideableState = appBarState)
         },
@@ -286,7 +288,8 @@ fun SynastryScreen() {
                                 chart1 = state.chart1,
                                 chart2 = state.chart2,
                                 compatibility = state.compatibility,
-                                compositeChart = state.compositeChart
+                                compositeChart = state.compositeChart,
+                                snackbarHostState = snackbarHostState
                             )
                         }
                         is SynastryUiState.Error -> {

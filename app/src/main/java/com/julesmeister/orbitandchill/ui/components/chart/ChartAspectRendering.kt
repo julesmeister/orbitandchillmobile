@@ -166,14 +166,27 @@ internal fun DrawScope.drawSynastryAspectLines(
     chart1: NatalChartData,
     chart2: NatalChartData,
     selectedAspects: Set<String>,
-    clickableRegions: MutableList<ClickableRegion>
+    clickableRegions: MutableList<ClickableRegion>,
+    showCelestialAspects: Boolean = false,
+    selectedPlanets: Set<String> = emptySet()
 ) {
-    // Calculate synastry aspects
-    val synastryAspects = com.julesmeister.orbitandchill.ui.screens.synastry.calculateSynastryAspects(chart1, chart2)
+    // Calculate synastry aspects (with or without celestial points)
+    val synastryAspects = com.julesmeister.orbitandchill.ui.screens.synastry.calculateSynastryAspects(
+        chart1,
+        chart2,
+        includeCelestialPoints = showCelestialAspects
+    )
 
-    // Filter by selected aspect types
+    // Normalize selected planets for case-insensitive matching
+    val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
+
+    // Filter by selected aspect types AND selected planets
     val filteredAspects = synastryAspects.filter { aspect ->
-        selectedAspects.contains(aspect.aspect.lowercase())
+        val aspectTypeMatches = selectedAspects.contains(aspect.aspect.lowercase())
+        val planetsMatch = selectedPlanetsLower.isEmpty() ||
+            (aspect.person1Planet.lowercase() in selectedPlanetsLower &&
+                aspect.person2Planet.lowercase() in selectedPlanetsLower)
+        aspectTypeMatches && planetsMatch
     }
 
     // Radii for aspect lines

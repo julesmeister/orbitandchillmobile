@@ -32,7 +32,8 @@ fun SynastryResultsView(
     chart1: NatalChartData,
     chart2: NatalChartData,
     compatibility: CompatibilityService.CompatibilityScore,
-    compositeChart: CompositeChartService.CompositeChartData? = null
+    compositeChart: CompositeChartService.CompositeChartData? = null,
+    snackbarHostState: SnackbarHostState
 ) {
     val context = LocalContext.current
 
@@ -144,7 +145,8 @@ fun SynastryResultsView(
                     person1 = person1,
                     person2 = person2,
                     chart1 = chart1,
-                    chart2 = chart2
+                    chart2 = chart2,
+                    snackbarHostState = snackbarHostState
                 )
             }
             2 -> {
