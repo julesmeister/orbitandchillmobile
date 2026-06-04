@@ -15,6 +15,10 @@ import org.maplibre.android.WellKnownTileServer
 
 class OrbitAndChillApplication : Application() {
 
+    companion object {
+        var appContext: android.content.Context? = null
+    }
+
     lateinit var googleSignInHelper: GoogleSignInHelper
         private set
 
@@ -22,6 +26,7 @@ class OrbitAndChillApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        appContext = applicationContext
         initializeMapLibre()
         initializeGoogleSignIn()
         val adTestMode = UserPreferences.getAdTestMode(this)

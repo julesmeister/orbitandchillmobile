@@ -16,7 +16,11 @@ import java.time.LocalTime
  */
 class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserRepository {
 
-    private val _currentUser = MutableStateFlow<User?>(null)
+    companion object {
+        private val _sharedCurrentUser = MutableStateFlow<User?>(null)
+    }
+
+    private val _currentUser get() = _sharedCurrentUser
 
     private val ADMIN_EMAIL = "orbitandchill@gmail.com"
 
@@ -67,9 +71,20 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
             }
 
             _currentUser.value = user
+            syncLocalSubscriptionPrefs(user)
             Result.success(user)
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    private fun syncLocalSubscriptionPrefs(user: User) {
+        val ctx = com.julesmeister.orbitandchill.OrbitAndChillApplication.appContext ?: return
+        val isActive = user.isPremium
+        com.julesmeister.orbitandchill.util.UserPreferences.setSubscriptionActive(ctx, isActive)
+        val expiryEpoch = user.premiumExpiry?.toEpochMilli() ?: 0L
+        if (isActive && expiryEpoch > 0L) {
+            com.julesmeister.orbitandchill.util.UserPreferences.setSubscriptionExpiry(ctx, expiryEpoch)
         }
     }
 
@@ -132,23 +147,68 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
         }
     }
 
-    override suspend fun grantPremium(userId: String, expiryDate: Instant): Result<Unit> {
+    override suspend fun grantPremium(userEmail: String, expiryDate: Instant): Result<Unit> {
         return try {
-            val sql = "UPDATE users SET is_premium = 1, premium_expiry = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-            tursoClient.executeQuery(sql, listOf(expiryDate.toString(), userId))
+            val sql = "UPDATE users SET subscription_tier = 'premium', updated_at = CURRENT_TIMESTAMP WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))"
+            val response = tursoClient.executeQuery(sql, listOf(userEmail))
+            val affected = response.results.firstOrNull()
+                ?.response?.result?.affected_row_count ?: 0
+            if (affected == 0) {
+                return Result.failure(Exception("No user found with email '$userEmail'. ${diagnoseEmails()}"))
+            }
+            refreshCurrentUserIfMatches(userEmail)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
-    override suspend fun revokePremium(userId: String): Result<Unit> {
+    override suspend fun revokePremium(userEmail: String): Result<Unit> {
         return try {
-            val sql = "UPDATE users SET is_premium = 0, premium_expiry = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-            tursoClient.executeQuery(sql, listOf(userId))
+            val sql = "UPDATE users SET subscription_tier = 'free', updated_at = CURRENT_TIMESTAMP WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))"
+            val response = tursoClient.executeQuery(sql, listOf(userEmail))
+            val affected = response.results.firstOrNull()
+                ?.response?.result?.affected_row_count ?: 0
+            if (affected == 0) {
+                return Result.failure(Exception("No user found with email '$userEmail'. ${diagnoseEmails()}"))
+            }
+            refreshCurrentUserIfMatches(userEmail)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    private suspend fun refreshCurrentUserIfMatches(userEmail: String) {
+        val current = _currentUser.value ?: return
+        if (!current.email.equals(userEmail, ignoreCase = true)) return
+        val refreshed = getUserById(current.id).getOrNull() ?: return
+        _currentUser.value = refreshed
+        syncLocalSubscriptionPrefs(refreshed)
+    }
+
+    private suspend fun diagnoseEmails(): String {
+        return try {
+            val response = tursoClient.executeQuery("SELECT * FROM users")
+            val firstResult = response.results.firstOrNull()
+            if (firstResult?.type == "error") {
+                val errMsg = firstResult.response?.result?.cols?.joinToString { it.name } ?: "?"
+                return "Turso error: $errMsg"
+            }
+            val rows = firstResult?.response?.result?.rows ?: emptyList()
+            if (rows.isEmpty()) {
+                "DB has no users (query returned 0 rows)"
+            } else {
+                rows.take(5).joinToString(" || ") { row ->
+                    val id = row.getOrNull(0)?.value ?: "null"
+                    val email = row.getOrNull(1)?.value ?: "null"
+                    val name = row.getOrNull(2)?.value ?: "null"
+                    val prem = row.getOrNull(3)?.value ?: "null"
+                    "id='$id' email='$email' name='$name' prem='$prem'"
+                } + " (total ${rows.size} rows)"
+            }
+        } catch (e: Exception) {
+            "Diagnostic query failed: ${e.message}"
         }
     }
 
@@ -195,25 +255,37 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
                     rows.forEach { row ->
                         val data = columns.mapIndexed { index, column ->
-                            column to (row.getOrNull(index)?.value)
+                            column.lowercase() to (row.getOrNull(index)?.value)
                         }.toMap()
+
+                        val tier = (data["subscription_tier"] as? String)?.lowercase()
+                        val roleStr = (data["role"] as? String)?.uppercase()
 
                         val user = User(
                             id = data["id"] as? String ?: "",
                             email = data["email"] as? String ?: "",
-                            displayName = data["display_name"] as? String ?: "",
-                            photoUrl = data["photo_url"] as? String,
-                            role = try { UserRole.valueOf((data["role"] as? String)?.uppercase() ?: "USER") } catch (e: Exception) { UserRole.USER },
-                            isPremium = (data["is_premium"] as? String)?.toIntOrNull() == 1,
-                            premiumExpiry = (data["premium_expiry"] as? String)?.let { Instant.parse(it) },
-                            createdAt = (data["created_at"] as? String)?.let { parseInstant(it) } ?: Instant.now(),
-                            lastLoginAt = (data["last_login_at"] as? String)?.let { parseInstant(it) } ?: Instant.now(),
-                            isActive = (data["is_active"] as? String)?.toIntOrNull() == 1,
-                            birthDate = (data["birth_date"] as? String)?.let { LocalDate.parse(it) },
-                            birthTime = (data["birth_time"] as? String)?.let { LocalTime.parse(it) },
-                            birthLocation = data["birth_location"] as? String,
-                            birthLatitude = (data["birth_latitude"] as? String)?.toDoubleOrNull(),
-                            birthLongitude = (data["birth_longitude"] as? String)?.toDoubleOrNull()
+                            displayName = (data["username"] as? String)
+                                ?: (data["display_name"] as? String)
+                                ?: (data["email"] as? String)
+                                ?: "",
+                            photoUrl = (data["profile_picture_url"] as? String)
+                                ?: (data["photo_url"] as? String),
+                            role = try { UserRole.valueOf(roleStr ?: "USER") } catch (e: Exception) { UserRole.USER },
+                            isPremium = tier != null && tier != "free" && tier != "",
+                            premiumExpiry = (data["premium_expiry"] as? String)?.let { safeParseInstant(it) },
+                            createdAt = (data["created_at"] as? String)?.let { safeParseInstant(it) } ?: Instant.now(),
+                            lastLoginAt = (data["last_login_at"] as? String)?.let { safeParseInstant(it) } ?: Instant.now(),
+                            isActive = (data["is_active"] as? String)?.toIntOrNull() != 0,
+                            birthDate = safeParseDate(data["date_of_birth"] as? String)
+                                ?: safeParseDate(data["birth_date"] as? String),
+                            birthTime = safeParseTime(data["time_of_birth"] as? String)
+                                ?: safeParseTime(data["birth_time"] as? String),
+                            birthLocation = (data["location_of_birth"] as? String)
+                                ?: (data["birth_location"] as? String),
+                            birthLatitude = (data["latitude"] as? String)?.toDoubleOrNull()
+                                ?: (data["birth_latitude"] as? String)?.toDoubleOrNull(),
+                            birthLongitude = (data["longitude"] as? String)?.toDoubleOrNull()
+                                ?: (data["birth_longitude"] as? String)?.toDoubleOrNull()
                         )
                         users.add(user)
                     }
@@ -229,7 +301,22 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
         } catch (e: Exception) {
             // SQLite CURRENT_TIMESTAMP format is "YYYY-MM-DD HH:MM:SS"
             // We might need a custom formatter if it's not ISO
-            Instant.now() 
+            Instant.now()
         }
+    }
+
+    private fun safeParseInstant(s: String?): Instant? {
+        if (s.isNullOrBlank()) return null
+        return try { Instant.parse(s) } catch (e: Exception) { null }
+    }
+
+    private fun safeParseDate(s: String?): LocalDate? {
+        if (s.isNullOrBlank()) return null
+        return try { LocalDate.parse(s) } catch (e: Exception) { null }
+    }
+
+    private fun safeParseTime(s: String?): LocalTime? {
+        if (s.isNullOrBlank()) return null
+        return try { LocalTime.parse(s) } catch (e: Exception) { null }
     }
 }

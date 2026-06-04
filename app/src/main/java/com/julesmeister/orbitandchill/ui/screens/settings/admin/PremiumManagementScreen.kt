@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
+import com.julesmeister.orbitandchill.viewmodel.PremiumActionEvent
 import com.julesmeister.orbitandchill.viewmodel.UserManagementUiState
 import com.julesmeister.orbitandchill.viewmodel.UserManagementViewModel
 
@@ -32,9 +33,33 @@ fun PremiumManagementScreen(
     val uiState by viewModel.uiState.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     var showPremiumOnly by remember { mutableStateOf(true) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.actionError.collect { message ->
+            message?.let { snackbarHostState.showSnackbar(it) }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.actionSuccess.collect { event ->
+            event?.let {
+                val actionLabel = if (it.wasGrant) "View Premium" else "View Free"
+                val result = snackbarHostState.showSnackbar(
+                    message = it.message,
+                    actionLabel = actionLabel,
+                    duration = SnackbarDuration.Short
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    showPremiumOnly = it.wasGrant
+                }
+            }
+        }
+    }
 
     Scaffold(
         containerColor = OrbitSurfaceBg,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Premium Management", color = OrbitOnSurface, fontWeight = FontWeight.SemiBold) },
@@ -48,6 +73,9 @@ fun PremiumManagementScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { viewModel.loadUsers() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = OrbitOnSurface)
+                    }
                     val stats = viewModel.getStats()
                     val count = if (showPremiumOnly) stats.total - stats.premium else stats.premium
 

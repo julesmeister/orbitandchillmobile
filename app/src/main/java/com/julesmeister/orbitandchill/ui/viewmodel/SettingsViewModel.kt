@@ -198,12 +198,12 @@ class SettingsViewModel(
     /**
      * Grant premium to user (Admin only)
      */
-    fun grantPremium(userId: String, months: Int) {
+    fun grantPremium(userEmail: String, months: Int) {
         if (!_uiState.value.isAdmin) return
 
         viewModelScope.launch {
             val expiryDate = Instant.now().plusSeconds(months * 30L * 24 * 60 * 60)
-            userRepository.grantPremium(userId, expiryDate)
+            userRepository.grantPremium(userEmail, expiryDate)
                 .onSuccess {
                     _uiState.update {
                         it.copy(successMessage = "Premium granted for $months months")
@@ -216,11 +216,11 @@ class SettingsViewModel(
     /**
      * Revoke premium from user (Admin only)
      */
-    fun revokePremium(userId: String) {
+    fun revokePremium(userEmail: String) {
         if (!_uiState.value.isAdmin) return
 
         viewModelScope.launch {
-            userRepository.revokePremium(userId)
+            userRepository.revokePremium(userEmail)
                 .onSuccess {
                     _uiState.update {
                         it.copy(successMessage = "Premium revoked")

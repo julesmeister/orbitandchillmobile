@@ -73,19 +73,21 @@ interface UserRepository {
     suspend fun deleteUser(userId: String): Result<Unit>
     
     // ===== Premium Management (Admin) =====
-    
+
     /**
      * Grant premium access to user (Admin only)
+     * Uses email as the identifier because user.id may not round-trip
+     * cleanly through the Turso JSON response in all cases.
      */
     suspend fun grantPremium(
-        userId: String,
+        userEmail: String,
         expiryDate: Instant
     ): Result<Unit>
-    
+
     /**
      * Remove premium access (Admin only)
      */
-    suspend fun revokePremium(userId: String): Result<Unit>
+    suspend fun revokePremium(userEmail: String): Result<Unit>
     
     /**
      * Get all premium subscribers (Admin only)

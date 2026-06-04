@@ -192,14 +192,14 @@ class UserRepositoryLocal : UserRepository {
     // ===== Premium Management =====
 
     override suspend fun grantPremium(
-        userId: String,
+        userEmail: String,
         expiryDate: Instant
     ): Result<Unit> {
         return try {
-            val user = users[userId]
+            val entry = users.entries.firstOrNull { it.value.email.equals(userEmail, ignoreCase = true) }
                 ?: return Result.failure(IllegalArgumentException("User not found"))
-
-            users[userId] = user.copy(
+            val (key, user) = entry
+            users[key] = user.copy(
                 isPremium = true,
                 premiumExpiry = expiryDate
             )
@@ -209,12 +209,12 @@ class UserRepositoryLocal : UserRepository {
         }
     }
 
-    override suspend fun revokePremium(userId: String): Result<Unit> {
+    override suspend fun revokePremium(userEmail: String): Result<Unit> {
         return try {
-            val user = users[userId]
+            val entry = users.entries.firstOrNull { it.value.email.equals(userEmail, ignoreCase = true) }
                 ?: return Result.failure(IllegalArgumentException("User not found"))
-
-            users[userId] = user.copy(
+            val (key, user) = entry
+            users[key] = user.copy(
                 isPremium = false,
                 premiumExpiry = null
             )

@@ -28,6 +28,11 @@ sealed class UserManagementUiState {
     data class Error(val message: String) : UserManagementUiState()
 }
 
+data class PremiumActionEvent(
+    val message: String,
+    val wasGrant: Boolean
+)
+
 class UserManagementViewModel : ViewModel() {
     private val userRepository: UserRepository = UserRepositoryTurso(com.julesmeister.orbitandchill.data.turso.TursoHttpClient())
 
@@ -37,10 +42,20 @@ class UserManagementViewModel : ViewModel() {
     private val _error = MutableStateFlow<String?>(null)
     private val _currentUser = MutableStateFlow<User?>(null)
     private val _actionError = MutableSharedFlow<String?>(replay = 0, extraBufferCapacity = 1)
+    private val _actionSuccess = MutableSharedFlow<PremiumActionEvent?>(replay = 0, extraBufferCapacity = 1)
 
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
     val actionError: SharedFlow<String?> = _actionError.asSharedFlow()
+    val actionSuccess: SharedFlow<PremiumActionEvent?> = _actionSuccess.asSharedFlow()
+
+    init {
+        viewModelScope.launch {
+            userRepository.getCurrentUser().collect { user ->
+                _currentUser.value = user
+            }
+        }
+    }
 
     val uiState: StateFlow<UserManagementUiState> = combine(_users, _searchQuery, _isLoading, _error) { users, query, loading, error ->
         when {
@@ -101,9 +116,16 @@ class UserManagementViewModel : ViewModel() {
 
     fun grantPremium(userId: String, days: Long = 30) {
         viewModelScope.launch {
+            val user = _users.value.find { it.id == userId }
+                ?: run {
+                    _actionError.tryEmit("User no longer in list")
+                    return@launch
+                }
+            val name = user.displayName.ifBlank { user.email }
             val expiry = Instant.now().plus(days, ChronoUnit.DAYS)
-            userRepository.grantPremium(userId, expiry).onSuccess {
+            userRepository.grantPremium(user.email, expiry).onSuccess {
                 loadUsers()
+                _actionSuccess.tryEmit(PremiumActionEvent("Granted $days days of premium to $name", wasGrant = true))
             }.onFailure { e ->
                 _actionError.tryEmit(e.message ?: "Failed to grant premium")
             }
@@ -112,8 +134,15 @@ class UserManagementViewModel : ViewModel() {
 
     fun revokePremium(userId: String) {
         viewModelScope.launch {
-            userRepository.revokePremium(userId).onSuccess {
+            val user = _users.value.find { it.id == userId }
+                ?: run {
+                    _actionError.tryEmit("User no longer in list")
+                    return@launch
+                }
+            val name = user.displayName.ifBlank { user.email }
+            userRepository.revokePremium(user.email).onSuccess {
                 loadUsers()
+                _actionSuccess.tryEmit(PremiumActionEvent("Premium revoked from $name", wasGrant = false))
             }.onFailure { e ->
                 _actionError.tryEmit(e.message ?: "Failed to revoke premium")
             }
