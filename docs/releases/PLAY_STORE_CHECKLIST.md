@@ -221,15 +221,15 @@ Designed for both beginners and experienced practitioners. Your life, written in
 
 ## 8. CRITICAL — Must Fix Before Submission
 
-### Placeholder Ad Unit IDs
+### Ad Unit IDs
 
-The rewarded ad unit ID in `AdManager.kt` is a **placeholder** and must be replaced with a real ID from the AdMob console:
+All ad unit IDs in `AdManager.kt` are now real:
 
-| Ad Type | Current Value | Action Needed |
-|---------|---------------|---------------|
-| **Banner** | `ca-app-pub-7195157301940433/9119987324` | Verify this is real |
+| Ad Type | Current Value | Status |
+|---------|---------------|--------|
+| **Banner** | `ca-app-pub-7195157301940433/9119987324` | DONE |
 | **Interstitial** | `ca-app-pub-7195157301940433/3570247366` | ✅ DONE |
-| **Rewarded** | `ca-app-pub-7195157301940433/ZZZZZZZZZZ` | REPLACE with real ID |
+| **Rewarded** | `ca-app-pub-7195157301940433/1459244870` | ✅ DONE |
 
 ### Privacy Policy Contact Email ✅ FIXED
 

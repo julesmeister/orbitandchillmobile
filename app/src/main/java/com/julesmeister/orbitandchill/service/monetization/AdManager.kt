@@ -16,7 +16,7 @@ object AdManager {
     object AdUnits {
         const val BANNER = "ca-app-pub-7195157301940433/9119987324"
         const val INTERSTITIAL = "ca-app-pub-7195157301940433/3570247366"
-        const val REWARDED = "ca-app-pub-7195157301940433/ZZZZZZZZZZ"
+        const val REWARDED = "ca-app-pub-7195157301940433/1459244870"
     }
 
     fun initialize(context: Context, isTestMode: Boolean = false) {
