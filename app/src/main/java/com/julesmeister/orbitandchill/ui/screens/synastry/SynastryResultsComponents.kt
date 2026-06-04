@@ -84,7 +84,7 @@ private fun SynastryTabItem(
         modifier = modifier,
         shape = shape,
         color = if (isSelected)
-            MaterialTheme.colorScheme.primaryContainer
+            MaterialTheme.colorScheme.secondaryContainer
         else
             MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = if (isSelected) 2.dp else 0.dp
@@ -100,7 +100,7 @@ private fun SynastryTabItem(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 color = if (isSelected)
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    MaterialTheme.colorScheme.onSecondaryContainer
                 else
                     MaterialTheme.colorScheme.onSurfaceVariant
             )
