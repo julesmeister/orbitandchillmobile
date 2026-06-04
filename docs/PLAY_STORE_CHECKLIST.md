@@ -231,15 +231,15 @@ The interstitial and rewarded ad unit IDs in `AdManager.kt` are **placeholders**
 | **Interstitial** | `ca-app-pub-7195157301940433/YYYYYYYYYY` | REPLACE with real ID |
 | **Rewarded** | `ca-app-pub-7195157301940433/ZZZZZZZZZZ` | REPLACE with real ID |
 
-### Privacy Policy Contact Email
+### Privacy Policy Contact Email ✅ FIXED
 
-The privacy policy in `docs/PRIVACY_POLICY.md` uses a placeholder email:
-- Current: `privacy@orbitandchill.example.com`
-- Should be: `orbitandchill@gmail.com` or `privacy@orbitandchill.com`
+`docs/PRIVACY_POLICY.md` updated:
+- Was: `privacy@orbitandchill.example.com`
+- Now: `orbitandchill@gmail.com`
 
-### Settings Privacy Policy Link
+### Settings Privacy Policy Link ✅ FIXED
 
-The Privacy Policy row in `SettingsSections.kt` has an empty `onClick` handler (`{}`). It should open `https://orbitandchill.com/privacy` in a browser.
+`SettingsSections.kt` updated — Privacy Policy row now opens `https://orbitandchill.com/privacy` in the device browser.
 
 ---
 
