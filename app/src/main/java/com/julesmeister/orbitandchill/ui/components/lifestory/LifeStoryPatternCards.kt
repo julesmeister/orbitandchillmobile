@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -245,7 +246,7 @@ internal fun CorePatternsSection(
                         Text(text = node.theGift, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                         OrbitTonalBadge(text = "The Trap", icon = Icons.Default.WarningAmber, color = Color(0xFFEF4444))
                         Text(text = node.theTrap, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                        OrbitTonalBadge(text = "Your Path", icon = Icons.Default.TrendingUp, color = Color(0xFF6366F1))
+                        OrbitTonalBadge(text = "Your Path", icon = Icons.AutoMirrored.Filled.TrendingUp, color = Color(0xFF6366F1))
                         Text(text = node.yourPath, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }

@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.data
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.ForeignKey
 import java.time.LocalDateTime
@@ -19,7 +20,8 @@ import java.time.LocalDateTime
             childColumns = ["personId"],
             onDelete = ForeignKey.CASCADE
         )
-    ]
+    ],
+    indices = [Index(value = ["personId"])]
 )
 data class HealthForecast(
     @PrimaryKey(autoGenerate = true)

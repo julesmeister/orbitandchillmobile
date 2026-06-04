@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -216,7 +216,7 @@ private fun PersonalizedPalaceCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 OrbitTonalBadge(text = starText, icon = Icons.Default.AutoAwesome, color = MaterialTheme.colorScheme.primary)
-                OrbitTonalBadge(text = doorText, icon = Icons.Default.TrendingUp, color = MaterialTheme.colorScheme.secondary)
+                OrbitTonalBadge(text = doorText, icon = Icons.AutoMirrored.Filled.TrendingUp, color = MaterialTheme.colorScheme.secondary)
                 OrbitTonalBadge(text = godText, icon = Icons.Default.Psychology, color = MaterialTheme.colorScheme.tertiary)
                 OrbitTonalBadge(text = "$heavenStemText / $earthStemText", icon = Icons.Default.Star, color = MaterialTheme.colorScheme.error)
             }
@@ -225,7 +225,7 @@ private fun PersonalizedPalaceCard(
             InfoSection(icon = Icons.Default.Psychology, title = "Your Energy Configuration", color = MaterialTheme.colorScheme.primary) {
                 Text(text = reading.energySummary, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.TrendingUp, title = "How This Shows Up in Your Life", color = MaterialTheme.colorScheme.primary) {
+            InfoSection(icon = Icons.AutoMirrored.Filled.TrendingUp, title = "How This Shows Up in Your Life", color = MaterialTheme.colorScheme.primary) {
                 Text(text = reading.realLifeImpact, style = MaterialTheme.typography.bodyMedium)
             }
             InfoSection(icon = Icons.Default.CheckCircle, title = "What to Do About It", color = Color(0xFF22C55E)) {

@@ -166,12 +166,12 @@ object CrossReferenceService {
             references.add(CrossReference(
                 type = "planet_sign",
                 title = "${planet.name} in ${planet.sign}",
-                description = "How ${planet.name.toLowerCase()} expresses through ${planet.sign.toLowerCase()}"
+                description = "How ${planet.name.lowercase()} expresses through ${planet.sign.lowercase()}"
             ))
             references.add(CrossReference(
                 type = "planet_house",
                 title = "${planet.name} in House ${planet.house}",
-                description = "How ${planet.name.toLowerCase()} influences the ${planet.house}th house area of life"
+                description = "How ${planet.name.lowercase()} influences the ${planet.house}th house area of life"
             ))
         }
         
@@ -180,7 +180,7 @@ object CrossReferenceService {
             references.add(CrossReference(
                 type = "aspect",
                 title = "${aspect.planet1} ${aspect.aspect} ${aspect.planet2}",
-                description = "The dynamic between ${aspect.planet1.toLowerCase()} and ${aspect.planet2.toLowerCase()}"
+                description = "The dynamic between ${aspect.planet1.lowercase()} and ${aspect.planet2.lowercase()}"
             ))
         }
         

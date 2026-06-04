@@ -11,7 +11,7 @@ internal object LoveHouseCalculator {
     fun analyzeHouse5(chartData: NatalChartData): House5Analysis {
         val house5 = chartData.houses.find { it.number == 5 }
         val rawSign = house5?.sign ?: "Leo"
-        val sign = rawSign.capitalize()
+        val sign = rawSign.replaceFirstChar { it.uppercase() }
         Log.d("LoveHouseCalculator", "House5 raw: '$rawSign', capitalized: '$sign'")
 
         val element = LoveCalculatorUtils.getElementForSign(sign)
@@ -43,7 +43,7 @@ internal object LoveHouseCalculator {
     fun analyzeHouse7(chartData: NatalChartData): House7Analysis {
         val house7 = chartData.houses.find { it.number == 7 }
         val rawSign = house7?.sign ?: "Libra"
-        val sign = rawSign.capitalize()
+        val sign = rawSign.replaceFirstChar { it.uppercase() }
         Log.d("LoveHouseCalculator", "House7 raw: '$rawSign', capitalized: '$sign'")
 
         val element = LoveCalculatorUtils.getElementForSign(sign)
@@ -70,7 +70,7 @@ internal object LoveHouseCalculator {
 
     fun analyzeHouse8(chartData: NatalChartData): House8Analysis {
         val house8 = chartData.houses.find { it.number == 8 }
-        val sign = (house8?.sign ?: "Scorpio").capitalize()
+        val sign = (house8?.sign ?: "Scorpio").replaceFirstChar { it.uppercase() }
         val element = LoveCalculatorUtils.getElementForSign(sign)
         val planets = LoveCalculatorUtils.getPlanetsInHouse(8, chartData)
         val ruler = LoveCalculatorUtils.getRulerForSign(sign)

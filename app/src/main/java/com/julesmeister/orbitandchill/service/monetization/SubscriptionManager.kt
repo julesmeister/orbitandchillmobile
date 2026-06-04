@@ -8,10 +8,12 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryProductDetailsResult
 import com.android.billingclient.api.QueryPurchasesParams
 import com.julesmeister.orbitandchill.util.UserPreferences
 import kotlinx.coroutines.CancellableContinuation
@@ -69,7 +71,12 @@ class SubscriptionManager(private val context: Context) {
     private val billingClient: BillingClient by lazy {
         BillingClient.newBuilder(context)
             .setListener(purchasesUpdatedListener)
-            .enablePendingPurchases()
+            .enablePendingPurchases(
+                PendingPurchasesParams.newBuilder()
+                    .enableOneTimeProducts()
+                    .build()
+            )
+            .enableAutoServiceReconnection()
             .build()
     }
 
@@ -112,29 +119,35 @@ class SubscriptionManager(private val context: Context) {
             .setProductList(productList)
             .build()
         return suspendCancellableCoroutine { cont ->
-            billingClient.queryProductDetailsAsync(params) { result, productDetailsList ->
+            billingClient.queryProductDetailsAsync(params) { result: BillingResult, queryResult: QueryProductDetailsResult ->
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    cont.resume(productDetailsList.firstOrNull()?.let { details ->
-                        val firstOffer = details.subscriptionOfferDetails?.firstOrNull()
-                        val price = firstOffer
-                            ?.pricingPhases
-                            ?.pricingPhaseList
-                            ?.firstOrNull()
-                            ?.formattedPrice
-                            ?: ""
-                        ProductDetailsInfo(
-                            productId = details.productId,
-                            price = price,
-                            offerToken = firstOffer?.offerToken.orEmpty(),
-                            rawProductDetails = details
-                        )
-                    })
+                    val productDetailsList: List<ProductDetails> = queryResult.productDetailsList
+                    val info: ProductDetailsInfo? = productDetailsList.firstOrNull()?.let { details ->
+                        buildProductDetailsInfo(details)
+                    }
+                    cont.resume(info)
                 } else {
                     Log.e(tag, "queryProductDetails failed: ${result.responseCode} ${result.debugMessage}")
                     cont.resume(null)
                 }
             }
         }
+    }
+
+    private fun buildProductDetailsInfo(details: ProductDetails): ProductDetailsInfo {
+        val firstOffer = details.subscriptionOfferDetails?.firstOrNull()
+        val price = firstOffer
+            ?.pricingPhases
+            ?.pricingPhaseList
+            ?.firstOrNull()
+            ?.formattedPrice
+            ?: ""
+        return ProductDetailsInfo(
+            productId = details.productId,
+            price = price,
+            offerToken = firstOffer?.offerToken.orEmpty(),
+            rawProductDetails = details
+        )
     }
 
     suspend fun launchPurchaseFlow(
@@ -184,27 +197,7 @@ class SubscriptionManager(private val context: Context) {
     }
 
     private fun computeExpiryFromPurchase(purchase: Purchase): Long {
-        val isoPeriod = purchase.accountIdentifiers
-        val rawJson = try {
-            val field = purchase.javaClass.getDeclaredField("originalJson").apply { isAccessible = true }
-            field.get(purchase) as? String
-        } catch (_: Exception) { null }
-        val parsedExpiry = rawJson?.let { json ->
-            parseExpiryFromJson(json)
-        }
-        if (parsedExpiry != null && parsedExpiry > System.currentTimeMillis()) {
-            return parsedExpiry
-        }
         return purchase.purchaseTime + (30L * 24 * 60 * 60 * 1000)
-    }
-
-    private fun parseExpiryFromJson(json: String): Long? {
-        return try {
-            val obj = org.json.JSONObject(json)
-            obj.optLong("expiryTimeMillis", 0L).takeIf { it > 0L }
-        } catch (_: Exception) {
-            null
-        }
     }
 
     private fun acknowledgePurchase(purchaseToken: String) {

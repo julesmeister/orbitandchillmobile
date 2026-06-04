@@ -17,7 +17,7 @@ internal object LovePlanetaryCalculator {
                 return getDefaultVenusAnalysis()
             }
 
-        val sign = venus.sign.capitalize()
+        val sign = venus.sign.replaceFirstChar { it.uppercase() }
         val house = LoveCalculatorUtils.getHouseForPlanet(venus, chartData)
         val element = LoveCalculatorUtils.getElementForSign(sign)
         val mode = LoveCalculatorUtils.getModeForSign(sign)
@@ -25,10 +25,9 @@ internal object LovePlanetaryCalculator {
         Log.d("LovePlanetaryCalculator", "Venus raw sign: '${venus.sign}', capitalized: '$sign'")
 
         val venusConst = LoveSignConstants.VENUS_SIGN_INTERPRETATIONS
-        Log.d("LovePlanetaryCalculator", "Venus map is null: ${venusConst == null}")
-        Log.d("LovePlanetaryCalculator", "Venus map size: ${venusConst?.size ?: -1}")
+        Log.d("LovePlanetaryCalculator", "Venus map size: ${venusConst.size}")
 
-        val venusData = venusConst?.get(sign) ?: LoveCalculatorUtils.getDefaultVenusSignData()
+        val venusData = venusConst[sign] ?: LoveCalculatorUtils.getDefaultVenusSignData()
 
         Log.d("LovePlanetaryCalculator", "Venus data is default: ${venusData === LoveCalculatorUtils.getDefaultVenusSignData()}")
         Log.d("LovePlanetaryCalculator", "Venus loveLanguage empty: ${venusData.loveLanguage.isEmpty()}")
@@ -53,7 +52,7 @@ internal object LovePlanetaryCalculator {
         val mars = chartData.planets.find { it.name.equals("Mars", ignoreCase = true) }
             ?: return LoveCalculatorUtils.getDefaultMarsAnalysis()
 
-        val sign = mars.sign.capitalize()
+        val sign = mars.sign.replaceFirstChar { it.uppercase() }
         val house = LoveCalculatorUtils.getHouseForPlanet(mars, chartData)
         val element = LoveCalculatorUtils.getElementForSign(sign)
 
@@ -80,7 +79,7 @@ internal object LovePlanetaryCalculator {
         val moon = chartData.planets.find { it.name.equals("Moon", ignoreCase = true) }
             ?: return LoveCalculatorUtils.getDefaultMoonAnalysis()
 
-        val sign = moon.sign.capitalize()
+        val sign = moon.sign.replaceFirstChar { it.uppercase() }
         val house = LoveCalculatorUtils.getHouseForPlanet(moon, chartData)
         val element = LoveCalculatorUtils.getElementForSign(sign)
 

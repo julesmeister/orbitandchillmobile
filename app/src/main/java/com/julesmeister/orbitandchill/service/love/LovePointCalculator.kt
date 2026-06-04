@@ -10,7 +10,7 @@ internal object LovePointCalculator {
     fun analyzeJuno(chartData: NatalChartData): JunoAnalysis {
         // Juno is often approximated or calculated - using Venus as proxy if not available
         val venus = chartData.planets.find { it.name == "Venus" }
-        val sign = (venus?.sign ?: "Libra").capitalize()
+        val sign = (venus?.sign ?: "Libra").replaceFirstChar { it.uppercase() }
         val house = venus?.let { LoveCalculatorUtils.getHouseForPlanet(it, chartData) } ?: 7
 
         return JunoAnalysis(
@@ -27,7 +27,7 @@ internal object LovePointCalculator {
     fun analyzeEros(chartData: NatalChartData): ErosAnalysis {
         // Eros often calculated - using Mars as proxy if not available
         val mars = chartData.planets.find { it.name == "Mars" }
-        val sign = (mars?.sign ?: "Aries").capitalize()
+        val sign = (mars?.sign ?: "Aries").replaceFirstChar { it.uppercase() }
         val house = mars?.let { LoveCalculatorUtils.getHouseForPlanet(it, chartData) } ?: 1
 
         return ErosAnalysis(
@@ -44,7 +44,7 @@ internal object LovePointCalculator {
     fun analyzeDescendant(chartData: NatalChartData): DescendantAnalysis {
         // Descendant is opposite the Ascendant (house 7 cusp)
         val house7 = chartData.houses.find { it.number == 7 }
-        val sign = (house7?.sign ?: "Libra").capitalize()
+        val sign = (house7?.sign ?: "Libra").replaceFirstChar { it.uppercase() }
         val element = LoveCalculatorUtils.getElementForSign(sign)
         val ruler = LoveCalculatorUtils.getRulerForSign(sign)
 

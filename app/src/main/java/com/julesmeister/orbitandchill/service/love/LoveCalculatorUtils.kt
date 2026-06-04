@@ -51,7 +51,7 @@ internal object LoveCalculatorUtils {
     // ═════════════════════════════════════════════════════════════════════════════
 
     fun getElementForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Aries", "Leo", "Sagittarius" -> "Fire"
             "Taurus", "Virgo", "Capricorn" -> "Earth"
             "Gemini", "Libra", "Aquarius" -> "Air"
@@ -61,7 +61,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getModeForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Aries", "Cancer", "Libra", "Capricorn" -> "Cardinal"
             "Taurus", "Leo", "Scorpio", "Aquarius" -> "Fixed"
             "Gemini", "Virgo", "Sagittarius", "Pisces" -> "Mutable"
@@ -70,7 +70,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getRulerForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Aries" -> "Mars"
             "Taurus" -> "Venus"
             "Gemini" -> "Mercury"
@@ -187,7 +187,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getTransformationStyleForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Scorpio", "Pluto" -> "Intense and complete transformation through crisis"
             "Taurus" -> "Slow, steady evolution of shared resources"
             "Leo" -> "Dramatic transformation through creative rebirth"
@@ -206,7 +206,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getEmotionalBondingForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Cancer", "Scorpio", "Pisces" -> "Deep emotional fusion with partners"
             "Taurus", "Virgo", "Capricorn" -> "Practical loyalty and steady bonding"
             "Aries", "Leo", "Sagittarius" -> "Passionate but independent bonding"
@@ -215,7 +215,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getCrisisHandlingForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Scorpio" -> "Thrives in crisis, transforms through intensity"
             "Capricorn" -> "Handles crisis with practical control"
             "Cancer" -> "Needs emotional support during crisis"
@@ -229,7 +229,7 @@ internal object LoveCalculatorUtils {
     // ═════════════════════════════════════════════════════════════════════════════
 
     fun getCommitmentStyleForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Taurus", "Cancer", "Capricorn" -> "deep commitment for security and building"
             "Aries", "Sagittarius", "Aquarius" -> "freedom within commitment"
             "Leo", "Libra" -> "proud, loyal partnership commitment"
@@ -252,7 +252,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getMarriagePotentialForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Cancer", "Libra", "Taurus", "Capricorn" -> "Strong marriage potential with lasting commitment"
             "Aries", "Sagittarius", "Aquarius" -> "Marriage works best with freedom and friendship foundation"
             "Leo", "Scorpio" -> "Intense, transformative marriage potential"
@@ -279,7 +279,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getTurnOnsForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Aries" -> "Confidence, directness, and physical vitality"
             "Taurus" -> "Sensuality, patience, and physical comfort"
             "Gemini" -> "Intelligence, wit, and variety"
@@ -297,7 +297,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getSeductionStyleForSign(sign: String): String {
-        return when (sign.capitalize()) {
+        return when (sign.replaceFirstChar { it.uppercase() }) {
             "Aries" -> "Bold and direct pursuit"
             "Taurus" -> "Slow, sensual courtship"
             "Gemini" -> "Witty conversation and mental games"
@@ -327,7 +327,7 @@ internal object LoveCalculatorUtils {
     }
 
     fun getRelationshipApproachForSign(sign: String): String {
-        return LoveEmotionalConstants.HOUSE7_INTERPRETATIONS[sign.capitalize()]?.partnershipStyle
+        return LoveEmotionalConstants.HOUSE7_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.partnershipStyle
             ?: "You approach relationships with ${getElementForSign(sign).lowercase()} qualities"
     }
 

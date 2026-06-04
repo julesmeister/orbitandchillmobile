@@ -157,7 +157,7 @@ private fun DrawScope.drawChannels(
         val path = Path().apply {
             moveTo(x1, y1)
             if (curveBias > 0f) {
-                quadraticBezierTo(cpX, cpY, x2, y2)
+                quadraticTo(cpX, cpY, x2, y2)
             } else {
                 lineTo(x2, y2)
             }

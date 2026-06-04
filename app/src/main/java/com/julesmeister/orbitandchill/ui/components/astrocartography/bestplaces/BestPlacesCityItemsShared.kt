@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -65,7 +65,7 @@ internal fun ExpandedDetailsContent(
         // Best line detail
         cityEnergy.bestLine?.let { line ->
             DetailRow(
-                icon = Icons.Default.TrendingUp,
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
                 iconColor = MaterialTheme.colorScheme.primary,
                 label = "Strongest Influence",
                 value = "${line.planet} ${line.lineType.name} - ${line.distanceKm.toInt()}km away"

@@ -2,6 +2,7 @@ package com.julesmeister.orbitandchill.ui.screens.settings.admin
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FeaturedVideo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -40,7 +41,7 @@ internal fun AdminAdSettingsDialog(
                     OrbitListDivider()
 
                     OrbitListRow(
-                        icon = { Icon(Icons.Default.FeaturedVideo, contentDescription = null, tint = OrbitPrimary) },
+                        icon = { Icon(Icons.AutoMirrored.Filled.FeaturedVideo, contentDescription = null, tint = OrbitPrimary) },
                         label = "Interstitial Ads",
                         description = "Show full-screen transition ads",
                         trailing = {

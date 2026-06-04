@@ -78,7 +78,7 @@ internal object LoveInterpreter {
     // ═════════════════════════════════════════════════════════════════════════════
 
     fun buildLoveActionSteps(venusSign: String): List<String> {
-        return LoveProfileConstants.LOVE_ACTION_STEPS[venusSign.capitalize()]
+        return LoveProfileConstants.LOVE_ACTION_STEPS[venusSign.replaceFirstChar { it.uppercase() }]
             ?: listOf(
                 "Practice self-awareness about your relationship patterns",
                 "Communicate your needs clearly to partners",
@@ -136,42 +136,42 @@ internal object LoveInterpreter {
     // ═════════════════════════════════════════════════════════════════════════════
 
     private fun getVenusSummaryPhrase(sign: String): String {
-        return LoveSignConstants.VENUS_SIGN_INTERPRETATIONS[sign.capitalize()]?.summaryPhrase
+        return LoveSignConstants.VENUS_SIGN_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.summaryPhrase
             ?: "in your own unique way"
     }
 
     private fun getMarsSummaryPhrase(sign: String): String {
-        return LoveSignConstants.MARS_SIGN_INTERPRETATIONS[sign.capitalize()]?.summaryPhrase
+        return LoveSignConstants.MARS_SIGN_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.summaryPhrase
             ?: "in your characteristic way"
     }
 
     private fun getMoonSummaryPhrase(sign: String): String {
-        return LoveEmotionalConstants.MOON_LOVE_INTERPRETATIONS[sign.capitalize()]?.summaryPhrase
+        return LoveEmotionalConstants.MOON_LOVE_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.summaryPhrase
             ?: "balanced emotional support"
     }
 
     private fun getHouse7SummaryPhrase(sign: String): String {
-        return LoveEmotionalConstants.HOUSE7_INTERPRETATIONS[sign.capitalize()]?.idealPartnerTraits
+        return LoveEmotionalConstants.HOUSE7_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.idealPartnerTraits
             ?: "someone who complements your nature"
     }
 
     private fun getMarsStrength(sign: String): String {
-        return LoveSignConstants.MARS_SIGN_INTERPRETATIONS[sign.capitalize()]?.strength
+        return LoveSignConstants.MARS_SIGN_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.strength
             ?: "Authentic self-expression in love"
     }
 
     private fun getMarsChallenge(sign: String): String {
-        return LoveSignConstants.MARS_SIGN_INTERPRETATIONS[sign.capitalize()]?.challenge
+        return LoveSignConstants.MARS_SIGN_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.challenge
             ?: "Watch for unconscious patterns"
     }
 
     private fun getMoonStrength(sign: String): String {
-        return LoveEmotionalConstants.MOON_LOVE_INTERPRETATIONS[sign.capitalize()]?.strength
+        return LoveEmotionalConstants.MOON_LOVE_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.strength
             ?: "Balanced emotional awareness"
     }
 
     private fun getMoonChallenge(sign: String): String {
-        return LoveEmotionalConstants.MOON_LOVE_INTERPRETATIONS[sign.capitalize()]?.challenge
+        return LoveEmotionalConstants.MOON_LOVE_INTERPRETATIONS[sign.replaceFirstChar { it.uppercase() }]?.challenge
             ?: "Watch for emotional extremes"
     }
 }

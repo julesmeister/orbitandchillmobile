@@ -27,7 +27,7 @@ import androidx.compose.material.icons.filled.CompassCalibration
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -213,7 +213,7 @@ private fun YangYinDunCard() {
         },
         sections = {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
-                icon = Icons.Default.TrendingUp,
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
                 title = "阳遁 Yang Dun (Winter Solstice → Summer Solstice)",
                 color = Color(0xFF3B82F6)
             ) {
@@ -274,7 +274,7 @@ private fun JuNumberCard() {
                 )
             }
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
-                icon = Icons.Default.TrendingUp,
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
                 title = "How It's Calculated",
                 color = MaterialTheme.colorScheme.primary
             ) {
@@ -327,7 +327,7 @@ private fun SolarTermsCard() {
                 )
             }
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
-                icon = Icons.Default.TrendingUp,
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
                 title = "The 12 Yang Terms vs 12 Yin Terms",
                 color = MaterialTheme.colorScheme.primary
             ) {
@@ -382,7 +382,7 @@ private fun SanYuanCard() {
                 )
             }
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
-                icon = Icons.Default.TrendingUp,
+                icon = Icons.AutoMirrored.Filled.TrendingUp,
                 title = "How to Determine Your Yuan",
                 color = MaterialTheme.colorScheme.primary
             ) {

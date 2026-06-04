@@ -13,7 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -103,7 +103,7 @@ private fun IntroCard() {
         description = overview.description
     ) {
         OrbitBadgeRow {
-            OrbitTonalBadge(text = "10-Year Cycles", icon = Icons.Default.TrendingUp, color = Color(0xFF6366F1))
+            OrbitTonalBadge(text = "10-Year Cycles", icon = Icons.AutoMirrored.Filled.TrendingUp, color = Color(0xFF6366F1))
             OrbitTonalBadge(text = "Life Phases", icon = Icons.Default.Psychology, color = Color(0xFF8B5CF6))
             OrbitTonalBadge(text = "Energy Shifts", icon = Icons.Default.AutoAwesome, color = Color(0xFFEC4899))
         }
@@ -143,7 +143,7 @@ private fun LuckPillarDetailCard(
 private fun GuideCard() {
     InfoGuideCard(
         title = "How Luck Pillars Work",
-        icon = Icons.Default.TrendingUp,
+        icon = Icons.AutoMirrored.Filled.TrendingUp,
         bulletPoints = listOf(
             "Your first pillar kicks in around age 10 \u2014 exact timing depends on your birth chart",
             "Pillars flow in order (forward or backward) based on your birth year polarity",

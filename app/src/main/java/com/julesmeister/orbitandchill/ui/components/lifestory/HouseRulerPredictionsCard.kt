@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -219,7 +220,7 @@ private fun getHouseIcon(houseNum: Int): androidx.compose.ui.graphics.vector.Ima
     return when (houseNum) {
         1 -> Icons.Default.Person
         2 -> Icons.Default.AttachMoney
-        3 -> Icons.Default.Chat
+        3 -> Icons.AutoMirrored.Filled.Chat
         4 -> Icons.Default.Home
         5 -> Icons.Default.Favorite
         6 -> Icons.Default.Work

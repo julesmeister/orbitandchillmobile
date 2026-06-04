@@ -30,8 +30,8 @@ internal object LoveStyleCalculator {
         venus: VenusAnalysis,
         house7: House7Analysis
     ): CompatibilityIndicators {
-        val bestMatches = LoveProfileConstants.BEST_COMPATIBILITY_MATCHES[venus.venusSign.capitalize()] ?: emptyList()
-        val challengingMatches = LoveProfileConstants.CHALLENGING_COMPATIBILITY_MATCHES[venus.venusSign.capitalize()] ?: emptyList()
+        val bestMatches = LoveProfileConstants.BEST_COMPATIBILITY_MATCHES[venus.venusSign.replaceFirstChar { it.uppercase() }] ?: emptyList()
+        val challengingMatches = LoveProfileConstants.CHALLENGING_COMPATIBILITY_MATCHES[venus.venusSign.replaceFirstChar { it.uppercase() }] ?: emptyList()
 
         return CompatibilityIndicators(
             bestMatches = bestMatches,
@@ -42,8 +42,8 @@ internal object LoveStyleCalculator {
     }
 
     fun calculateLoveMatches(venusSign: String): List<LoveMatchScore> {
-        val bestMatches = LoveProfileConstants.BEST_COMPATIBILITY_MATCHES[venusSign.capitalize()] ?: emptyList()
-        val challengingMatches = LoveProfileConstants.CHALLENGING_COMPATIBILITY_MATCHES[venusSign.capitalize()] ?: emptyList()
+        val bestMatches = LoveProfileConstants.BEST_COMPATIBILITY_MATCHES[venusSign.replaceFirstChar { it.uppercase() }] ?: emptyList()
+        val challengingMatches = LoveProfileConstants.CHALLENGING_COMPATIBILITY_MATCHES[venusSign.replaceFirstChar { it.uppercase() }] ?: emptyList()
 
         val matches = mutableListOf<LoveMatchScore>()
 

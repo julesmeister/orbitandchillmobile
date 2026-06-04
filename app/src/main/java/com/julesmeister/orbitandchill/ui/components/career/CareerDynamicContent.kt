@@ -181,7 +181,7 @@ private fun CategoryHeader(category: FactorCategory) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Divider(
+            HorizontalDivider(
                 modifier = Modifier.weight(1f),
                 color = color.copy(alpha = 0.5f),
                 thickness = 1.dp
@@ -192,7 +192,7 @@ private fun CategoryHeader(category: FactorCategory) {
                 fontWeight = FontWeight.Bold,
                 color = color
             )
-            Divider(
+            HorizontalDivider(
                 modifier = Modifier.weight(1f),
                 color = color.copy(alpha = 0.5f),
                 thickness = 1.dp

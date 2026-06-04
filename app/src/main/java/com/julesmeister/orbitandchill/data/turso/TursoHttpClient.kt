@@ -194,6 +194,7 @@ class TursoHttpClient {
                         person.selectedTransitTimeSpan
                     )
 
+                    @Suppress("UNCHECKED_CAST")
                     executeQuery(sql, args as List<Any>)
                     syncedCount++
                 }

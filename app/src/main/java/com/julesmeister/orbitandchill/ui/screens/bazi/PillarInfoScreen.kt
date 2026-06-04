@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -165,7 +165,7 @@ private fun PillarDetailCard(
                 )
                 OrbitTonalBadge(
                     text = interpretation.timeframe,
-                    icon = Icons.Default.TrendingUp,
+                    icon = Icons.AutoMirrored.Filled.TrendingUp,
                     color = Color(0xFF6366F1)
                 )
             }
@@ -175,7 +175,7 @@ private fun PillarDetailCard(
                 Text(text = interpretation.stemMeaning, style = MaterialTheme.typography.bodyMedium)
                 Text(text = interpretation.branchMeaning, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.TrendingUp, title = "How It Affects YOUR Life", color = MaterialTheme.colorScheme.primary) {
+            InfoSection(icon = Icons.AutoMirrored.Filled.TrendingUp, title = "How It Affects YOUR Life", color = MaterialTheme.colorScheme.primary) {
                 Text(text = interpretation.lifeApplication, style = MaterialTheme.typography.bodyMedium)
             }
             InfoSection(icon = Icons.Default.CheckCircle, title = "Your Natural Strengths", color = Color(0xFF22C55E)) {
@@ -247,7 +247,7 @@ private fun DayMasterCard(
             Text(text = interpretation.stemMeaning, style = MaterialTheme.typography.bodyMedium)
             Text(text = interpretation.branchMeaning, style = MaterialTheme.typography.bodyMedium)
 
-            CardSectionHeader(icon = Icons.Default.TrendingUp, title = "How It Affects YOUR Life", color = MaterialTheme.colorScheme.primary)
+            CardSectionHeader(icon = Icons.AutoMirrored.Filled.TrendingUp, title = "How It Affects YOUR Life", color = MaterialTheme.colorScheme.primary)
             Text(text = interpretation.lifeApplication, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
 
             CardSectionHeader(icon = Icons.Default.CheckCircle, title = "Your Natural Strengths", color = Color(0xFF22C55E))
