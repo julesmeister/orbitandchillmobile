@@ -86,7 +86,7 @@ fun EyeToggleChip(
 @Composable
 fun ClearAllChip(
     onClear: () -> Unit,
-    label: String = "Clear All",
+    label: String = "Clear Aspects",
     icon: ImageVector = Icons.Default.Clear
 ) {
     FilterChip(

@@ -63,7 +63,8 @@ fun ChartContentView(
     isExportingCareerPdf: Boolean = false,
     isExportingCareerImage: Boolean = false,
     onCareerExportComplete: (path: String, isImage: Boolean) -> Unit = { _, _ -> },
-    onCareerExportError: (message: String) -> Unit = { _ -> }
+    onCareerExportError: (message: String) -> Unit = { _ -> },
+    snackbarHostState: androidx.compose.material3.SnackbarHostState? = null
 ) {
     // ===== STATE MANAGEMENT =====
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
@@ -107,6 +108,9 @@ fun ChartContentView(
         mutableStateOf(FILTER_PLANET_DATA.map { it.first }.toSet())
     }
     var headerFiltersVisible by remember { mutableStateOf(true) }
+
+    // Remember what was cleared so the Clear All chip can toggle into Restore
+    var lastClearedAspects by remember { mutableStateOf<Set<String>?>(null) }
 
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
@@ -249,7 +253,34 @@ fun ChartContentView(
                     Box(modifier = Modifier.padding(top = 4.dp)) {
                         AspectFilterButtons(
                             selectedAspects = selectedAspects,
-                            onAspectsChanged = { selectedAspects = it },
+                            onAspectsChanged = { newAspects ->
+                                val previouslySelected = selectedAspects
+                                val isRestoring = newAspects == lastClearedAspects && previouslySelected.isEmpty()
+                                if (newAspects.isEmpty() && previouslySelected.isNotEmpty()) {
+                                    // Clear All: remember what was cleared and show snackbar
+                                    lastClearedAspects = previouslySelected
+                                    val count = previouslySelected.size
+                                    snackbarHostState?.let { host ->
+                                        coroutineScope.launch {
+                                            val result = host.showSnackbar(
+                                                message = "Cleared $count aspect ${if (count == 1) "line" else "lines"}",
+                                                actionLabel = "Restore",
+                                                duration = androidx.compose.material3.SnackbarDuration.Short
+                                            )
+                                            if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                                                val toRestore = lastClearedAspects
+                                                if (toRestore != null) {
+                                                    selectedAspects = toRestore
+                                                    lastClearedAspects = null
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else if (isRestoring) {
+                                    lastClearedAspects = null
+                                }
+                                selectedAspects = newAspects
+                            },
                             showNatalAspects = showNatalAspects,
                             onNatalAspectsChanged = { showNatalAspects = it },
                             showCelestialAspects = showCelestialAspects,
@@ -259,6 +290,7 @@ fun ChartContentView(
                             isTransitView = selectedTabIndex == 3,
                             aspectCounts = aspectCounts,
                             hideNonMatrixFilters = showMatrixView,
+                            restoreAspects = lastClearedAspects,
                             selectedPlanets = selectedPlanets,
                             onPlanetsChanged = { selectedPlanets = it },
                             filtersVisible = headerFiltersVisible,

@@ -34,7 +34,7 @@ fun AspectFilterButtons(
     aspectCounts: Map<String, Int> = emptyMap(),
     hideNonMatrixFilters: Boolean = false,
     hideMatrixView: Boolean = false,
-    clearAllLabel: String = "Clear All",
+    clearAllLabel: String = "Clear Aspects",
     clearAllIcon: ImageVector = Icons.Default.Clear,
     restoreAspects: Set<String>? = null,
     selectedPlanets: Set<String> = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"),

@@ -282,6 +282,7 @@ fun ChartScreen(
                     onNinePalacesInfoClick = { chart -> showNinePalacesInfoScreen = chart },
                     onMainPalaceInfoClick = { showMainPalaceInfoScreen = true },
                     captureChartForPdf = captureChartForPdf,
+                    snackbarHostState = snackbarHostState,
                     onChartCaptured = { headerBitmap, chartBitmap, qualitiesBitmap, housesBitmap, aspectsBitmaps, matrixBitmap ->
                         captureChartForPdf = false
                         // Export to PDF with all captured screenshots
