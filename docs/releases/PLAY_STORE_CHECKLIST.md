@@ -223,12 +223,12 @@ Designed for both beginners and experienced practitioners. Your life, written in
 
 ### Placeholder Ad Unit IDs
 
-The interstitial and rewarded ad unit IDs in `AdManager.kt` are **placeholders** and MUST be replaced with real IDs from the AdMob console:
+The rewarded ad unit ID in `AdManager.kt` is a **placeholder** and must be replaced with a real ID from the AdMob console:
 
 | Ad Type | Current Value | Action Needed |
 |---------|---------------|---------------|
 | **Banner** | `ca-app-pub-7195157301940433/9119987324` | Verify this is real |
-| **Interstitial** | `ca-app-pub-7195157301940433/YYYYYYYYYY` | REPLACE with real ID |
+| **Interstitial** | `ca-app-pub-7195157301940433/3570247366` | ✅ DONE |
 | **Rewarded** | `ca-app-pub-7195157301940433/ZZZZZZZZZZ` | REPLACE with real ID |
 
 ### Privacy Policy Contact Email ✅ FIXED
