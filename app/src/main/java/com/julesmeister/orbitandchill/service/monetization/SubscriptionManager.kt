@@ -226,7 +226,6 @@ class SubscriptionManager(private val context: Context) {
                         active.forEach { handlePurchase(it) }
                         cont.resume(true)
                     } else {
-                        UserPreferences.setSubscriptionActive(context, false)
                         cont.resume(false)
                     }
                 } else {
