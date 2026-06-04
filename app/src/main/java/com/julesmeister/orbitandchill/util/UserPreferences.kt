@@ -30,6 +30,30 @@ object UserPreferences {
     fun getChartSystem(context: Context): ChartSystemType =
         AstroPreferences.getChartSystem(context)
 
+    fun saveChartSelectedAspects(context: Context, aspects: Set<String>) =
+        AstroPreferences.saveChartSelectedAspects(context, aspects)
+
+    fun getChartSelectedAspects(context: Context): Set<String> =
+        AstroPreferences.getChartSelectedAspects(context)
+
+    fun saveChartSelectedPlanets(context: Context, planets: Set<String>) =
+        AstroPreferences.saveChartSelectedPlanets(context, planets)
+
+    fun getChartSelectedPlanets(context: Context): Set<String> =
+        AstroPreferences.getChartSelectedPlanets(context)
+
+    fun saveChartShowCelestial(context: Context, show: Boolean) =
+        AstroPreferences.saveChartShowCelestial(context, show)
+
+    fun getChartShowCelestial(context: Context): Boolean =
+        AstroPreferences.getChartShowCelestial(context)
+
+    fun saveChartShowNatal(context: Context, show: Boolean) =
+        AstroPreferences.saveChartShowNatal(context, show)
+
+    fun getChartShowNatal(context: Context): Boolean =
+        AstroPreferences.getChartShowNatal(context)
+
     // ==================== Astrocartography ====================
     fun saveAstroSelectedPlanets(context: Context, planets: Set<String>) =
         AstroPreferences.saveAstroSelectedPlanets(context, planets)

@@ -11,9 +11,15 @@ internal object AstroPreferences {
     private const val KEY_ASTRO_SHOW_PARANS = "astro_show_parans"
     private const val KEY_ASTRO_VIEW_MODE = "astro_view_mode"
     private const val KEY_CHART_SYSTEM = "chart_system"
+    private const val KEY_CHART_SELECTED_ASPECTS = "chart_selected_aspects"
+    private const val KEY_CHART_SELECTED_PLANETS = "chart_selected_planets"
+    private const val KEY_CHART_SHOW_CELESTIAL = "chart_show_celestial"
+    private const val KEY_CHART_SHOW_NATAL = "chart_show_natal"
 
     private val DEFAULT_PLANETS = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")
     private val DEFAULT_LINE_TYPES = setOf(AstroLineType.MC, AstroLineType.AC)
+    private val DEFAULT_CHART_ASPECTS = setOf("conjunction", "opposition", "trine", "square", "sextile")
+    private val DEFAULT_CHART_PLANETS = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
 
     fun saveLastSelectedPersonId(context: Context, personId: String?) {
         val editor = PrefsStore.get(context).edit()
@@ -67,4 +73,32 @@ internal object AstroPreferences {
         return runCatching { name?.let { ChartSystemType.valueOf(it) } }.getOrNull()
             ?: ChartSystemType.PLACIDUS
     }
+
+    fun saveChartSelectedAspects(context: Context, aspects: Set<String>) {
+        PrefsStore.get(context).edit().putStringSet(KEY_CHART_SELECTED_ASPECTS, aspects).apply()
+    }
+
+    fun getChartSelectedAspects(context: Context): Set<String> =
+        PrefsStore.get(context).getStringSet(KEY_CHART_SELECTED_ASPECTS, null) ?: DEFAULT_CHART_ASPECTS
+
+    fun saveChartSelectedPlanets(context: Context, planets: Set<String>) {
+        PrefsStore.get(context).edit().putStringSet(KEY_CHART_SELECTED_PLANETS, planets).apply()
+    }
+
+    fun getChartSelectedPlanets(context: Context): Set<String> =
+        PrefsStore.get(context).getStringSet(KEY_CHART_SELECTED_PLANETS, null) ?: DEFAULT_CHART_PLANETS
+
+    fun saveChartShowCelestial(context: Context, show: Boolean) {
+        PrefsStore.get(context).edit().putBoolean(KEY_CHART_SHOW_CELESTIAL, show).apply()
+    }
+
+    fun getChartShowCelestial(context: Context): Boolean =
+        PrefsStore.get(context).getBoolean(KEY_CHART_SHOW_CELESTIAL, false)
+
+    fun saveChartShowNatal(context: Context, show: Boolean) {
+        PrefsStore.get(context).edit().putBoolean(KEY_CHART_SHOW_NATAL, show).apply()
+    }
+
+    fun getChartShowNatal(context: Context): Boolean =
+        PrefsStore.get(context).getBoolean(KEY_CHART_SHOW_NATAL, true)
 }

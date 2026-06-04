@@ -66,6 +66,9 @@ fun ChartContentView(
     onCareerExportError: (message: String) -> Unit = { _ -> },
     snackbarHostState: androidx.compose.material3.SnackbarHostState? = null
 ) {
+    // Context for SharedPreferences access
+    val prefsContext = androidx.compose.ui.platform.LocalContext.current
+
     // ===== STATE MANAGEMENT =====
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
     val selectedPlanet = chartData?.planets?.find { it.name == selectedPlanetName }
@@ -99,18 +102,38 @@ fun ChartContentView(
         mutableStateOf(TimeSpan.ONE_MONTH)
     }
 
-    // Filter states
-    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
-    var showNatalAspects by remember { mutableStateOf(true) }
-    var showCelestialAspects by remember { mutableStateOf(false) }
+    // Filter states (persisted in SharedPreferences)
+    var selectedAspects by remember {
+        mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getChartSelectedAspects(prefsContext))
+    }
+    var showNatalAspects by remember {
+        mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getChartShowNatal(prefsContext))
+    }
+    var showCelestialAspects by remember {
+        mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getChartShowCelestial(prefsContext))
+    }
     var showMatrixView by remember { mutableStateOf(false) }
     var selectedPlanets by remember {
-        mutableStateOf(FILTER_PLANET_DATA.map { it.first }.toSet())
+        mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getChartSelectedPlanets(prefsContext))
     }
     var headerFiltersVisible by remember { mutableStateOf(true) }
 
     // Remember what was cleared so the Clear All chip can toggle into Restore
     var lastClearedAspects by remember { mutableStateOf<Set<String>?>(null) }
+
+    // Persist filter state whenever it changes
+    LaunchedEffect(selectedAspects) {
+        com.julesmeister.orbitandchill.util.UserPreferences.saveChartSelectedAspects(prefsContext, selectedAspects)
+    }
+    LaunchedEffect(selectedPlanets) {
+        com.julesmeister.orbitandchill.util.UserPreferences.saveChartSelectedPlanets(prefsContext, selectedPlanets)
+    }
+    LaunchedEffect(showCelestialAspects) {
+        com.julesmeister.orbitandchill.util.UserPreferences.saveChartShowCelestial(prefsContext, showCelestialAspects)
+    }
+    LaunchedEffect(showNatalAspects) {
+        com.julesmeister.orbitandchill.util.UserPreferences.saveChartShowNatal(prefsContext, showNatalAspects)
+    }
 
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()

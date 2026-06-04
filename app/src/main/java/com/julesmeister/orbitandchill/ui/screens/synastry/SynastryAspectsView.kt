@@ -23,15 +23,20 @@ fun SynastryAspectsView(
     snackbarHostState: SnackbarHostState
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val prefsContext = androidx.compose.ui.platform.LocalContext.current
 
-    // Aspect filter state for chart - all aspects enabled by default
-    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+    // Aspect filter state for chart (persisted in SharedPreferences)
+    var selectedAspects by remember {
+        mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getChartSelectedAspects(prefsContext))
+    }
 
     // Remember what was cleared so "Restore" can bring it back
     var lastClearedAspects by remember { mutableStateOf<Set<String>?>(null) }
 
-    // Celestial points toggle state
-    var showCelestialAspects by remember { mutableStateOf(false) }
+    // Celestial points toggle state (persisted in SharedPreferences)
+    var showCelestialAspects by remember {
+        mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getChartShowCelestial(prefsContext))
+    }
 
     // State for clicked synastry planet (Person 2)
     var selectedPerson2Planet by remember { mutableStateOf<String?>(null) }
@@ -45,15 +50,28 @@ fun SynastryAspectsView(
         }
     }.value
 
-    // Planet filter state - all major planets selected by default
-    var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")) }
+    // Planet filter state (persisted in SharedPreferences)
+    var selectedPlanets by remember {
+        mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getChartSelectedPlanets(prefsContext))
+    }
 
-    // Aspect type filter state - all major aspects selected by default
+    // Aspect type filter state - all major aspects selected by default (per-session, not persisted)
     var selectedAspectTypes by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
 
-    // Tone filter state - "all" by default
+    // Tone filter state - "all" by default (per-session, not persisted)
     var selectedTone by remember { mutableStateOf("all") }
     var filtersVisible by remember { mutableStateOf(true) }
+
+    // Persist filter state whenever it changes
+    LaunchedEffect(selectedAspects) {
+        com.julesmeister.orbitandchill.util.UserPreferences.saveChartSelectedAspects(prefsContext, selectedAspects)
+    }
+    LaunchedEffect(selectedPlanets) {
+        com.julesmeister.orbitandchill.util.UserPreferences.saveChartSelectedPlanets(prefsContext, selectedPlanets)
+    }
+    LaunchedEffect(showCelestialAspects) {
+        com.julesmeister.orbitandchill.util.UserPreferences.saveChartShowCelestial(prefsContext, showCelestialAspects)
+    }
 
     // First, get aspects without tone filter to calculate counts - use derivedStateOf for expensive filtering
     val aspectsForCounting = remember(synastryAspects, selectedPlanets, selectedAspectTypes) {
