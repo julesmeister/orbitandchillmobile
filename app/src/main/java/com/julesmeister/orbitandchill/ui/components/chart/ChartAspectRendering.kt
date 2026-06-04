@@ -179,14 +179,23 @@ internal fun DrawScope.drawSynastryAspectLines(
 
     // Normalize selected planets for case-insensitive matching
     val selectedPlanetsLower = selectedPlanets.map { it.lowercase() }.toSet()
+    val celestialNames = setOf("lilith", "northnode", "southnode", "partoffortune", "vertex", "chiron")
 
-    // Filter by selected aspect types AND selected planets
+    // Filter by selected aspect types AND selected planets (with celestial toggle awareness)
     val filteredAspects = synastryAspects.filter { aspect ->
         val aspectTypeMatches = selectedAspects.contains(aspect.aspect.lowercase())
-        val planetsMatch = selectedPlanetsLower.isEmpty() ||
-            (aspect.person1Planet.lowercase() in selectedPlanetsLower &&
-                aspect.person2Planet.lowercase() in selectedPlanetsLower)
-        aspectTypeMatches && planetsMatch
+        val p1 = aspect.person1Planet.lowercase()
+        val p2 = aspect.person2Planet.lowercase()
+        val p1Selected = selectedPlanetsLower.isEmpty() || p1 in selectedPlanetsLower
+        val p2Selected = selectedPlanetsLower.isEmpty() || p2 in selectedPlanetsLower
+        val p1Celestial = p1 in celestialNames
+        val p2Celestial = p2 in celestialNames
+        // Non-celestials must be selected; celestials must be visible (toggle on or selected)
+        val p1Visible = (p1Celestial && (showCelestialAspects || p1 in selectedPlanetsLower)) ||
+            (!p1Celestial && p1Selected)
+        val p2Visible = (p2Celestial && (showCelestialAspects || p2 in selectedPlanetsLower)) ||
+            (!p2Celestial && p2Selected)
+        aspectTypeMatches && p1Visible && p2Visible
     }
 
     // Radii for aspect lines

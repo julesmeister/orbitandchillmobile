@@ -41,7 +41,8 @@ internal fun DrawScope.drawSynastryPlanets(
             val matchesSelected = selectedPlanetsLower.isEmpty() || normalized in selectedPlanetsLower
             // Hide celestials unless the toggle is on or they're explicitly selected
             val celestialVisible = showCelestialAspects || normalized in selectedPlanetsLower
-            matchesSelected && (!isCelestial || celestialVisible)
+            // Non-celestials must be selected; celestials must be visible (toggle on or selected)
+            (!isCelestial && matchesSelected) || (isCelestial && celestialVisible)
         }
         .map { planet ->
             // Calculate degree within sign from full longitude
@@ -74,7 +75,7 @@ internal fun DrawScope.drawSynastryPlanetTicks(
             val isCelestial = isSynastryCelestialPoint(planet.name)
             val matchesSelected = selectedPlanetsLower.isEmpty() || normalized in selectedPlanetsLower
             val celestialVisible = showCelestialAspects || normalized in selectedPlanetsLower
-            matchesSelected && (!isCelestial || celestialVisible)
+            (!isCelestial && matchesSelected) || (isCelestial && celestialVisible)
         }
         .map { planet ->
             val degreeInSign = planet.longitude % 30.0
@@ -108,7 +109,7 @@ internal fun DrawScope.drawSynastryPlanetLabels(
             val isCelestial = isSynastryCelestialPoint(planet.name)
             val matchesSelected = selectedPlanetsLower.isEmpty() || normalized in selectedPlanetsLower
             val celestialVisible = showCelestialAspects || normalized in selectedPlanetsLower
-            matchesSelected && (!isCelestial || celestialVisible)
+            (!isCelestial && matchesSelected) || (isCelestial && celestialVisible)
         }
         .map { planet ->
             val degreeInSign = planet.longitude % 30.0
