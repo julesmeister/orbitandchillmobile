@@ -411,9 +411,10 @@ fun ChartScreen(
     if (showSubscriptionDialog) {
         SubscriptionDialog(
             onDismiss = { showSubscriptionDialog = false },
-            onSubscribeClick = {
+            onPurchaseComplete = {
+                showSubscriptionDialog = false
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar("Subscription flow would start here")
+                    snackbarHostState.showSnackbar("Welcome to Premium!")
                 }
             },
             onShowPrivacyPolicy = { showPrivacyPolicyDialog = true }

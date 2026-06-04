@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.dialogs
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,7 +9,12 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,17 +29,30 @@ import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 import com.julesmeister.orbitandchill.util.UserPreferences
+import kotlinx.coroutines.launch
 
 @Composable
 fun SubscriptionDialog(
     onDismiss: () -> Unit,
-    onSubscribeClick: () -> Unit,
+    onPurchaseComplete: () -> Unit = {},
     onShowPrivacyPolicy: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val activity = context as? Activity
     val subscriptionManager = remember { SubscriptionManager(context) }
-    val price = remember { subscriptionManager.getFormattedPrice() }
+    val scope = rememberCoroutineScope()
     val isActive = remember { UserPreferences.isSubscriptionActive(context) }
+    var livePrice by remember { mutableStateOf(subscriptionManager.getFormattedPrice()) }
+    var isProcessing by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val details = subscriptionManager.queryProductDetails()
+        if (details != null && details.price.isNotBlank()) {
+            livePrice = details.price
+        }
+        subscriptionManager.restorePurchases()
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -106,7 +125,7 @@ fun SubscriptionDialog(
                         verticalAlignment = Alignment.Bottom
                     ) {
                         Text(
-                            text = price,
+                            text = livePrice,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = OrbitPrimary
@@ -120,13 +139,46 @@ fun SubscriptionDialog(
                         )
                     }
 
+                    errorMessage?.let { msg ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = msg,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Button(
                         onClick = {
-                            onDismiss()
-                            onSubscribeClick()
+                            val act = activity
+                            if (act == null) {
+                                errorMessage = "Unable to start purchase"
+                                return@Button
+                            }
+                            if (isProcessing) return@Button
+                            isProcessing = true
+                            errorMessage = null
+                            scope.launch {
+                                val outcome = subscriptionManager.launchPurchaseFlow(act)
+                                isProcessing = false
+                                when (outcome) {
+                                    is SubscriptionManager.PurchaseOutcome.Success -> {
+                                        onDismiss()
+                                        onPurchaseComplete()
+                                    }
+                                    is SubscriptionManager.PurchaseOutcome.Cancelled -> {
+                                        errorMessage = null
+                                    }
+                                    is SubscriptionManager.PurchaseOutcome.Error -> {
+                                        errorMessage = outcome.message
+                                    }
+                                }
+                            }
                         },
+                        enabled = !isProcessing,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp),
@@ -136,11 +188,19 @@ fun SubscriptionDialog(
                         ),
                         shape = RoundedCornerShape(24.dp)
                     ) {
-                        Text(
-                            text = "Subscribe Now",
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 16.sp
-                        )
+                        if (isProcessing) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Text(
+                                text = "Subscribe Now",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 16.sp
+                            )
+                        }
                     }
                 }
 

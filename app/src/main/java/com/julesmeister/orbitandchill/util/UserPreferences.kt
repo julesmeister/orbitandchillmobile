@@ -51,6 +51,7 @@ object UserPreferences {
     private const val KEY_SUBSCRIPTION_ACTIVE = "subscription_active"
     private const val KEY_PERSON_COUNT = "person_count"
     private const val KEY_SUBSCRIPTION_EXPIRY = "subscription_expiry"
+    private const val KEY_PURCHASE_TOKEN = "purchase_token"
 
     private const val KEY_CLOUD_SYNCED = "cloud_synced"
 
@@ -348,6 +349,22 @@ object UserPreferences {
      */
     fun getSubscriptionExpiry(context: Context): Long {
         return getPreferences(context).getLong(KEY_SUBSCRIPTION_EXPIRY, 0L)
+    }
+
+    /**
+     * Store the Google Play Billing purchase token (for server-side verification)
+     */
+    fun setPurchaseToken(context: Context, token: String) {
+        getPreferences(context).edit()
+            .putString(KEY_PURCHASE_TOKEN, token)
+            .apply()
+    }
+
+    /**
+     * Get the stored Google Play Billing purchase token
+     */
+    fun getPurchaseToken(context: Context): String? {
+        return getPreferences(context).getString(KEY_PURCHASE_TOKEN, null)
     }
 
     // ==================== Settings Visibility ====================
