@@ -5,8 +5,9 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- Persist app preferences -->
+        <!-- Persist app preferences and sign-in session -->
         <include domain="sharedpref" path="orbit_and_chill_prefs.xml"/>
+        <include domain="sharedpref" path="user_session.xml"/>
 
         <!-- Include Room database so person data survives reinstalls -->
         <include domain="database" path="orbit_and_chill_database"/>
@@ -16,6 +17,7 @@
     <device-transfer>
         <!-- Same rules for device-to-device transfer -->
         <include domain="sharedpref" path="orbit_and_chill_prefs.xml"/>
+        <include domain="sharedpref" path="user_session.xml"/>
         <include domain="database" path="orbit_and_chill_database"/>
         <include domain="database" path="orbit_and_chill_database-wal"/>
         <include domain="database" path="orbit_and_chill_database-shm"/>

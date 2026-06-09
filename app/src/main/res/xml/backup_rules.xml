@@ -4,8 +4,9 @@
    See https://developer.android.com/guide/topics/data/autobackup
 -->
 <full-backup-content>
-    <!-- Persist app preferences across backup/restore -->
+    <!-- Persist app preferences and sign-in session across backup/restore -->
     <include domain="sharedpref" path="orbit_and_chill_prefs.xml"/>
+    <include domain="sharedpref" path="user_session.xml"/>
 
     <!-- Include Room database so person data survives reinstalls -->
     <include domain="database" path="orbit_and_chill_database"/>
