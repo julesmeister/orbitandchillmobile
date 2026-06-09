@@ -1,9 +1,17 @@
 package com.julesmeister.orbitandchill.ui.dialogs
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
@@ -21,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.window.PopupProperties
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.WorldCities
 import com.julesmeister.orbitandchill.ui.components.FormDatePicker
@@ -31,6 +38,7 @@ import com.julesmeister.orbitandchill.ui.components.OrbitFormDialog
 import com.julesmeister.orbitandchill.ui.components.OrbitFormFieldBg
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
+import com.julesmeister.orbitandchill.ui.components.OrbitOutline
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -159,22 +167,44 @@ fun AddPersonDialog(
                 helperText = "Type or use search to find coordinates"
             )
 
-            if (showAutocomplete && autocompleteResults.isNotEmpty()) {
-                DropdownMenu(
-                    expanded = true,
-                    onDismissRequest = { showAutocomplete = false },
+            AnimatedVisibility(
+                visible = showAutocomplete && autocompleteResults.isNotEmpty(),
+                enter = fadeIn() + slideInVertically(initialOffsetY = { -16 }),
+                exit = fadeOut() + slideOutVertically(targetOffsetY = { -16 })
+            ) {
+                Surface(
                     modifier = Modifier
-                        .fillMaxWidth(0.85f)
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
                         .heightIn(max = 240.dp),
-                    properties = PopupProperties(focusable = false)
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 0.dp,
+                    border = BorderStroke(1.dp, OrbitOutline)
                 ) {
-                    autocompleteResults.forEach { city ->
-                        DropdownMenuItem(
-                            text = {
-                                Column {
+                    LazyColumn {
+                        items(autocompleteResults, key = { "${it.name}-${it.country}-${it.latitude}" }) { city ->
+                            val isLast = city == autocompleteResults.last()
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        onClick = {
+                                            birthPlace = "${city.name}, ${city.country}"
+                                            latitude = city.latitude
+                                            longitude = city.longitude
+                                            showAutocomplete = false
+                                            birthPlaceError = false
+                                        }
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = city.name,
                                         style = MaterialTheme.typography.bodyLarge,
+                                        color = OrbitOnSurface,
                                         fontWeight = FontWeight.Medium
                                     )
                                     Text(
@@ -183,15 +213,15 @@ fun AddPersonDialog(
                                         color = OrbitOnSurfaceVariant
                                     )
                                 }
-                            },
-                            onClick = {
-                                birthPlace = "${city.name}, ${city.country}"
-                                latitude = city.latitude
-                                longitude = city.longitude
-                                showAutocomplete = false
-                                birthPlaceError = false
                             }
-                        )
+                            if (!isLast) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = OrbitOutline.copy(alpha = 0.5f),
+                                    thickness = 0.5.dp
+                                )
+                            }
+                        }
                     }
                 }
             }
