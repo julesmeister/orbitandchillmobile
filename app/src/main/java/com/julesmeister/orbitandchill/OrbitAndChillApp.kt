@@ -39,7 +39,6 @@ import com.julesmeister.orbitandchill.auth.UserSession
 import com.julesmeister.orbitandchill.auth.toAuthInfo
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
 import com.julesmeister.orbitandchill.ui.screens.ElectionalScreen
-import com.julesmeister.orbitandchill.ui.screens.LoginDialog
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
 import com.julesmeister.orbitandchill.ui.screens.PersonsScreen
 import com.julesmeister.orbitandchill.ui.screens.PlanetaryHoursScreen
@@ -58,7 +57,6 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     val authBridgeClient = remember { AuthBridgeClient() }
     val coroutineScope = rememberCoroutineScope()
 
-    var isAuthenticated by rememberSaveable { mutableStateOf(false) }
     var isGoogleSignedIn by rememberSaveable { mutableStateOf(UserSession.isSignedIn(context)) }
     var googleDisplayName by rememberSaveable { mutableStateOf(UserSession.getDisplayName(context) ?: "") }
     var googleEmail by rememberSaveable { mutableStateOf(UserSession.getEmail(context) ?: "") }
@@ -125,116 +123,111 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
         }
     }
 
-    LoginDialog(
-        onAuthenticated = { isAuthenticated = true },
-        content = {
-            val onNavigateToPersons = remember {
-                { currentDestination = AppDestinations.PERSONS }
+    val onNavigateToPersons = remember {
+        { currentDestination = AppDestinations.PERSONS }
+    }
+    val onPersonClick = remember {
+        { person: com.julesmeister.orbitandchill.data.Person ->
+            selectedPersonId = person.id
+            currentDestination = AppDestinations.CHART
+        }
+    }
+
+    if (showPlanetaryHours) {
+        BackHandler { showPlanetaryHours = false }
+        PlanetaryHoursScreen(
+            onNavigateBack = { showPlanetaryHours = false }
+        )
+    } else if (showElectional) {
+        BackHandler { showElectional = false }
+        ElectionalScreen(
+            onNavigateBack = { showElectional = false },
+            onNavigateToPlanetaryHours = {
+                showElectional = false
+                showPlanetaryHours = true
             }
-            val onPersonClick = remember {
-                { person: com.julesmeister.orbitandchill.data.Person ->
-                    selectedPersonId = person.id
-                    currentDestination = AppDestinations.CHART
+        )
+    } else if (showUserManagement) {
+        BackHandler { showUserManagement = false }
+        com.julesmeister.orbitandchill.ui.screens.settings.admin.UserManagementScreen(
+            onNavigateBack = { showUserManagement = false }
+        )
+    } else if (showPremiumManagement) {
+        BackHandler { showPremiumManagement = false }
+        com.julesmeister.orbitandchill.ui.screens.settings.admin.PremiumManagementScreen(
+            onNavigateBack = { showPremiumManagement = false }
+        )
+    } else if (showSubscriptionPricing) {
+        BackHandler { showSubscriptionPricing = false }
+        com.julesmeister.orbitandchill.ui.screens.settings.admin.SubscriptionPricingScreen(
+            onNavigateBack = { showSubscriptionPricing = false }
+        )
+    } else if (showSettings) {
+        BackHandler { showSettings = false }
+        SettingsScreen(
+            scrollState = settingsScrollState,
+            onNavigateBack = { showSettings = false },
+            onNavigateToUserManagement = { showUserManagement = true },
+            onNavigateToPremiumManagement = { showPremiumManagement = true },
+            onNavigateToSubscriptionPricing = { showSubscriptionPricing = true },
+            onSignIn = onGoogleSignIn,
+            onSignOut = onGoogleSignOut,
+            isGoogleSignedIn = isGoogleSignedIn,
+            googleDisplayName = googleDisplayName,
+            googleEmail = googleEmail
+        )
+    } else {
+        NavigationSuiteScaffold(
+            layoutType = NavigationSuiteType.NavigationBar,
+            containerColor = Color(0xFFFFFBF5),
+            navigationSuiteItems = {
+                AppDestinations.entries.forEach {
+                    item(
+                        icon = {
+                            Icon(
+                                it.icon,
+                                contentDescription = it.label
+                            )
+                        },
+                        label = { Text(it.label) },
+                        selected = it == currentDestination,
+                        onClick = {
+                            currentDestination = it
+                        }
+                    )
                 }
             }
-
-            if (showPlanetaryHours) {
-                BackHandler { showPlanetaryHours = false }
-                PlanetaryHoursScreen(
-                    onNavigateBack = { showPlanetaryHours = false }
-                )
-            } else if (showElectional) {
-                BackHandler { showElectional = false }
-                ElectionalScreen(
-                    onNavigateBack = { showElectional = false },
-                    onNavigateToPlanetaryHours = {
-                        showElectional = false
-                        showPlanetaryHours = true
+        ) {
+            androidx.compose.runtime.key(currentDestination) {
+                when (currentDestination) {
+                    AppDestinations.CHART -> {
+                        ChartScreen(
+                            onNavigateToPersons = onNavigateToPersons,
+                            preselectedPersonId = selectedPersonId,
+                            onNavigateToSettings = { showSettings = true }
+                        )
                     }
-                )
-            } else if (showUserManagement) {
-                BackHandler { showUserManagement = false }
-                com.julesmeister.orbitandchill.ui.screens.settings.admin.UserManagementScreen(
-                    onNavigateBack = { showUserManagement = false }
-                )
-            } else if (showPremiumManagement) {
-                BackHandler { showPremiumManagement = false }
-                com.julesmeister.orbitandchill.ui.screens.settings.admin.PremiumManagementScreen(
-                    onNavigateBack = { showPremiumManagement = false }
-                )
-            } else if (showSubscriptionPricing) {
-                BackHandler { showSubscriptionPricing = false }
-                com.julesmeister.orbitandchill.ui.screens.settings.admin.SubscriptionPricingScreen(
-                    onNavigateBack = { showSubscriptionPricing = false }
-                )
-            } else if (showSettings) {
-                BackHandler { showSettings = false }
-                SettingsScreen(
-                    scrollState = settingsScrollState,
-                    onNavigateBack = { showSettings = false },
-                    onNavigateToUserManagement = { showUserManagement = true },
-                    onNavigateToPremiumManagement = { showPremiumManagement = true },
-                    onNavigateToSubscriptionPricing = { showSubscriptionPricing = true },
-                    onSignIn = onGoogleSignIn,
-                    onSignOut = onGoogleSignOut,
-                    isGoogleSignedIn = isGoogleSignedIn,
-                    googleDisplayName = googleDisplayName,
-                    googleEmail = googleEmail
-                )
-            } else {
-                NavigationSuiteScaffold(
-                    layoutType = NavigationSuiteType.NavigationBar,
-                    containerColor = Color(0xFFFFFBF5),
-                    navigationSuiteItems = {
-                        AppDestinations.entries.forEach {
-                            item(
-                                icon = {
-                                    Icon(
-                                        it.icon,
-                                        contentDescription = it.label
-                                    )
-                                },
-                                label = { Text(it.label) },
-                                selected = it == currentDestination,
-                                onClick = {
-                                    currentDestination = it
-                                }
-                            )
-                        }
+                    AppDestinations.PERSONS -> {
+                        PersonsScreen(
+                            onPersonClick = onPersonClick
+                        )
                     }
-                ) {
-                    androidx.compose.runtime.key(currentDestination) {
-                        when (currentDestination) {
-                            AppDestinations.CHART -> {
-                                ChartScreen(
-                                    onNavigateToPersons = onNavigateToPersons,
-                                    preselectedPersonId = selectedPersonId,
-                                    onNavigateToSettings = { showSettings = true }
-                                )
-                            }
-                            AppDestinations.PERSONS -> {
-                                PersonsScreen(
-                                    onPersonClick = onPersonClick
-                                )
-                            }
-                            AppDestinations.MOON -> {
-                                MoonScreen()
-                            }
-                            AppDestinations.SYNASTRY -> {
-                                SynastryScreen()
-                            }
-                            AppDestinations.TIME -> {
-                                TimeScreen(
-                                    onNavigateToPlanetaryHours = { showPlanetaryHours = true },
-                                    onNavigateToElectional = { showElectional = true }
-                                )
-                            }
-                        }
+                    AppDestinations.MOON -> {
+                        MoonScreen()
+                    }
+                    AppDestinations.SYNASTRY -> {
+                        SynastryScreen()
+                    }
+                    AppDestinations.TIME -> {
+                        TimeScreen(
+                            onNavigateToPlanetaryHours = { showPlanetaryHours = true },
+                            onNavigateToElectional = { showElectional = true }
+                        )
                     }
                 }
             }
         }
-    )
+    }
 }
 
 enum class AppDestinations(
