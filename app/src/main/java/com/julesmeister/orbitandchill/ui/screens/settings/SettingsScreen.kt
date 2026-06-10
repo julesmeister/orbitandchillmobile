@@ -29,10 +29,14 @@ fun SettingsScreen(
     onSignIn: () -> Unit = {},
     onSignOut: () -> Unit = {},
     isGoogleSignedIn: Boolean = false,
+    isSigningIn: Boolean = false,
+    signInMessage: String? = null,
+    onSignInMessageShown: () -> Unit = {},
     googleDisplayName: String = "",
     googleEmail: String = ""
 ) {
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
 
     var notificationsEnabled by remember { mutableStateOf(UserPreferences.getNotificationsEnabled(context)) }
     var copyEnabled by remember { mutableStateOf(UserPreferences.getCopyEnabled(context)) }
@@ -42,8 +46,16 @@ fun SettingsScreen(
 
     val adminMode = isGoogleSignedIn && googleEmail.equals(ADMIN_EMAIL, ignoreCase = true)
 
+    LaunchedEffect(signInMessage) {
+        signInMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            onSignInMessageShown()
+        }
+    }
+
     Scaffold(
         containerColor = OrbitSurfaceBg,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -80,6 +92,7 @@ fun SettingsScreen(
                 onSignIn = onSignIn,
                 onSignOut = onSignOut,
                 isGoogleSignedIn = isGoogleSignedIn,
+                isSigningIn = isSigningIn,
                 googleDisplayName = googleDisplayName,
                 googleEmail = googleEmail,
                 isAdminEmail = adminMode

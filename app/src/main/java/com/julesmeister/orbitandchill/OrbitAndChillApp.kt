@@ -60,6 +60,8 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var isGoogleSignedIn by rememberSaveable { mutableStateOf(UserSession.isSignedIn(context)) }
     var googleDisplayName by rememberSaveable { mutableStateOf(UserSession.getDisplayName(context) ?: "") }
     var googleEmail by rememberSaveable { mutableStateOf(UserSession.getEmail(context) ?: "") }
+    var isSigningIn by remember { mutableStateOf(false) }
+    var signInMessage by remember { mutableStateOf<String?>(null) }
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
     var showPlanetaryHours by rememberSaveable { mutableStateOf(startDestination == "planetary_hours") }
@@ -78,26 +80,30 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                 val signInResult = googleSignInHelper.handleSignInResult(result.data!!)
                 if (signInResult is GoogleSignInResult.Success) {
                     val authInfo = signInResult.account.toAuthInfo()
-                    android.widget.Toast.makeText(context, "Signed in as ${authInfo.displayName}", android.widget.Toast.LENGTH_SHORT).show()
                     val authResponse = authBridgeClient.authenticateWithGoogle(authInfo.idToken)
                     authResponse.onSuccess { response ->
                         UserSession.saveSession(context, response)
                         isGoogleSignedIn = true
                         googleDisplayName = response.user?.username ?: authInfo.displayName
                         googleEmail = response.user?.email ?: authInfo.email
-                        android.widget.Toast.makeText(context, "Account synced with server!", android.widget.Toast.LENGTH_SHORT).show()
+                        isSigningIn = false
+                        signInMessage = "Account synced with server!"
                     }.onFailure { error ->
-                        android.widget.Toast.makeText(context, "Signed in locally (server sync: ${error.message})", android.widget.Toast.LENGTH_LONG).show()
                         isGoogleSignedIn = true
                         googleDisplayName = authInfo.displayName
                         googleEmail = authInfo.email
+                        isSigningIn = false
+                        signInMessage = "Signed in locally (server unavailable)"
                     }
                 } else if (signInResult is GoogleSignInResult.Error) {
-                    android.widget.Toast.makeText(context, "Sign in failed: ${signInResult.message}", android.widget.Toast.LENGTH_LONG).show()
+                    isSigningIn = false
+                    signInMessage = "Sign in failed: ${signInResult.message}"
                 } else {
-                    android.widget.Toast.makeText(context, "Sign in cancelled", android.widget.Toast.LENGTH_SHORT).show()
+                    isSigningIn = false
                 }
             }
+        } else {
+            isSigningIn = false
         }
     }
 
@@ -105,7 +111,11 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
         {
             val intent = googleSignInHelper.getSignInIntent()
             if (intent != null) {
+                isSigningIn = true
+                signInMessage = null
                 googleSignInLauncher.launch(intent)
+            } else {
+                signInMessage = "Google Sign-In is not available"
             }
         }
     }
@@ -173,6 +183,9 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
             onSignIn = onGoogleSignIn,
             onSignOut = onGoogleSignOut,
             isGoogleSignedIn = isGoogleSignedIn,
+            isSigningIn = isSigningIn,
+            signInMessage = signInMessage,
+            onSignInMessageShown = { signInMessage = null },
             googleDisplayName = googleDisplayName,
             googleEmail = googleEmail
         )

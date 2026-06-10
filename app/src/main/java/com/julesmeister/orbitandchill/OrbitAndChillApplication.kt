@@ -3,6 +3,7 @@ package com.julesmeister.orbitandchill
 import android.app.Application
 import com.julesmeister.orbitandchill.auth.GoogleSignInHelper
 import com.julesmeister.orbitandchill.data.AppConfig
+import com.julesmeister.orbitandchill.data.turso.AppConfigRepositoryTurso
 import com.julesmeister.orbitandchill.service.monetization.AdManager
 import com.julesmeister.orbitandchill.service.monetization.SubscriptionManager
 import com.julesmeister.orbitandchill.util.UserPreferences
@@ -33,6 +34,9 @@ class OrbitAndChillApplication : Application() {
         AdManager.initialize(this, isTestMode = adTestMode)
         applicationScope.launch {
             runCatching { SubscriptionManager(this@OrbitAndChillApplication).restorePurchases() }
+        }
+        applicationScope.launch {
+            runCatching { AppConfigRepositoryTurso().syncAllToPreferences(this@OrbitAndChillApplication) }
         }
     }
 

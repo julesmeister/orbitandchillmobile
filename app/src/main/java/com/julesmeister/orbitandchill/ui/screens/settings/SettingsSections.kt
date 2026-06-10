@@ -30,6 +30,7 @@ internal fun AccountSection(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit = {},
     isGoogleSignedIn: Boolean = false,
+    isSigningIn: Boolean = false,
     googleDisplayName: String = "",
     googleEmail: String = "",
     isAdminEmail: Boolean = false
@@ -76,9 +77,18 @@ internal fun AccountSection(
                             tint = OrbitPrimary
                         )
                     },
-                    label = "Sign In with Google",
-                    description = "Sync your data across devices",
-                    onClick = onSignIn
+                    label = if (isSigningIn) "Signing in..." else "Sign In with Google",
+                    description = if (isSigningIn) "Please wait..." else "Sync your data across devices",
+                    onClick = if (isSigningIn) null else onSignIn,
+                    trailing = {
+                        if (isSigningIn) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = OrbitPrimary
+                            )
+                        }
+                    }
                 )
             }
         }
