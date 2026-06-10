@@ -8,6 +8,8 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -48,7 +50,15 @@ class GoogleSignInHelper(
             val account = task.await()
             GoogleSignInResult.Success(account)
         } catch (e: ApiException) {
-            GoogleSignInResult.Error("Sign in failed: ${e.message}", e)
+            val code = e.statusCode
+            val detail = when (code) {
+                CommonStatusCodes.DEVELOPER_ERROR -> " (Check SHA-1 fingerprint in Google Cloud Console matches your Play Store app signing key)"
+                CommonStatusCodes.NETWORK_ERROR -> " (Network error - check internet connection)"
+                CommonStatusCodes.INTERNAL_ERROR -> " (Internal Google Play Services error)"
+                GoogleSignInStatusCodes.SIGN_IN_CANCELLED -> " (Sign in cancelled)"
+                else -> ""
+            }
+            GoogleSignInResult.Error("Sign in failed (code $code): ${e.message}$detail", e, code)
         } catch (e: Exception) {
             GoogleSignInResult.Error("Unexpected error: ${e.message}", e)
         }
@@ -102,7 +112,7 @@ class GoogleSignInHelper(
  */
 sealed class GoogleSignInResult {
     data class Success(val account: GoogleSignInAccount) : GoogleSignInResult()
-    data class Error(val message: String, val exception: Exception? = null) : GoogleSignInResult()
+    data class Error(val message: String, val exception: Exception? = null, val statusCode: Int? = null) : GoogleSignInResult()
     object Cancelled : GoogleSignInResult()
 }
 
