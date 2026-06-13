@@ -4,28 +4,41 @@
 
 ## Build, Lint & Test Commands
 
-### Build Commands
+### Fast Development
 ```bash
-# Build debug APK (most common)
+# Build debug APK (fast dev build, no minification)
 gradlew.bat assembleDebug
-
-# Clean build (if encountering cache issues)
-gradlew.bat clean assembleDebug
-
-# Build release APK
-gradlew.bat assembleRelease
-
-# Full build with tests
-gradlew.bat build
 ```
 
-**IMPORTANT**: The user handles builds themselves. DO NOT run build commands unless explicitly requested. DO NOT use Select-String or pipe commands with gradlew - they cause errors on this system.
+### Release (AAB)
+```bash
+# Quick: build AAB with current version (versionCode auto-increments from git history)
+gradlew.bat bundleRelease
+
+# Full release: set version name + build AAB in one command
+.\release.ps1                    # prompts for version name
+.\release.ps1 -Version "1.3"     # non-interactive, CI-friendly
+```
+
+The `release.ps1` script updates `versionName` in `build.gradle.kts`, builds the AAB, and prints the output path + suggested git commit message.
+
+### Build Optimizations
+- `gradlew.bat assembleDebug` is the fastest build — use for iterative development
+- `gradlew.bat bundleRelease` runs R8 minification which takes 5-7 minutes
+- DO NOT use Select-String or pipe commands with gradlew — they cause errors on this system
+- If KSP is out of date after Room schema changes: `gradlew.bat clean assembleDebug`
 
 ### Common Build Issues
 - **Unresolved imports**: Check that package names match directory structure
 - **KSP errors**: Room database changes may require clean build
 - **Material 3 Adaptive API**: Use `androidx.compose.material3.adaptive.currentWindowAdaptiveInfo()` and `androidx.window.core.layout.WindowWidthSizeClass`, NOT `windowsizeclass` package
 - **Astronomy Engine imports**: Must explicitly import `io.github.cosinekitty.astronomy.Observer` and other classes
+
+### Version Management
+- **`versionCode`**: Auto-computed from `git rev-list --count HEAD` — increments with every commit
+- **`versionName`**: Only field to update manually, in `app/build.gradle.kts`
+- **`APP_VERSION`** (`data/AppConfig.kt`): Reads from `BuildConfig.VERSION_NAME` — always in sync
+- Use `.\release.ps1 -Version "1.3"` to set version and build in one step
 
 ### Lint Configuration
 - `NotificationPermission` lint is disabled in app/build.gradle.kts
@@ -88,13 +101,14 @@ The codebase follows a **modular, single-responsibility** pattern with files kep
   - MoonCorrespondenceComponents.kt (333 lines)
 
 **Dialog Components** (ui/dialogs/):
-- AddPersonDialog.kt
+- AddPersonDialog.kt (178 lines, orchestrator)
+- AddPersonDialogForm.kt (263 lines, extracted form components: NameField, DateTimeRow, BirthPlaceSection with autocomplete)
 - LocationPickerDialog.kt (220 lines, refactored)
 - Location picker modules (ui/dialogs/location/):
   - LocationModels.kt (data classes)
   - LocationItemComponents.kt (display components)
   - LocationSelectionComponents.kt (selection screens)
-  - GlobalSearchComponents.kt (search functionality)
+  - GlobalSearchComponents.kt (search with API fallback)
 
 **Service Layer** (service/):
 - **Chart Rendering** (modular architecture):
@@ -324,6 +338,7 @@ class Converters {
 - `HouseSystemService.kt` - **Placidus house calculations** with accurate ASC/MC
 - `TransitService.kt` - **Real-time planetary transits** with retrograde detection
 - `MoonTransitService.kt` - **Lunar transits, phases, VOC** with binary search precision
+- `GeocodingService.kt` - **Nominatim API location lookup** via orbitandchill.com proxy
 
 ### Important Constants
 - `AstrologyConstants.kt` - Planets, signs, aspects, orbs, body mappings
@@ -391,12 +406,20 @@ val apsis = searchLunarApsis(time) // For Lilith
 
 ## Recent Major Updates
 
+### June 2026 - Geocoding API Fallback & Build Automation
+- **Nominatim Geocoding**: New `GeocodingService.kt` — API fallback when location not found locally via orbitandchill.com proxy (direct openstreetmap.org fallback)
+- **WorldCities Expansion**: Added 39 new entries (Puerto Rico, Guam, USVI, Cuba, Dominican Republic, Haiti, Belize, 20+ Caribbean/South American territories)
+- **File Split**: AddPersonDialog (330→178) split into AddPersonDialogForm.kt (263) with NameField, DateTimeRow, BirthPlaceSection
+- **Build Automation**: `release.ps1` script for one-command version bump + AAB build; versionCode auto-computes from git history
+- **Snackbar Feedback**: Location selection confirmations in AddPersonDialog + reusable snackbar param on OrbitFormDialog
+- **Deprecation Fixes**: Suppressed Google Sign-In API warnings
+
 ### May 2026 - Production Integration & Remote Database
 - **Turso Integration**: Switched to `UserRepositoryTurso` for production user management.
 - **Cloud Sync**: Integrated `PersonSyncRepository` for automatic backup of chart data.
 - **Bazi Synastry**: Implemented advanced compatibility logic with priority weighting.
 - **UI Polish**: Standardized `WavyDivider` (2dp/15dp) across all feature cards.
-- **City Database**: Expanded `WorldCities.kt` to include 370+ global major cities.
+- **City Database**: Expanded `WorldCities.kt` to include 400+ global major cities.
 
 ### October 2025 - Tablet Adaptive Layouts & File Refactoring
 - **Synastry screen**: Side-by-side person selectors on tablets, red heart icon
@@ -436,11 +459,12 @@ val apsis = searchLunarApsis(time) // For Lilith
 - Person management with Room database & **Turso Cloud Sync**
 - Remote User Management for Admins (Turso connected)
 - Bazi Compatibility & Synastry Framework
-- Expanded World Cities database (370+ cities)
+- Expanded World Cities database (400+ cities)
 - Tablet-responsive adaptive layouts
 - Modular, maintainable codebase architecture
 - **Monetization & Ad System documentation** ✅
 - **Google Sign-In & Auth Bridge** — Full auth flow with orbitandchill.com backend, admin auto-detect
+- **Geocoding API Fallback** — Nominatim via orbitandchill.com proxy
 
 ### In Progress / Next Priorities
 1. **Complete interpretation porting**:
@@ -487,6 +511,6 @@ val apsis = searchLunarApsis(time) // For Lilith
 
 ---
 
-**Last Updated**: June 3, 2026
+**Last Updated**: June 13, 2026
 **Project Status**: Production Ready (Remote Connected)
 **Build Status**: ✅ BUILD SUCCESSFUL
