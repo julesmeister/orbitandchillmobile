@@ -37,6 +37,8 @@ import com.julesmeister.orbitandchill.auth.AuthBridgeClient
 import com.julesmeister.orbitandchill.auth.GoogleSignInResult
 import com.julesmeister.orbitandchill.auth.UserSession
 import com.julesmeister.orbitandchill.auth.toAuthInfo
+import com.julesmeister.orbitandchill.data.repository.UserRepositoryTurso
+import com.julesmeister.orbitandchill.data.turso.TursoHttpClient
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
 import com.julesmeister.orbitandchill.ui.screens.ElectionalScreen
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
@@ -88,12 +90,22 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                         googleEmail = response.user?.email ?: authInfo.email
                         isSigningIn = false
                         signInMessage = "Account synced with server!"
+                        coroutineScope.launch {
+                            UserRepositoryTurso(TursoHttpClient()).signInWithGoogle(
+                                authInfo.idToken, authInfo.email, authInfo.displayName, authInfo.photoUrl
+                            )
+                        }
                     }.onFailure { error ->
                         isGoogleSignedIn = true
                         googleDisplayName = authInfo.displayName
                         googleEmail = authInfo.email
                         isSigningIn = false
                         signInMessage = "Signed in locally (server unavailable)"
+                        coroutineScope.launch {
+                            UserRepositoryTurso(TursoHttpClient()).signInWithGoogle(
+                                authInfo.idToken, authInfo.email, authInfo.displayName, authInfo.photoUrl
+                            )
+                        }
                     }
                 } else if (signInResult is GoogleSignInResult.Error) {
                     isSigningIn = false
@@ -125,6 +137,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
             coroutineScope.launch {
                 googleSignInHelper.signOut()
                 UserSession.clearSession(context)
+                UserRepositoryTurso(TursoHttpClient()).signOut()
                 isGoogleSignedIn = false
                 googleDisplayName = ""
                 googleEmail = ""

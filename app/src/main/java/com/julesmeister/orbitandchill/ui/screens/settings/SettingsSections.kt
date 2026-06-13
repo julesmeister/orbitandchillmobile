@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -209,6 +210,90 @@ internal fun AdminPanelSection(
                 onClick = onGlobalSettingsClick
             )
         }
+    }
+}
+
+@Composable
+internal fun CloudSyncSection(
+    isSignedIn: Boolean,
+    lastSyncTime: Long?,
+    lastSyncError: String?,
+    onSyncHistoryClick: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SettingsSectionTitle("Cloud Sync")
+        OrbitListCard {
+            when {
+                !isSignedIn -> {
+                    OrbitListRow(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Sync,
+                                contentDescription = null,
+                                tint = OrbitPrimary
+                            )
+                        },
+                        label = "Cloud Sync",
+                        description = "Sign in to sync your data"
+                    )
+                }
+                lastSyncError != null -> {
+                    OrbitListRow(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Sync,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        },
+                        label = "Cloud Sync",
+                        description = "Last sync failed: $lastSyncError",
+                        onClick = onSyncHistoryClick
+                    )
+                }
+                lastSyncTime != null -> {
+                    val timeAgo = getRelativeTime(lastSyncTime)
+                    OrbitListRow(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = Color(0xFF4CAF50)
+                            )
+                        },
+                        label = "Cloud Sync",
+                        description = "Last synced $timeAgo",
+                        onClick = onSyncHistoryClick
+                    )
+                }
+                else -> {
+                    OrbitListRow(
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Sync,
+                                contentDescription = null,
+                                tint = OrbitPrimary
+                            )
+                        },
+                        label = "Cloud Sync",
+                        description = "Tap to sync your data",
+                        onClick = onSyncHistoryClick
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun getRelativeTime(timestamp: Long): String {
+    val now = System.currentTimeMillis()
+    val diff = now - timestamp
+    return when {
+        diff < 60_000 -> "just now"
+        diff < 3_600_000 -> "${diff / 60_000} min ago"
+        diff < 86_400_000 -> "${diff / 3_600_000}h ago"
+        diff < 604_800_000 -> "${diff / 86_400_000}d ago"
+        else -> "${diff / 604_800_000}w ago"
     }
 }
 

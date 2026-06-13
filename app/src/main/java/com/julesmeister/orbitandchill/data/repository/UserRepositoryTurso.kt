@@ -39,22 +39,38 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
             val existingUser = parseUsersFromResponse(response).firstOrNull()
 
+            val isAdminUser = normalizedEmail == ADMIN_EMAIL
             val user = if (existingUser != null) {
-                val updateSql = "UPDATE users SET last_login_at = CURRENT_TIMESTAMP, role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+                val updateSql = if (isAdminUser) {
+                    "UPDATE users SET last_login_at = CURRENT_TIMESTAMP, role = ?, subscription_tier = 'premium', is_premium = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+                } else {
+                    "UPDATE users SET last_login_at = CURRENT_TIMESTAMP, role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+                }
                 tursoClient.executeQuery(updateSql, listOf(role.name, existingUser.id))
-                existingUser.copy(lastLoginAt = Instant.now(), role = role)
+                existingUser.copy(lastLoginAt = Instant.now(), role = role, isPremium = isAdminUser || existingUser.isPremium)
             } else {
                 val userId = "user_${System.currentTimeMillis()}"
-                val insertSql = """
-                    INSERT INTO users (
-                        id, email, display_name, photo_url, role, is_premium, 
-                        created_at, last_login_at, is_active
-                    ) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
-                """.trimIndent()
-
-                tursoClient.executeQuery(insertSql, listOf(
-                    userId, normalizedEmail, displayName, photoUrl ?: "", role.name, 0
-                ))
+                if (isAdminUser) {
+                    val insertSql = """
+                        INSERT INTO users (
+                            id, email, display_name, photo_url, role, is_premium, subscription_tier,
+                            created_at, last_login_at, is_active
+                        ) VALUES (?, ?, ?, ?, ?, 1, 'premium', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+                    """.trimIndent()
+                    tursoClient.executeQuery(insertSql, listOf(
+                        userId, normalizedEmail, displayName, photoUrl ?: "", role.name
+                    ))
+                } else {
+                    val insertSql = """
+                        INSERT INTO users (
+                            id, email, display_name, photo_url, role, is_premium, 
+                            created_at, last_login_at, is_active
+                        ) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+                    """.trimIndent()
+                    tursoClient.executeQuery(insertSql, listOf(
+                        userId, normalizedEmail, displayName, photoUrl ?: "", role.name, 0
+                    ))
+                }
 
                 User(
                     id = userId,
@@ -62,7 +78,7 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
                     displayName = displayName,
                     photoUrl = photoUrl,
                     role = role,
-                    isPremium = false,
+                    isPremium = isAdminUser,
                     premiumExpiry = null,
                     createdAt = Instant.now(),
                     lastLoginAt = Instant.now(),

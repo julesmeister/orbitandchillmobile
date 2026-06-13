@@ -41,7 +41,9 @@ enum class SyncStatus {
     SYNCED,           // Successfully synced with Turso
     PENDING,          // Pending sync
     FAILED,           // Sync failed
-    MODIFIED          // Local changes pending sync
+    MODIFIED,         // Local changes pending sync
+    SUCCESS,          // Sync completed successfully (event)
+    SYNCING           // Sync in progress
 }
 
 /**

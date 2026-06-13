@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.data.SyncLogManager
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.ui.screens.settings.admin.AdminAdSettingsDialog
 import com.julesmeister.orbitandchill.ui.screens.settings.admin.AdminGlobalSettingsDialog
@@ -43,6 +44,10 @@ fun SettingsScreen(
 
     var showAdSettings by remember { mutableStateOf(false) }
     var showGlobalSettings by remember { mutableStateOf(false) }
+    var showSyncHistory by remember { mutableStateOf(false) }
+
+    val lastSyncTime = remember { SyncLogManager.getLastSyncTime(context) }
+    val lastSyncError = remember { SyncLogManager.getLastSyncError(context) }
 
     val adminMode = isGoogleSignedIn && googleEmail.equals(ADMIN_EMAIL, ignoreCase = true)
 
@@ -106,6 +111,13 @@ fun SettingsScreen(
                 }
             )
 
+            CloudSyncSection(
+                isSignedIn = isGoogleSignedIn,
+                lastSyncTime = lastSyncTime,
+                lastSyncError = lastSyncError,
+                onSyncHistoryClick = { showSyncHistory = true }
+            )
+
             if (adminMode) {
                 AdminPanelSection(
                     onUserManagementClick = onNavigateToUserManagement,
@@ -128,5 +140,11 @@ fun SettingsScreen(
 
     if (showGlobalSettings) {
         AdminGlobalSettingsDialog(onDismiss = { showGlobalSettings = false })
+    }
+
+    if (showSyncHistory) {
+        SyncHistoryScreen(
+            onNavigateBack = { showSyncHistory = false }
+        )
     }
 }

@@ -63,6 +63,36 @@ fun PersonsTopAppBar(
                 }
             },
             actions = {
+                if (syncState is SyncState.Syncing) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(Color.White.copy(alpha = 0.15f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.White
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                } else if (syncState is SyncState.Synced) {
+                    OrbitAppBarAction(
+                        icon = Icons.Default.CheckCircle,
+                        contentDescription = "Synced to cloud",
+                        onClick = {},
+                        tint = Color(0xFF4CAF50)
+                    )
+                } else if (syncState is SyncState.Error) {
+                    OrbitAppBarAction(
+                        icon = Icons.Default.Sync,
+                        contentDescription = "Sync error",
+                        onClick = {},
+                        tint = Color(0xFFEF4444)
+                    )
+                }
                 Box {
                     OrbitAppBarAction(
                         icon = Icons.Default.MoreVert,

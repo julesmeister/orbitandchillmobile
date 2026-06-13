@@ -16,6 +16,10 @@ import com.google.gson.reflect.TypeToken
 import com.julesmeister.orbitandchill.data.AppDatabase
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.PersonDao
+import com.julesmeister.orbitandchill.data.SyncLogEntry
+import com.julesmeister.orbitandchill.data.SyncLogManager
+import com.julesmeister.orbitandchill.data.SyncStatus
+import com.julesmeister.orbitandchill.data.SyncType
 import com.julesmeister.orbitandchill.data.turso.TursoHttpClient
 import com.julesmeister.orbitandchill.repository.PersonSyncRepository
 import com.julesmeister.orbitandchill.util.UserPreferences
@@ -51,6 +55,8 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
     private var syncUserId: String? = null
     private var isPremium: Boolean = false
     private var autoSyncJob: Job? = null
+    private var lastAutoSyncTime: Long = 0L
+    private var pendingChangeCount: Int = 0
 
     private val gson: Gson by lazy {
         GsonBuilder()
@@ -85,19 +91,32 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
         this.isPremium = isPremium
         if (userId == null || !isPremium) {
             _syncState.value = SyncState.Idle
-        } else if (UserPreferences.isCloudSynced(getApplication())) {
-            _syncState.value = SyncState.Synced
+            lastAutoSyncTime = 0L
+            pendingChangeCount = 0
+        } else {
+            val app = getApplication<android.app.Application>()
+            if (UserPreferences.isCloudSynced(app)) {
+                _syncState.value = SyncState.Synced
+                if (pendingChangeCount > 0) {
+                    scheduleAutoSync(initialDelay = 2000L)
+                }
+            } else {
+                scheduleAutoSync(initialDelay = 500L)
+            }
         }
     }
 
-    private fun triggerAutoSync() {
+    private fun scheduleAutoSync(initialDelay: Long = 2000L) {
         val userId = syncUserId ?: return
         if (!isPremium) return
-        UserPreferences.setCloudSynced(getApplication(), false)
-        _syncState.value = SyncState.Idle
+        val now = System.currentTimeMillis()
+        val minInterval = 30_000L
+        if (now - lastAutoSyncTime < minInterval) return
         autoSyncJob?.cancel()
         autoSyncJob = viewModelScope.launch {
-            delay(2000)
+            delay(initialDelay)
+            lastAutoSyncTime = System.currentTimeMillis()
+            pendingChangeCount = 0
             performSyncInternal(userId)
         }
     }
@@ -105,49 +124,78 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
     fun addPerson(person: Person) {
         viewModelScope.launch {
             repository.insertPerson(person)
-            triggerAutoSync()
+            pendingChangeCount++
+            scheduleAutoSync()
         }
     }
 
     fun updatePerson(person: Person) {
         viewModelScope.launch {
             repository.updatePerson(person)
-            triggerAutoSync()
+            pendingChangeCount++
+            scheduleAutoSync()
         }
     }
 
     fun removePerson(person: Person) {
         viewModelScope.launch {
             repository.deletePerson(person)
-            triggerAutoSync()
+            pendingChangeCount++
+            scheduleAutoSync()
         }
     }
 
     fun removePersonById(personId: String) {
         viewModelScope.launch {
             repository.deletePersonById(personId)
-            triggerAutoSync()
+            pendingChangeCount++
+            scheduleAutoSync()
         }
     }
 
     fun performSync(userId: String) {
         viewModelScope.launch {
+            lastAutoSyncTime = System.currentTimeMillis()
+            pendingChangeCount = 0
             performSyncInternal(userId, manual = true)
         }
     }
 
     private suspend fun performSyncInternal(userId: String, manual: Boolean = false) {
+        val startTime = System.currentTimeMillis()
+        val syncType = if (manual) SyncType.MANUAL else SyncType.AUTO_PUSH
         _syncState.value = SyncState.Syncing
         val result = repository.fullSync(userId)
+        val duration = System.currentTimeMillis() - startTime
+        val context = getApplication<android.app.Application>()
+
         if (result.success) {
-            UserPreferences.setCloudSynced(getApplication(), true)
+            UserPreferences.setCloudSynced(context, true)
             if (manual) {
                 _syncState.value = SyncState.Success(result.syncedCount)
                 delay(3000)
             }
             _syncState.value = SyncState.Synced
+            SyncLogManager.addLog(context, SyncLogEntry(
+                id = java.util.UUID.randomUUID().toString(),
+                timestamp = System.currentTimeMillis(),
+                type = syncType,
+                status = SyncStatus.SUCCESS,
+                syncedCount = result.syncedCount,
+                deletedCount = result.deletedCount,
+                durationMs = duration
+            ))
         } else {
-            _syncState.value = SyncState.Error(result.error ?: "Unknown error")
+            val errorMsg = result.error ?: "Unknown error"
+            _syncState.value = SyncState.Error(errorMsg)
+            SyncLogManager.addLog(context, SyncLogEntry(
+                id = java.util.UUID.randomUUID().toString(),
+                timestamp = System.currentTimeMillis(),
+                type = syncType,
+                status = SyncStatus.FAILED,
+                errorMessage = errorMsg,
+                durationMs = duration
+            ))
         }
     }
 
