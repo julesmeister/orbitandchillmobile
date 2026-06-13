@@ -57,7 +57,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = gitCommitCount
-        versionName = "1.5"
+        versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
