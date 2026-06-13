@@ -31,6 +31,7 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
         photoUrl: String?
     ): Result<User> {
         return try {
+            tursoClient.ensureTables()
             val normalizedEmail = email.lowercase()
             val role = if (normalizedEmail == ADMIN_EMAIL) UserRole.SUPER_ADMIN else UserRole.USER
 
@@ -42,33 +43,33 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
             val isAdminUser = normalizedEmail == ADMIN_EMAIL
             val user = if (existingUser != null) {
                 val updateSql = if (isAdminUser) {
-                    "UPDATE users SET last_login_at = CURRENT_TIMESTAMP, role = ?, subscription_tier = 'premium', is_premium = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+                    "UPDATE users SET updated_at = CURRENT_TIMESTAMP, role = ?, subscription_tier = 'premium', is_premium = 1, premium_expiry = NULL WHERE id = ?"
                 } else {
-                    "UPDATE users SET last_login_at = CURRENT_TIMESTAMP, role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+                    "UPDATE users SET updated_at = CURRENT_TIMESTAMP, role = ? WHERE id = ?"
                 }
-                tursoClient.executeQuery(updateSql, listOf(role.name, existingUser.id))
+                tursoClient.executeQuery(updateSql, listOf(role.name.lowercase(), existingUser.id))
                 existingUser.copy(lastLoginAt = Instant.now(), role = role, isPremium = isAdminUser || existingUser.isPremium)
             } else {
                 val userId = "user_${System.currentTimeMillis()}"
                 if (isAdminUser) {
                     val insertSql = """
                         INSERT INTO users (
-                            id, email, display_name, photo_url, role, is_premium, subscription_tier,
-                            created_at, last_login_at, is_active
+                            id, email, username, profile_picture_url, role, is_premium, subscription_tier,
+                            created_at, updated_at, is_active
                         ) VALUES (?, ?, ?, ?, ?, 1, 'premium', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
                     """.trimIndent()
                     tursoClient.executeQuery(insertSql, listOf(
-                        userId, normalizedEmail, displayName, photoUrl ?: "", role.name
+                        userId, normalizedEmail, displayName, photoUrl ?: "", role.name.lowercase()
                     ))
                 } else {
                     val insertSql = """
                         INSERT INTO users (
-                            id, email, display_name, photo_url, role, is_premium, 
-                            created_at, last_login_at, is_active
-                        ) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+                            id, email, username, profile_picture_url, role,
+                            created_at, updated_at, is_active
+                        ) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
                     """.trimIndent()
                     tursoClient.executeQuery(insertSql, listOf(
-                        userId, normalizedEmail, displayName, photoUrl ?: "", role.name, 0
+                        userId, normalizedEmail, displayName, photoUrl ?: "", role.name.lowercase()
                     ))
                 }
 
@@ -116,7 +117,7 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
     override suspend fun getAllUsers(): Result<List<User>> {
         return try {
             // Auto-promote admin only if currently USER (won't undo deliberate role changes)
-            val promoteSql = "UPDATE users SET role = 'SUPER_ADMIN', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER(?) AND role = 'USER'"
+            val promoteSql = "UPDATE users SET role = 'super_admin', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER(?) AND role = 'user'"
             tursoClient.executeQuery(promoteSql, listOf(ADMIN_EMAIL))
 
             val sql = "SELECT * FROM users WHERE email IS NOT NULL AND email != '' ORDER BY created_at DESC"
@@ -165,8 +166,8 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
     override suspend fun grantPremium(userEmail: String, expiryDate: Instant): Result<Unit> {
         return try {
-            val sql = "UPDATE users SET subscription_tier = 'premium', updated_at = CURRENT_TIMESTAMP WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))"
-            val response = tursoClient.executeQuery(sql, listOf(userEmail))
+            val sql = "UPDATE users SET subscription_tier = 'premium', is_premium = 1, premium_expiry = ?, updated_at = CURRENT_TIMESTAMP WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))"
+            val response = tursoClient.executeQuery(sql, listOf(expiryDate.toString(), userEmail))
             val affected = response.results.firstOrNull()
                 ?.response?.result?.affected_row_count ?: 0
             if (affected == 0) {
@@ -181,7 +182,7 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
     override suspend fun revokePremium(userEmail: String): Result<Unit> {
         return try {
-            val sql = "UPDATE users SET subscription_tier = 'free', updated_at = CURRENT_TIMESTAMP WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))"
+            val sql = "UPDATE users SET subscription_tier = 'free', is_premium = 0, premium_expiry = NULL, updated_at = CURRENT_TIMESTAMP WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))"
             val response = tursoClient.executeQuery(sql, listOf(userEmail))
             val affected = response.results.firstOrNull()
                 ?.response?.result?.affected_row_count ?: 0
@@ -239,7 +240,7 @@ class UserRepositoryTurso(private val tursoClient: TursoHttpClient) : UserReposi
 
     override suspend fun getPremiumUsers(): Result<List<User>> {
         return try {
-            val promoteSql = "UPDATE users SET role = 'SUPER_ADMIN', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER(?) AND role = 'USER'"
+            val promoteSql = "UPDATE users SET role = 'super_admin', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = LOWER(?) AND role = 'user'"
             tursoClient.executeQuery(promoteSql, listOf(ADMIN_EMAIL))
 
             val sql = "SELECT * FROM users WHERE subscription_tier IN ('premium', 'pro') AND email IS NOT NULL AND email != '' ORDER BY username ASC"

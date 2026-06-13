@@ -53,7 +53,9 @@ class TursoHttpClient {
                             type = "execute",
                             stmt = Stmt(
                                 sql = sql,
-                                args = args.map { Arg(type = getParamType(it), value = it.toString()) }
+                                args = args.map { arg ->
+                                    Arg(type = getParamType(arg), value = arg.toString())
+                                }
                             )
                         ),
                         RequestItem(type = "close")
@@ -100,61 +102,27 @@ class TursoHttpClient {
     }
 
     /**
+     * Ensure Turso tables exist (idempotent). Safe to call before any query.
+     */
+    suspend fun ensureTables(): Boolean {
+        return try {
+            // The users table already exists from the web app. Add only the columns we need.
+            executeQuery("ALTER TABLE users ADD COLUMN is_premium INTEGER DEFAULT 0")
+            executeQuery("ALTER TABLE users ADD COLUMN premium_expiry TEXT")
+            true
+        } catch (e: Exception) {
+            // Columns may already exist — that's fine
+            true
+        }
+    }
+
+    /**
      * Sync persons to Turso
      */
     suspend fun syncPersons(userId: String, persons: List<Person>): SyncResult {
         return withContext(Dispatchers.IO) {
             try {
-                // Create users table if not exists
-                val createUsersTableSql = """
-                    CREATE TABLE IF NOT EXISTS users (
-                        id TEXT PRIMARY KEY,
-                        email TEXT NOT NULL UNIQUE,
-                        display_name TEXT NOT NULL,
-                        photo_url TEXT,
-                        role TEXT NOT NULL DEFAULT 'USER',
-                        is_premium INTEGER DEFAULT 0,
-                        premium_expiry TEXT,
-                        birth_date TEXT,
-                        birth_time TEXT,
-                        birth_location TEXT,
-                        birth_latitude REAL,
-                        birth_longitude REAL,
-                        is_active INTEGER DEFAULT 1,
-                        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                        last_login_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-                    )
-                """.trimIndent()
-
-                executeQuery(createUsersTableSql)
-
-                // Create persons table if not exists
-                val createTableSql = """
-                    CREATE TABLE IF NOT EXISTS persons (
-                        id TEXT PRIMARY KEY,
-                        user_id TEXT NOT NULL,
-                        name TEXT NOT NULL,
-                        birth_date_time TEXT NOT NULL,
-                        birth_place TEXT NOT NULL,
-                        latitude REAL NOT NULL,
-                        longitude REAL NOT NULL,
-                        timezone TEXT NOT NULL DEFAULT 'UTC',
-                        cached_planets TEXT,
-                        cached_houses TEXT,
-                        cached_aspects TEXT,
-                        cached_ascendant REAL,
-                        cached_midheaven REAL,
-                        chart_calculated_at INTEGER,
-                        selected_transit_date_time TEXT,
-                        selected_transit_time_span TEXT,
-                        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                        FOREIGN KEY (user_id) REFERENCES users(id)
-                    )
-                """.trimIndent()
-
-                executeQuery(createTableSql)
+                ensureTables()
 
                 // Insert/update persons
                 var syncedCount = 0
@@ -172,6 +140,14 @@ class TursoHttpClient {
                             latitude = excluded.latitude,
                             longitude = excluded.longitude,
                             timezone = excluded.timezone,
+                            cached_planets = excluded.cached_planets,
+                            cached_houses = excluded.cached_houses,
+                            cached_aspects = excluded.cached_aspects,
+                            cached_ascendant = excluded.cached_ascendant,
+                            cached_midheaven = excluded.cached_midheaven,
+                            chart_calculated_at = excluded.chart_calculated_at,
+                            selected_transit_date_time = excluded.selected_transit_date_time,
+                            selected_transit_time_span = excluded.selected_transit_time_span,
                             updated_at = CURRENT_TIMESTAMP
                     """.trimIndent()
 
@@ -184,18 +160,17 @@ class TursoHttpClient {
                         person.latitude,
                         person.longitude,
                         person.timezone,
-                        person.cachedPlanets,
-                        person.cachedHouses,
-                        person.cachedAspects,
-                        person.cachedAscendant,
-                        person.cachedMidheaven,
-                        person.chartCalculatedAt,
-                        person.selectedTransitDateTime?.toString(),
-                        person.selectedTransitTimeSpan
+                        person.cachedPlanets ?: "",
+                        person.cachedHouses ?: "",
+                        person.cachedAspects ?: "",
+                        person.cachedAscendant?.toString() ?: "",
+                        person.cachedMidheaven?.toString() ?: "",
+                        person.chartCalculatedAt?.toString() ?: "",
+                        person.selectedTransitDateTime?.toString() ?: "",
+                        person.selectedTransitTimeSpan ?: ""
                     )
 
-                    @Suppress("UNCHECKED_CAST")
-                    executeQuery(sql, args as List<Any>)
+                    executeQuery(sql, args)
                     syncedCount++
                 }
 
@@ -275,14 +250,14 @@ class TursoHttpClient {
             latitude = (data["latitude"] as? String)?.toDoubleOrNull() ?: 0.0,
             longitude = (data["longitude"] as? String)?.toDoubleOrNull() ?: 0.0,
             timezone = data["timezone"] as? String ?: "UTC",
-            cachedPlanets = data["cached_planets"] as? String,
-            cachedHouses = data["cached_houses"] as? String,
-            cachedAspects = data["cached_aspects"] as? String,
-            cachedAscendant = (data["cached_ascendant"] as? String)?.toDoubleOrNull(),
-            cachedMidheaven = (data["cached_midheaven"] as? String)?.toDoubleOrNull(),
-            chartCalculatedAt = (data["chart_calculated_at"] as? String)?.toLongOrNull(),
-            selectedTransitDateTime = (data["selected_transit_date_time"] as? String)?.let { LocalDateTime.parse(it) },
-            selectedTransitTimeSpan = data["selected_transit_time_span"] as? String
+            cachedPlanets = (data["cached_planets"] as? String)?.takeIf { it.isNotBlank() },
+            cachedHouses = (data["cached_houses"] as? String)?.takeIf { it.isNotBlank() },
+            cachedAspects = (data["cached_aspects"] as? String)?.takeIf { it.isNotBlank() },
+            cachedAscendant = (data["cached_ascendant"] as? String)?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+            cachedMidheaven = (data["cached_midheaven"] as? String)?.takeIf { it.isNotBlank() }?.toDoubleOrNull(),
+            chartCalculatedAt = (data["chart_calculated_at"] as? String)?.takeIf { it.isNotBlank() }?.toLongOrNull(),
+            selectedTransitDateTime = (data["selected_transit_date_time"] as? String)?.takeIf { it.isNotBlank() }?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() },
+            selectedTransitTimeSpan = (data["selected_transit_time_span"] as? String)?.takeIf { it.isNotBlank() }
         )
     }
 }

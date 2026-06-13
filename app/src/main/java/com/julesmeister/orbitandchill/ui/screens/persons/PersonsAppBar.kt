@@ -2,6 +2,12 @@ package com.julesmeister.orbitandchill.ui.screens.persons
 
 import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,13 +70,7 @@ fun PersonsTopAppBar(
             },
             actions = {
                 if (syncState is SyncState.Syncing) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(Color.White.copy(alpha = 0.15f)),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    PulsatingSyncBadge {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
@@ -79,19 +79,25 @@ fun PersonsTopAppBar(
                     }
                     Spacer(Modifier.width(4.dp))
                 } else if (syncState is SyncState.Synced) {
-                    OrbitAppBarAction(
-                        icon = Icons.Default.CheckCircle,
-                        contentDescription = "Synced to cloud",
-                        onClick = {},
-                        tint = Color(0xFF4CAF50)
-                    )
+                    PulsatingSyncBadge {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = "Synced to cloud",
+                            tint = Color(0xFF4CAF50),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
                 } else if (syncState is SyncState.Error) {
-                    OrbitAppBarAction(
-                        icon = Icons.Default.Sync,
-                        contentDescription = "Sync error",
-                        onClick = {},
-                        tint = Color(0xFFEF4444)
-                    )
+                    PulsatingSyncBadge {
+                        Icon(
+                            imageVector = Icons.Default.Sync,
+                            contentDescription = "Sync error",
+                            tint = Color(0xFFEF4444),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
                 }
                 Box {
                     OrbitAppBarAction(
@@ -213,5 +219,30 @@ fun PersonsTopAppBar(
             windowInsets = WindowInsets(0),
         )
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun PulsatingSyncBadge(
+    content: @Composable () -> Unit
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "syncPulse")
+    val alpha by infiniteTransition.animateFloat(
+        initialValue = 0.3f,
+        targetValue = 0.6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseAlpha"
+    )
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(Color.White.copy(alpha = alpha)),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
     }
 }
