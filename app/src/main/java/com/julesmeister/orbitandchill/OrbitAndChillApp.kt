@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,8 @@ import com.julesmeister.orbitandchill.auth.UserSession
 import com.julesmeister.orbitandchill.auth.toAuthInfo
 import com.julesmeister.orbitandchill.data.repository.UserRepositoryTurso
 import com.julesmeister.orbitandchill.data.turso.TursoHttpClient
+import com.julesmeister.orbitandchill.ui.components.PremiumUrgeBottomSheet
+import com.julesmeister.orbitandchill.ui.dialogs.SubscriptionDialog
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
 import com.julesmeister.orbitandchill.ui.screens.ElectionalScreen
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
@@ -48,6 +51,9 @@ import com.julesmeister.orbitandchill.ui.screens.SynastryScreen
 import com.julesmeister.orbitandchill.ui.screens.TimeScreen
 import com.julesmeister.orbitandchill.ui.screens.settings.SettingsScreen
 import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
+import com.julesmeister.orbitandchill.util.UserPreferences
+import com.julesmeister.orbitandchill.util.preferences.PremiumUrgePreferences
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @PreviewScreenSizes
@@ -72,6 +78,9 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var showUserManagement by rememberSaveable { mutableStateOf(false) }
     var showPremiumManagement by rememberSaveable { mutableStateOf(false) }
     var showSubscriptionPricing by rememberSaveable { mutableStateOf(false) }
+    var showPremiumUrge by rememberSaveable { mutableStateOf(false) }
+    var showUrgeSubscriptionDialog by rememberSaveable { mutableStateOf(false) }
+    var isPremium by remember { mutableStateOf(UserPreferences.isSubscriptionActive(context)) }
     val settingsScrollState = remember { ScrollState(0) }
 
     val googleSignInLauncher = rememberLauncherForActivityResult(
@@ -252,6 +261,35 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                     }
                 }
             }
+        }
+
+        LaunchedEffect(currentDestination) {
+            if (!isPremium && !showPremiumUrge && PremiumUrgePreferences.shouldShowUrge(context)) {
+                PremiumUrgePreferences.markUrgeShown(context)
+                delay(8_000L)
+                showPremiumUrge = true
+            }
+        }
+
+        if (showPremiumUrge) {
+            PremiumUrgeBottomSheet(
+                onSubscribe = {
+                    showPremiumUrge = false
+                    showUrgeSubscriptionDialog = true
+                },
+                onDismiss = { showPremiumUrge = false }
+            )
+        }
+
+        if (showUrgeSubscriptionDialog) {
+            SubscriptionDialog(
+                onDismiss = { showUrgeSubscriptionDialog = false },
+                onPurchaseComplete = {
+                    showUrgeSubscriptionDialog = false
+                    isPremium = UserPreferences.isSubscriptionActive(context)
+                },
+                onShowPrivacyPolicy = { showUrgeSubscriptionDialog = false }
+            )
         }
     }
 }
