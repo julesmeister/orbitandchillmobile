@@ -2,51 +2,37 @@ package com.julesmeister.orbitandchill.auth
 
 import android.content.Context
 import android.content.Intent
-import androidx.activity.result.ActivityResultLauncher
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.auth.api.signin.GoogleSignInClient
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
-import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import kotlinx.coroutines.tasks.await
 
-/**
- * Helper class for Google Sign-In integration
- * Prepares the app for Google authentication
- */
+@Suppress("DEPRECATION")
 class GoogleSignInHelper(
     private val context: Context,
     private val webClientId: String
 ) {
-    private var googleSignInClient: GoogleSignInClient? = null
+    private var googleSignInClient: com.google.android.gms.auth.api.signin.GoogleSignInClient? = null
 
     fun initialize() {
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+        val gso = com.google.android.gms.auth.api.signin.GoogleSignInOptions
+            .Builder(com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(webClientId)
             .requestEmail()
             .requestProfile()
             .build()
 
-        googleSignInClient = GoogleSignIn.getClient(context, gso)
+        googleSignInClient = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(context, gso)
     }
 
     fun isInitialized(): Boolean = googleSignInClient != null
 
-    /**
-     * Get the sign-in intent to launch
-     */
     fun getSignInIntent(): Intent? {
         return googleSignInClient?.signInIntent
     }
 
-    /**
-     * Handle the sign-in result from ActivityResult
-     */
     suspend fun handleSignInResult(data: Intent?): GoogleSignInResult {
         return try {
-            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
+            val task = com.google.android.gms.auth.api.signin.GoogleSignIn.getSignedInAccountFromIntent(data)
             val account = task.await()
             GoogleSignInResult.Success(account)
         } catch (e: ApiException) {
@@ -55,7 +41,7 @@ class GoogleSignInHelper(
                 CommonStatusCodes.DEVELOPER_ERROR -> " (Check SHA-1 fingerprint in Google Cloud Console matches your Play Store app signing key)"
                 CommonStatusCodes.NETWORK_ERROR -> " (Network error - check internet connection)"
                 CommonStatusCodes.INTERNAL_ERROR -> " (Internal Google Play Services error)"
-                GoogleSignInStatusCodes.SIGN_IN_CANCELLED -> " (Sign in cancelled)"
+                com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes.SIGN_IN_CANCELLED -> " (Sign in cancelled)"
                 else -> ""
             }
             GoogleSignInResult.Error("Sign in failed (code $code): ${e.message}$detail", e, code)
@@ -64,23 +50,14 @@ class GoogleSignInHelper(
         }
     }
 
-    /**
-     * Get currently signed-in account (if any)
-     */
-    fun getLastSignedInAccount(): GoogleSignInAccount? {
-        return GoogleSignIn.getLastSignedInAccount(context)
+    fun getLastSignedInAccount(): com.google.android.gms.auth.api.signin.GoogleSignInAccount? {
+        return com.google.android.gms.auth.api.signin.GoogleSignIn.getLastSignedInAccount(context)
     }
 
-    /**
-     * Check if user is currently signed in
-     */
     fun isSignedIn(): Boolean {
         return getLastSignedInAccount() != null
     }
 
-    /**
-     * Sign out the current user
-     */
     suspend fun signOut(): Result<Unit> {
         return try {
             googleSignInClient?.signOut()?.await()
@@ -90,9 +67,6 @@ class GoogleSignInHelper(
         }
     }
 
-    /**
-     * Revoke access (for account deletion)
-     */
     suspend fun revokeAccess(): Result<Unit> {
         return try {
             googleSignInClient?.revokeAccess()?.await()
@@ -107,26 +81,20 @@ class GoogleSignInHelper(
     }
 }
 
-/**
- * Sealed class for Google Sign-In results
- */
+@Suppress("DEPRECATION")
 sealed class GoogleSignInResult {
-    data class Success(val account: GoogleSignInAccount) : GoogleSignInResult()
+    data class Success(val account: com.google.android.gms.auth.api.signin.GoogleSignInAccount) : GoogleSignInResult()
     data class Error(val message: String, val exception: Exception? = null, val statusCode: Int? = null) : GoogleSignInResult()
     object Cancelled : GoogleSignInResult()
 }
 
-/**
- * Extension to get ID token from account
- */
-fun GoogleSignInAccount.getIdTokenSafe(): String? {
+@Suppress("DEPRECATION")
+fun com.google.android.gms.auth.api.signin.GoogleSignInAccount.getIdTokenSafe(): String? {
     return this.idToken
 }
 
-/**
- * Extension to get all necessary info for sign-in
- */
-fun GoogleSignInAccount.toAuthInfo(): GoogleAuthInfo {
+@Suppress("DEPRECATION")
+fun com.google.android.gms.auth.api.signin.GoogleSignInAccount.toAuthInfo(): GoogleAuthInfo {
     return GoogleAuthInfo(
         idToken = this.idToken ?: "",
         email = this.email ?: "",
