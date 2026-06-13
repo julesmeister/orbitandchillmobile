@@ -20,6 +20,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +60,7 @@ fun OrbitFormDialog(
     isLoading: Boolean = false,
     confirmEnabled: Boolean = true,
     headerExtra: @Composable (() -> Unit)? = null,
+    snackbarHostState: SnackbarHostState? = null,
     content: @Composable () -> Unit,
 ) {
     Dialog(
@@ -122,6 +125,12 @@ fun OrbitFormDialog(
                             .padding(top = 20.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
+                        if (snackbarHostState != null) {
+                            SnackbarHost(
+                                hostState = snackbarHostState,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                         content()
                     }
 
