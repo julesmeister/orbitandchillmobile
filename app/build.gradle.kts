@@ -29,6 +29,11 @@ val secrets = mutableMapOf<String, String>().apply {
     }
 }
 
+val gitCommitCount = try {
+    ProcessBuilder("git", "rev-list", "--count", "HEAD")
+        .start().inputStream.reader().readText().trim().toInt()
+} catch (e: Exception) { 1 }
+
 android {
     namespace = "com.julesmeister.orbitandchill"
     compileSdk {
@@ -51,7 +56,7 @@ android {
         applicationId = "com.julesmeister.orbitandchill"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
+        versionCode = gitCommitCount
         versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
