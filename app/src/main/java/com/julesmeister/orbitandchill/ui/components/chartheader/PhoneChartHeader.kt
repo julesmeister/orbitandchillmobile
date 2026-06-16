@@ -11,9 +11,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.data.ChartSystemType
 import com.julesmeister.orbitandchill.data.NatalChartData
@@ -40,6 +42,12 @@ fun PhoneChartHeader(
     val sunSign = chartData?.planets?.find { it.name == "sun" }?.sign ?: "Unknown"
     val birthMoonPhase = remember(person) {
         MoonTransitService.getBirthMoonPhase(person.birthDateTime, person.timezone)
+    }
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val moonPhaseFontSize = when {
+        screenWidthDp < 360 -> 13.sp
+        screenWidthDp < 400 -> 14.sp
+        else -> MaterialTheme.typography.bodyMedium.fontSize
     }
 
     Column(
@@ -89,8 +97,11 @@ fun PhoneChartHeader(
                     Text(
                         text = birthMoonPhase.phaseName,
                         style = MaterialTheme.typography.bodyMedium,
+                        fontSize = moonPhaseFontSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

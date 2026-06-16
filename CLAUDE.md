@@ -220,10 +220,22 @@ if (isTablet) {
 7. Admin (`orbitandchill@gmail.com`) auto-gains admin panel access — no manual toggle
 
 **Key files:**
-- `auth/GoogleSignInHelper.kt` — Android Google Sign-In SDK wrapper
+- `auth/GoogleSignInHelper.kt` — Android Google Sign-In SDK wrapper, calls `requestIdToken(webClientId)`
 - `auth/AuthBridgeClient.kt` — OkHttp POST to backend `/api/auth/mobile`
 - `auth/UserSession.kt` — JWT + user info in SharedPreferences
-- `data/AppConfig.kt` — `BACKEND_BASE_URL = "https://orbitandchill.com"`, `GOOGLE_WEB_CLIENT_ID`
+- `data/AppConfig.kt` — `BACKEND_BASE_URL`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_ANDROID_CLIENT_ID`
+
+**OAuth Credential Architecture (three client IDs in one GCP project):**
+
+| Client ID (suffix) | Type | Purpose |
+|---|---|---|
+| `u1fcv0...` | Web | Passed to `requestIdToken()` — same for debug + release |
+| `088mbs0...` | Android | SHA-1 `25:AE:4B:...` (debug keystore) — validates Android Studio installs |
+| `94i75...` | Android | SHA-1 `06:D6:2F:...` (Play App Signing) — validates Play Store installs |
+
+The web client ID is used in code for the actual token request. The two Android client IDs coexist in the GCP project solely for SHA-1 fingerprint validation by Google Play Services — they are never passed to `requestIdToken()`. `GOOGLE_ANDROID_CLIENT_ID` is a `buildConfigField` that varies by build type (debug vs release) for reference/documentation.
+
+**Adding a new debug machine:** Create another Android OAuth client ID in GCP with the new machine's debug SHA-1. Add to `defaultConfig.buildConfigField` in `build.gradle.kts`. No other code changes needed.
 
 **Backend dependency:** The web project at `orbit-and-chill` must have its `/api/auth/mobile` route deployed. The `verifyGoogleToken` function must accept ID tokens (`?id_token=...` not `?access_token=...`) and accept both `accounts.google.com` and `https://accounts.google.com` as valid issuers.
 

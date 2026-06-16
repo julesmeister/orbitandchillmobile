@@ -21,3 +21,4 @@ secrets.properties
 
 # OAuth client secrets
 /app/oauth/client_secret.json
+/app/google-signin-debug.json

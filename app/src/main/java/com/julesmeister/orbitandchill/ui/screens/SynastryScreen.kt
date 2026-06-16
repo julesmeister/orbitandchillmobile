@@ -33,17 +33,10 @@ import com.julesmeister.orbitandchill.viewmodel.SynastryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SynastryScreen() {
+fun SynastryScreen(
+    personsViewModel: PersonsViewModel
+) {
     val context = LocalContext.current
-
-    val personsViewModel: PersonsViewModel = viewModel(
-        factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return PersonsViewModel(context.applicationContext as android.app.Application) as T
-            }
-        }
-    )
 
     val synastryViewModel: SynastryViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {

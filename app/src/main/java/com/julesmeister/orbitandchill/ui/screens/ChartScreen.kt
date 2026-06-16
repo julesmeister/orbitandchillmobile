@@ -55,19 +55,10 @@ import java.io.File
 fun ChartScreen(
     onNavigateToPersons: () -> Unit,
     preselectedPersonId: String? = null,
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    personsViewModel: PersonsViewModel
 ) {
     val context = LocalContext.current
-
-    // Get PersonsViewModel to access list of persons
-    val personsViewModel: PersonsViewModel = viewModel(
-        factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return PersonsViewModel(context.applicationContext as android.app.Application) as T
-            }
-        }
-    )
 
     val chartViewModel: ChartViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {

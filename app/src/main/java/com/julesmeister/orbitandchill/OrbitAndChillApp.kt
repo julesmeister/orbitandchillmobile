@@ -42,6 +42,9 @@ import com.julesmeister.orbitandchill.data.repository.UserRepositoryTurso
 import com.julesmeister.orbitandchill.data.turso.TursoHttpClient
 import com.julesmeister.orbitandchill.ui.components.PremiumUrgeBottomSheet
 import com.julesmeister.orbitandchill.ui.dialogs.SubscriptionDialog
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.screens.ChartScreen
 import com.julesmeister.orbitandchill.ui.screens.ElectionalScreen
 import com.julesmeister.orbitandchill.ui.screens.MoonScreen
@@ -53,6 +56,7 @@ import com.julesmeister.orbitandchill.ui.screens.settings.SettingsScreen
 import com.julesmeister.orbitandchill.ui.theme.OrbitAndChillTheme
 import com.julesmeister.orbitandchill.util.UserPreferences
 import com.julesmeister.orbitandchill.util.preferences.PremiumUrgePreferences
+import com.julesmeister.orbitandchill.viewmodel.PersonsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -82,6 +86,16 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var showUrgeSubscriptionDialog by rememberSaveable { mutableStateOf(false) }
     var isPremium by remember { mutableStateOf(UserPreferences.isSubscriptionActive(context)) }
     val settingsScrollState = remember { ScrollState(0) }
+
+    // Single shared PersonsViewModel — ensures Chart/Synastry dropdowns stay in sync
+    val personsViewModel: PersonsViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return PersonsViewModel(context.applicationContext as android.app.Application) as T
+            }
+        }
+    )
 
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -239,19 +253,23 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                         ChartScreen(
                             onNavigateToPersons = onNavigateToPersons,
                             preselectedPersonId = selectedPersonId,
-                            onNavigateToSettings = { showSettings = true }
+                            onNavigateToSettings = { showSettings = true },
+                            personsViewModel = personsViewModel
                         )
                     }
                     AppDestinations.PERSONS -> {
                         PersonsScreen(
-                            onPersonClick = onPersonClick
+                            onPersonClick = onPersonClick,
+                            personsViewModel = personsViewModel
                         )
                     }
                     AppDestinations.MOON -> {
                         MoonScreen()
                     }
                     AppDestinations.SYNASTRY -> {
-                        SynastryScreen()
+                        SynastryScreen(
+                            personsViewModel = personsViewModel
+                        )
                     }
                     AppDestinations.TIME -> {
                         TimeScreen(

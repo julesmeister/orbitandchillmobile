@@ -22,8 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.dialogs.AddPersonDialog
@@ -43,17 +41,11 @@ import androidx.compose.material.icons.filled.Sync
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PersonsScreen(
-    onPersonClick: (Person) -> Unit = {}
+    onPersonClick: (Person) -> Unit = {},
+    personsViewModel: PersonsViewModel
 ) {
     val context = LocalContext.current
-    val viewModel: PersonsViewModel = viewModel(
-        factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return PersonsViewModel(context.applicationContext as android.app.Application) as T
-            }
-        }
-    )
+    val viewModel = personsViewModel
     val persons by viewModel.persons.collectAsState()
     val syncState by viewModel.syncState.collectAsState()
     
