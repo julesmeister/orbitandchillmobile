@@ -16,6 +16,7 @@ data class KutaCriterion(
     val earnedPoints: Int,
     val nature: VedicEventNature,
     val description: String,
+    val details: String = "",
     val maleInfo: String = "",
     val femaleInfo: String = ""
 )
@@ -56,15 +57,15 @@ object VedicKutaService {
 
         // Exception handlers (sequential, like VedAstro)
         val ovStree = if (stree.nature == VedicEventNature.Bad && rasi.nature == VedicEventNature.Good && graha.nature == VedicEventNature.Good)
-            listOf(KutaCriterion("Stree Deergha",0,0,VedicEventNature.Neutral,"bad Stree-Deerga is neutralized by good Rasi Kuta and Graha Maitri"))
+            listOf(k("Stree Deergha",0,0,VedicEventNature.Neutral,"bad Stree-Deerga is neutralized by good Rasi Kuta and Graha Maitri"))
         else emptyList()
         val ovRajju = if (rajju.nature == VedicEventNature.Bad && graha.nature == VedicEventNature.Good &&
             rasi.nature == VedicEventNature.Good && dina.nature == VedicEventNature.Good && mahendra.nature == VedicEventNature.Good)
-            listOf(KutaCriterion("Rajju",0,0,VedicEventNature.Neutral,"bad Rajju Kuta is neutralized by good Graha Maitri, Rasi, Dina and Mahendra"))
+            listOf(k("Rajju",0,0,VedicEventNature.Neutral,"bad Rajju Kuta is neutralized by good Graha Maitri, Rasi, Dina and Mahendra"))
         else emptyList()
         val rajjuOverride = ovRajju.firstOrNull()?.nature ?: rajju.nature
         val ovNadi = if (nadi.nature == VedicEventNature.Bad && rasi.nature == VedicEventNature.Good && rajjuOverride != VedicEventNature.Bad)
-            listOf(KutaCriterion("Nadi Kuta",8,0,VedicEventNature.Neutral,"bad Nadi Kuta is neutralized by good Rasi Kuta and Rajju"))
+            listOf(k("Nadi Kuta",8,0,VedicEventNature.Neutral,"bad Nadi Kuta is neutralized by good Rasi Kuta and Rajju"))
         else emptyList()
 
         val overrides = ovStree + ovRajju + ovNadi
@@ -153,28 +154,52 @@ object VedicKutaService {
         return if (friends[planet]?.contains(lord) == true) "Friendly" else "Neutral"
     }
 
+    private fun desc(name: String, nature: VedicEventNature): String = when (name) {
+        "Varna" -> "Spiritual/ego compatibility"
+        "Vasya" -> "Degree of magnetic control"
+        "Dina" -> "Day to day living compatibility"
+        "Yoni" -> "Sex compatibility"
+        "Graha Maitram" -> "Happiness, mental compatibility (important)"
+        "Guna" -> "Temperament and character compatibility"
+        "Rasi Kuta" -> "Rasi compatibility"
+        "Nadi Kuta" -> "Nervous energy compatibility (important)"
+        "Mahendra" -> "Well-being and longevity"
+        "Stree Deergha" -> "Husband well being, longevity and prosperity"
+        "Rajju" -> "Strength/duration of married life (important)"
+        "Vedha" -> "Birth constellations compatibility"
+        "Kuja Dosa" -> "If bad, may cause death/bad health to spouse"
+        "Lagna & 7th House" -> "Special combination"
+        "Bad Constellations" -> "Checks if evil constellation is in chart"
+        "Sex Energy" -> "Sexual compatibility based on planets in 7th house"
+        else -> ""
+    }
+
     // ─── Kalkulators ──────────────────────────────────────────
+    private fun k(name: String, maxPts: Int, earnedPts: Int, nature: VedicEventNature, info: String, male: String = "", female: String = "") =
+        KutaCriterion(name, maxPts, earnedPts, nature, desc(name, nature), info, male, female)
+
     private fun cVarna(m: ChartData, f: ChartData): KutaCriterion {
         val mV = listOf(2,1,2,4,3,1,3,4,3,1,2,4)[m.moonSignIdx]
         val fV = listOf(2,1,2,4,3,1,3,4,3,1,2,4)[f.moonSignIdx]
         val g = mV >= fV
-        return KutaCriterion("Varna", 1, if(g)1 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
-            if(g) "boy higher and girl lower or both same Varna, is good" else "girl higher Varna not good match to boy lower Varna",
-            listOf("Sudra","Vaisya","","Kshatriya","Brahmin")[mV], listOf("Sudra","Vaisya","","Kshatriya","Brahmin")[fV])
+        val name = "Varna"
+        return k(name, 1, if(g)1 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
+            if(g) "Boy higher and girl lower or both same Varna, is good" else "Girl higher Varna not good match to boy lower Varna",
+            "${listOf("Sudra","Vaisya","","Kshatriya","Brahmin")[mV]}", "${listOf("Sudra","Vaisya","","Kshatriya","Brahmin")[fV]}")
     }
 
     private fun cVasya(m: ChartData, f: ChartData): KutaCriterion {
         val t = mapOf(0 to listOf(4,7), 1 to listOf(3,6), 2 to listOf(5), 3 to listOf(7,8), 4 to listOf(6),
             5 to listOf(11,2), 6 to listOf(9,5), 7 to listOf(3), 8 to listOf(11), 9 to listOf(0,10), 10 to listOf(0), 11 to listOf(9))
         val g = t[m.moonSignIdx]?.contains(f.moonSignIdx) == true || t[f.moonSignIdx]?.contains(m.moonSignIdx) == true
-        return KutaCriterion("Vasya", 2, if(g)2 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
+        return k("Vasya", 2, if(g)2 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
             if(g) "male controls female" else "neither controls the other",
             ZODIAC_SIGNS[m.moonSignIdx], ZODIAC_SIGNS[f.moonSignIdx])
     }
 
     private fun cDina(m: ChartData, f: ChartData): KutaCriterion {
         val cnt = countSign(f.moonSignIdx, m.moonSignIdx); val rem = cnt % 9; val g = rem in listOf(2,4,6,8,0)
-        return KutaCriterion("Dina", 3, if(g)3 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
+        return k("Dina", 3, if(g)3 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
             "day to day living compatibility. remainder is $rem",
             ZODIAC_SIGNS[m.moonSignIdx], ZODIAC_SIGNS[f.moonSignIdx])
     }
@@ -195,9 +220,9 @@ object VedicKutaService {
         val mNum = ANIMALS[ma.name]?:0; val fNum = ANIMALS[fa.name]?:0
         val grade = YONI[mNum][fNum]
         return when {
-            ma.name == fa.name && ma.gender != fa.gender -> KutaCriterion("Yoni",4,4,VedicEventNature.Good,"favourable results to the fullest extent, harmony and progeny","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
-            grade >= 3 -> KutaCriterion("Yoni",4,4,VedicEventNature.Good,"passable, not best but ok","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
-            else -> KutaCriterion("Yoni",4,0,VedicEventNature.Bad,"pairs are hostile, should be avoided","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
+            ma.name == fa.name && ma.gender != fa.gender -> k("Yoni",4,4,VedicEventNature.Good,"favourable results to the fullest extent, harmony and progeny","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
+            grade >= 3 -> k("Yoni",4,4,VedicEventNature.Good,"passable, not best but ok","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
+            else -> k("Yoni",4,0,VedicEventNature.Bad,"pairs are hostile, should be avoided","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
         }
     }
 
@@ -207,10 +232,10 @@ object VedicKutaService {
         val friends = mapOf("Sun" to setOf("Moon","Mars","Jupiter"),"Moon" to setOf("Sun","Mercury"),"Mars" to setOf("Sun","Moon","Jupiter"),
             "Mercury" to setOf("Sun","Venus"),"Jupiter" to setOf("Sun","Moon","Mars"),"Venus" to setOf("Mercury","Saturn"),"Saturn" to setOf("Mercury","Venus"))
         return when {
-            mL == fL -> KutaCriterion("Graha Maitram",5,5,VedicEventNature.Good,"GrahaMaitram is said to obtain in full",mL,fL)
-            friends[mL]?.contains(fL) == true && friends[fL]?.contains(mL) == true -> KutaCriterion("Graha Maitram",5,5,VedicEventNature.Good,"Rasi Kuta is said to obtain in full",mL,fL)
-            friends[mL]?.contains(fL) == true || friends[fL]?.contains(mL) == true -> KutaCriterion("Graha Maitram",5,5,VedicEventNature.Good,"one is friend and the other a neutral, it is passable",mL,fL)
-            else -> KutaCriterion("Graha Maitram",5,0,VedicEventNature.Bad,"no good connection between these horoscopes",mL,fL)
+            mL == fL -> k("Graha Maitram",5,5,VedicEventNature.Good,"GrahaMaitram is said to obtain in full",mL,fL)
+            friends[mL]?.contains(fL) == true && friends[fL]?.contains(mL) == true -> k("Graha Maitram",5,5,VedicEventNature.Good,"Rasi Kuta is said to obtain in full",mL,fL)
+            friends[mL]?.contains(fL) == true || friends[fL]?.contains(mL) == true -> k("Graha Maitram",5,5,VedicEventNature.Good,"one is friend and the other a neutral, it is passable",mL,fL)
+            else -> k("Graha Maitram",5,0,VedicEventNature.Bad,"no good connection between these horoscopes",mL,fL)
         }
     }
 
@@ -221,9 +246,9 @@ object VedicKutaService {
         val mG = ganas[m.nakshatraIdx]; val fG = ganas[f.nakshatraIdx]
         val cnt = countConstellation(f.nakshatraIdx, m.nakshatraIdx)
         return when {
-            mG == fG -> KutaCriterion("Guna",6,6,VedicEventNature.Good,"both are same $mG Guna",mG,fG)
-            cnt > 14 -> KutaCriterion("Guna",6,0,VedicEventNature.Neutral,"evil maybe ignored, female star is more than 14th from male's",mG,fG)
-            else -> KutaCriterion("Guna",6,0,VedicEventNature.Bad,"quarrels and disharmony",mG,fG)
+            mG == fG -> k("Guna",6,6,VedicEventNature.Good,"both are same $mG Guna",mG,fG)
+            cnt > 14 -> k("Guna",6,0,VedicEventNature.Neutral,"evil maybe ignored, female star is more than 14th from male's",mG,fG)
+            else -> k("Guna",6,0,VedicEventNature.Bad,"quarrels and disharmony",mG,fG)
         }
     }
 
@@ -243,7 +268,7 @@ object VedicKutaService {
             else -> { g = false; d = "unfavourable position" }
         }
         if (!g && (sameLord || frLord)) { g = true; d = "bad, but neutralized by friendly Janma Rasi lord" }
-        return KutaCriterion("Rasi Kuta",7,if(g)7 else 0,if(g)VedicEventNature.Good else VedicEventNature.Bad,d,
+        return k("Rasi Kuta",7,if(g)7 else 0,if(g)VedicEventNature.Good else VedicEventNature.Bad,d,
             ZODIAC_SIGNS[m.moonSignIdx], ZODIAC_SIGNS[f.moonSignIdx])
     }
 
@@ -253,21 +278,21 @@ object VedicKutaService {
             "Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha","Vatha","Pitha","Sleshma")
         val mN = nadis[m.nakshatraIdx]; val fN = nadis[f.nakshatraIdx]
         return if (mN != fN)
-            KutaCriterion("Nadi Kuta",8,8,VedicEventNature.Good,"agreement between the couple will be good",mN,fN)
+            k("Nadi Kuta",8,8,VedicEventNature.Good,"agreement between the couple will be good",mN,fN)
         else
-            KutaCriterion("Nadi Kuta",8,0,VedicEventNature.Bad,"same type, should belong to different",mN,fN)
+            k("Nadi Kuta",8,0,VedicEventNature.Bad,"same type, should belong to different",mN,fN)
     }
 
     private fun cMahendra(m: ChartData, f: ChartData): KutaCriterion {
         val cnt = countConstellation(f.nakshatraIdx, m.nakshatraIdx); val g = cnt % 3 == 1
-        return KutaCriterion("Mahendra",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,
+        return k("Mahendra",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,
             if(g)"promotes well-being and increases longevity, count $cnt" else "no well-being and no longevity, count $cnt",
             CONSTELLATIONS[m.nakshatraIdx], CONSTELLATIONS[f.nakshatraIdx])
     }
 
     private fun cStreeDeergha(m: ChartData, f: ChartData): KutaCriterion {
         val cnt = countConstellation(f.nakshatraIdx, m.nakshatraIdx); val g = cnt >= 9
-        return KutaCriterion("Stree Deergha",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,
+        return k("Stree Deergha",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,
             if(g)"constellation count beyond 9, it is $cnt" else "constellation count lower than 9, it is $cnt",
             CONSTELLATIONS[m.nakshatraIdx], CONSTELLATIONS[f.nakshatraIdx])
     }
@@ -277,17 +302,17 @@ object VedicKutaService {
         val rNames = mapOf(1 to "Pada (foot)", 2 to "Kati (waist)", 3 to "Udara (stomach)", 4 to "Kanta (neck)", 5 to "Sira (head)")
         val mR = raj[m.nakshatraIdx]; val fR = raj[f.nakshatraIdx]
         return if (mR != fR)
-            KutaCriterion("Rajju",0,0,VedicEventNature.Good,"both constellations are in different groups",
+            k("Rajju",0,0,VedicEventNature.Good,"both constellations are in different groups",
                 rNames[mR]?:"", rNames[fR]?:"")
         else
-            KutaCriterion("Rajju",0,0,VedicEventNature.Bad,"${rNames[mR]} — ${when(mR){5->"husband's death is likely";4->"the wife may die";3->"the children may die";2->"poverty may ensue";else->"the couple may be always wandering"}}",
+            k("Rajju",0,0,VedicEventNature.Bad,"${rNames[mR]} — ${when(mR){5->"husband's death is likely";4->"the wife may die";3->"the children may die";2->"poverty may ensue";else->"the couple may be always wandering"}}",
                 rNames[mR]?:"", rNames[fR]?:"")
     }
 
     private fun cVedha(m: ChartData, f: ChartData): KutaCriterion {
         val pairs = setOf(0 to 17, 1 to 16, 2 to 15, 3 to 14, 4 to 13, 5 to 21, 6 to 20, 7 to 19, 8 to 18, 9 to 26, 10 to 25, 11 to 24, 12 to 23)
         val bad = pairs.contains(m.nakshatraIdx to f.nakshatraIdx) || pairs.contains(f.nakshatraIdx to m.nakshatraIdx)
-        return KutaCriterion("Vedha",0,0,if(bad)VedicEventNature.Bad else VedicEventNature.Good,
+        return k("Vedha",0,0,if(bad)VedicEventNature.Bad else VedicEventNature.Good,
             if(bad)"hostile constellation pair found" else "constellation pair not hostile",
             CONSTELLATIONS[m.nakshatraIdx], CONSTELLATIONS[f.nakshatraIdx])
     }
@@ -320,11 +345,11 @@ object VedicKutaService {
             else -> "charts cannot be matched, male dosha above 25% of female"
         }
         val g = diff <= 5 || (mScore > fScore && (mScore - fScore).toDouble() / fScore.toDouble() < 0.25)
-        return KutaCriterion("Kuja Dosa",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,desc,mScore.toString(),fScore.toString())
+        return k("Kuja Dosa",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,desc,mScore.toString(),fScore.toString())
     }
 
     private fun cLagnaAnd7th(m: ChartData, f: ChartData): KutaCriterion {
-        return KutaCriterion("Lagna & 7th House",0,0,VedicEventNature.Neutral,"no special combination found","","")
+        return k("Lagna & 7th House",0,0,VedicEventNature.Neutral,"no special combination found","","")
     }
 
     private fun cBadConstellations(m: ChartData, f: ChartData): KutaCriterion {
@@ -338,7 +363,7 @@ object VedicKutaService {
         val moonQtr = ( (m.moonDeg % (360.0/27.0)) / (360.0/27.0) * 4.0 ).toInt().coerceIn(0,3)
         val fMoonQtr = ( (f.moonDeg % (360.0/27.0)) / (360.0/27.0) * 4.0 ).toInt().coerceIn(0,3)
         val bad = checkBad(m.nakshatraIdx, moonQtr) ?: checkBad(f.nakshatraIdx, fMoonQtr)
-        return KutaCriterion("Bad Constellations",0,0,if(bad!=null)VedicEventNature.Bad else VedicEventNature.Good,
+        return k("Bad Constellations",0,0,if(bad!=null)VedicEventNature.Bad else VedicEventNature.Good,
             bad?: "no evil constellation in either person","","")
     }
 
@@ -353,12 +378,12 @@ object VedicKutaService {
         }
         val mS = sexType(m); val fS = sexType(f)
         return when {
-            mS == null && fS == null -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Neutral,"no evil or good, neutral result","—","—")
-            mS == "Strong Sex" && fS == "Strong Sex" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Good,"both horoscope Mars & Venus In 7th (strong sex)","Strong Sex","Strong Sex")
-            mS == "Under-Sexed" && fS == "Under-Sexed" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Good,"both horoscope Mercury Or Jupiter In 7th (under-sexed)","Under-Sexed","Under-Sexed")
-            mS == "Under-Sexed" && fS == "Strong Sex" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Bad,"male under-sexed & female strong sex","Under-Sexed","Strong Sex")
-            mS == "Strong Sex" && fS == "Under-Sexed" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Bad,"male strong sex & female under-sexed","Strong Sex","Under-Sexed")
-            else -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Neutral,"no applicable result",mS?: "—",fS?: "—")
+            mS == null && fS == null -> k("Sex Energy",0,0,VedicEventNature.Neutral,"no evil or good, neutral result","—","—")
+            mS == "Strong Sex" && fS == "Strong Sex" -> k("Sex Energy",0,0,VedicEventNature.Good,"both horoscope Mars & Venus In 7th (strong sex)","Strong Sex","Strong Sex")
+            mS == "Under-Sexed" && fS == "Under-Sexed" -> k("Sex Energy",0,0,VedicEventNature.Good,"both horoscope Mercury Or Jupiter In 7th (under-sexed)","Under-Sexed","Under-Sexed")
+            mS == "Under-Sexed" && fS == "Strong Sex" -> k("Sex Energy",0,0,VedicEventNature.Bad,"male under-sexed & female strong sex","Under-Sexed","Strong Sex")
+            mS == "Strong Sex" && fS == "Under-Sexed" -> k("Sex Energy",0,0,VedicEventNature.Bad,"male strong sex & female under-sexed","Strong Sex","Under-Sexed")
+            else -> k("Sex Energy",0,0,VedicEventNature.Neutral,"no applicable result",mS?: "—",fS?: "—")
         }
     }
 

@@ -109,26 +109,6 @@ fun SynastryResultsView(
             hasCompositeChart = compositeChart != null
         )
 
-        // Vedic Match toggle
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            FilterChip(
-                selected = showVedicMatch,
-                onClick = { showVedicMatch = !showVedicMatch },
-                label = { Text("Vedic Match", style = MaterialTheme.typography.labelMedium) },
-                leadingIcon = {
-                    Text(if (showVedicMatch) "\uD83D\uDD4C" else "\uD83D\uDC91",
-                        style = MaterialTheme.typography.labelMedium)
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Color(0xFF5C6BC0).copy(alpha = 0.3f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = Color.Transparent,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                border = if (showVedicMatch) FilterChipDefaults.filterChipBorder(enabled = true, selected = true) else null
-            )
-        }
-
         // Meeting info button (only for Compatibility and Composite tabs)
         if (selectedTabIndex != (if (compositeChart != null) 3 else 2)) {
             MeetingInfoCard(
@@ -141,29 +121,43 @@ fun SynastryResultsView(
         val matrixIndex = if (compositeChart != null) 3 else 2
         when (selectedTabIndex) {
             0 -> {
-                Column {
-                    CompatibilityView(
-                        person1 = person1,
-                        person2 = person2,
-                        chart1 = chart1,
-                        chart2 = chart2,
-                        compatibility = compatibility,
-                        selectedAspects = selectedAspects,
-                        onAspectsChanged = { selectedAspects = it },
-                        showChart = showChart,
-                        showOverallScore = showOverallScore,
-                        showVenus = showVenus,
-                        showMoon = showMoon,
-                        showJuno = showJuno,
-                        showAscDesc = showAscDesc,
-                        showFifthHouse = showFifthHouse,
-                        showBusiness = showBusiness,
-                        showTrust = showTrust,
-                        showRedFlags = showRedFlags
+                if (showVedicMatch) {
+                    VedicKutaContent(
+                        person1 = person1, person2 = person2,
+                        onToggleVedic = { showVedicMatch = false }
                     )
-                    if (showVedicMatch) {
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                        VedicKutaContent(person1 = person1, person2 = person2)
+                } else {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        CompatibilityView(
+                            person1 = person1,
+                            person2 = person2,
+                            chart1 = chart1,
+                            chart2 = chart2,
+                            compatibility = compatibility,
+                            selectedAspects = selectedAspects,
+                            onAspectsChanged = { selectedAspects = it },
+                            showChart = showChart,
+                            showOverallScore = showOverallScore,
+                            showVenus = showVenus,
+                            showMoon = showMoon,
+                            showJuno = showJuno,
+                            showAscDesc = showAscDesc,
+                            showFifthHouse = showFifthHouse,
+                            showBusiness = showBusiness,
+                            showTrust = showTrust,
+                            showRedFlags = showRedFlags
+                        )
+                        FilterChip(
+                            selected = false,
+                            onClick = { showVedicMatch = true },
+                            label = { Text("Tropical", style = MaterialTheme.typography.labelSmall) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = Color.Transparent,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(false, false),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp)
+                        )
                     }
                 }
             }

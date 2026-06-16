@@ -2,27 +2,27 @@
 
 package com.julesmeister.orbitandchill.ui.components.vedic
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.VedicEventNature
 import com.julesmeister.orbitandchill.service.VedicKutaService
-import com.julesmeister.orbitandchill.service.KutaCriterion
-import com.julesmeister.orbitandchill.service.VedicKutaResult
+import com.julesmeister.orbitandchill.ui.screens.synastry.CompatibilityScoreCard
+import com.julesmeister.orbitandchill.ui.screens.synastry.OverallCompatibilityCard
+import com.julesmeister.orbitandchill.ui.screens.synastry.parseMarkdownBold
 
 @Composable
-fun VedicKutaContent(person1: Person, person2: Person) {
+fun VedicKutaContent(person1: Person, person2: Person, onToggleVedic: () -> Unit = {}) {
     val result = remember(person1.id, person2.id) {
         VedicKutaService.calculateKutaMatch(
             person1.birthDateTime, person1.timezone, person1.latitude, person1.longitude,
@@ -31,122 +31,89 @@ fun VedicKutaContent(person1: Person, person2: Person) {
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Score card
-        VedicScoreCard(result)
+        // Overall score with toggle inside
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OverallCompatibilityCard(overallScore = result.totalScorePercent)
+            FilterChip(
+                selected = true,
+                onClick = onToggleVedic,
+                label = { Text("Vedic", style = MaterialTheme.typography.labelSmall) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = Color(0xFF5C6BC0).copy(alpha = 0.25f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    containerColor = Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                ),
+                border = FilterChipDefaults.filterChipBorder(true, true),
+                modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
+            )
+        }
 
-        // Individual criteria
         result.criteria.forEach { criterion ->
-            KutaCriterionCard(criterion)
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-    }
-}
-
-@Composable
-private fun VedicScoreCard(result: VedicKutaResult) {
-    val scoreColor = when {
-        result.totalScorePercent >= 80 -> Color(0xFF4CAF50)
-        result.totalScorePercent >= 50 -> Color(0xFFFFA726)
-        else -> Color(0xFFE53935)
-    }
-    val label = when {
-        result.totalScorePercent >= 80 -> "Excellent Match!"
-        result.totalScorePercent >= 65 -> "Good Match"
-        result.totalScorePercent >= 50 -> "Average Match"
-        else -> "Challenging Match"
-    }
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f))
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            Box(
-                modifier = Modifier.size(100.dp).clip(CircleShape).background(scoreColor.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        "${result.totalScorePercent}%",
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = scoreColor
-                    )
-                    Text("/ 36", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                }
+            val color = when (criterion.nature) {
+                VedicEventNature.Good -> Color(0xFF4CAF50)
+                VedicEventNature.Bad -> Color(0xFFE53935)
+                else -> Color(0xFFFFA726)
             }
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Text("Vedic Kuta Match", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-                Spacer(Modifier.height(4.dp))
-                val totalEarned = result.criteria.filter { it.maxPoints > 0 }.sumOf { it.earnedPoints }
-                Text("$totalEarned / 36 points", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = scoreColor)
+
+            val icon = @Composable {
+                Icon(
+                    imageVector = when (criterion.nature) {
+                        VedicEventNature.Good -> Icons.Default.Check
+                        VedicEventNature.Bad -> Icons.Default.Close
+                        else -> Icons.Default.Remove
+                    },
+                    contentDescription = criterion.nature.label,
+                    tint = color,
+                    modifier = Modifier.size(28.dp)
+                )
             }
-        }
-    }
-}
 
-@Composable
-private fun KutaCriterionCard(criterion: KutaCriterion) {
-    val natureColor = when (criterion.nature) {
-        VedicEventNature.Good -> Color(0xFF4CAF50)
-        VedicEventNature.Bad -> Color(0xFFE53935)
-        else -> Color(0xFFFFA726)
-    }
+            val cardDesc = criterion.description.replaceFirstChar { it.uppercase() }
+            val interpretation = criterion.details.ifBlank { criterion.description }
+            val details = buildString {
+                if (criterion.maleInfo.isNotBlank() && criterion.femaleInfo.isNotBlank())
+                    append("**Him:** ${criterion.maleInfo}  |  **Her:** ${criterion.femaleInfo}")
+                if (isNotEmpty()) append("\n\n")
+                append(interpretation.replaceFirstChar { it.uppercase() })
+            }
 
-    var expanded by remember { mutableStateOf(false) }
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-        onClick = { expanded = !expanded }
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.15f)),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier.size(10.dp).clip(CircleShape).background(natureColor)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Column {
-                        Text(criterion.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(criterion.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
+                            Text(cardDesc, style = MaterialTheme.typography.bodyMedium)
+                        }
                         if (criterion.maxPoints > 0) {
-                            Text("${criterion.earnedPoints}/${criterion.maxPoints}", style = MaterialTheme.typography.labelSmall, color = natureColor)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                icon()
+                                Spacer(Modifier.height(2.dp))
+                                Text("${criterion.earnedPoints}/${criterion.maxPoints}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = color)
+                            }
+                        } else {
+                            icon()
+                        }
+                    }
+                    if (details.isNotBlank()) {
+                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(parseMarkdownBold(details), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f))
+                            }
                         }
                     }
                 }
-                Text(criterion.nature.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = natureColor)
-            }
-
-            Spacer(Modifier.height(4.dp))
-            Text(criterion.description, style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), maxLines = 2)
-
-            if (expanded) {
-                Spacer(Modifier.height(8.dp))
-                if (criterion.maleInfo.isNotBlank()) {
-                    Text("Him: ${criterion.maleInfo}", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                }
-                if (criterion.femaleInfo.isNotBlank()) {
-                    Text("Her: ${criterion.femaleInfo}", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                }
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
