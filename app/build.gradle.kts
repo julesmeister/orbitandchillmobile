@@ -57,12 +57,13 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = gitCommitCount
-        versionName = "1.6"
+        versionName = "1.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "TURSO_DATABASE_URL", "\"${appSecrets.getProperty("TURSO_DATABASE_URL", System.getenv("TURSO_DATABASE_URL") ?: "")}\"")
         buildConfigField("String", "TURSO_AUTH_TOKEN", "\"${appSecrets.getProperty("TURSO_AUTH_TOKEN", System.getenv("TURSO_AUTH_TOKEN") ?: "")}\"")
+        buildConfigField("String", "GOOGLE_ANDROID_CLIENT_ID", "\"737486484036-088mbs0n05s604ps6fer0o1ol1hj1fhe.apps.googleusercontent.com\"")
     }
 
     buildTypes {
@@ -74,6 +75,7 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = signingConfigs.getByName("release")
+            buildConfigField("String", "GOOGLE_ANDROID_CLIENT_ID", "\"737486484036-94i75dh203grsht0auoqvgq4g8jom5tf.apps.googleusercontent.com\"")
         }
     }
     compileOptions {
