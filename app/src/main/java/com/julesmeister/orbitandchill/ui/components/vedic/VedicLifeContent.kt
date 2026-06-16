@@ -74,7 +74,6 @@ fun VedicLifeContent(
     LaunchedEffect(zoomScale) { prefs.saveVedicZoomScale(context, zoomScale) }
     LaunchedEffect(timeOffsetYears) { prefs.saveVedicTimeOffset(context, timeOffsetYears) }
     LaunchedEffect(selectedLevel) { prefs.saveVedicDasaLevel(context, selectedLevel) }
-    var focusFraction by remember { mutableFloatStateOf(0.5f) }
     var showDetails by remember { mutableStateOf(false) }
     var showBindu by remember { mutableStateOf(false) }
 
@@ -82,7 +81,7 @@ fun VedicLifeContent(
     val visibleStart = timeOffsetYears.coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))
     val visibleEnd = visibleStart + visibleSpan
 
-    val focusedDate = birthTime.plusDays(((visibleStart + focusFraction.toDouble() * visibleSpan) * 365.25).toLong())
+    val focusedDate = birthTime.plusDays(((visibleStart + visibleSpan * 0.5) * 365.25).toLong())
 
     // Recompute muhurtha/gochara for the focused date, not now
     val focusMuhurtha = remember(focusedDate, person.id) {
@@ -167,7 +166,9 @@ fun VedicLifeContent(
                         val maxR = min(cx, cy) * 0.92f
                         if (dist > maxR * 0.2f) {
                             val angle = atan2((centroid.y - cy).toDouble(), (centroid.x - cx).toDouble()) * 180.0 / PI
-                            focusFraction = (((angle + 90.0 + 360.0) % 360.0) / 360.0).toFloat().coerceIn(0f, 1f)
+                            val tapFraction = (((angle + 90.0 + 360.0) % 360.0) / 360.0).coerceIn(0.0, 1.0)
+                            val tapTimeYears = visibleStart + tapFraction * visibleSpan
+                            timeOffsetYears = (tapTimeYears - visibleSpan / 2).coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))
                         }
                         timeOffsetYears -= pan.x.toDouble() * visibleSpan / size.width.toDouble()
                         timeOffsetYears = timeOffsetYears.coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))
