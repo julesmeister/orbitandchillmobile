@@ -54,7 +54,7 @@ class TursoHttpClient {
                             stmt = Stmt(
                                 sql = sql,
                                 args = args.map { arg ->
-                                    Arg(type = getParamType(arg), value = arg.toString())
+                                    mapOf("type" to getParamType(arg), "value" to arg)
                                 }
                             )
                         ),
@@ -276,12 +276,7 @@ data class RequestItem(
 
 data class Stmt(
     val sql: String,
-    val args: List<Arg> = emptyList()
-)
-
-data class Arg(
-    val type: String,
-    val value: String
+    val args: List<Map<String, Any>> = emptyList()
 )
 
 // Response data classes for Turso HTTP v2 Pipeline API
