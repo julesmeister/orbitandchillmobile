@@ -39,7 +39,7 @@ object VedicLifePredictionService {
             } else {
                 when (planet.name) {
                     "Rahu" -> calculateMeanNodeLongitude(utcDateTime, ayanamsa)
-                    "Ketu" -> (calculateMeanNodeLongitude(utcDateTime, 0.0) + 180) % 360
+                    "Ketu" -> (calculateMeanNodeLongitude(utcDateTime, ayanamsa) + 180) % 360
                     else -> null
                 }
             }
@@ -92,8 +92,7 @@ object VedicLifePredictionService {
         val t = (jd - 2451545.0) / 36525.0
         val ayanamsaSeconds = 23.0 * 3600 + 51.0 * 60 + 11.08 +
                 5029.0966 * t + 1.11161 * t * t + 0.000113 * t * t * t
-        val ayanamsa = ayanamsaSeconds / 3600.0
-        return ayanamsa % 360.0
+        return ayanamsaSeconds / 3600.0
     }
 
     private fun julianDay(y: Int, m: Int, d: Int, h: Int, min: Int, s: Double): Double {
