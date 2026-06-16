@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -19,6 +20,7 @@ import com.julesmeister.orbitandchill.service.CompatibilityService
 import com.julesmeister.orbitandchill.service.CompositeChartService
 import com.julesmeister.orbitandchill.ui.dialogs.MeetingInfoDialog
 import com.julesmeister.orbitandchill.viewmodel.RelationshipViewModel
+import com.julesmeister.orbitandchill.ui.components.vedic.VedicKutaContent
 import kotlinx.coroutines.delay
 import java.time.format.DateTimeFormatter
 
@@ -57,6 +59,7 @@ fun SynastryResultsView(
 
     // Tab selection state
     var selectedTabIndex by remember { mutableStateOf(0) }
+    var showVedicMatch by remember { mutableStateOf(false) }
 
     // Aspect filter state - all aspects enabled by default
     var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
@@ -106,6 +109,26 @@ fun SynastryResultsView(
             hasCompositeChart = compositeChart != null
         )
 
+        // Vedic Match toggle
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            FilterChip(
+                selected = showVedicMatch,
+                onClick = { showVedicMatch = !showVedicMatch },
+                label = { Text("Vedic Match", style = MaterialTheme.typography.labelMedium) },
+                leadingIcon = {
+                    Text(if (showVedicMatch) "\uD83D\uDD4C" else "\uD83D\uDC91",
+                        style = MaterialTheme.typography.labelMedium)
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = Color(0xFF5C6BC0).copy(alpha = 0.3f),
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = if (showVedicMatch) FilterChipDefaults.filterChipBorder(enabled = true, selected = true) else null
+            )
+        }
+
         // Meeting info button (only for Compatibility and Composite tabs)
         if (selectedTabIndex != (if (compositeChart != null) 3 else 2)) {
             MeetingInfoCard(
@@ -118,26 +141,31 @@ fun SynastryResultsView(
         val matrixIndex = if (compositeChart != null) 3 else 2
         when (selectedTabIndex) {
             0 -> {
-                // Compatibility view
-                CompatibilityView(
-                    person1 = person1,
-                    person2 = person2,
-                    chart1 = chart1,
-                    chart2 = chart2,
-                    compatibility = compatibility,
-                    selectedAspects = selectedAspects,
-                    onAspectsChanged = { selectedAspects = it },
-                    showChart = showChart,
-                    showOverallScore = showOverallScore,
-                    showVenus = showVenus,
-                    showMoon = showMoon,
-                    showJuno = showJuno,
-                    showAscDesc = showAscDesc,
-                    showFifthHouse = showFifthHouse,
-                    showBusiness = showBusiness,
-                    showTrust = showTrust,
-                    showRedFlags = showRedFlags
-                )
+                Column {
+                    CompatibilityView(
+                        person1 = person1,
+                        person2 = person2,
+                        chart1 = chart1,
+                        chart2 = chart2,
+                        compatibility = compatibility,
+                        selectedAspects = selectedAspects,
+                        onAspectsChanged = { selectedAspects = it },
+                        showChart = showChart,
+                        showOverallScore = showOverallScore,
+                        showVenus = showVenus,
+                        showMoon = showMoon,
+                        showJuno = showJuno,
+                        showAscDesc = showAscDesc,
+                        showFifthHouse = showFifthHouse,
+                        showBusiness = showBusiness,
+                        showTrust = showTrust,
+                        showRedFlags = showRedFlags
+                    )
+                    if (showVedicMatch) {
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                        VedicKutaContent(person1 = person1, person2 = person2)
+                    }
+                }
             }
             1 -> {
                 // Aspects view
