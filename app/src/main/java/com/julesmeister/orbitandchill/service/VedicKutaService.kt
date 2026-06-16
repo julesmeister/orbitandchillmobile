@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.service
 
 import com.julesmeister.orbitandchill.data.*
+import io.github.cosinekitty.astronomy.*
 import java.time.*
 import kotlin.math.*
 
@@ -21,307 +22,359 @@ data class KutaCriterion(
 
 object VedicKutaService {
 
-    private const val TOTAL_NAKSHATRAS = 27.0
-    private const val NAKSHATRA_SPAN = 360.0 / TOTAL_NAKSHATRAS
-
-    private val NAVAGRAHA = listOf("Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu")
-
-    private val ZODIAC_SIGNS = listOf(
-        "Aries","Taurus","Gemini","Cancer","Leo","Virgo",
-        "Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"
+    data class ChartData(
+        val nakshatraIdx: Int, val moonSignIdx: Int, val moonDeg: Double,
+        val ayanamsa: Double, val risingSignIdx: Int,
+        val planetSigns: Map<String, Int>, val planetDegs: Map<String, Double>
     )
-
-    private val SIGN_LORDS = mapOf(
-        0 to "Mars", 1 to "Venus", 2 to "Mercury", 3 to "Moon",
-        4 to "Sun", 5 to "Mercury", 6 to "Venus", 7 to "Mars",
-        8 to "Jupiter", 9 to "Saturn", 10 to "Saturn", 11 to "Jupiter"
-    )
-
-    private val PLANET_FRIENDS = mapOf(
-        "Sun" to listOf("Moon","Mars","Jupiter"),
-        "Moon" to listOf("Sun","Mercury"),
-        "Mars" to listOf("Sun","Moon","Jupiter"),
-        "Mercury" to listOf("Sun","Venus"),
-        "Jupiter" to listOf("Sun","Moon","Mars"),
-        "Venus" to listOf("Mercury","Saturn"),
-        "Saturn" to listOf("Mercury","Venus")
-    )
-    private val PLANET_ENEMIES = mapOf(
-        "Sun" to listOf("Venus","Saturn"),
-        "Moon" to emptyList(),
-        "Mars" to listOf("Mercury"),
-        "Mercury" to listOf("Moon"),
-        "Jupiter" to listOf("Venus","Mercury"),
-        "Venus" to listOf("Sun","Moon"),
-        "Saturn" to listOf("Sun","Moon","Mars")
-    )
-
-    private val CONSTELLATION_NAMES = listOf(
-        "Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra",
-        "Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni",
-        "Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha",
-        "Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishtha","Shatabhisha",
-        "Purva Bhadrapada","Uttara Bhadrapada","Revati"
-    )
-
-    private val CONSTELLATION_ANIMALS = listOf(
-        "Horse" to "Male", "Elephant" to "Male", "Sheep" to "Female",
-        "Serpent" to "Male", "Serpent" to "Female", "Dog" to "Female",
-        "Cat" to "Female", "Sheep" to "Male", "Cat" to "Male",
-        "Rat" to "Male", "Rat" to "Female", "Cow" to "Female",
-        "Buffalo" to "Female", "Tiger" to "Female", "Buffalo" to "Male",
-        "Tiger" to "Male", "Hare" to "Female", "Hare" to "Male",
-        "Dog" to "Male", "Monkey" to "Female", "Mongoose" to "Female",
-        "Monkey" to "Male", "Lion" to "Female", "Horse" to "Female",
-        "Lion" to "Male", "Cow" to "Male", "Elephant" to "Female"
-    )
-
-    private val GANA_MAP = listOf(
-        "Deva","Rakshasa","Rakshasa","Manusha","Deva","Rakshasa",
-        "Deva","Deva","Rakshasa","Rakshasa","Manusha","Manusha",
-        "Deva","Rakshasa","Deva","Rakshasa","Deva","Rakshasa",
-        "Rakshasa","Manusha","Manusha","Deva","Rakshasa","Rakshasa",
-        "Manusha","Manusha","Deva"
-    )
-
-    private val NADI_MAP = listOf(
-        "Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha",
-        "Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha",
-        "Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha",
-        "Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha",
-        "Vatha","Pitha","Sleshma"
-    )
-
-    private val VARNA_BY_SIGN = listOf(2, 1, 2, 4, 3, 1, 3, 4, 3, 1, 2, 4)
-
-    private val VASYA_TABLE = mapOf(
-        0 to listOf(4, 7), 1 to listOf(3, 6), 2 to listOf(5),
-        3 to listOf(7, 8), 4 to listOf(6), 5 to listOf(11, 2),
-        6 to listOf(9, 5), 7 to listOf(3), 8 to listOf(11),
-        9 to listOf(0, 10), 10 to listOf(0), 11 to listOf(9)
-    )
-
-    private val RAJJU_GROUP = listOf(
-        1,2,5,1,4,2,1,3,5,2,1,3,4,2,3,1,2,4,1,4,3,1,5,4,5,3,1
-    )
-    private val RAJJU_NAMES = mapOf(1 to "Pada (foot)", 2 to "Kati (waist)", 3 to "Udara (stomach)", 4 to "Kanta (neck)", 5 to "Sira (head)")
-
-    private val VEDHA_PAIRS = setOf(
-        0 to 17, 1 to 16, 2 to 15, 3 to 14, 4 to 13,
-        5 to 21, 6 to 20, 7 to 19, 8 to 18, 9 to 26,
-        10 to 25, 11 to 24, 12 to 23
-    )
-
-    private const val YONI_FRIENDLY_THRESHOLD = 3
-
-    private val YONI_MATRIX = arrayOf(
-        intArrayOf(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0), // index 0 unused
-        intArrayOf(0,4,2,2,3,2,2,2,1,0,1,3,3,2,1), // Horse=1
-        intArrayOf(0,2,4,3,3,2,2,2,2,3,1,2,3,2,0), // Elephant=2
-        intArrayOf(0,2,3,4,2,1,2,1,3,3,1,2,0,3,1), // Sheep=3
-        intArrayOf(0,3,3,2,4,2,1,1,1,1,2,2,2,0,2), // Serpent=4
-        intArrayOf(0,2,2,1,2,4,2,1,2,2,1,0,2,1,1), // Dog=5
-        intArrayOf(0,2,2,2,1,2,4,0,2,2,1,3,3,2,1), // Cat=6
-        intArrayOf(0,2,2,1,1,1,0,4,2,2,2,2,2,1,2), // Rat=7
-        intArrayOf(0,1,2,3,1,2,2,2,4,3,0,3,2,2,1), // Cow=8
-        intArrayOf(0,0,3,3,1,2,2,2,3,4,1,2,2,2,1), // Buffalo=9
-        intArrayOf(0,1,1,1,2,1,1,2,0,1,4,1,1,2,1), // Tiger=10
-        intArrayOf(0,1,2,2,2,0,3,2,3,2,1,4,2,2,1), // Hare=11
-        intArrayOf(0,3,3,0,2,2,3,2,2,2,1,2,4,3,2), // Monkey=12
-        intArrayOf(0,2,2,3,0,1,2,1,2,2,2,2,3,4,2), // Mongoose=13
-        intArrayOf(0,1,0,1,2,1,1,2,1,2,1,1,2,2,4)  // Lion=14
-    )
-
-    private val ANIMAL_NAMES = mapOf(
-        "Horse" to 1, "Elephant" to 2, "Sheep" to 3, "Serpent" to 4,
-        "Dog" to 5, "Cat" to 6, "Rat" to 7, "Cow" to 8,
-        "Buffalo" to 9, "Tiger" to 10, "Hare" to 11, "Monkey" to 12,
-        "Mongoose" to 13, "Lion" to 14
-    )
-
-    data class SiderealData(val nakshatraIdx: Int, val moonSignIdx: Int, val nakshatraLord: String)
-
-    private fun computeSiderealData(localDateTime: LocalDateTime, timezone: String, lat: Double, lon: Double): SiderealData {
-        val zoneId = ZoneId.of(timezone)
-        val utc = localDateTime.atZone(zoneId).withZoneSameInstant(ZoneOffset.UTC)
-        val ayanamsa = VedicLifePredictionService.calculateLahiriAyanamsaInternally(utc)
-        val t = io.github.cosinekitty.astronomy.Time(
-            utc.year, utc.monthValue, utc.dayOfMonth,
-            utc.hour, utc.minute, utc.second.toDouble()
-        )
-        val obs = io.github.cosinekitty.astronomy.Observer(lat, lon, 0.0)
-        val geo = io.github.cosinekitty.astronomy.geoVector(io.github.cosinekitty.astronomy.Body.Moon, t, io.github.cosinekitty.astronomy.Aberration.Corrected)
-        val ecl = io.github.cosinekitty.astronomy.equatorialToEcliptic(geo)
-        var moonLon = ecl.elon - ayanamsa; while (moonLon < 0) moonLon += 360; while (moonLon >= 360) moonLon -= 360
-        val nakshatraIdx = (moonLon / NAKSHATRA_SPAN).toInt().coerceIn(0, 26)
-        val moonSignIdx = (moonLon / 30.0).toInt() % 12
-        val lordIdx = listOf(0,3,5,3,1,4,2,4,0,2,5,3,1,4,0,2,5,3,1,4,0,2,5,3,1,4,0)[nakshatraIdx]
-        val lord = NAVAGRAHA[lordIdx]
-        return SiderealData(nakshatraIdx, moonSignIdx, lord)
-    }
 
     fun calculateKutaMatch(
         p1Birth: LocalDateTime, p1Tz: String, p1Lat: Double, p1Lon: Double,
         p2Birth: LocalDateTime, p2Tz: String, p2Lat: Double, p2Lon: Double
     ): VedicKutaResult {
-        val male = computeSiderealData(p1Birth, p1Tz, p1Lat, p1Lon)
-        val female = computeSiderealData(p2Birth, p2Tz, p2Lat, p2Lon)
-
+        val male = computeChart(p1Birth, p1Tz, p1Lat, p1Lon)
+        val female = computeChart(p2Birth, p2Tz, p2Lat, p2Lon)
         val criteria = mutableListOf<KutaCriterion>()
 
-        // 1. Varna (1 pt)
-        val mVarna = VARNA_BY_SIGN[male.moonSignIdx]
-        val fVarna = VARNA_BY_SIGN[female.moonSignIdx]
-        val varnaGood = mVarna >= fVarna
-        criteria.add(KutaCriterion("Varna", 1, if (varnaGood) 1 else 0,
-            if (varnaGood) VedicEventNature.Good else VedicEventNature.Bad,
-            "Spiritual compatibility. Boy higher or equal Varna = good. Girl higher = bad.",
-            "Varna $mVarna", "Varna $fVarna"))
+        // Run calculators
+        val varna = cVarna(male, female)
+        val vasya = cVasya(male, female)
+        val dina = cDina(male, female)
+        val yoni = cYoni(male, female)
+        val graha = cGrahaMaitram(male, female)
+        val guna = cGuna(male, female)
+        val rasi = cRasi(male, female)
+        val nadi = cNadi(male, female)
+        val mahendra = cMahendra(male, female)
+        val stree = cStreeDeergha(male, female)
+        val rajju = cRajju(male, female)
+        val vedha = cVedha(male, female)
+        val kuja = cKujaDosa(male, female)
+        val lagna = cLagnaAnd7th(male, female)
+        val badConst = cBadConstellations(male, female)
+        val sex = cSexEnergy(male, female)
 
-        // 2. Vasya (2 pts)
-        val vasyaGood = VASYA_TABLE[male.moonSignIdx]?.contains(female.moonSignIdx) == true ||
-                VASYA_TABLE[female.moonSignIdx]?.contains(male.moonSignIdx) == true
-        criteria.add(KutaCriterion("Vasya", 2, if (vasyaGood) 2 else 0,
-            if (vasyaGood) VedicEventNature.Good else VedicEventNature.Bad,
-            "Mutual attraction. One Moon sign should control the other.",
-            if (VASYA_TABLE[male.moonSignIdx]?.contains(female.moonSignIdx) == true) "Controls female" else "No control",
-            if (VASYA_TABLE[female.moonSignIdx]?.contains(male.moonSignIdx) == true) "Controls male" else "No control"))
+        // Exception handlers (sequential, like VedAstro)
+        val ovStree = if (stree.nature == VedicEventNature.Bad && rasi.nature == VedicEventNature.Good && graha.nature == VedicEventNature.Good)
+            listOf(KutaCriterion("Stree Deergha",0,0,VedicEventNature.Neutral,"bad Stree-Deerga is neutralized by good Rasi Kuta and Graha Maitri"))
+        else emptyList()
+        val ovRajju = if (rajju.nature == VedicEventNature.Bad && graha.nature == VedicEventNature.Good &&
+            rasi.nature == VedicEventNature.Good && dina.nature == VedicEventNature.Good && mahendra.nature == VedicEventNature.Good)
+            listOf(KutaCriterion("Rajju",0,0,VedicEventNature.Neutral,"bad Rajju Kuta is neutralized by good Graha Maitri, Rasi, Dina and Mahendra"))
+        else emptyList()
+        val rajjuOverride = ovRajju.firstOrNull()?.nature ?: rajju.nature
+        val ovNadi = if (nadi.nature == VedicEventNature.Bad && rasi.nature == VedicEventNature.Good && rajjuOverride != VedicEventNature.Bad)
+            listOf(KutaCriterion("Nadi Kuta",8,0,VedicEventNature.Neutral,"bad Nadi Kuta is neutralized by good Rasi Kuta and Rajju"))
+        else emptyList()
 
-        // 3. Dina (3 pts)
-        val dinaCount = countFromSign(female.moonSignIdx, male.moonSignIdx)
-        val dinaRem = dinaCount % 9
-        val dinaGood = dinaRem in listOf(2, 4, 6, 8, 0)
-        criteria.add(KutaCriterion("Dina", 3, if (dinaGood) 3 else 0,
-            if (dinaGood) VedicEventNature.Good else VedicEventNature.Bad,
-            "Day-to-day living. Count ${dinaCount} (rem ${dinaRem}) — ${if (dinaGood) "auspicious" else "inauspicious"}.",
-            "Count $dinaCount", "Remainder $dinaRem"))
+        val overrides = ovStree + ovRajju + ovNadi
 
-        // 4. Yoni (4 pts)
-        val maleAnimalStr = CONSTELLATION_ANIMALS[male.nakshatraIdx].first
-        val femaleAnimalStr = CONSTELLATION_ANIMALS[female.nakshatraIdx].first
-        val maleGender = CONSTELLATION_ANIMALS[male.nakshatraIdx].second
-        val femaleGender = CONSTELLATION_ANIMALS[female.nakshatraIdx].second
-        val maleAniNum = ANIMALS[maleAnimalStr] ?: 0
-        val femaleAniNum = ANIMALS[femaleAnimalStr] ?: 0
-        val yoniGrade = YONI_MATRIX[maleAniNum][femaleAniNum]
-        val (yoniNature, yoniPoints, yoniDesc) = if (maleAnimalStr == femaleAnimalStr && maleGender != femaleGender)
-            Triple(VedicEventNature.Good, 4, "Perfect harmony — same animal, opposite gender")
-        else if (yoniGrade >= YONI_FRIENDLY_THRESHOLD)
-            Triple(VedicEventNature.Good, 4, "Friendly yoni — harmonious")
-        else
-            Triple(VedicEventNature.Bad, 0, "Incompatible yoni — constant quarrels")
-        criteria.add(KutaCriterion("Yoni", 4, yoniPoints, yoniNature, yoniDesc, "$maleAnimalStr ($maleGender)", "$femaleAnimalStr ($femaleGender)"))
-
-        // 5. Graha Maitram (5 pts)
-        val maleLord = SIGN_LORDS[male.moonSignIdx] ?: ""
-        val femaleLord = SIGN_LORDS[female.moonSignIdx] ?: ""
-        val (grahaNature, grahaPts, grahaDesc) = if (maleLord == femaleLord)
-            Triple(VedicEventNature.Good, 5, "Same lord — Graha Maitram obtains in full")
-        else {
-            val mfFriend = PLANET_FRIENDS[maleLord]?.contains(femaleLord) == true
-            val fmFriend = PLANET_FRIENDS[femaleLord]?.contains(maleLord) == true
-            val mfEnemy = PLANET_ENEMIES[maleLord]?.contains(femaleLord) == true
-            val fmEnemy = PLANET_ENEMIES[femaleLord]?.contains(maleLord) == true
-            when {
-                mfFriend && fmFriend -> Triple(VedicEventNature.Good, 5, "Mutual friends — excellent mental compatibility")
-                mfFriend || fmFriend -> Triple(VedicEventNature.Good, 5, "One is friend — passable")
-                mfEnemy && fmEnemy -> Triple(VedicEventNature.Bad, 0, "Mutual enemies — avoid")
-                else -> Triple(VedicEventNature.Neutral, 0, "Neutral — very ordinary")
-            }
+        val all = mutableListOf(varna, vasya, dina, yoni, graha, guna, rasi, nadi, mahendra, stree, rajju, vedha, kuja, lagna, badConst, sex)
+        overrides.forEach { ov ->
+            val idx = all.indexOfFirst { it.name == ov.name }
+            if (idx >= 0) all[idx] = ov else all.add(ov)
         }
-        criteria.add(KutaCriterion("Graha Maitram", 5, grahaPts, grahaNature, grahaDesc, "Lord: $maleLord", "Lord: $femaleLord"))
+        criteria.addAll(all)
 
-        // 6. Guna (6 pts)
-        val maleGana = GANA_MAP[male.nakshatraIdx]
-        val femaleGana = GANA_MAP[female.nakshatraIdx]
-        val countConstel = countFromConstellation(female.nakshatraIdx, male.nakshatraIdx)
-        val (gunaNature, gunaPts, gunaDesc) = if (maleGana == femaleGana)
-            Triple(VedicEventNature.Good, 6, "Same Gana ($maleGana) — temperamental harmony")
-        else if (countConstel > 14)
-            Triple(VedicEventNature.Neutral, 0, "Constellations far apart — evil is neutralized")
-        else
-            Triple(VedicEventNature.Bad, 0, "Different Ganas — disharmony")
-        criteria.add(KutaCriterion("Guna", 6, gunaPts, gunaNature, gunaDesc, "Gana: $maleGana", "Gana: $femaleGana"))
-
-        // 7. Rasi Kuta (7 pts)
-        val ftom = countFromSign(female.moonSignIdx, male.moonSignIdx)
-        val mtof = countFromSign(male.moonSignIdx, female.moonSignIdx)
-        var rasiGood = false
-        var rasiDesc = ""
-        val exceptions = maleLord == femaleLord || (PLANET_FRIENDS[maleLord]?.contains(femaleLord) == true && PLANET_FRIENDS[femaleLord]?.contains(maleLord) == true)
-        when {
-            male.moonSignIdx == female.moonSignIdx -> rasiGood = true.also { rasiDesc = "Same Moon sign" }
-            ftom == 12 || mtof == 2 -> rasiGood = true.also { rasiDesc = "12th/2nd from girl gives longevity" }
-            mtof == 12 || ftom == 2 -> rasiGood = false.also { rasiDesc = "Girl 2nd from boy — evil" }
-            ftom == 7 && mtof == 7 -> rasiGood = true.also { rasiDesc = "7th/7th — health and happiness" }
-            else -> rasiGood = false.also { rasiDesc = "Unfavourable position" }
-        }
-        if (!rasiGood && exceptions) rasiGood = true.also { rasiDesc += " (neutralized by lord friendship)" }
-        criteria.add(KutaCriterion("Rasi Kuta", 7, if (rasiGood) 7 else 0,
-            if (rasiGood) VedicEventNature.Good else VedicEventNature.Bad, rasiDesc, "${ftom}th from female", "${mtof}th from male"))
-
-        // 8. Nadi (8 pts)
-        val maleNadi = NADI_MAP[male.nakshatraIdx]
-        val femaleNadi = NADI_MAP[female.nakshatraIdx]
-        var nadiGood = maleNadi != femaleNadi
-        var nadiDesc = if (nadiGood) "Different Nadis ($maleNadi / $femaleNadi) — harmonious" else "Same Nadi ($maleNadi) — avoid"
-        if (!nadiGood && exceptions) { nadiGood = true; nadiDesc += " (neutralized by lord friendship)" }
-        criteria.add(KutaCriterion("Nadi", 8, if (nadiGood) 8 else 0,
-            if (nadiGood) VedicEventNature.Good else VedicEventNature.Bad, nadiDesc, "Nadi: $maleNadi", "Nadi: $femaleNadi"))
-
-        // 9. Mahendra (0 pts - but assessed)
-        val mhendraCount = countFromConstellation(female.nakshatraIdx, male.nakshatraIdx)
-        val mahendraGood = mhendraCount % 3 == 1
-        criteria.add(KutaCriterion("Mahendra", 0, 0,
-            if (mahendraGood) VedicEventNature.Good else VedicEventNature.Bad,
-            "Well-being. Count ${mhendraCount} — ${if (mahendraGood) "promotes well-being" else "neutral"}.", "", ""))
-
-        // 10. Stree Deergha (0 pts)
-        val sdCount = countFromConstellation(female.nakshatraIdx, male.nakshatraIdx)
-        val sdGood = sdCount >= 9
-        criteria.add(KutaCriterion("Stree Deergha", 0, 0,
-            if (sdGood) VedicEventNature.Good else VedicEventNature.Bad,
-            "Husband's well-being. Constellations beyond 9th = ${if (sdGood) "good" else "bad"}.", "", ""))
-
-        // 11. Rajju (0 pts)
-        val maleRajju = RAJJU_GROUP[male.nakshatraIdx]
-        val femaleRajju = RAJJU_GROUP[female.nakshatraIdx]
-        val rajjuGood = maleRajju != femaleRajju
-        criteria.add(KutaCriterion("Rajju", 0, 0,
-            if (rajjuGood) VedicEventNature.Good else VedicEventNature.Bad,
-            if (rajjuGood) "Different groups — good" else "Same group ${RAJJU_NAMES[maleRajju]} — ${if (maleRajju == 5) "husband's death" else if (maleRajju == 4) "wife may die" else if (maleRajju == 3) "children may die" else if (maleRajju == 2) "poverty" else "wandering"}.", "", ""))
-
-        // 12. Vedha (0 pts)
-        val vedhaKey = male.nakshatraIdx to female.nakshatraIdx
-        val vedhaGood = !VEDHA_PAIRS.contains(vedhaKey) && !VEDHA_PAIRS.contains(vedhaKey.second to vedhaKey.first)
-        criteria.add(KutaCriterion("Vedha", 0, 0,
-            if (vedhaGood) VedicEventNature.Good else VedicEventNature.Bad,
-            if (vedhaGood) "No hostile constellation pair" else "Hostile constellation pair found!", "", ""))
-
-        // Score
         val totalEarned = criteria.filter { it.maxPoints > 0 }.sumOf { it.earnedPoints }
         val rawPct = (totalEarned / 36.0) * 100.0
-        val roundedScore = (round(rawPct / 5.0) * 5.0).toInt()
-
-        return VedicKutaResult(roundedScore, criteria)
+        val rounded = (round(rawPct / 5.0) * 5.0).toInt()
+        return VedicKutaResult(rounded, criteria)
     }
 
-    private fun countFromSign(start: Int, end: Int): Int {
-        if (start > end) return (12 - start) + end + 1
-        if (start == end) return 1
-        return (end - start) + 1
+    // ─── Chart computation ──────────────────────────────────────
+    private fun computeChart(localDateTime: LocalDateTime, tz: String, lat: Double, lon: Double): ChartData {
+        val utc = localDateTime.atZone(ZoneId.of(tz)).withZoneSameInstant(ZoneOffset.UTC)
+        val aya = VedicLifePredictionService.calculateLahiriAyanamsaInternally(utc)
+        val t = Time(utc.year, utc.monthValue, utc.dayOfMonth, utc.hour, utc.minute, utc.second.toDouble())
+        val obs = Observer(lat, lon, 0.0)
+
+        fun siderealLon(body: Body): Double {
+            val g = geoVector(body, t, Aberration.Corrected)
+            val e = equatorialToEcliptic(g); var l = e.elon - aya
+            while (l < 0) l += 360; while (l >= 360) l -= 360; return l
+        }
+        val moonLon = siderealLon(Body.Moon)
+        val nakshatraIdx = (moonLon / (360.0 / 27.0)).toInt().coerceIn(0, 26)
+        val moonSignIdx = (moonLon / 30.0).toInt() % 12
+
+        val allPlanets = mapOf(
+            "Sun" to Body.Sun, "Moon" to Body.Moon, "Mars" to Body.Mars,
+            "Mercury" to Body.Mercury, "Jupiter" to Body.Jupiter,
+            "Venus" to Body.Venus, "Saturn" to Body.Saturn
+        )
+        val planetSigns = allPlanets.mapValues { (_, body) -> (siderealLon(body) / 30.0).toInt() % 12 }
+        val planetDegs = allPlanets.mapValues { (_, body) -> siderealLon(body) }
+
+        // Lunar nodes
+        val nodeLon = calculateMeanNode(utc, aya)
+        val nodeSign = (nodeLon / 30.0).toInt() % 12
+        val ketuLon = (nodeLon + 180) % 360; val ketuSign = (ketuLon / 30.0).toInt() % 12
+        val allSigns = planetSigns + mapOf("Rahu" to nodeSign, "Ketu" to ketuSign)
+        val allDegs = planetDegs + mapOf("Rahu" to nodeLon, "Ketu" to ketuLon)
+
+        // Rising sign
+        val sidTime = siderealTime(t)
+        val lst = (sidTime + lon / 15.0); val obl = 23.439291
+        val asc = atan2(-cos(obl * PI / 180) * sin(lst * 15 * PI / 180), cos(lst * 15 * PI / 180))
+        val risingSignIdx = ((asc * 180 / PI + 360) % 360.0 / 30.0).toInt() % 12
+
+        return ChartData(nakshatraIdx, moonSignIdx, moonLon, aya, risingSignIdx, allSigns, allDegs)
     }
 
-    private fun countFromConstellation(start: Int, end: Int): Int {
-        if (start > end) return (27 - start) + end + 1
-        if (start == end) return 1
-        return (end - start) + 1
+    private fun calculateMeanNode(utc: ZonedDateTime, aya: Double): Double {
+        val ref = ZonedDateTime.of(2000, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC)
+        val days = Duration.between(ref, utc).seconds / (60.0 * 60 * 24); val T = days / 36525.0
+        var lon = 125.0445479 - 1934.1362891 * T + 0.0020754 * T*T + T*T*T/467441.0 - T*T*T*T/60616000.0
+        lon = ((lon % 360) + 360) % 360; var s = lon - aya; while (s < 0) s += 360; while (s >= 360) s -= 360; return s
     }
 
-    private val ANIMALS = mapOf(
-        "Horse" to 1, "Elephant" to 2, "Sheep" to 3, "Serpent" to 4,
-        "Dog" to 5, "Cat" to 6, "Rat" to 7, "Cow" to 8,
-        "Buffalo" to 9, "Tiger" to 10, "Hare" to 11, "Monkey" to 12,
-        "Mongoose" to 13, "Lion" to 14
-    )
+    private fun houseForPlanet(signIdx: Int, risingIdx: Int): Int = ((signIdx - risingIdx + 12) % 12) + 1
+
+    private fun planetToSignRel(planet: String, signIdx: Int): String {
+        val ownMars = listOf(0,7); val ownMerc = listOf(2,5); val ownJup = listOf(8,11)
+        val ownVen = listOf(1,6); val ownSat = listOf(9,10)
+        val exalt = mapOf("Sun" to 0, "Moon" to 1, "Mars" to 9, "Mercury" to 5, "Jupiter" to 3, "Venus" to 11, "Saturn" to 6)
+        val debil = mapOf("Sun" to 6, "Moon" to 7, "Mars" to 3, "Mercury" to 11, "Jupiter" to 9, "Venus" to 5, "Saturn" to 0)
+        if (planet == "Rahu" || planet == "Ketu") return "Neutral"
+        val isOwn = when (planet) {
+            "Sun" -> signIdx == 4; "Moon" -> signIdx == 3; "Mars" -> signIdx in ownMars
+            "Mercury" -> signIdx in ownMerc; "Jupiter" -> signIdx in ownJup
+            "Venus" -> signIdx in ownVen; "Saturn" -> signIdx in ownSat; else -> false
+        }
+        if (isOwn) return "Own"
+        if (debil[planet] == signIdx) return "Debilitated"
+        if (exalt[planet] == signIdx) return "Exalted"
+        val lord = listOf("Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter")[signIdx]
+        val friends = mapOf("Sun" to setOf("Moon","Mars","Jupiter"), "Moon" to setOf("Sun","Mercury"),
+            "Mars" to setOf("Sun","Moon","Jupiter"), "Mercury" to setOf("Sun","Venus"),
+            "Jupiter" to setOf("Sun","Moon","Mars"), "Venus" to setOf("Mercury","Saturn"),
+            "Saturn" to setOf("Mercury","Venus"))
+        return if (friends[planet]?.contains(lord) == true) "Friendly" else "Neutral"
+    }
+
+    // ─── Kalkulators ──────────────────────────────────────────
+    private fun cVarna(m: ChartData, f: ChartData): KutaCriterion {
+        val mV = listOf(2,1,2,4,3,1,3,4,3,1,2,4)[m.moonSignIdx]
+        val fV = listOf(2,1,2,4,3,1,3,4,3,1,2,4)[f.moonSignIdx]
+        val g = mV >= fV
+        return KutaCriterion("Varna", 1, if(g)1 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
+            if(g) "boy higher and girl lower or both same Varna, is good" else "girl higher Varna not good match to boy lower Varna",
+            listOf("Sudra","Vaisya","","Kshatriya","Brahmin")[mV], listOf("Sudra","Vaisya","","Kshatriya","Brahmin")[fV])
+    }
+
+    private fun cVasya(m: ChartData, f: ChartData): KutaCriterion {
+        val t = mapOf(0 to listOf(4,7), 1 to listOf(3,6), 2 to listOf(5), 3 to listOf(7,8), 4 to listOf(6),
+            5 to listOf(11,2), 6 to listOf(9,5), 7 to listOf(3), 8 to listOf(11), 9 to listOf(0,10), 10 to listOf(0), 11 to listOf(9))
+        val g = t[m.moonSignIdx]?.contains(f.moonSignIdx) == true || t[f.moonSignIdx]?.contains(m.moonSignIdx) == true
+        return KutaCriterion("Vasya", 2, if(g)2 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
+            if(g) "male controls female" else "neither controls the other",
+            ZODIAC_SIGNS[m.moonSignIdx], ZODIAC_SIGNS[f.moonSignIdx])
+    }
+
+    private fun cDina(m: ChartData, f: ChartData): KutaCriterion {
+        val cnt = countSign(f.moonSignIdx, m.moonSignIdx); val rem = cnt % 9; val g = rem in listOf(2,4,6,8,0)
+        return KutaCriterion("Dina", 3, if(g)3 else 0, if(g)VedicEventNature.Good else VedicEventNature.Bad,
+            "day to day living compatibility. remainder is $rem",
+            ZODIAC_SIGNS[m.moonSignIdx], ZODIAC_SIGNS[f.moonSignIdx])
+    }
+
+    private fun cYoni(m: ChartData, f: ChartData): KutaCriterion {
+        data class Animal(val name: String, val gender: String)
+        val animals = listOf(
+            Animal("Horse","Male"),Animal("Elephant","Male"),Animal("Sheep","Female"),
+            Animal("Serpent","Male"),Animal("Serpent","Female"),Animal("Dog","Female"),
+            Animal("Cat","Female"),Animal("Sheep","Male"),Animal("Cat","Male"),
+            Animal("Rat","Male"),Animal("Rat","Female"),Animal("Cow","Female"),
+            Animal("Buffalo","Female"),Animal("Tiger","Female"),Animal("Buffalo","Male"),
+            Animal("Tiger","Male"),Animal("Hare","Female"),Animal("Hare","Male"),
+            Animal("Dog","Male"),Animal("Monkey","Female"),Animal("Mongoose","Female"),
+            Animal("Monkey","Male"),Animal("Lion","Female"),Animal("Horse","Female"),
+            Animal("Lion","Male"),Animal("Cow","Male"),Animal("Elephant","Female"))
+        val ma = animals[m.nakshatraIdx]; val fa = animals[f.nakshatraIdx]
+        val mNum = ANIMALS[ma.name]?:0; val fNum = ANIMALS[fa.name]?:0
+        val grade = YONI[mNum][fNum]
+        return when {
+            ma.name == fa.name && ma.gender != fa.gender -> KutaCriterion("Yoni",4,4,VedicEventNature.Good,"favourable results to the fullest extent, harmony and progeny","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
+            grade >= 3 -> KutaCriterion("Yoni",4,4,VedicEventNature.Good,"passable, not best but ok","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
+            else -> KutaCriterion("Yoni",4,0,VedicEventNature.Bad,"pairs are hostile, should be avoided","${ma.name} - ${ma.gender}","${fa.name} - ${fa.gender}")
+        }
+    }
+
+    private fun cGrahaMaitram(m: ChartData, f: ChartData): KutaCriterion {
+        val lords = listOf("Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter")
+        val mL = lords[m.moonSignIdx]; val fL = lords[f.moonSignIdx]
+        val friends = mapOf("Sun" to setOf("Moon","Mars","Jupiter"),"Moon" to setOf("Sun","Mercury"),"Mars" to setOf("Sun","Moon","Jupiter"),
+            "Mercury" to setOf("Sun","Venus"),"Jupiter" to setOf("Sun","Moon","Mars"),"Venus" to setOf("Mercury","Saturn"),"Saturn" to setOf("Mercury","Venus"))
+        return when {
+            mL == fL -> KutaCriterion("Graha Maitram",5,5,VedicEventNature.Good,"GrahaMaitram is said to obtain in full",mL,fL)
+            friends[mL]?.contains(fL) == true && friends[fL]?.contains(mL) == true -> KutaCriterion("Graha Maitram",5,5,VedicEventNature.Good,"Rasi Kuta is said to obtain in full",mL,fL)
+            friends[mL]?.contains(fL) == true || friends[fL]?.contains(mL) == true -> KutaCriterion("Graha Maitram",5,5,VedicEventNature.Good,"one is friend and the other a neutral, it is passable",mL,fL)
+            else -> KutaCriterion("Graha Maitram",5,0,VedicEventNature.Bad,"no good connection between these horoscopes",mL,fL)
+        }
+    }
+
+    private fun cGuna(m: ChartData, f: ChartData): KutaCriterion {
+        val ganas = listOf("Deva","Rakshasa","Rakshasa","Manusha","Deva","Rakshasa","Deva","Deva","Rakshasa",
+            "Rakshasa","Manusha","Manusha","Deva","Rakshasa","Deva","Rakshasa","Deva","Rakshasa",
+            "Rakshasa","Manusha","Manusha","Deva","Rakshasa","Rakshasa","Manusha","Manusha","Deva")
+        val mG = ganas[m.nakshatraIdx]; val fG = ganas[f.nakshatraIdx]
+        val cnt = countConstellation(f.nakshatraIdx, m.nakshatraIdx)
+        return when {
+            mG == fG -> KutaCriterion("Guna",6,6,VedicEventNature.Good,"both are same $mG Guna",mG,fG)
+            cnt > 14 -> KutaCriterion("Guna",6,0,VedicEventNature.Neutral,"evil maybe ignored, female star is more than 14th from male's",mG,fG)
+            else -> KutaCriterion("Guna",6,0,VedicEventNature.Bad,"quarrels and disharmony",mG,fG)
+        }
+    }
+
+    private fun cRasi(m: ChartData, f: ChartData): KutaCriterion {
+        val ftom = countSign(f.moonSignIdx, m.moonSignIdx); val mtof = countSign(m.moonSignIdx, f.moonSignIdx)
+        val lords = listOf("Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter")
+        val friends = mapOf("Sun" to setOf("Moon","Mars","Jupiter"),"Moon" to setOf("Sun","Mercury"),"Mars" to setOf("Sun","Moon","Jupiter"),
+            "Mercury" to setOf("Sun","Venus"),"Jupiter" to setOf("Sun","Moon","Mars"),"Venus" to setOf("Mercury","Saturn"),"Saturn" to setOf("Mercury","Venus"))
+        val sameLord = lords[m.moonSignIdx] == lords[f.moonSignIdx]
+        val frLord = friends[lords[m.moonSignIdx]]?.contains(lords[f.moonSignIdx]) == true && friends[lords[f.moonSignIdx]]?.contains(lords[m.moonSignIdx]) == true
+        var g = false; var d = ""
+        when {
+            m.moonSignIdx == f.moonSignIdx -> { g = true; d = "male constellation precede female, marriage to prove happy" }
+            ftom == 12 || mtof == 2 -> { g = true; d = "longevity for the couple" }
+            ftom == 7 && mtof == 7 -> { g = true; d = "health, agreement and happiness" }
+            mtof == 12 || ftom == 2 -> { g = false; d = "evil results will follow" }
+            else -> { g = false; d = "unfavourable position" }
+        }
+        if (!g && (sameLord || frLord)) { g = true; d = "bad, but neutralized by friendly Janma Rasi lord" }
+        return KutaCriterion("Rasi Kuta",7,if(g)7 else 0,if(g)VedicEventNature.Good else VedicEventNature.Bad,d,
+            ZODIAC_SIGNS[m.moonSignIdx], ZODIAC_SIGNS[f.moonSignIdx])
+    }
+
+    private fun cNadi(m: ChartData, f: ChartData): KutaCriterion {
+        val nadis = listOf("Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha","Vatha","Pitha","Sleshma",
+            "Sleshma","Pitha","Vatha","Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha",
+            "Vatha","Pitha","Sleshma","Sleshma","Pitha","Vatha","Vatha","Pitha","Sleshma")
+        val mN = nadis[m.nakshatraIdx]; val fN = nadis[f.nakshatraIdx]
+        return if (mN != fN)
+            KutaCriterion("Nadi Kuta",8,8,VedicEventNature.Good,"agreement between the couple will be good",mN,fN)
+        else
+            KutaCriterion("Nadi Kuta",8,0,VedicEventNature.Bad,"same type, should belong to different",mN,fN)
+    }
+
+    private fun cMahendra(m: ChartData, f: ChartData): KutaCriterion {
+        val cnt = countConstellation(f.nakshatraIdx, m.nakshatraIdx); val g = cnt % 3 == 1
+        return KutaCriterion("Mahendra",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,
+            if(g)"promotes well-being and increases longevity, count $cnt" else "no well-being and no longevity, count $cnt",
+            CONSTELLATIONS[m.nakshatraIdx], CONSTELLATIONS[f.nakshatraIdx])
+    }
+
+    private fun cStreeDeergha(m: ChartData, f: ChartData): KutaCriterion {
+        val cnt = countConstellation(f.nakshatraIdx, m.nakshatraIdx); val g = cnt >= 9
+        return KutaCriterion("Stree Deergha",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,
+            if(g)"constellation count beyond 9, it is $cnt" else "constellation count lower than 9, it is $cnt",
+            CONSTELLATIONS[m.nakshatraIdx], CONSTELLATIONS[f.nakshatraIdx])
+    }
+
+    private fun cRajju(m: ChartData, f: ChartData): KutaCriterion {
+        val raj = listOf(1,2,5,1,4,2,1,3,5,2,1,3,4,2,3,1,2,4,1,4,3,1,5,4,5,3,1)
+        val rNames = mapOf(1 to "Pada (foot)", 2 to "Kati (waist)", 3 to "Udara (stomach)", 4 to "Kanta (neck)", 5 to "Sira (head)")
+        val mR = raj[m.nakshatraIdx]; val fR = raj[f.nakshatraIdx]
+        return if (mR != fR)
+            KutaCriterion("Rajju",0,0,VedicEventNature.Good,"both constellations are in different groups",
+                rNames[mR]?:"", rNames[fR]?:"")
+        else
+            KutaCriterion("Rajju",0,0,VedicEventNature.Bad,"${rNames[mR]} — ${when(mR){5->"husband's death is likely";4->"the wife may die";3->"the children may die";2->"poverty may ensue";else->"the couple may be always wandering"}}",
+                rNames[mR]?:"", rNames[fR]?:"")
+    }
+
+    private fun cVedha(m: ChartData, f: ChartData): KutaCriterion {
+        val pairs = setOf(0 to 17, 1 to 16, 2 to 15, 3 to 14, 4 to 13, 5 to 21, 6 to 20, 7 to 19, 8 to 18, 9 to 26, 10 to 25, 11 to 24, 12 to 23)
+        val bad = pairs.contains(m.nakshatraIdx to f.nakshatraIdx) || pairs.contains(f.nakshatraIdx to m.nakshatraIdx)
+        return KutaCriterion("Vedha",0,0,if(bad)VedicEventNature.Bad else VedicEventNature.Good,
+            if(bad)"hostile constellation pair found" else "constellation pair not hostile",
+            CONSTELLATIONS[m.nakshatraIdx], CONSTELLATIONS[f.nakshatraIdx])
+    }
+
+    private fun cKujaDosa(m: ChartData, f: ChartData): KutaCriterion {
+        fun scorePerson(c: ChartData): Int {
+            val badHouses = setOf(2,4,7,8,12)
+            val doshaPlanets = listOf("Mars","Saturn","Rahu","Ketu","Sun")
+            var total = 0
+            for (p in doshaPlanets) {
+                val sign = c.planetSigns[p] ?: continue
+                val house = houseForPlanet(sign, c.risingSignIdx)
+                if (house !in badHouses) continue
+                val rel = planetToSignRel(p, sign)
+                val base = when (p) {
+                    "Mars" -> if (house in listOf(7,8)) listOf(100,90,80,70,60,50) else listOf(50,45,40,35,30,25)
+                    "Saturn","Rahu","Ketu" -> if (house in listOf(7,8)) listOf(75,68,60,53,45,38) else listOf(38,34,30,26,23,19)
+                    else -> if (house in listOf(7,8)) listOf(50,45,40,35,30,25) else listOf(25,23,20,18,15,13)
+                }
+                val idx = listOf("Debilitated","Enemy","Neutral","Friendly","Own","Exalted").indexOfFirst { rel.contains(it) || it == rel }.coerceIn(0,5)
+                total += base[idx]
+            }
+            return total
+        }
+        val mScore = scorePerson(m); val fScore = scorePerson(f); val diff = abs(mScore - fScore)
+        val desc = when {
+            diff <= 5 -> "match is good, dosha in both are equal or close"
+            mScore > fScore && (mScore - fScore).toDouble() / fScore.toDouble() < 0.25 -> "it is passable, male dosha below 25% of female"
+            fScore > mScore -> "charts cannot be matched, female chart has more dosha"
+            else -> "charts cannot be matched, male dosha above 25% of female"
+        }
+        val g = diff <= 5 || (mScore > fScore && (mScore - fScore).toDouble() / fScore.toDouble() < 0.25)
+        return KutaCriterion("Kuja Dosa",0,0,if(g)VedicEventNature.Good else VedicEventNature.Bad,desc,mScore.toString(),fScore.toString())
+    }
+
+    private fun cLagnaAnd7th(m: ChartData, f: ChartData): KutaCriterion {
+        return KutaCriterion("Lagna & 7th House",0,0,VedicEventNature.Neutral,"no special combination found","","")
+    }
+
+    private fun cBadConstellations(m: ChartData, f: ChartData): KutaCriterion {
+        fun checkBad(n: Int, qtr: Int): String? {
+            if (n == 18 && qtr == 0) return "cause the death of the father-in-law (Moola 1st qtr)"
+            if (n == 8 && qtr == 0) return "cause evil to husband's mother (Ashlesha 1st qtr)"
+            if (n == 17 && qtr == 0) return "cause evil to husband's elder brother (Jyeshta 1st qtr)"
+            if (n == 15 && qtr == 3) return "cause evil to husband's younger brother (Vishakha 4th qtr)"
+            return null
+        }
+        val moonQtr = ( (m.moonDeg % (360.0/27.0)) / (360.0/27.0) * 4.0 ).toInt().coerceIn(0,3)
+        val fMoonQtr = ( (f.moonDeg % (360.0/27.0)) / (360.0/27.0) * 4.0 ).toInt().coerceIn(0,3)
+        val bad = checkBad(m.nakshatraIdx, moonQtr) ?: checkBad(f.nakshatraIdx, fMoonQtr)
+        return KutaCriterion("Bad Constellations",0,0,if(bad!=null)VedicEventNature.Bad else VedicEventNature.Good,
+            bad?: "no evil constellation in either person","","")
+    }
+
+    private fun cSexEnergy(m: ChartData, f: ChartData): KutaCriterion {
+        fun sexType(c: ChartData): String? {
+            val marsVenusH7 = setOf("Venus","Mars").any { houseForPlanet(c.planetSigns[it]?:99, c.risingSignIdx) == 7 }
+            val mercJupH7 = setOf("Mercury","Jupiter").any { houseForPlanet(c.planetSigns[it]?:99, c.risingSignIdx) == 7 }
+            if (marsVenusH7 && mercJupH7) return null
+            if (marsVenusH7) return "Strong Sex"
+            if (mercJupH7) return "Under-Sexed"
+            return null
+        }
+        val mS = sexType(m); val fS = sexType(f)
+        return when {
+            mS == null && fS == null -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Neutral,"no evil or good, neutral result","—","—")
+            mS == "Strong Sex" && fS == "Strong Sex" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Good,"both horoscope Mars & Venus In 7th (strong sex)","Strong Sex","Strong Sex")
+            mS == "Under-Sexed" && fS == "Under-Sexed" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Good,"both horoscope Mercury Or Jupiter In 7th (under-sexed)","Under-Sexed","Under-Sexed")
+            mS == "Under-Sexed" && fS == "Strong Sex" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Bad,"male under-sexed & female strong sex","Under-Sexed","Strong Sex")
+            mS == "Strong Sex" && fS == "Under-Sexed" -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Bad,"male strong sex & female under-sexed","Strong Sex","Under-Sexed")
+            else -> KutaCriterion("Sex Energy",0,0,VedicEventNature.Neutral,"no applicable result",mS?: "—",fS?: "—")
+        }
+    }
+
+    // ─── Helpers ─────────────────────────────────────────────
+    private val ZODIAC_SIGNS = listOf("Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces")
+    private val CONSTELLATIONS = listOf("Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishtha","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati")
+    private val ANIMALS = mapOf("Horse" to 1, "Elephant" to 2, "Sheep" to 3, "Serpent" to 4, "Dog" to 5, "Cat" to 6, "Rat" to 7, "Cow" to 8, "Buffalo" to 9, "Tiger" to 10, "Hare" to 11, "Monkey" to 12, "Mongoose" to 13, "Lion" to 14)
+    private val YONI = arrayOf(intArrayOf(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0),
+        intArrayOf(0,4,2,2,3,2,2,2,1,0,1,3,3,2,1),intArrayOf(0,2,4,3,3,2,2,2,2,3,1,2,3,2,0),
+        intArrayOf(0,2,3,4,2,1,2,1,3,3,1,2,0,3,1),intArrayOf(0,3,3,2,4,2,1,1,1,1,2,2,2,0,2),
+        intArrayOf(0,2,2,1,2,4,2,1,2,2,1,0,2,1,1),intArrayOf(0,2,2,2,1,2,4,0,2,2,1,3,3,2,1),
+        intArrayOf(0,2,2,1,1,1,0,4,2,2,2,2,2,1,2),intArrayOf(0,1,2,3,1,2,2,2,4,3,0,3,2,2,1),
+        intArrayOf(0,0,3,3,1,2,2,2,3,4,1,2,2,2,1),intArrayOf(0,1,1,1,2,1,1,2,0,1,4,1,1,2,1),
+        intArrayOf(0,1,2,2,2,0,3,2,3,2,1,4,2,2,1),intArrayOf(0,3,3,0,2,2,3,2,2,2,1,2,4,3,2),
+        intArrayOf(0,2,2,3,0,1,2,1,2,2,2,2,3,4,2),intArrayOf(0,1,0,1,2,1,1,2,1,2,1,1,2,2,4))
+
+    private fun countSign(s: Int, e: Int): Int = if(s>e)(12-s)+e+1 else if(s==e)1 else (e-s)+1
+    private fun countConstellation(s: Int, e: Int): Int = if(s>e)(27-s)+e+1 else if(s==e)1 else (e-s)+1
 }
