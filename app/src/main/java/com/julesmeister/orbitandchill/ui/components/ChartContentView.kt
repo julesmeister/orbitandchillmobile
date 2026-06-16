@@ -23,13 +23,14 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.chart.*
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
+import com.julesmeister.orbitandchill.util.preferences.AstroPreferences
 import java.time.LocalDateTime
 import kotlinx.coroutines.launch
 
 // Pre-allocated constant sets — avoids creating new Sets on every recomposition frame
-private val TABS_HIDING_NAVIGATOR = setOf(3, 5, 6, 7, 8, 9, 10, 11, 12) // Transits, Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen
-private val TABS_HIDING_FILTERS = setOf(5, 6, 7, 8, 9, 10, 11, 12)       // Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen
-private val TABS_HIDING_CHART = setOf(5, 6, 7, 8, 9, 10, 11, 12)          // Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen
+private val TABS_HIDING_NAVIGATOR = setOf(3, 5, 6, 7, 8, 9, 10, 11, 12, 13) // Transits, Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen, Vedic Life
+private val TABS_HIDING_FILTERS = setOf(5, 6, 7, 8, 9, 10, 11, 12, 13)       // Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen, Vedic Life
+private val TABS_HIDING_CHART = setOf(5, 6, 7, 8, 9, 10, 11, 12, 13)          // Life Story, Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen, Vedic Life
 
 /**
  * Main chart content view with tabbed interface
@@ -72,7 +73,10 @@ fun ChartContentView(
     // ===== STATE MANAGEMENT =====
     var selectedPlanetName by remember { mutableStateOf<String?>(null) }
     val selectedPlanet = chartData?.planets?.find { it.name == selectedPlanetName }
-    var selectedTabIndex by remember { mutableStateOf(0) }
+    var selectedTabIndex by remember { mutableIntStateOf(AstroPreferences.getChartTabIndex(prefsContext)) }
+
+    // Persist tab index
+    LaunchedEffect(selectedTabIndex) { AstroPreferences.saveChartTabIndex(prefsContext, selectedTabIndex) }
 
     // Dialog states
     var selectedGroupedTransit by remember { mutableStateOf<GroupedTransitAspects?>(null) }

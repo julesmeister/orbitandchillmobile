@@ -15,6 +15,10 @@ internal object AstroPreferences {
     private const val KEY_CHART_SELECTED_PLANETS = "chart_selected_planets"
     private const val KEY_CHART_SHOW_CELESTIAL = "chart_show_celestial"
     private const val KEY_CHART_SHOW_NATAL = "chart_show_natal"
+    private const val KEY_CHART_TAB_INDEX = "chart_tab_index"
+    private const val KEY_VEDIC_ZOOM = "vedic_zoom_scale"
+    private const val KEY_VEDIC_OFFSET = "vedic_time_offset"
+    private const val KEY_VEDIC_LEVEL = "vedic_dasa_level"
 
     private val DEFAULT_PLANETS = setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn")
     private val DEFAULT_LINE_TYPES = setOf(AstroLineType.MC, AstroLineType.AC)
@@ -101,4 +105,32 @@ internal object AstroPreferences {
 
     fun getChartShowNatal(context: Context): Boolean =
         PrefsStore.get(context).getBoolean(KEY_CHART_SHOW_NATAL, true)
+
+    fun saveChartTabIndex(context: Context, index: Int) {
+        PrefsStore.get(context).edit().putInt(KEY_CHART_TAB_INDEX, index).apply()
+    }
+
+    fun getChartTabIndex(context: Context): Int =
+        PrefsStore.get(context).getInt(KEY_CHART_TAB_INDEX, 0)
+
+    fun saveVedicZoomScale(context: Context, zoom: Float) {
+        PrefsStore.get(context).edit().putFloat(KEY_VEDIC_ZOOM, zoom).apply()
+    }
+
+    fun getVedicZoomScale(context: Context): Float =
+        PrefsStore.get(context).getFloat(KEY_VEDIC_ZOOM, 6f)
+
+    fun saveVedicTimeOffset(context: Context, offset: Double) {
+        PrefsStore.get(context).edit().putFloat(KEY_VEDIC_OFFSET, offset.toFloat()).apply()
+    }
+
+    fun getVedicTimeOffset(context: Context): Double =
+        PrefsStore.get(context).getFloat(KEY_VEDIC_OFFSET, 0f).toDouble()
+
+    fun saveVedicDasaLevel(context: Context, level: Int) {
+        PrefsStore.get(context).edit().putInt(KEY_VEDIC_LEVEL, level).apply()
+    }
+
+    fun getVedicDasaLevel(context: Context): Int =
+        PrefsStore.get(context).getInt(KEY_VEDIC_LEVEL, 4)
 }

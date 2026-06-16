@@ -31,6 +31,7 @@ import com.julesmeister.orbitandchill.service.QimenCalculationService
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService
 import com.julesmeister.orbitandchill.service.MatrixCalculationService
 import com.julesmeister.orbitandchill.ui.components.love.LoveContent
+import com.julesmeister.orbitandchill.ui.components.vedic.VedicLifeContent
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -221,6 +222,16 @@ fun TabContentForAdvancedIndex(
                 }
             } else {
                 CurrentDayTabPlaceholder("Qimen requires a person's birth chart")
+            }
+        }
+
+        13 -> {
+            if (person != null) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    VedicLifeContent(person = person, chartData = chartData)
+                }
+            } else {
+                CurrentDayTabPlaceholder("Vedic Life requires a person's birth chart")
             }
         }
     }
