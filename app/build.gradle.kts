@@ -29,10 +29,13 @@ val secrets = mutableMapOf<String, String>().apply {
     }
 }
 
-val gitCommitCount = try {
-    ProcessBuilder("git", "rev-list", "--count", "HEAD")
-        .start().inputStream.reader().readText().trim().toInt()
-} catch (e: Exception) { 1 }
+val gitCommitCountProvider = providers.provider {
+    try {
+        ProcessBuilder("git", "rev-list", "--count", "HEAD")
+            .redirectErrorStream(true)
+            .start().inputStream.reader().readText().trim().toInt()
+    } catch (e: Exception) { 1 }
+}
 
 android {
     namespace = "com.julesmeister.orbitandchill"
@@ -56,7 +59,6 @@ android {
         applicationId = "com.julesmeister.orbitandchill"
         minSdk = 29
         targetSdk = 36
-        versionCode = gitCommitCount
         versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -157,4 +159,12 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.forEach { output ->
+            output.versionCode.set(gitCommitCountProvider)
+        }
+    }
 }
