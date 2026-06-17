@@ -4,6 +4,7 @@ package com.julesmeister.orbitandchill.ui.components.vedic
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -159,22 +160,23 @@ fun VedicLifeContent(
         // Sunburst Wheel
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Canvas(
-                modifier = Modifier.size(340.dp).pointerInput(zoomScale) {
-                    detectTransformGestures { centroid, pan, zoom, _ ->
-                        val cx = size.width / 2f; val cy = size.height / 2f
-                        val dist = sqrt((centroid.x - cx) * (centroid.x - cx) + (centroid.y - cy) * (centroid.y - cy))
-                        val maxR = min(cx, cy) * 0.92f
-                        if (dist > maxR * 0.2f) {
-                            val angle = atan2((centroid.y - cy).toDouble(), (centroid.x - cx).toDouble()) * 180.0 / PI
+                modifier = Modifier.size(340.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures { offset ->
+                            val cx = size.width / 2f; val cy = size.height / 2f
+                            val angle = atan2((offset.y - cy).toDouble(), (offset.x - cx).toDouble()) * 180.0 / PI
                             val tapFraction = (((angle + 90.0 + 360.0) % 360.0) / 360.0).coerceIn(0.0, 1.0)
                             val tapTimeYears = visibleStart + tapFraction * visibleSpan
                             timeOffsetYears = (tapTimeYears - visibleSpan / 2).coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))
                         }
-                        timeOffsetYears -= pan.x.toDouble() * visibleSpan / size.width.toDouble()
-                        timeOffsetYears = timeOffsetYears.coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))
-                        if (zoom != 1f) zoomScale = (zoomScale * zoom).coerceIn(1f, 130f)
                     }
-                }
+                    .pointerInput(zoomScale) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            timeOffsetYears -= pan.x.toDouble() * visibleSpan / size.width.toDouble()
+                            timeOffsetYears = timeOffsetYears.coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))
+                            if (zoom != 1f) zoomScale = (zoomScale * zoom).coerceIn(1f, 130f)
+                        }
+                    }
             ) {
                 val cx = size.width / 2; val cy = size.height / 2
                 val maxR = min(cx, cy) * 0.92f
