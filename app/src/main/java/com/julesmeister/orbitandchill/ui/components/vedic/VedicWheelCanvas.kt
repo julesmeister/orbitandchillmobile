@@ -98,16 +98,19 @@ fun VedicWheelCanvas(
                     Offset(cx - innerR, cy - innerR), Size(innerR * 2, innerR * 2), style = Stroke(1f))
             }
 
-            // Dasa rings (levels 1-4, innermost to outer)
-            // Ring offsets: 4=Sukhma, 3=Antaram, 2=Bhukti, 1=Dasa
-            val outerOffset = 1  // ring 5 (outermost) is reserved for muhurtha
-            if (numDasaRings >= 4) drawRing(visibleL4, maxR - ringWidth * (outerOffset + 3), maxR - ringWidth * (outerOffset + 2))
-            if (numDasaRings >= 3) drawRing(visibleL3, maxR - ringWidth * (outerOffset + 2), maxR - ringWidth * (outerOffset + 1))
-            if (numDasaRings >= 2) drawRing(visibleL2, maxR - ringWidth * (outerOffset + 1), maxR - ringWidth * outerOffset)
-            drawRing(visibleL1, maxR - ringWidth * numRings, maxR - ringWidth * (numRings - 1))
+            // Dasa rings drawn from inside out (sunburst hierarchy)
+            // Ring 0 (innermost): Dasa (level 1)
+            // Ring 1: Bhukti (level 2) — if selectedLevel >= 2
+            // Ring 2: Antaram (level 3) — if selectedLevel >= 3
+            // Ring 3: Sukshma (level 4) — if selectedLevel >= 4
+            // Ring N (outermost): Muhurtha — always visible
+            drawRing(visibleL1, centerR, centerR + ringWidth)
+            if (numDasaRings >= 2) drawRing(visibleL2, centerR + ringWidth, centerR + ringWidth * 2)
+            if (numDasaRings >= 3) drawRing(visibleL3, centerR + ringWidth * 2, centerR + ringWidth * 3)
+            if (numDasaRings >= 4) drawRing(visibleL4, centerR + ringWidth * 3, centerR + ringWidth * 4)
 
             // Muhurtha ring (outermost, always visible)
-            val muhurthaInnerR = maxR - ringWidth
+            val muhurthaInnerR = centerR + ringWidth * numDasaRings
             val muhurthaOuterR = maxR
             muhurthaRange.forEach { (start, end, nature) ->
                 val s = timeToFraction(start)
