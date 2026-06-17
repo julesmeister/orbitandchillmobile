@@ -1,4 +1,6 @@
 import java.util.Properties
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
 
 plugins {
     alias(libs.plugins.android.application)
@@ -29,13 +31,18 @@ val secrets = mutableMapOf<String, String>().apply {
     }
 }
 
-val gitCommitCountProvider = providers.provider {
-    try {
-        ProcessBuilder("git", "rev-list", "--count", "HEAD")
-            .redirectErrorStream(true)
-            .start().inputStream.reader().readText().trim().toInt()
-    } catch (e: Exception) { 1 }
+abstract class GitCommitCountValueSource : ValueSource<Int, ValueSourceParameters.None> {
+    override fun obtain(): Int {
+        return try {
+            val process = ProcessBuilder("git", "rev-list", "--count", "HEAD")
+                .redirectErrorStream(true)
+                .start()
+            process.inputStream.reader().readText().trim().toInt()
+        } catch (e: Exception) { 1 }
+    }
 }
+
+val gitCommitCountProvider = providers.of(GitCommitCountValueSource::class.java) {}
 
 android {
     namespace = "com.julesmeister.orbitandchill"

@@ -75,7 +75,8 @@ fun VedicWheelCanvas(
         ) {
             val cx = size.width / 2; val cy = size.height / 2
             val maxR = min(cx, cy) * 0.92f
-            val numRings = selectedLevel.coerceIn(1, 4)
+            val numDasaRings = selectedLevel.coerceIn(1, 4)
+            val numRings = numDasaRings + 1  // +1 for muhurtha outer ring
             val ringWidth = maxR / numRings
             val centerR = maxR - ringWidth * numRings
 
@@ -97,30 +98,38 @@ fun VedicWheelCanvas(
                     Offset(cx - innerR, cy - innerR), Size(innerR * 2, innerR * 2), style = Stroke(1f))
             }
 
-            if (selectedLevel >= 4) drawRing(visibleL4, maxR - ringWidth, maxR)
-            if (selectedLevel >= 3) drawRing(visibleL3, maxR - ringWidth * 2, maxR - ringWidth)
-            if (selectedLevel >= 2) drawRing(visibleL2, maxR - ringWidth * 3, maxR - ringWidth * 2)
+            // Dasa rings (levels 1-4, innermost to outer)
+            // Ring offsets: 4=Sukhma, 3=Antaram, 2=Bhukti, 1=Dasa
+            val outerOffset = 1  // ring 5 (outermost) is reserved for muhurtha
+            if (numDasaRings >= 4) drawRing(visibleL4, maxR - ringWidth * (outerOffset + 3), maxR - ringWidth * (outerOffset + 2))
+            if (numDasaRings >= 3) drawRing(visibleL3, maxR - ringWidth * (outerOffset + 2), maxR - ringWidth * (outerOffset + 1))
+            if (numDasaRings >= 2) drawRing(visibleL2, maxR - ringWidth * (outerOffset + 1), maxR - ringWidth * outerOffset)
             drawRing(visibleL1, maxR - ringWidth * numRings, maxR - ringWidth * (numRings - 1))
 
-            // Outer muhurtha rings
-            val muhurthaStartR = maxR + 4f
+            // Muhurtha ring (outermost, always visible)
+            val muhurthaInnerR = maxR - ringWidth
+            val muhurthaOuterR = maxR
             muhurthaRange.forEach { (start, end, nature) ->
                 val s = timeToFraction(start)
                 val e = timeToFraction(end)
                 if (e <= s || s < 0f || e > 1f) return@forEach
                 val startAngle = s * 360f - 90f
                 val sweep = ((e - s) * 360f).coerceAtLeast(0.5f)
-                val c = when (nature) { VedicEventNature.Good -> goodColor.copy(alpha = 0.4f); VedicEventNature.Bad -> badColor.copy(alpha = 0.4f); else -> neutralColor.copy(alpha = 0.4f) }
+                val c = when (nature) { VedicEventNature.Good -> goodColor.copy(alpha = 0.55f); VedicEventNature.Bad -> badColor.copy(alpha = 0.55f); else -> neutralColor.copy(alpha = 0.55f) }
                 drawArc(c, startAngle, sweep, true,
-                    Offset(cx - muhurthaStartR, cy - muhurthaStartR), Size(muhurthaStartR * 2, muhurthaStartR * 2))
+                    Offset(cx - muhurthaOuterR, cy - muhurthaOuterR), Size(muhurthaOuterR * 2, muhurthaOuterR * 2))
             }
+            drawArc(onSurfaceColor.copy(alpha = 0.12f), 0f, 360f, false,
+                Offset(cx - muhurthaOuterR, cy - muhurthaOuterR), Size(muhurthaOuterR * 2, muhurthaOuterR * 2), style = Stroke(1f))
+            drawArc(onSurfaceColor.copy(alpha = 0.08f), 0f, 360f, false,
+                Offset(cx - muhurthaInnerR, cy - muhurthaInnerR), Size(muhurthaInnerR * 2, muhurthaInnerR * 2), style = Stroke(1f))
 
             // Center
             if (centerR > 8f) {
                 drawCircle(surfaceColor, centerR - 2f, Offset(cx, cy))
                 drawCircle(onSurfaceColor.copy(alpha = 0.15f), centerR - 1.5f, Offset(cx, cy), style = Stroke(1.5f))
             }
-            val levelName = when (selectedLevel) { 1 -> "Dasa"; 2 -> "Bhukti"; 3 -> "Antaram"; 4 -> "Sukshma"; else -> "" }
+            val levelName = when (numDasaRings) { 1 -> "Dasa"; 2 -> "Bhukti"; 3 -> "Antaram"; 4 -> "Sukshma"; else -> "" }
             drawContext.canvas.nativeCanvas.drawText(levelName, cx, cy + 5f,
                 android.graphics.Paint().apply {
                     color = toArgb(onSurfaceColor.copy(alpha = 0.7f))
