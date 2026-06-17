@@ -87,10 +87,11 @@ fun VedicLifeContent(
         VedicLifePredictionService.computeGocharaStatic(moonSid, positions)
     }
 
-    val muhurthaRange = remember(focusedDate, person.id) {
+    // Calculate muhurtha for the entire visible window for stability when dragging
+    val muhurthaRange = remember(visibleStart, visibleEnd, person.id) {
         val results = mutableListOf<Triple<LocalDateTime, LocalDateTime, VedicEventNature>>()
-        val startDate = focusedDate.minusYears(2)
-        val endDate = focusedDate.plusYears(2)
+        val startDate = birthTime.plusDays((visibleStart * 365.25).toLong())
+        val endDate = birthTime.plusDays((visibleEnd * 365.25).toLong())
         var current = startDate
         while (current.isBefore(endDate)) {
             val nextMonth = current.plusMonths(1)
