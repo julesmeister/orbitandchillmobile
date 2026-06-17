@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
@@ -63,6 +64,7 @@ fun PersonsScreen(
     var personToDelete by remember { mutableStateOf<Person?>(null) }
     var personToSetAlarm by remember { mutableStateOf<Person?>(null) }
     var showMenu by remember { mutableStateOf(false) }
+    var isRefreshing by remember { mutableStateOf(false) }
 
     // Snackbar state for success feedback
     val snackbarHostState = remember { SnackbarHostState() }
@@ -82,16 +84,21 @@ fun PersonsScreen(
     LaunchedEffect(syncState) {
         when (val state = syncState) {
             is SyncState.Success -> {
+                isRefreshing = false
                 snackbarHostState.showSnackbar(
                     "✨ Cloud sync complete! ${state.syncedCount} items updated.",
                     duration = SnackbarDuration.Short
                 )
             }
             is SyncState.Error -> {
+                isRefreshing = false
                 snackbarHostState.showSnackbar(
                     "❌ Sync failed: ${state.message}",
                     duration = SnackbarDuration.Long
                 )
+            }
+            is SyncState.Synced -> {
+                isRefreshing = false
             }
             else -> {}
         }
@@ -130,20 +137,40 @@ fun PersonsScreen(
         },
         bottomBar = { BannerAdView() }
     ) { paddingValues ->
-        if (persons.isEmpty()) {
-            EmptyPersonsState(
-                onAddPersonClick = { showAddDialog = true },
-                modifier = Modifier.padding(paddingValues)
-            )
-        } else {
-            PersonsListView(
-                persons = persons,
-                onPersonClick = { onPersonClick(it) },
-                onPersonEdit = { personToEdit = it },
-                onPersonDelete = { personToDelete = it },
-                onPersonAlarmClick = { personToSetAlarm = it },
-                modifier = Modifier.padding(paddingValues),
-            )
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = {
+                isRefreshing = true
+                if (!viewModel.pullToRefresh()) {
+                    isRefreshing = false
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            if (currentUser == null) "Sign in to sync your data"
+                            else "Premium required for cloud sync",
+                            duration = SnackbarDuration.Short
+                        )
+                    }
+                }
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+        ) {
+            if (persons.isEmpty()) {
+                EmptyPersonsState(
+                    onAddPersonClick = { showAddDialog = true },
+                    modifier = Modifier
+                )
+            } else {
+                PersonsListView(
+                    persons = persons,
+                    onPersonClick = { onPersonClick(it) },
+                    onPersonEdit = { personToEdit = it },
+                    onPersonDelete = { personToDelete = it },
+                    onPersonAlarmClick = { personToSetAlarm = it },
+                    modifier = Modifier,
+                )
+            }
         }
     }
 

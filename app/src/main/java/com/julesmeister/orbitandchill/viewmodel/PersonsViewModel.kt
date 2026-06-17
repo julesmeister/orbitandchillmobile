@@ -92,7 +92,6 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
         if (userId == null || !isPremium) {
             _syncState.value = SyncState.Idle
             lastAutoSyncTime = 0L
-            pendingChangeCount = 0
         } else {
             val app = getApplication<android.app.Application>()
             if (UserPreferences.isCloudSynced(app)) {
@@ -111,12 +110,17 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
         if (!isPremium) return
         val now = System.currentTimeMillis()
         val minInterval = 30_000L
-        if (now - lastAutoSyncTime < minInterval) return
+        val timeSinceLastSync = now - lastAutoSyncTime
+
         autoSyncJob?.cancel()
+        val effectiveDelay = if (timeSinceLastSync < minInterval) {
+            minInterval - timeSinceLastSync
+        } else {
+            initialDelay
+        }
+
         autoSyncJob = viewModelScope.launch {
-            delay(initialDelay)
-            lastAutoSyncTime = System.currentTimeMillis()
-            pendingChangeCount = 0
+            delay(effectiveDelay)
             performSyncInternal(userId)
         }
     }
@@ -161,6 +165,17 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun pullToRefresh(): Boolean {
+        val userId = syncUserId
+        if (userId == null || !isPremium) return false
+        viewModelScope.launch {
+            lastAutoSyncTime = System.currentTimeMillis()
+            pendingChangeCount = 0
+            performSyncInternal(userId, manual = true)
+        }
+        return true
+    }
+
     private suspend fun performSyncInternal(userId: String, manual: Boolean = false) {
         val startTime = System.currentTimeMillis()
         val syncType = if (manual) SyncType.MANUAL else SyncType.AUTO_PUSH
@@ -171,6 +186,8 @@ class PersonsViewModel(application: Application) : AndroidViewModel(application)
 
         if (result.success) {
             UserPreferences.setCloudSynced(context, true)
+            lastAutoSyncTime = System.currentTimeMillis()
+            pendingChangeCount = 0
             if (manual) {
                 _syncState.value = SyncState.Success(result.syncedCount)
                 delay(3000)
