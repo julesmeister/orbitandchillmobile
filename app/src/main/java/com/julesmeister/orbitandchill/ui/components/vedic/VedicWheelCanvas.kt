@@ -77,10 +77,11 @@ fun VedicWheelCanvas(
             val maxR = min(cx, cy) * 0.92f
             val numDasaRings = selectedLevel.coerceIn(1, 4)
             val numRings = numDasaRings + 1  // +1 for muhurtha outer ring
-            val ringWidth = maxR / numRings
-            val centerR = maxR - ringWidth * numRings
+            val ringGap = 6f  // white space gap between rings
+            val ringWidth = (maxR - ringGap * numRings) / numRings
+            val centerR = maxR - (ringWidth + ringGap) * numRings + ringGap
 
-            fun drawRing(periods: List<DasaPeriod>, innerR: Float, outerR: Float) {
+            fun drawRingSegment(periods: List<DasaPeriod>, innerR: Float, outerR: Float, alpha: Float = 0.82f) {
                 if (periods.isEmpty()) return
                 periods.forEach { p ->
                     val s = timeToFraction(p.startTime)
@@ -89,9 +90,33 @@ fun VedicWheelCanvas(
                     val startAngle = s * 360f - 90f
                     val sweep = ((e - s) * 360f).coerceAtLeast(0.5f)
                     val c = when (p.nature) { VedicEventNature.Good -> goodColor; VedicEventNature.Bad -> badColor; else -> neutralColor }
-                    drawArc(c.copy(alpha = 0.82f), startAngle, sweep, true,
-                        Offset(cx - outerR, cy - outerR), Size(outerR * 2, outerR * 2))
+                    
+                    // Draw annular sector (donut segment)
+                    val path = androidx.compose.ui.graphics.Path().apply {
+                        // Start at outer arc start point
+                        val outerStartX = cx + cos(startAngle * PI.toFloat() / 180f) * outerR
+                        val outerStartY = cy + sin(startAngle * PI.toFloat() / 180f) * outerR
+                        moveTo(outerStartX, outerStartY)
+                        
+                        // Arc to outer arc end point
+                        val outerRect = androidx.compose.ui.geometry.Rect(cx - outerR, cy - outerR, cx + outerR, cy + outerR)
+                        arcTo(outerRect, startAngle, sweep, false)
+                        
+                        // Line to inner arc end point
+                        val innerEndX = cx + cos((startAngle + sweep) * PI.toFloat() / 180f) * innerR
+                        val innerEndY = cy + sin((startAngle + sweep) * PI.toFloat() / 180f) * innerR
+                        lineTo(innerEndX, innerEndY)
+                        
+                        // Arc back to inner arc start point (reverse)
+                        val innerRect = androidx.compose.ui.geometry.Rect(cx - innerR, cy - innerR, cx + innerR, cy + innerR)
+                        arcTo(innerRect, startAngle + sweep, -sweep, false)
+                        
+                        close()
+                    }
+                    drawPath(path, c.copy(alpha = alpha))
                 }
+                
+                // Draw ring borders
                 drawArc(onSurfaceColor.copy(alpha = 0.12f), 0f, 360f, false,
                     Offset(cx - outerR, cy - outerR), Size(outerR * 2, outerR * 2), style = Stroke(1f))
                 drawArc(onSurfaceColor.copy(alpha = 0.08f), 0f, 360f, false,
@@ -103,29 +128,53 @@ fun VedicWheelCanvas(
             // Ring 1: Bhukti (level 2) — if selectedLevel >= 2
             // Ring 2: Antaram (level 3) — if selectedLevel >= 3
             // Ring 3: Sukshma (level 4) — if selectedLevel >= 4
-            // Ring N (outermost): Muhurtha — always visible
-            drawRing(visibleL1, centerR, centerR + ringWidth)
-            if (numDasaRings >= 2) drawRing(visibleL2, centerR + ringWidth, centerR + ringWidth * 2)
-            if (numDasaRings >= 3) drawRing(visibleL3, centerR + ringWidth * 2, centerR + ringWidth * 3)
-            if (numDasaRings >= 4) drawRing(visibleL4, centerR + ringWidth * 3, centerR + ringWidth * 4)
+            // Ring N (outermost): Muhurtha — always visible with variable heights
+            drawRingSegment(visibleL1, centerR, centerR + ringWidth)
+            if (numDasaRings >= 2) drawRingSegment(visibleL2, centerR + ringWidth + ringGap, centerR + ringWidth * 2 + ringGap)
+            if (numDasaRings >= 3) drawRingSegment(visibleL3, centerR + ringWidth * 2 + ringGap * 2, centerR + ringWidth * 3 + ringGap * 2)
+            if (numDasaRings >= 4) drawRingSegment(visibleL4, centerR + ringWidth * 3 + ringGap * 3, centerR + ringWidth * 4 + ringGap * 3)
 
-            // Muhurtha ring (outermost, always visible)
-            val muhurthaInnerR = centerR + ringWidth * numDasaRings
-            val muhurthaOuterR = maxR
+            // Muhurtha ring (outermost, always visible) with variable heights
+            val muhurthaBaseInnerR = centerR + ringWidth * numDasaRings + ringGap * numDasaRings
             muhurthaRange.forEach { (start, end, nature) ->
                 val s = timeToFraction(start)
                 val e = timeToFraction(end)
                 if (e <= s || s < 0f || e > 1f) return@forEach
                 val startAngle = s * 360f - 90f
                 val sweep = ((e - s) * 360f).coerceAtLeast(0.5f)
-                val c = when (nature) { VedicEventNature.Good -> goodColor.copy(alpha = 0.55f); VedicEventNature.Bad -> badColor.copy(alpha = 0.55f); else -> neutralColor.copy(alpha = 0.55f) }
-                drawArc(c, startAngle, sweep, true,
-                    Offset(cx - muhurthaOuterR, cy - muhurthaOuterR), Size(muhurthaOuterR * 2, muhurthaOuterR * 2))
+                val c = when (nature) { VedicEventNature.Good -> goodColor; VedicEventNature.Bad -> badColor; else -> neutralColor }
+                
+                // Variable height based on nature
+                val heightMultiplier = when (nature) {
+                    VedicEventNature.Good -> 1.0f
+                    VedicEventNature.Bad -> 0.7f
+                    else -> 0.85f
+                }
+                val muhurthaOuterR = muhurthaBaseInnerR + ringWidth * heightMultiplier
+                
+                // Draw annular sector
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    val outerStartX = cx + cos(startAngle * PI.toFloat() / 180f) * muhurthaOuterR
+                    val outerStartY = cy + sin(startAngle * PI.toFloat() / 180f) * muhurthaOuterR
+                    moveTo(outerStartX, outerStartY)
+                    
+                    val outerRect = androidx.compose.ui.geometry.Rect(cx - muhurthaOuterR, cy - muhurthaOuterR, cx + muhurthaOuterR, cy + muhurthaOuterR)
+                    arcTo(outerRect, startAngle, sweep, false)
+                    
+                    val innerEndX = cx + cos((startAngle + sweep) * PI.toFloat() / 180f) * muhurthaBaseInnerR
+                    val innerEndY = cy + sin((startAngle + sweep) * PI.toFloat() / 180f) * muhurthaBaseInnerR
+                    lineTo(innerEndX, innerEndY)
+                    
+                    val innerRect = androidx.compose.ui.geometry.Rect(cx - muhurthaBaseInnerR, cy - muhurthaBaseInnerR, cx + muhurthaBaseInnerR, cy + muhurthaBaseInnerR)
+                    arcTo(innerRect, startAngle + sweep, -sweep, false)
+                    
+                    close()
+                }
+                drawPath(path, c.copy(alpha = 0.55f))
             }
+            // Draw muhurtha ring borders
             drawArc(onSurfaceColor.copy(alpha = 0.12f), 0f, 360f, false,
-                Offset(cx - muhurthaOuterR, cy - muhurthaOuterR), Size(muhurthaOuterR * 2, muhurthaOuterR * 2), style = Stroke(1f))
-            drawArc(onSurfaceColor.copy(alpha = 0.08f), 0f, 360f, false,
-                Offset(cx - muhurthaInnerR, cy - muhurthaInnerR), Size(muhurthaInnerR * 2, muhurthaInnerR * 2), style = Stroke(1f))
+                Offset(cx - muhurthaBaseInnerR, cy - muhurthaBaseInnerR), Size(muhurthaBaseInnerR * 2, muhurthaBaseInnerR * 2), style = Stroke(1f))
 
             // Center
             if (centerR > 8f) {
