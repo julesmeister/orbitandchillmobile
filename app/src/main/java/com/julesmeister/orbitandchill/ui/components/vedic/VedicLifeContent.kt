@@ -101,6 +101,33 @@ fun VedicLifeContent(
         }.filterValues{it!=null}.mapValues{it.value!!}
         VedicLifePredictionService.computeGocharaStatic(moonSid, positions)
     }
+
+    // Calculate muhurtha for a range of dates around focused date for outer rings
+    val muhurthaRange = remember(focusedDate, person.id) {
+        val results = mutableListOf<Triple<LocalDateTime, LocalDateTime, VedicEventNature>>()
+        val startDate = focusedDate.minusYears(2)
+        val endDate = focusedDate.plusYears(2)
+        var current = startDate
+        while (current.isBefore(endDate)) {
+            val nextMonth = current.plusMonths(1)
+            try {
+                val muhurtha = VedicMuhurthaService.calculateAllMuhurtha(
+                    person.birthDateTime, person.timezone, person.latitude, person.longitude, current
+                )
+                // Determine overall nature based on tarabala and chandrabala
+                val nature = when {
+                    muhurtha.tarabala.nature == VedicEventNature.Good && muhurtha.chandrabala.isGood -> VedicEventNature.Good
+                    muhurtha.tarabala.nature == VedicEventNature.Bad || !muhurtha.chandrabala.isGood -> VedicEventNature.Bad
+                    else -> VedicEventNature.Neutral
+                }
+                results.add(Triple(current, nextMonth, nature))
+            } catch (e: Exception) {
+                results.add(Triple(current, nextMonth, VedicEventNature.Neutral))
+            }
+            current = nextMonth
+        }
+        results
+    }
     fun timeToFraction(lt: LocalDateTime): Double {
         val d = ChronoUnit.DAYS.between(birthTime, lt).toDouble() / 365.25
         return ((d - visibleStart) / visibleSpan).coerceIn(0.0, 1.0)
@@ -207,6 +234,25 @@ fun VedicLifeContent(
                 if (selectedLevel >= 2) drawRing(visibleL2, maxR - ringWidth * 3, maxR - ringWidth * 2)
                 drawRing(visibleL1, maxR - ringWidth * numRings, maxR - ringWidth * (numRings - 1))
 
+                // Draw outer muhurtha rings (monthly muhurtha nature)
+                val muhurthaRingWidth = 8f
+                val muhurthaStartR = maxR + 4f
+                muhurthaRange.forEach { (start, end, nature) ->
+                    val s = timeToFraction(start).toFloat()
+                    val e = timeToFraction(end).toFloat()
+                    if (e <= s || s < 0f || e > 1f) return@forEach
+                    val startAngle = s * 360f - 90f
+                    val sweep = ((e - s) * 360f).coerceAtLeast(0.5f)
+                    val c = when (nature) {
+                        VedicEventNature.Good -> goodColor.copy(alpha = 0.4f)
+                        VedicEventNature.Bad -> badColor.copy(alpha = 0.4f)
+                        else -> neutralColor.copy(alpha = 0.4f)
+                    }
+                    drawArc(c, startAngle, sweep, true,
+                        Offset(cx - muhurthaStartR, cy - muhurthaStartR),
+                        Size(muhurthaStartR * 2, muhurthaStartR * 2))
+                }
+
                 // Center
                 if (centerR > 8f) {
                     drawCircle(surfaceColor, centerR - 2f, Offset(cx, cy))
@@ -270,11 +316,14 @@ fun VedicLifeContent(
 
         TextButton(onClick = { showDetails = !showDetails }) { Text(if (showDetails) "Hide Details" else "Show Details") }
         if (showDetails) {
+            // Dasa Period Information
+            DasaPeriodCard(dasaPeriods, focusedDate)
+            
             NakshatraCompactCard(prediction.birthNakshatra, prediction.moonSiderealLongitude, prediction.ayanamsa, prediction.currentActiveDasa)
             if (prediction.currentGochara.isNotEmpty()) GocharaCompactCard(focusGochara)
             if (prediction.muhurtha != null) MuhurthaCompactCard(focusMuhurtha)
             if (prediction.ashtakavargaScores.isNotEmpty()) AshtakavargaDetailCard(prediction.ashtakavargaScores, showBindu) { showBindu = it }
-            Spacer(Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
@@ -333,6 +382,158 @@ private fun FocusedSummaryCard(
                 if (active.description.isNotBlank()) {
                     Text(active.description, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), maxLines = 3)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DasaPeriodCard(allPeriods: List<DasaPeriod>, focusedDate: LocalDateTime) {
+    val visibleL1 = allPeriods.filter { it.level == 1 }
+    val focusedDasa = visibleL1.firstOrNull { !focusedDate.isBefore(it.startTime) && focusedDate.isBefore(it.endTime) }
+    val focusedBhukti = allPeriods.filter { it.level == 2 }.firstOrNull {
+        !focusedDate.isBefore(it.startTime) && focusedDate.isBefore(it.endTime) && it.parentLord == focusedDasa?.lord
+    }
+    val focusedAntaram = allPeriods.filter { it.level == 3 }.firstOrNull {
+        !focusedDate.isBefore(it.startTime) && focusedDate.isBefore(it.endTime) && it.parentLord == focusedBhukti?.lord
+    }
+
+    if (focusedDasa != null || focusedBhukti != null || focusedAntaram != null) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "Current Dasa Periods",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                if (focusedDasa != null) {
+                    val color = when (focusedDasa.nature) {
+                        VedicEventNature.Good -> Color(0xFF4CAF50)
+                        VedicEventNature.Bad -> Color(0xFFE53935)
+                        else -> Color(0xFFFFA726)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "${focusedDasa.lord.name} Dasa",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = color
+                            )
+                            Text(
+                                "${focusedDasa.startTime.year} - ${focusedDasa.endTime.year}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                        }
+                        Text(
+                            focusedDasa.nature.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = color
+                        )
+                    }
+                    if (focusedDasa.description.isNotBlank()) {
+                        Text(
+                            focusedDasa.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        )
+                    }
+                }
+
+                if (focusedBhukti != null) {
+                    val color = when (focusedBhukti.nature) {
+                        VedicEventNature.Good -> Color(0xFF4CAF50)
+                        VedicEventNature.Bad -> Color(0xFFE53935)
+                        else -> Color(0xFFFFA726)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "${focusedBhukti.lord.name} Bhukti",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = color
+                            )
+                            Text(
+                                "${focusedBhukti.startTime.year} - ${focusedBhukti.endTime.year}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                        }
+                        Text(
+                            focusedBhukti.nature.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = color
+                        )
+                    }
+                    if (focusedBhukti.description.isNotBlank()) {
+                        Text(
+                            focusedBhukti.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        )
+                    }
+                }
+
+                if (focusedAntaram != null) {
+                    val color = when (focusedAntaram.nature) {
+                        VedicEventNature.Good -> Color(0xFF4CAF50)
+                        VedicEventNature.Bad -> Color(0xFFE53935)
+                        else -> Color(0xFFFFA726)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "${focusedAntaram.lord.name} Antaram",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = color
+                            )
+                            Text(
+                                "${focusedAntaram.startTime.year} - ${focusedAntaram.endTime.year}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                        }
+                        Text(
+                            focusedAntaram.nature.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = color
+                        )
+                    }
+                    if (focusedAntaram.description.isNotBlank()) {
+                        Text(
+                            focusedAntaram.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        )
+                    }
                 }
             }
         }
