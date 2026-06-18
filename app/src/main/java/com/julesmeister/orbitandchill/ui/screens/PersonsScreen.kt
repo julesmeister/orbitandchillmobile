@@ -104,11 +104,18 @@ fun PersonsScreen(
         }
     }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
-        containerColor = com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier
+                .nestedScroll(appBarState.nestedScrollConnection)
+                .consumeWindowInsets(
+                    WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+                ),
+            containerColor = com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg,
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState)
+            },
+            topBar = {
             com.julesmeister.orbitandchill.ui.screens.persons.PersonsTopAppBar(
                 personCount = persons.size,
                 syncState = syncState,
@@ -119,21 +126,6 @@ fun PersonsScreen(
                 onImport = { importFileLauncher.launch("application/json") },
                 onSync = { currentUser?.let { viewModel.performSync(it.id) } }
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showAddDialog = true },
-                modifier = Modifier.shadow(
-                    elevation = 3.dp,
-                    shape = RoundedCornerShape(16.dp),
-                    ambientColor = Color.Black.copy(alpha = 0.15f),
-                    spotColor = Color.Black.copy(alpha = 0.15f),
-                ),
-                shape = RoundedCornerShape(16.dp),
-                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Person")
-            }
         },
         bottomBar = { BannerAdView() }
     ) { paddingValues ->
@@ -172,6 +164,24 @@ fun PersonsScreen(
                 )
             }
         }
+    }
+
+    FloatingActionButton(
+        onClick = { showAddDialog = true },
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(16.dp)
+            .shadow(
+                elevation = 3.dp,
+                shape = RoundedCornerShape(16.dp),
+                ambientColor = Color.Black.copy(alpha = 0.15f),
+                spotColor = Color.Black.copy(alpha = 0.15f),
+            ),
+        shape = RoundedCornerShape(16.dp),
+        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+    ) {
+        Icon(Icons.Default.Add, contentDescription = "Add Person")
+    }
     }
 
     // Add Person Dialog

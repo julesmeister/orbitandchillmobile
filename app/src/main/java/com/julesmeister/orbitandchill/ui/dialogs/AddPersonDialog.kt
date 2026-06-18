@@ -187,6 +187,8 @@ fun AddPersonDialog(
     if (showMapPicker) {
         MapPickerDialog(
             onDismiss = { showMapPicker = false },
+            initialLatitude = latitude,
+            initialLongitude = longitude,
             onLocationPicked = { lat, lng ->
                 latitude = lat
                 longitude = lng

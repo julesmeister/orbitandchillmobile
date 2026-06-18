@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.view.ViewGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,7 +18,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,12 +44,16 @@ private fun safeMapLifecycle(mapView: MapView, block: () -> Unit) {
 @Composable
 fun MapPickerDialog(
     onDismiss: () -> Unit,
-    onLocationPicked: (latitude: Double, longitude: Double) -> Unit
+    onLocationPicked: (latitude: Double, longitude: Double) -> Unit,
+    initialLatitude: Double = 0.0,
+    initialLongitude: Double = 0.0
 ) {
     val context = LocalContext.current
     var mapView by remember { mutableStateOf<MapView?>(null) }
     var mapInstance by remember { mutableStateOf<MapLibreMap?>(null) }
-    var centerLatLng by remember { mutableStateOf(LatLng(20.0, 0.0)) }
+    val hasInitialCoords = initialLatitude != 0.0 || initialLongitude != 0.0
+    val startLatLng = if (hasInitialCoords) LatLng(initialLatitude, initialLongitude) else LatLng(20.0, 0.0)
+    var centerLatLng by remember { mutableStateOf(startLatLng) }
 
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
@@ -88,16 +95,18 @@ fun MapPickerDialog(
         }
     }
 
+    val dialogShape = RoundedCornerShape(20.dp)
+    val surfaceColor = MaterialTheme.colorScheme.surface
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        Box(
             modifier = Modifier
-                .fillMaxWidth(0.96f)
-                .fillMaxHeight(0.92f),
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface
+                .fillMaxWidth(0.94f)
+                .fillMaxHeight(0.68f)
+                .background(surfaceColor, dialogShape)
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 AndroidView(
@@ -120,8 +129,8 @@ fun MapPickerDialog(
                                         "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
                                     ) {
                                         map.cameraPosition = CameraPosition.Builder()
-                                            .target(LatLng(20.0, 0.0))
-                                            .zoom(1.5)
+                                            .target(startLatLng)
+                                            .zoom(if (hasInitialCoords) 10.0 else 1.5)
                                             .bearing(0.0)
                                             .tilt(0.0)
                                             .build()
@@ -152,6 +161,53 @@ fun MapPickerDialog(
                         safeMapLifecycle(mv) { mv.onDestroy() }
                     }
                 )
+
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val r = 20.dp.toPx()
+                    val w = size.width
+                    val h = size.height
+
+                    // Top-left corner mask
+                    drawPath(
+                        Path().apply {
+                            moveTo(0f, 0f)
+                            lineTo(r, 0f)
+                            arcTo(Rect(0f, 0f, r * 2, r * 2), 270f, -90f, false)
+                            close()
+                        },
+                        surfaceColor
+                    )
+                    // Top-right corner mask
+                    drawPath(
+                        Path().apply {
+                            moveTo(w, 0f)
+                            lineTo(w - r, 0f)
+                            arcTo(Rect(w - r * 2, 0f, w, r * 2), 270f, 90f, false)
+                            close()
+                        },
+                        surfaceColor
+                    )
+                    // Bottom-left corner mask
+                    drawPath(
+                        Path().apply {
+                            moveTo(0f, h)
+                            lineTo(0f, h - r)
+                            arcTo(Rect(0f, h - r * 2, r * 2, h), 180f, -90f, false)
+                            close()
+                        },
+                        surfaceColor
+                    )
+                    // Bottom-right corner mask
+                    drawPath(
+                        Path().apply {
+                            moveTo(w, h)
+                            lineTo(w, h - r)
+                            arcTo(Rect(w - r * 2, h - r * 2, w, h), 90f, 90f, false)
+                            close()
+                        },
+                        surfaceColor
+                    )
+                }
 
                 Column(
                     modifier = Modifier

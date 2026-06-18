@@ -93,12 +93,8 @@ fun FormTextField(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            start = 16.dp,
-                            end = when {
-                                icon != null && trailingIcon != null -> 4.dp
-                                icon != null -> 12.dp
-                                else -> 16.dp
-                            },
+                            start = if (icon != null && trailingIcon != null) 12.dp else 16.dp,
+                            end = 14.dp,
                             top = 14.dp,
                             bottom = 14.dp,
                         ),
@@ -136,6 +132,9 @@ fun FormTextField(
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
+                        }
+                        if (icon != null && trailingIcon != null) {
+                            Spacer(modifier = Modifier.width(6.dp))
                         }
                         if (trailingIcon != null) {
                             IconButton(
