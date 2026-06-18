@@ -176,8 +176,11 @@ fun AshtakavargaDetailCard(scores: Map<String, Int>, showBindu: Boolean, onToggl
                     Text("$s/8", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = c)
                 }
             }
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            Text("Total: ${scores["Total"] ?: 0}/56", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+            WavyDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), strokeWidth = 1.dp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Total", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                Text("${scores["Total"] ?: 0}/56", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+            }
             TextButton(onClick = { onToggle(!showBindu) }) { Text(if (showBindu) "Hide" else "Show Bindu Meanings", style = MaterialTheme.typography.labelSmall) }
             if (showBindu) {
                 listOf("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn").forEach { p ->

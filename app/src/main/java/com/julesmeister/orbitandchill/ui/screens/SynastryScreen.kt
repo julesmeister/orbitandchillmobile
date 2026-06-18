@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.derivedStateOf
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -23,6 +25,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.screens.synastry.*
+import com.julesmeister.orbitandchill.ui.components.BackToTopButton
 import com.julesmeister.orbitandchill.ui.components.BannerAdView
 import com.julesmeister.orbitandchill.ui.components.OrbitTopAppBar
 import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
@@ -126,14 +129,20 @@ fun SynastryScreen(
                 modifier = Modifier.padding(paddingValues)
             )
         } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            val scrollState = rememberScrollState()
+            val showBackToTop by remember {
+                derivedStateOf { scrollState.value > 500 }
+            }
+            val coroutineScope = rememberCoroutineScope()
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .verticalScroll(scrollState)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                 // Header card with explanation
                 HeaderCard()
 
@@ -296,6 +305,18 @@ fun SynastryScreen(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
+            }
+            BackToTopButton(
+                visible = showBackToTop,
+                onClick = {
+                    coroutineScope.launch {
+                        scrollState.animateScrollTo(0)
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 100.dp, end = 16.dp)
+            )
             }
         }
     }

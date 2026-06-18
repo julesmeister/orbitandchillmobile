@@ -15,6 +15,7 @@ internal object AstroPreferences {
     private const val KEY_CHART_SELECTED_PLANETS = "chart_selected_planets"
     private const val KEY_CHART_SHOW_CELESTIAL = "chart_show_celestial"
     private const val KEY_CHART_SHOW_NATAL = "chart_show_natal"
+    private const val KEY_CHART_FILTERS_VISIBLE = "chart_filters_visible"
     private const val KEY_CHART_TAB_INDEX = "chart_tab_index"
     private const val KEY_VEDIC_ZOOM = "vedic_zoom_scale"
     private const val KEY_VEDIC_OFFSET = "vedic_time_offset"
@@ -105,6 +106,13 @@ internal object AstroPreferences {
 
     fun getChartShowNatal(context: Context): Boolean =
         PrefsStore.get(context).getBoolean(KEY_CHART_SHOW_NATAL, true)
+
+    fun saveChartFiltersVisible(context: Context, visible: Boolean) {
+        PrefsStore.get(context).edit().putBoolean(KEY_CHART_FILTERS_VISIBLE, visible).apply()
+    }
+
+    fun getChartFiltersVisible(context: Context): Boolean =
+        PrefsStore.get(context).getBoolean(KEY_CHART_FILTERS_VISIBLE, true)
 
     fun saveChartTabIndex(context: Context, index: Int) {
         PrefsStore.get(context).edit().putInt(KEY_CHART_TAB_INDEX, index).apply()

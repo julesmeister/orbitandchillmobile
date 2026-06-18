@@ -54,6 +54,12 @@ object UserPreferences {
     fun getChartShowNatal(context: Context): Boolean =
         AstroPreferences.getChartShowNatal(context)
 
+    fun saveChartFiltersVisible(context: Context, visible: Boolean) =
+        AstroPreferences.saveChartFiltersVisible(context, visible)
+
+    fun getChartFiltersVisible(context: Context): Boolean =
+        AstroPreferences.getChartFiltersVisible(context)
+
     // ==================== Astrocartography ====================
     fun saveAstroSelectedPlanets(context: Context, planets: Set<String>) =
         AstroPreferences.saveAstroSelectedPlanets(context, planets)

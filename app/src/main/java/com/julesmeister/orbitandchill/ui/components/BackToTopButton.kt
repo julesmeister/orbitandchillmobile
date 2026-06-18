@@ -1,4 +1,4 @@
-package com.julesmeister.orbitandchill.ui.components.chart
+package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -7,9 +7,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -19,10 +19,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/**
- * Floating "Back to Top" button for Matrix view
- * Shows when scrolled down past 500px
- */
 @Composable
 fun BackToTopButton(
     visible: Boolean,
@@ -54,7 +50,11 @@ fun BackToTopButton(
             shape = RoundedCornerShape(16.dp),
             elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         ) {
-            Icon(Icons.Default.ArrowUpward, contentDescription = "Back to top")
+            Icon(
+                Icons.Default.ArrowUpward,
+                contentDescription = "Back to top",
+                tint = OrbitPrimary
+            )
         }
     }
 }

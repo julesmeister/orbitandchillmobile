@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.derivedStateOf
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DarkMode
@@ -25,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.getMoonSignCorrespondences
+import com.julesmeister.orbitandchill.ui.components.BackToTopButton
 import com.julesmeister.orbitandchill.ui.components.OrbitListCard
 import com.julesmeister.orbitandchill.ui.components.OrbitListDivider
 import com.julesmeister.orbitandchill.ui.components.OrbitListRow
@@ -43,13 +46,20 @@ fun MoonCorrespondencesContent(modifier: Modifier = Modifier) {
     var expandedMonday by remember { mutableStateOf(false) }
     var expandedTools by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    val scrollState = rememberScrollState()
+    val showBackToTop by remember {
+        derivedStateOf { scrollState.value > 500 }
+    }
+    val coroutineScope = rememberCoroutineScope()
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
         // Moon Phase Magic
         CollapsibleGroupedSection(
             icon = Icons.Default.DarkMode,
@@ -181,6 +191,18 @@ fun MoonCorrespondencesContent(modifier: Modifier = Modifier) {
                 if (index < colors.lastIndex) OrbitListDivider()
             }
         }
+    }
+    BackToTopButton(
+        visible = showBackToTop,
+        onClick = {
+            coroutineScope.launch {
+                scrollState.animateScrollTo(0)
+            }
+        },
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(bottom = 100.dp, end = 16.dp)
+    )
     }
 }
 
