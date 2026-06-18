@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.*
@@ -102,6 +103,7 @@ fun BirthPlaceSection(
     allAutocompleteResults: List<WorldCity>,
     isLoadingAutocomplete: Boolean,
     onLocationSearchClick: () -> Unit,
+    onMapClick: () -> Unit,
     onCitySelected: (WorldCity) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -114,6 +116,8 @@ fun BirthPlaceSection(
             errorText = if (birthPlaceError) "Birth place is required" else null,
             icon = Icons.Default.Place,
             onIconClick = onLocationSearchClick,
+            trailingIcon = Icons.Default.Map,
+            onTrailingIconClick = onMapClick,
             helperText = "Type or use search to find coordinates"
         )
 
@@ -196,12 +200,16 @@ private fun AutocompleteDropdown(
                         text = city.name,
                         style = MaterialTheme.typography.bodyLarge,
                         color = OrbitOnSurface,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
                         text = "${city.country}${if (city.region.isNotEmpty() && city.region != city.country) ", ${city.region}" else ""}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = OrbitOnSurfaceVariant
+                        color = OrbitOnSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
             }

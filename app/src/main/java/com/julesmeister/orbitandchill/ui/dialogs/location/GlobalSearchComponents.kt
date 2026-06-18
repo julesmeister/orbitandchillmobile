@@ -203,7 +203,9 @@ fun CitySearchResultItem(
             text = result.city.name,
             style = MaterialTheme.typography.bodyLarge,
             color = OrbitOnSurface,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
@@ -215,7 +217,9 @@ fun CitySearchResultItem(
                 append(result.country.name)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = OrbitOnSurfaceVariant
+            color = OrbitOnSurfaceVariant,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

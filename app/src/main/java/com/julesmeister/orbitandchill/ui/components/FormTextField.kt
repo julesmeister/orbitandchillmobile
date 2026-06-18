@@ -36,6 +36,8 @@ fun FormTextField(
     helperText: String? = null,
     icon: ImageVector? = null,
     onIconClick: (() -> Unit)? = null,
+    trailingIcon: ImageVector? = null,
+    onTrailingIconClick: (() -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
@@ -92,7 +94,11 @@ fun FormTextField(
                         .fillMaxWidth()
                         .padding(
                             start = 16.dp,
-                            end = if (icon != null) 12.dp else 16.dp, // Reduced padding as icon is now inside
+                            end = when {
+                                icon != null && trailingIcon != null -> 4.dp
+                                icon != null -> 12.dp
+                                else -> 16.dp
+                            },
                             top = 14.dp,
                             bottom = 14.dp,
                         ),
@@ -118,7 +124,7 @@ fun FormTextField(
                             IconButton(
                                 onClick = { onIconClick?.invoke() },
                                 enabled = onIconClick != null,
-                                modifier = Modifier.size(24.dp), // Smaller size to fit perfectly
+                                modifier = Modifier.size(24.dp),
                                 colors = IconButtonDefaults.iconButtonColors(
                                     contentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
                                     disabledContentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f)
@@ -126,6 +132,23 @@ fun FormTextField(
                             ) {
                                 Icon(
                                     imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        if (trailingIcon != null) {
+                            IconButton(
+                                onClick = { onTrailingIconClick?.invoke() },
+                                enabled = onTrailingIconClick != null,
+                                modifier = Modifier.size(24.dp),
+                                colors = IconButtonDefaults.iconButtonColors(
+                                    contentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
+                                    disabledContentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f)
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = trailingIcon,
                                     contentDescription = null,
                                     modifier = Modifier.size(20.dp)
                                 )

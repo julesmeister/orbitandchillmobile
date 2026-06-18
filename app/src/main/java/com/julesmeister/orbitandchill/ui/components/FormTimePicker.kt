@@ -35,7 +35,11 @@ fun FormTimePicker(
 ) {
     var showDialog by remember { mutableStateOf(false) }
     val formatter = DateTimeFormatter.ofPattern("hh:mm a")
-    val timePickerState = rememberTimePickerState()
+    val timePickerState = rememberTimePickerState(
+        initialHour = value?.hour ?: LocalTime.now().hour,
+        initialMinute = value?.minute ?: LocalTime.now().minute,
+        is24Hour = false
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Label

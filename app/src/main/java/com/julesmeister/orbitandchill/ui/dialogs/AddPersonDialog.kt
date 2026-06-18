@@ -35,6 +35,7 @@ fun AddPersonDialog(
     var latitude by remember { mutableStateOf(existingPerson?.latitude ?: 0.0) }
     var longitude by remember { mutableStateOf(existingPerson?.longitude ?: 0.0) }
     var showLocationPicker by remember { mutableStateOf(false) }
+    var showMapPicker by remember { mutableStateOf(false) }
     var showAutocomplete by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -147,6 +148,7 @@ fun AddPersonDialog(
             allAutocompleteResults = allAutocompleteResults,
             isLoadingAutocomplete = isLoadingAutocomplete,
             onLocationSearchClick = { showLocationPicker = true },
+            onMapClick = { showMapPicker = true },
             onCitySelected = { city ->
                 birthPlace = "${city.name}, ${city.country}"
                 latitude = city.latitude
@@ -175,6 +177,25 @@ fun AddPersonDialog(
                 scope.launch {
                     snackbarHostState.showSnackbar(
                         message = "Location set to ${selection.getDisplayName()}",
+                        duration = SnackbarDuration.Short
+                    )
+                }
+            }
+        )
+    }
+
+    if (showMapPicker) {
+        MapPickerDialog(
+            onDismiss = { showMapPicker = false },
+            onLocationPicked = { lat, lng ->
+                latitude = lat
+                longitude = lng
+                birthPlace = String.format("Map: %.4f, %.4f", lat, lng)
+                birthPlaceError = false
+                showMapPicker = false
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = String.format("Location set to %.4f, %.4f", lat, lng),
                         duration = SnackbarDuration.Short
                     )
                 }

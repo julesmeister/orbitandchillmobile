@@ -37,7 +37,9 @@ fun FormDatePicker(
 ) {
     var showDialog by remember { mutableStateOf(false) }
     val formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy")
-    val datePickerState = rememberDatePickerState()
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = value?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
         // Label

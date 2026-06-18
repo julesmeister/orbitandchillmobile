@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.OrbitFormFieldBg
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
@@ -97,6 +98,8 @@ fun LocationItem(
             text = name,
             style = MaterialTheme.typography.bodyLarge,
             color = OrbitOnSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
     }
@@ -123,6 +126,8 @@ fun LocationItemColored(
             text = name,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
     }
@@ -151,6 +156,8 @@ fun LocationItemColoredWithRemove(
             text = name,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
 
@@ -187,7 +194,9 @@ fun LocationGridItem(
         Text(
             text = name,
             style = MaterialTheme.typography.bodyMedium,
-            color = OrbitOnSurface
+            color = OrbitOnSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
