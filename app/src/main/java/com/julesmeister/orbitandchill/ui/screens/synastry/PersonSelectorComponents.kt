@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
@@ -232,11 +233,15 @@ private fun ExpandedPersonSelector(
                 )
             }
 
+            val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
+            val maxDropdownHeight = screenHeightDp * 0.6f
+
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { onExpandChange(false) },
                 modifier = Modifier
                     .widthIn(min = 250.dp)
+                    .heightIn(max = maxDropdownHeight)
                     .background(
                         color = Color(0xFF1C1B1F), // Deep, rich dark background
                         shape = RoundedCornerShape(20.dp)

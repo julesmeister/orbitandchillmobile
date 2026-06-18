@@ -201,7 +201,7 @@ fun MoonCorrespondencesContent(modifier: Modifier = Modifier) {
         },
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(bottom = 100.dp, end = 16.dp)
+                .padding(bottom = 16.dp, end = 16.dp)
     )
     }
 }

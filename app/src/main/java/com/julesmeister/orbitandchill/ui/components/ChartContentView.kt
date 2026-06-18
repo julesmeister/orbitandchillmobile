@@ -141,7 +141,7 @@ fun ChartContentView(
         derivedStateOf { selectedTabIndex !in TABS_HIDING_CHART }
     }
     val showBackToTop by remember {
-        derivedStateOf { showMatrixView && scrollState.value > 500 }
+        derivedStateOf { scrollState.value > 500 }
     }
 
     // ===== GRAPHICS LAYERS FOR PDF CAPTURE =====
