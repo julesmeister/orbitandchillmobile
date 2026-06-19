@@ -81,6 +81,7 @@ fun AddPersonDialog(
         return !hasError
     }
 
+    if (!showMapPicker) {
     OrbitFormDialog(
         title = if (existingPerson != null) "Edit Person" else "Add Person",
         icon = if (existingPerson != null) Icons.Default.Edit else Icons.Default.Person,
@@ -159,6 +160,7 @@ fun AddPersonDialog(
                 birthPlaceError = false
             }
         )
+    }
     }
 
     if (showLocationPicker) {
