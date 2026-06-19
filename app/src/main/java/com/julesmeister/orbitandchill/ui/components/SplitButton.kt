@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.splitbutton.SplitButtonOverflowMenu
@@ -62,6 +64,12 @@ fun AppBarSplitButton(
     onShowSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Calculate max width for person selector so it + overflow menu + padding
+    // take exactly half the app bar, leaving the other half for title/subtitle.
+    // 70dp = overflow icon (44) + spacers (2) + end padding (16) + internal TopAppBar padding (~8)
+    val screenWidth = LocalConfiguration.current.screenWidthDp
+    val personSelectorMaxWidth = ((screenWidth / 2) - 70).coerceAtLeast(100).dp
+
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -69,6 +77,7 @@ fun AppBarSplitButton(
     ) {
         // Left side: Person selector
         Surface(
+            modifier = Modifier.widthIn(max = personSelectorMaxWidth),
             shape = RoundedCornerShape(
                 topStart = 20.dp,
                 topEnd = 5.dp,

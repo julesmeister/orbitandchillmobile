@@ -29,6 +29,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -293,10 +294,24 @@ fun OrbitAppBarTitle(
     title: String,
     subtitle: String = "",
 ) {
-    Column {
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            title,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         if (subtitle.isNotBlank()) {
-            Text(subtitle, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), lineHeight = 16.sp)
+            Text(
+                subtitle,
+                fontSize = 14.sp,
+                color = Color.White.copy(alpha = 0.8f),
+                lineHeight = 16.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
