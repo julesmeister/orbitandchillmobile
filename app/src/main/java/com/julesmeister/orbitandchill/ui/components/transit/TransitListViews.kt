@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.GroupedTransitAspects
 import com.julesmeister.orbitandchill.data.TransitAspect
-import com.julesmeister.orbitandchill.ui.components.GroupedTransitCard
+import com.julesmeister.orbitandchill.ui.components.transit.GroupedTransitCard
 
 /**
  * Grouped view - transit aspects grouped by transiting planet (uses parent scroll)

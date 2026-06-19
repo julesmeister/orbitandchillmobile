@@ -30,13 +30,8 @@ import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.ArchetypeCategory
 import com.julesmeister.orbitandchill.service.AspectArchetypeService
 import com.julesmeister.orbitandchill.service.DetectedArchetype
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitDashboardCard
 
-/**
- * Card displaying detected aspect archetypes
- * Shows personality/career signatures derived from aspect patterns
- * Minimal design inspired by Planetary Joys card
- */
 @Composable
 fun AspectArchetypeCard(
     archetypes: List<DetectedArchetype>,
@@ -44,43 +39,16 @@ fun AspectArchetypeCard(
 ) {
     if (archetypes.isEmpty()) return
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
-        ),
-        shape = RoundedCornerShape(14.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    OrbitDashboardCard(
+        label = "Aspect Archetypes",
+        labelColor = Color(0xFF8B5CF6),
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = "🎭",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Column {
-                    Text(
-                        text = "Aspect Archetypes",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "${archetypes.size} dominant patterns detected",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            // Archetype items
             archetypes.forEach { archetype ->
                 ArchetypeItem(
                     archetype = archetype,

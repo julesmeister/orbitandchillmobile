@@ -17,6 +17,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.getOrdinalSuffix
 import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SHARED ANALYSIS CARD COMPONENTS
@@ -44,7 +47,7 @@ fun AnalysisSectionHeader(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitPrimary
             )
             trailingContent?.invoke()
         }
@@ -52,7 +55,7 @@ fun AnalysisSectionHeader(
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+            color = OrbitOnSurfaceVariant
         )
     }
 }

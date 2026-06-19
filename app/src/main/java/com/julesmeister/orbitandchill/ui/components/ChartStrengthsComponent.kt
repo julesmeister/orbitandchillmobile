@@ -16,7 +16,6 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.service.ChartScoringService
 import com.julesmeister.orbitandchill.ui.components.strengths.ChartBalanceBar
 import com.julesmeister.orbitandchill.ui.components.strengths.ScoreCard
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import kotlin.math.abs
 
 @Composable
@@ -41,88 +40,66 @@ fun ChartStrengthsComponent(chartData: NatalChartData) {
     }
 }
 
-/**
- * Tablet layout: Modern card grid with individual metric cards
- */
 @Composable
 private fun TabletBalanceLayout(
     chartScore: ChartScoringService.ChartScore,
     balanceInterpretation: String
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    OrbitDashboardCard(
+        label = "Chart Balance",
+        labelColor = Color(0xFF6366F1),
     ) {
-        // Score metrics in a 3-column grid
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ScoreCard(
-                modifier = Modifier.weight(1f),
-                label = "Harmonious",
-                score = "+${chartScore.totalPositive}",
-                count = "${chartScore.harmoniousCount} aspects",
-                color = Color(0xFF66BB6A),
-                backgroundColor = Color(0xFFE8F5E9),
-                icon = "\u2713"
-            )
-            ScoreCard(
-                modifier = Modifier.weight(1f),
-                label = "Challenging",
-                score = "${chartScore.totalNegative}",
-                count = "${chartScore.challengingCount} aspects",
-                color = Color(0xFFEF5350),
-                backgroundColor = Color(0xFFFFEBEE),
-                icon = "\u2715"
-            )
-            ScoreCard(
-                modifier = Modifier.weight(1f),
-                label = "Net Score",
-                score = if (chartScore.netScore >= 0) "+${chartScore.netScore}" else "${chartScore.netScore}",
-                count = "Overall balance",
-                color = if (chartScore.netScore >= 0) Color(0xFF42A5F5) else Color(0xFFFF9800),
-                backgroundColor = if (chartScore.netScore >= 0) Color(0xFFE3F2FD) else Color(0xFFFFF3E0),
-                icon = "\u2605"
-            )
-        }
-
-        // Balance bar card
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = Color(0xFFFFFBF5),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp)
-            ) {
-                Text(
-                    text = "Balance Overview",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = AppColors.ZodiacText
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                ChartBalanceBar(
-                    positiveScore = chartScore.totalPositive,
-                    negativeScore = abs(chartScore.totalNegative)
-                )
-            }
-        }
-
-        // Interpretation card
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = Color(0xFFF3E5F5),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ScoreCard(
+                    modifier = Modifier.weight(1f),
+                    label = "Harmonious",
+                    score = "+${chartScore.totalPositive}",
+                    count = "${chartScore.harmoniousCount} aspects",
+                    color = Color(0xFF66BB6A),
+                    backgroundColor = Color(0xFFE8F5E9),
+                    icon = "\u2713"
+                )
+                ScoreCard(
+                    modifier = Modifier.weight(1f),
+                    label = "Challenging",
+                    score = "${chartScore.totalNegative}",
+                    count = "${chartScore.challengingCount} aspects",
+                    color = Color(0xFFEF5350),
+                    backgroundColor = Color(0xFFFFEBEE),
+                    icon = "\u2715"
+                )
+                ScoreCard(
+                    modifier = Modifier.weight(1f),
+                    label = "Net Score",
+                    score = if (chartScore.netScore >= 0) "+${chartScore.netScore}" else "${chartScore.netScore}",
+                    count = "Overall balance",
+                    color = if (chartScore.netScore >= 0) Color(0xFF42A5F5) else Color(0xFFFF9800),
+                    backgroundColor = if (chartScore.netScore >= 0) Color(0xFFE3F2FD) else Color(0xFFFFF3E0),
+                    icon = "\u2605"
+                )
+            }
+
+            Text(
+                text = "Balance Overview",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = OrbitOnSurface
+            )
+            ChartBalanceBar(
+                positiveScore = chartScore.totalPositive,
+                negativeScore = abs(chartScore.totalNegative)
+            )
+
+            Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
@@ -132,7 +109,7 @@ private fun TabletBalanceLayout(
                 Text(
                     text = balanceInterpretation,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF424242),
+                    color = OrbitOnSurface,
                     lineHeight = 22.sp,
                     modifier = Modifier.weight(1f)
                 )
@@ -141,112 +118,108 @@ private fun TabletBalanceLayout(
     }
 }
 
-/**
- * Phone layout: Original vertical card layout
- */
 @Composable
 private fun PhoneBalanceLayout(
     chartScore: ChartScoringService.ChartScore,
     balanceInterpretation: String
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 16.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
-        )
+    OrbitDashboardCard(
+        label = "Chart Balance",
+        labelColor = Color(0xFF6366F1),
+        modifier = Modifier.padding(bottom = 12.dp),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "Overall Chart Balance",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Score breakdown
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Harmonious
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "+${chartScore.totalPositive}",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF66BB6A)
-                    )
-                    Text(
-                        text = "Harmonious",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "(${chartScore.harmoniousCount} aspects)",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Challenging
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "${chartScore.totalNegative}",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFEF5350)
-                    )
-                    Text(
-                        text = "Challenging",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "(${chartScore.challengingCount} aspects)",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Net
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = if (chartScore.netScore >= 0) "+${chartScore.netScore}" else "${chartScore.netScore}",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (chartScore.netScore >= 0) Color(0xFF42A5F5) else Color(0xFFFF9800)
-                    )
-                    Text(
-                        text = "Net Score",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                ScoreMiniCard(
+                    modifier = Modifier.weight(1f),
+                    score = "+${chartScore.totalPositive}",
+                    label = "Harmonious",
+                    count = "${chartScore.harmoniousCount}",
+                    color = Color(0xFF66BB6A),
+                    backgroundColor = Color(0xFFE8F5E9)
+                )
+                ScoreMiniCard(
+                    modifier = Modifier.weight(1f),
+                    score = "${chartScore.totalNegative}",
+                    label = "Challenging",
+                    count = "${chartScore.challengingCount}",
+                    color = Color(0xFFEF5350),
+                    backgroundColor = Color(0xFFFFEBEE)
+                )
+                ScoreMiniCard(
+                    modifier = Modifier.weight(1f),
+                    score = if (chartScore.netScore >= 0) "+${chartScore.netScore}" else "${chartScore.netScore}",
+                    label = "Net",
+                    count = "",
+                    color = if (chartScore.netScore >= 0) Color(0xFF42A5F5) else Color(0xFFFF9800),
+                    backgroundColor = if (chartScore.netScore >= 0) Color(0xFFE3F2FD) else Color(0xFFFFF3E0)
+                )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Balance bar
             ChartBalanceBar(
                 positiveScore = chartScore.totalPositive,
                 negativeScore = abs(chartScore.totalNegative)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Interpretation
             Text(
                 text = balanceInterpretation,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = OrbitOnSurfaceVariant,
                 lineHeight = 20.sp
             )
+        }
+    }
+}
+
+@Composable
+private fun ScoreMiniCard(
+    modifier: Modifier = Modifier,
+    score: String,
+    label: String,
+    count: String,
+    color: Color,
+    backgroundColor: Color
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = backgroundColor,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = score,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = color
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = color.copy(alpha = 0.8f)
+            )
+            if (count.isNotEmpty()) {
+                Text(
+                    text = count,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = color.copy(alpha = 0.6f)
+                )
+            }
         }
     }
 }

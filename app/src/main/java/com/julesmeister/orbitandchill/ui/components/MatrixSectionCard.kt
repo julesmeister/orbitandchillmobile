@@ -15,6 +15,7 @@ import com.julesmeister.orbitandchill.service.matrix.FunMatrixInterpretationServ
 
 /**
  * Section card that can display one or more arcana interpretations (for merged sections)
+ * Uses dashboard-style layout with hanging badge on top-left
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -23,64 +24,35 @@ fun MatrixSectionCard(
     modifier: Modifier = Modifier,
     cardPadding: Boolean = true
 ) {
-    // Cache color calculation to avoid recomputation
     val vibrantColor = remember(section.arcanaNumbers) {
         getVibrantColorForArcana(section.arcanaNumbers.first().first)
     }
 
-    // Cache darker text color
     val darkerTextColor = remember(vibrantColor) {
         getDarkerTextColor(vibrantColor)
     }
 
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (cardPadding) Modifier.padding(horizontal = 16.dp) else Modifier),
-        colors = CardDefaults.cardColors(
-            containerColor = vibrantColor.copy(alpha = 0.18f)
-        ),
-        shape = RoundedCornerShape(16.dp)
+    val label = remember(section) {
+        section.title + "  ·  " + section.arcanaNumbers.joinToString(", ") { it.first.toString() }
+    }
+
+    OrbitDashboardCard(
+        label = label,
+        labelColor = vibrantColor,
+        modifier = modifier.then(if (cardPadding) Modifier.padding(horizontal = 16.dp) else Modifier),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header with title and subtitle
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = section.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = darkerTextColor
-                    )
-                    if (section.subtitle != null) {
-                        Text(
-                            text = section.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
-                }
-
-                // Show all arcana badges in a row for merged sections
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    section.arcanaNumbers.forEach { (arcanaNumber, _) ->
-                        ArcanaBadge(arcanaNumber = arcanaNumber)
-                    }
-                }
+            section.arcanaNumbers.forEach { (arcanaNumber, emoji) ->
+                ArcanaNameRow(
+                    arcanaNumber = arcanaNumber,
+                    emoji = emoji,
+                    darkerTextColor = darkerTextColor
+                )
             }
 
             WavyDivider(
@@ -89,12 +61,18 @@ fun MatrixSectionCard(
                 wavelength = 15.dp
             )
 
-            // Display all arcana interpretations in this section
-            section.arcanaNumbers.forEach { (arcanaNumber, emoji) ->
-                ArcanaInterpretationContent(
-                    position = section.positions.first(), // Use first position for interpretation lookup
+            if (section.subtitle != null) {
+                Text(
+                    text = section.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OrbitOnSurfaceVariant
+                )
+            }
+
+            section.arcanaNumbers.forEach { (arcanaNumber, _) ->
+                ArcanaBodyContent(
+                    position = section.positions.first(),
                     arcanaNumber = arcanaNumber,
-                    emoji = emoji,
                     vibrantColor = vibrantColor,
                     darkerTextColor = darkerTextColor,
                     isLastItem = arcanaNumber == section.arcanaNumbers.last().first,
@@ -105,65 +83,47 @@ fun MatrixSectionCard(
     }
 }
 
-/**
- * Reusable arcana badge component - extracted for better performance
- */
 @Composable
-private fun ArcanaBadge(arcanaNumber: Int) {
+private fun ArcanaNameRow(
+    arcanaNumber: Int,
+    emoji: String,
+    darkerTextColor: androidx.compose.ui.graphics.Color,
+) {
     val arcanaInfo = remember(arcanaNumber) {
         ArcanaInfoService.getArcanaInfo(arcanaNumber)
     }
-
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = arcanaInfo.color,
-        modifier = Modifier.size(56.dp)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Text(
-                text = arcanaNumber.toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = if (isColorDark(arcanaInfo.color)) {
-                    androidx.compose.ui.graphics.Color.White
-                } else {
-                    androidx.compose.ui.graphics.Color.Black
-                }
-            )
-        }
+        Text(text = emoji, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = arcanaInfo.name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = darkerTextColor
+        )
     }
 }
 
-/**
- * Arcana interpretation content - extracted for better performance and reusability
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ArcanaInterpretationContent(
+private fun ArcanaBodyContent(
     position: String,
     arcanaNumber: Int,
-    emoji: String,
     vibrantColor: androidx.compose.ui.graphics.Color,
     darkerTextColor: androidx.compose.ui.graphics.Color,
     isLastItem: Boolean,
     hasMultipleArcana: Boolean
 ) {
-    // Cache arcana info and interpretation lookups
     val arcanaInfo = remember(arcanaNumber) {
         ArcanaInfoService.getArcanaInfo(arcanaNumber)
     }
-
-    // Try to get position-specific "fun" interpretation first, fallback to generic
     val funInterpretation = remember(position, arcanaNumber) {
         FunMatrixInterpretationService.getInterpretation(position, arcanaNumber)
     }
-
     val interpretation = remember(arcanaNumber, funInterpretation) {
         if (funInterpretation != null) {
-            // Convert FunMatrix interpretation to ArcanaInterpretation format
             MatrixInterpretationService.ArcanaInterpretation(
                 number = funInterpretation.arcanaNumber,
                 name = arcanaInfo.name,
@@ -171,30 +131,11 @@ private fun ArcanaInterpretationContent(
                 keywords = funInterpretation.keywords
             )
         } else {
-            // Fallback to generic arcana interpretation
             MatrixInterpretationService.getInterpretation(arcanaNumber)
         }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // Arcana name with emoji
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = emoji,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = arcanaInfo.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = darkerTextColor
-            )
-        }
-
-        // Keywords
         if (interpretation != null) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -217,22 +158,20 @@ private fun ArcanaInterpretationContent(
             }
         }
 
-        // Interpretation text
         if (interpretation != null) {
             Text(
                 text = interpretation.interpretation,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.87f)
+                color = OrbitOnSurface
             )
         } else {
             Text(
                 text = arcanaInfo.description,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                color = OrbitOnSurfaceVariant
             )
         }
 
-        // Add spacing between multiple arcana in the same section
         if (hasMultipleArcana && !isLastItem) {
             Spacer(modifier = Modifier.height(8.dp))
         }
