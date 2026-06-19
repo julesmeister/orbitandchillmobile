@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.view.ViewGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -18,9 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -106,9 +103,14 @@ fun MapPickerDialog(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.68f)
+                .clip(dialogShape)
                 .background(surfaceColor, dialogShape)
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(6.dp)
+            ) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { ctx ->
@@ -161,53 +163,6 @@ fun MapPickerDialog(
                         safeMapLifecycle(mv) { mv.onDestroy() }
                     }
                 )
-
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val r = 20.dp.toPx()
-                    val w = size.width
-                    val h = size.height
-
-                    // Top-left corner mask
-                    drawPath(
-                        Path().apply {
-                            moveTo(0f, 0f)
-                            lineTo(r, 0f)
-                            arcTo(Rect(0f, 0f, r * 2, r * 2), 270f, -90f, false)
-                            close()
-                        },
-                        surfaceColor
-                    )
-                    // Top-right corner mask
-                    drawPath(
-                        Path().apply {
-                            moveTo(w, 0f)
-                            lineTo(w - r, 0f)
-                            arcTo(Rect(w - r * 2, 0f, w, r * 2), 270f, 90f, false)
-                            close()
-                        },
-                        surfaceColor
-                    )
-                    // Bottom-left corner mask
-                    drawPath(
-                        Path().apply {
-                            moveTo(0f, h)
-                            lineTo(0f, h - r)
-                            arcTo(Rect(0f, h - r * 2, r * 2, h), 180f, -90f, false)
-                            close()
-                        },
-                        surfaceColor
-                    )
-                    // Bottom-right corner mask
-                    drawPath(
-                        Path().apply {
-                            moveTo(w, h)
-                            lineTo(w, h - r)
-                            arcTo(Rect(w - r * 2, h - r * 2, w, h), 90f, 90f, false)
-                            close()
-                        },
-                        surfaceColor
-                    )
-                }
 
                 Column(
                     modifier = Modifier

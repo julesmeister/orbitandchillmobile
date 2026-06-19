@@ -1,12 +1,14 @@
 package com.julesmeister.orbitandchill.ui.dialogs
 
+import androidx.compose.animation.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
+import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.data.WorldCities
 import com.julesmeister.orbitandchill.data.WorldCity
@@ -14,7 +16,6 @@ import com.julesmeister.orbitandchill.service.GeocodingService
 import com.julesmeister.orbitandchill.service.toWorldCity
 import com.julesmeister.orbitandchill.ui.components.OrbitFormDialog
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -37,8 +38,6 @@ fun AddPersonDialog(
     var showLocationPicker by remember { mutableStateOf(false) }
     var showMapPicker by remember { mutableStateOf(false) }
     var showAutocomplete by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     val autocompleteResults = remember(birthPlace) {
         if (birthPlace.length >= 2) WorldCities.searchCities(birthPlace, limit = 8)
@@ -56,12 +55,8 @@ fun AddPersonDialog(
                     GeocodingService.searchLocations(birthPlace, limit = 3)
                 }
                 apiAutocompleteResults = results.mapNotNull { it.toWorldCity() }
-                if (results.isNotEmpty() && apiAutocompleteResults.isEmpty()) {
-                    snackbarHostState.showSnackbar("No locations found online")
-                }
             } catch (e: Exception) {
                 apiAutocompleteResults = emptyList()
-                snackbarHostState.showSnackbar("Could not reach location service")
             }
             isLoadingAutocomplete = false
         } else {
@@ -115,22 +110,29 @@ fun AddPersonDialog(
             onSave(person)
         },
         confirmLabel = if (existingPerson != null) "Update" else "Save",
-        snackbarHostState = snackbarHostState,
     ) {
-        NameField(
-            value = name,
-            onValueChange = { name = it; nameError = false },
-            isError = nameError
-        )
+        AnimatedVisibility(
+            visible = !(showAutocomplete && (allAutocompleteResults.isNotEmpty() || isLoadingAutocomplete)),
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                NameField(
+                    value = name,
+                    onValueChange = { name = it; nameError = false },
+                    isError = nameError
+                )
 
-        DateTimeRow(
-            birthDate = birthDate,
-            onDateChange = { birthDate = it; birthDateError = false },
-            birthDateError = birthDateError,
-            birthTime = birthTime,
-            onTimeChange = { birthTime = it; birthTimeError = false },
-            birthTimeError = birthTimeError
-        )
+                DateTimeRow(
+                    birthDate = birthDate,
+                    onDateChange = { birthDate = it; birthDateError = false },
+                    birthDateError = birthDateError,
+                    birthTime = birthTime,
+                    onTimeChange = { birthTime = it; birthTimeError = false },
+                    birthTimeError = birthTimeError
+                )
+            }
+        }
 
         BirthPlaceSection(
             birthPlace = birthPlace,
@@ -155,12 +157,6 @@ fun AddPersonDialog(
                 longitude = city.longitude
                 showAutocomplete = false
                 birthPlaceError = false
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = "Location set to ${city.name}, ${city.country}",
-                        duration = SnackbarDuration.Short
-                    )
-                }
             }
         )
     }
@@ -174,12 +170,6 @@ fun AddPersonDialog(
                 longitude = selection.getLongitude()
                 birthPlaceError = false
                 showLocationPicker = false
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = "Location set to ${selection.getDisplayName()}",
-                        duration = SnackbarDuration.Short
-                    )
-                }
             }
         )
     }
@@ -195,12 +185,6 @@ fun AddPersonDialog(
                 birthPlace = String.format("Map: %.4f, %.4f", lat, lng)
                 birthPlaceError = false
                 showMapPicker = false
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = String.format("Location set to %.4f, %.4f", lat, lng),
-                        duration = SnackbarDuration.Short
-                    )
-                }
             }
         )
     }
