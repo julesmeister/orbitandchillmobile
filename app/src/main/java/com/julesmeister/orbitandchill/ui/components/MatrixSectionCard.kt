@@ -6,7 +6,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.FlowRow
 import com.julesmeister.orbitandchill.service.ArcanaInfoService
@@ -159,11 +162,7 @@ private fun ArcanaBodyContent(
         }
 
         if (interpretation != null) {
-            Text(
-                text = interpretation.interpretation,
-                style = MaterialTheme.typography.bodyMedium,
-                color = OrbitOnSurface
-            )
+            InterpretationBody(text = interpretation.interpretation)
         } else {
             Text(
                 text = arcanaInfo.description,
@@ -176,4 +175,35 @@ private fun ArcanaBodyContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
+}
+
+@Composable
+private fun InterpretationBody(text: String) {
+    val headerRegex = remember { Regex("^([A-Z][A-Z]+(?: [A-Z]+)*):(.*)") }
+    val annotatedText = remember(text) {
+        buildAnnotatedString {
+            val lines = text.split("\n")
+            for (i in lines.indices) {
+                if (i > 0) append("\n")
+                val line = lines[i]
+                val trimmed = line.trimStart()
+                val prefix = line.substring(0, line.length - trimmed.length)
+                val match = headerRegex.find(trimmed)
+                if (match != null) {
+                    append(prefix)
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append(match.groupValues[1] + ":")
+                    }
+                    append(match.groupValues[2])
+                } else {
+                    append(line)
+                }
+            }
+        }
+    }
+    Text(
+        text = annotatedText,
+        style = MaterialTheme.typography.bodyMedium,
+        color = OrbitOnSurface
+    )
 }
