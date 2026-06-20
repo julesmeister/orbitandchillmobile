@@ -15,12 +15,11 @@ import com.julesmeister.orbitandchill.data.GroupedTransitAspects
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.chart.ChartCanvasView
+import com.julesmeister.orbitandchill.ui.components.chart.SolarReturnChartView
 
 /**
- * Chart View Rendering - Matrix and Natal Chart display
- * Handles switching between Matrix of Destiny and natal chart views
+ * Chart View Rendering - Matrix, Natal, Solar Return chart display
  */
-
 @Composable
 fun renderChartView(
     showMatrixView: Boolean,
@@ -41,9 +40,7 @@ fun renderChartView(
     onTransitAspectClick: (String, String, String) -> Unit,
     onNatalAspectClick: (ChartAspect?) -> Unit
 ) {
-    // Matrix view requires a person (birth date) - skip if in Current Day mode
     if (showMatrixView && person != null) {
-        // State for matrix position click
         var scrollToPosition by remember { mutableStateOf<String?>(null) }
 
         Column(
@@ -86,7 +83,6 @@ fun renderChartView(
             )
         }
     } else if (person == null && showMatrixView) {
-        // Current Day mode - show placeholder instead of Matrix
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -97,6 +93,24 @@ fun renderChartView(
                 text = "Matrix of Destiny requires a birth date",
                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    } else if (selectedTabIndex == 5 && person != null && chartData != null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawWithContent {
+                    chartGraphicsLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(chartGraphicsLayer)
+                },
+            horizontalArrangement = Arrangement.Center
+        ) {
+            SolarReturnChartView(
+                chartData = chartData,
+                person = person,
+                onPlanetClick = onPlanetClick
             )
         }
     } else {

@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val TAB_LABELS = listOf("Qualities", "Houses", "Aspects", "Transits", "Profections", "Life Story", "Career", "Love", "Matrix", "Human Design", "Astrocartography", "Bazi", "Qimen", "Vedic Life")
+private val TAB_LABELS = listOf("Qualities", "Houses", "Aspects", "Transits", "Profections", "Solar Return", "Life Story", "Career", "Love", "Matrix", "Human Design", "Astrocartography", "Bazi", "Qimen", "Vedic Life")
 
 private val TabUnselectedBg = Color(0xFF5C6BC0).copy(alpha = 0.12f)
 

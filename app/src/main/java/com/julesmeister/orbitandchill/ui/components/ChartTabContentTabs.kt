@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.profections.ProfectionsContent
+import com.julesmeister.orbitandchill.ui.components.solarreturn.SolarReturnContent
 import com.julesmeister.orbitandchill.ui.components.lifestory.LifeStoryContent
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 
@@ -162,6 +163,14 @@ fun TabContentForIndex(
             }
 
             5 -> {
+                if (person != null) {
+                    SolarReturnContent(person = person, chartData = chartData)
+                } else {
+                    CurrentDayTabPlaceholder("Solar Return requires a person's birth chart")
+                }
+            }
+
+            6 -> {
                 if (person != null) {
                     LifeStoryContent(person = person, chartData = chartData)
                 } else {

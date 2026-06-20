@@ -25,9 +25,9 @@ import com.julesmeister.orbitandchill.util.preferences.AstroPreferences
 import java.time.LocalDateTime
 import kotlinx.coroutines.launch
 
-private val TABS_HIDING_NAVIGATOR = setOf(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
-private val TABS_HIDING_FILTERS = setOf(4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
-private val TABS_HIDING_CHART = setOf(4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
+private val TABS_HIDING_NAVIGATOR = setOf(3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
+private val TABS_HIDING_FILTERS = setOf(4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
+private val TABS_HIDING_CHART = setOf(4, 6, 7, 8, 9, 10, 11, 12, 13, 14)
 
 @Composable
 fun ChartContentView(
@@ -125,7 +125,7 @@ fun ChartContentView(
         selectedGroupedTransit = null
         selectedTransitAspectInfo = null
         selectedNatalAspect = null
-        if (selectedTabIndex >= 5) {
+        if (selectedTabIndex >= 6) {
             scrollState.animateScrollTo(0)
         }
     }

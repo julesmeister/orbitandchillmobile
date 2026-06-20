@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.career.CareerContent
-import com.julesmeister.orbitandchill.ui.components.lifestory.LifeStoryContent
-import com.julesmeister.orbitandchill.ui.components.profections.ProfectionsContent
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
 import com.julesmeister.orbitandchill.ui.components.humandesign.HumanDesignContent
 import com.julesmeister.orbitandchill.ui.components.astrocartography.AstrocartographyContent
@@ -35,7 +33,7 @@ import com.julesmeister.orbitandchill.ui.components.vedic.VedicLifeContent
 import kotlinx.coroutines.CoroutineScope
 
 /**
- * Renders tabs 6-12: Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen
+ * Renders tabs 7-14: Career, Love, Matrix, Human Design, Astrocartography, Bazi, Qimen, Vedic Life
  */
 @Composable
 fun TabContentForAdvancedIndex(
@@ -59,7 +57,7 @@ fun TabContentForAdvancedIndex(
     coroutineScope: kotlinx.coroutines.CoroutineScope? = null
 ) {
     when (tabIndex) {
-        6 -> {
+        7 -> {
             if (person != null) {
                 if (careerGraphicsLayer != null) {
                     androidx.compose.ui.layout.SubcomposeLayout(
@@ -109,7 +107,7 @@ fun TabContentForAdvancedIndex(
             }
         }
 
-        7 -> {
+        8 -> {
             if (person != null) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     com.julesmeister.orbitandchill.ui.components.love.LoveContent(
@@ -122,7 +120,7 @@ fun TabContentForAdvancedIndex(
             }
         }
 
-        8 -> {
+        9 -> {
             if (person != null && scrollState != null && coroutineScope != null) {
                 val birthDate = person.birthDateTime.toLocalDate()
                 val matrix = remember(birthDate) {
@@ -157,7 +155,7 @@ fun TabContentForAdvancedIndex(
             }
         }
 
-        9 -> {
+        10 -> {
             if (person != null) {
                 val hdChart = remember(chartData, person.id) {
                     com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService.calculateChart(person, chartData)
@@ -170,7 +168,7 @@ fun TabContentForAdvancedIndex(
             }
         }
 
-        10 -> {
+        11 -> {
             if (person != null) {
                 com.julesmeister.orbitandchill.ui.components.astrocartography.AstrocartographyContent(
                     chartData = chartData,
@@ -185,7 +183,7 @@ fun TabContentForAdvancedIndex(
             }
         }
 
-        11 -> {
+        12 -> {
             if (person != null) {
                 val currentAge = java.time.Period.between(person.birthDateTime.toLocalDate(), java.time.LocalDate.now()).years
                 val baziChart = remember(person.birthDateTime, person.timezone) {
@@ -209,7 +207,7 @@ fun TabContentForAdvancedIndex(
             }
         }
 
-        12 -> {
+        13 -> {
             if (person != null) {
                 val qimenChart = remember(person.birthDateTime, person.timezone) {
                     com.julesmeister.orbitandchill.service.QimenCalculationService.calculateChart(
@@ -225,7 +223,7 @@ fun TabContentForAdvancedIndex(
             }
         }
 
-        13 -> {
+        14 -> {
             if (person != null) {
                 Box(modifier = Modifier.fillMaxWidth()) {
                     VedicLifeContent(person = person, chartData = chartData)
