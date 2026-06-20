@@ -15,6 +15,7 @@ import com.julesmeister.orbitandchill.service.CompositeChartService
 import com.julesmeister.orbitandchill.ui.components.aspects.AspectsFilterSection
 import com.julesmeister.orbitandchill.ui.screens.synastry.composite.CompositePlanetInfoDialog
 import com.julesmeister.orbitandchill.ui.screens.synastry.composite.CompositeQualitiesView
+import com.julesmeister.orbitandchill.util.UserPreferences
 
 /**
  * Composite Aspects View - displays composite chart and aspects between composite planets
@@ -25,24 +26,58 @@ fun CompositeAspectsView(
     person2: Person,
     compositeChart: CompositeChartService.CompositeChartData
 ) {
-    // Sub-tab state: 0 = Aspects, 1 = Qualities
-    var selectedSubTab by remember { mutableStateOf(0) }
+    val prefsContext = androidx.compose.ui.platform.LocalContext.current
 
-    // Aspect filter state for chart - all aspects enabled by default
-    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+    // Sub-tab state: 0 = Aspects, 1 = Qualities (persisted)
+    var selectedSubTab by remember {
+        mutableIntStateOf(UserPreferences.getCompositeSubTab(prefsContext))
+    }
+
+    // Aspect filter state for chart (persisted)
+    var selectedAspects by remember {
+        mutableStateOf(UserPreferences.getCompositeSelectedAspects(prefsContext))
+    }
 
     // State for clicked composite planet
     var selectedPlanet by remember { mutableStateOf<String?>(null) }
 
-    // Planet filter state - all major planets selected by default
-    var selectedPlanets by remember { mutableStateOf(setOf("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")) }
+    // Planet filter state (persisted)
+    var selectedPlanets by remember {
+        mutableStateOf(UserPreferences.getCompositeSelectedPlanets(prefsContext))
+    }
 
-    // Aspect type filter state - all major aspects selected by default
-    var selectedAspectTypes by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+    // Aspect type filter state (persisted)
+    var selectedAspectTypes by remember {
+        mutableStateOf(UserPreferences.getCompositeSelectedAspectTypes(prefsContext))
+    }
 
-    // Tone filter state - "all" by default
-    var selectedTone by remember { mutableStateOf("all") }
-    var filtersVisible by remember { mutableStateOf(true) }
+    // Tone filter state (persisted)
+    var selectedTone by remember {
+        mutableStateOf(UserPreferences.getCompositeSelectedTone(prefsContext))
+    }
+    var filtersVisible by remember {
+        mutableStateOf(UserPreferences.getCompositeFiltersVisible(prefsContext))
+    }
+
+    // Persist filter state
+    LaunchedEffect(selectedSubTab) {
+        UserPreferences.saveCompositeSubTab(prefsContext, selectedSubTab)
+    }
+    LaunchedEffect(selectedAspects) {
+        UserPreferences.saveCompositeSelectedAspects(prefsContext, selectedAspects)
+    }
+    LaunchedEffect(selectedPlanets) {
+        UserPreferences.saveCompositeSelectedPlanets(prefsContext, selectedPlanets)
+    }
+    LaunchedEffect(selectedAspectTypes) {
+        UserPreferences.saveCompositeSelectedAspectTypes(prefsContext, selectedAspectTypes)
+    }
+    LaunchedEffect(selectedTone) {
+        UserPreferences.saveCompositeSelectedTone(prefsContext, selectedTone)
+    }
+    LaunchedEffect(filtersVisible) {
+        UserPreferences.saveCompositeFiltersVisible(prefsContext, filtersVisible)
+    }
 
     // Filter composite aspects
     val aspectsForCounting = remember(compositeChart.compositeAspects, selectedPlanets, selectedAspectTypes) {

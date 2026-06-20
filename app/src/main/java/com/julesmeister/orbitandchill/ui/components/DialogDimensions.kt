@@ -21,7 +21,7 @@ object DialogDimensions {
     val headerInnerPadding: Dp = 24.dp
 
     /** Horizontal padding for scrollable content */
-    val contentHorizontalPadding: Dp = 16.dp
+    val contentHorizontalPadding: Dp = 8.dp
     /** Vertical padding for scrollable content */
     val contentVerticalPadding: Dp = 8.dp
     /** Vertical spacing between bubbles */

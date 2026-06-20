@@ -67,6 +67,7 @@ fun AspectInfoDialog(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
@@ -76,6 +77,7 @@ fun AspectInfoDialog(
                     )
                     Text(
                         text = if (aspect.applying) "Applying" else "Separating",
+                        modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium,
                         color = aspectColors.second.copy(alpha = 0.9f)
                     )

@@ -19,6 +19,7 @@ import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.CompatibilityService
 import com.julesmeister.orbitandchill.service.CompositeChartService
 import com.julesmeister.orbitandchill.ui.dialogs.MeetingInfoDialog
+import com.julesmeister.orbitandchill.util.UserPreferences
 import com.julesmeister.orbitandchill.viewmodel.RelationshipViewModel
 import com.julesmeister.orbitandchill.ui.components.vedic.VedicKutaContent
 import kotlinx.coroutines.delay
@@ -57,12 +58,29 @@ fun SynastryResultsView(
         relationshipViewModel.loadRelationship(person1.id, person2.id)
     }
 
-    // Tab selection state
-    var selectedTabIndex by remember { mutableStateOf(0) }
-    var showVedicMatch by remember { mutableStateOf(false) }
+    // Tab selection state (persisted)
+    var selectedTabIndex by remember {
+        mutableIntStateOf(UserPreferences.getSynastryResultsTabIndex(context))
+    }
+    var showVedicMatch by remember {
+        mutableStateOf(UserPreferences.getSynastryResultsShowVedic(context))
+    }
 
-    // Aspect filter state - all aspects enabled by default
-    var selectedAspects by remember { mutableStateOf(setOf("conjunction", "opposition", "trine", "square", "sextile")) }
+    // Aspect filter state - all aspects enabled by default (persisted)
+    var selectedAspects by remember {
+        mutableStateOf(UserPreferences.getSynastryResultsSelectedAspects(context))
+    }
+
+    // Persist filter state
+    LaunchedEffect(selectedTabIndex) {
+        UserPreferences.saveSynastryResultsTabIndex(context, selectedTabIndex)
+    }
+    LaunchedEffect(showVedicMatch) {
+        UserPreferences.saveSynastryResultsShowVedic(context, showVedicMatch)
+    }
+    LaunchedEffect(selectedAspects) {
+        UserPreferences.saveSynastryResultsSelectedAspects(context, selectedAspects)
+    }
 
     // Progressive loading state - sections appear one by one
     var showChart by remember { mutableStateOf(false) }

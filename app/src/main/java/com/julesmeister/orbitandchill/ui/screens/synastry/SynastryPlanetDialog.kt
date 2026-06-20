@@ -137,12 +137,14 @@ fun SynastryPlanetDialog(
                             ) {
                                 Text(
                                     text = "${person2PlanetName.capitalizedFirst()} ${aspect.aspect.capitalizedFirst()} ${person1Name}'s ${aspect.person1Planet.capitalizedFirst()}",
+                                    modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = AppColors.ZodiacText
                                 )
                                 Text(
                                     text = "${String.format("%.1f", aspect.orb)}°",
+                                    modifier = Modifier.padding(start = 12.dp),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Color(0xFF666666)
                                 )

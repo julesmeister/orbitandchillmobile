@@ -52,7 +52,7 @@ fun VedicLifeContent(
     val nowYearsFromBirth = ChronoUnit.DAYS.between(birthTime, LocalDateTime.now()).toDouble() / 365.25
     var zoomScale by remember { mutableFloatStateOf(prefs.getVedicZoomScale(context)) }
     LaunchedEffect(Unit) {
-        if (timeOffsetYears == 0.0) {
+        if (timeOffsetYears < 0.0) {
             val span = totalSpanYears / zoomScale.toDouble()
             timeOffsetYears = (nowYearsFromBirth - span / 2).coerceIn(0.0, (totalSpanYears - span).coerceAtLeast(0.0))
         }
@@ -62,8 +62,10 @@ fun VedicLifeContent(
     LaunchedEffect(zoomScale) { prefs.saveVedicZoomScale(context, zoomScale) }
     LaunchedEffect(timeOffsetYears) { prefs.saveVedicTimeOffset(context, timeOffsetYears) }
     LaunchedEffect(selectedLevel) { prefs.saveVedicDasaLevel(context, selectedLevel) }
-    var showDetails by remember { mutableStateOf(false) }
-    var showBindu by remember { mutableStateOf(false) }
+    var showDetails by remember { mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getVedicShowDetails(context)) }
+    var showBindu by remember { mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getVedicShowBindu(context)) }
+    LaunchedEffect(showDetails) { com.julesmeister.orbitandchill.util.UserPreferences.saveVedicShowDetails(context, showDetails) }
+    LaunchedEffect(showBindu) { com.julesmeister.orbitandchill.util.UserPreferences.saveVedicShowBindu(context, showBindu) }
 
     val visibleSpan = totalSpanYears / zoomScale.coerceIn(1f, 130f)
     val visibleStart = timeOffsetYears.coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))

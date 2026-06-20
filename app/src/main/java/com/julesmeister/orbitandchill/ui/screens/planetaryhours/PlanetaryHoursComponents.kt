@@ -36,6 +36,7 @@ fun LocationAndDateCard(
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
     onResetToToday: () -> Unit,
+    onLocationClick: () -> Unit = {},
 ) {
     // Date navigation row with location
     Row(
@@ -54,7 +55,10 @@ fun LocationAndDateCard(
 
         // Location and date info (center, takes available space)
         Row(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { onLocationClick() },
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -24,8 +24,10 @@ import com.julesmeister.orbitandchill.service.PlanetaryHour
 import com.julesmeister.orbitandchill.service.PlanetaryHoursData
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.ui.components.rememberHideableAppBarState
+import com.julesmeister.orbitandchill.ui.dialogs.MapPickerDialog
 import com.julesmeister.orbitandchill.ui.screens.planetaryhours.*
 import com.julesmeister.orbitandchill.viewmodel.PlanetaryHoursViewModel
+import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +37,7 @@ fun PlanetaryHoursScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val appBarState = rememberHideableAppBarState()
+    var showMapPicker by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.nestedScroll(appBarState.nestedScrollConnection),
@@ -84,11 +87,29 @@ fun PlanetaryHoursScreen(
                         selectedDate = uiState.selectedDate,
                         onPreviousDay = { viewModel.goToPreviousDay() },
                         onNextDay = { viewModel.goToNextDay() },
-                        onResetToToday = { viewModel.resetToToday() }
+                        onResetToToday = { viewModel.resetToToday() },
+                        onLocationClick = { showMapPicker = true }
                     )
                 }
             }
         }
+    }
+
+    if (showMapPicker) {
+        MapPickerDialog(
+            onDismiss = { showMapPicker = false },
+            initialLatitude = uiState.latitude,
+            initialLongitude = uiState.longitude,
+            onLocationPicked = { lat, lng ->
+                showMapPicker = false
+                viewModel.updateLocation(
+                    latitude = lat,
+                    longitude = lng,
+                    timezone = ZoneId.systemDefault(),
+                    locationName = String.format("%.4f, %.4f", lat, lng)
+                )
+            }
+        )
     }
 }
 
@@ -99,6 +120,7 @@ private fun PlanetaryHoursContent(
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
     onResetToToday: () -> Unit,
+    onLocationClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val dayHours = remember(data) { data.hours.filter { it.isDayHour } }
@@ -140,6 +162,7 @@ private fun PlanetaryHoursContent(
                         onPreviousDay = onPreviousDay,
                         onNextDay = onNextDay,
                         onResetToToday = onResetToToday,
+                        onLocationClick = onLocationClick,
                     )
                     Spacer(Modifier.height(10.dp))
                     CurrentHourCard(data)

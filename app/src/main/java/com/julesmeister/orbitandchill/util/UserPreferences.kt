@@ -60,6 +60,93 @@ object UserPreferences {
     fun getChartFiltersVisible(context: Context): Boolean =
         AstroPreferences.getChartFiltersVisible(context)
 
+    // ==================== Synastry ====================
+    fun saveSynastrySelectedAspectTypes(context: Context, aspectTypes: Set<String>) =
+        AstroPreferences.saveSynastrySelectedAspectTypes(context, aspectTypes)
+
+    fun getSynastrySelectedAspectTypes(context: Context): Set<String> =
+        AstroPreferences.getSynastrySelectedAspectTypes(context)
+
+    fun saveSynastrySelectedTone(context: Context, tone: String) =
+        AstroPreferences.saveSynastrySelectedTone(context, tone)
+
+    fun getSynastrySelectedTone(context: Context): String =
+        AstroPreferences.getSynastrySelectedTone(context)
+
+    fun saveSynastryFiltersVisible(context: Context, visible: Boolean) =
+        AstroPreferences.saveSynastryFiltersVisible(context, visible)
+
+    fun getSynastryFiltersVisible(context: Context): Boolean =
+        AstroPreferences.getSynastryFiltersVisible(context)
+
+    fun saveSynastryResultsTabIndex(context: Context, index: Int) =
+        AstroPreferences.saveSynastryResultsTabIndex(context, index)
+
+    fun getSynastryResultsTabIndex(context: Context): Int =
+        AstroPreferences.getSynastryResultsTabIndex(context)
+
+    fun saveSynastryResultsShowVedic(context: Context, show: Boolean) =
+        AstroPreferences.saveSynastryResultsShowVedic(context, show)
+
+    fun getSynastryResultsShowVedic(context: Context): Boolean =
+        AstroPreferences.getSynastryResultsShowVedic(context)
+
+    fun saveSynastryResultsSelectedAspects(context: Context, aspects: Set<String>) =
+        AstroPreferences.saveSynastryResultsSelectedAspects(context, aspects)
+
+    fun getSynastryResultsSelectedAspects(context: Context): Set<String> =
+        AstroPreferences.getSynastryResultsSelectedAspects(context)
+
+    // ==================== Composite Chart ====================
+    fun saveCompositeSubTab(context: Context, index: Int) =
+        AstroPreferences.saveCompositeSubTab(context, index)
+
+    fun getCompositeSubTab(context: Context): Int =
+        AstroPreferences.getCompositeSubTab(context)
+
+    fun saveCompositeSelectedAspects(context: Context, aspects: Set<String>) =
+        AstroPreferences.saveCompositeSelectedAspects(context, aspects)
+
+    fun getCompositeSelectedAspects(context: Context): Set<String> =
+        AstroPreferences.getCompositeSelectedAspects(context)
+
+    fun saveCompositeSelectedPlanets(context: Context, planets: Set<String>) =
+        AstroPreferences.saveCompositeSelectedPlanets(context, planets)
+
+    fun getCompositeSelectedPlanets(context: Context): Set<String> =
+        AstroPreferences.getCompositeSelectedPlanets(context)
+
+    fun saveCompositeSelectedAspectTypes(context: Context, aspectTypes: Set<String>) =
+        AstroPreferences.saveCompositeSelectedAspectTypes(context, aspectTypes)
+
+    fun getCompositeSelectedAspectTypes(context: Context): Set<String> =
+        AstroPreferences.getCompositeSelectedAspectTypes(context)
+
+    fun saveCompositeSelectedTone(context: Context, tone: String) =
+        AstroPreferences.saveCompositeSelectedTone(context, tone)
+
+    fun getCompositeSelectedTone(context: Context): String =
+        AstroPreferences.getCompositeSelectedTone(context)
+
+    fun saveCompositeFiltersVisible(context: Context, visible: Boolean) =
+        AstroPreferences.saveCompositeFiltersVisible(context, visible)
+
+    fun getCompositeFiltersVisible(context: Context): Boolean =
+        AstroPreferences.getCompositeFiltersVisible(context)
+
+    // ==================== Vedic Life Predictor ====================
+    fun saveVedicShowDetails(context: Context, show: Boolean) =
+        AstroPreferences.saveVedicShowDetails(context, show)
+
+    fun getVedicShowDetails(context: Context): Boolean =
+        AstroPreferences.getVedicShowDetails(context)
+
+    fun saveVedicShowBindu(context: Context, show: Boolean) =
+        AstroPreferences.saveVedicShowBindu(context, show)
+
+    fun getVedicShowBindu(context: Context): Boolean =
+        AstroPreferences.getVedicShowBindu(context)
+
     // ==================== Astrocartography ====================
     fun saveAstroSelectedPlanets(context: Context, planets: Set<String>) =
         AstroPreferences.saveAstroSelectedPlanets(context, planets)

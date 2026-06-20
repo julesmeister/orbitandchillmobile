@@ -53,6 +53,7 @@ fun SynastryAspectInfoDialog(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
@@ -63,6 +64,7 @@ fun SynastryAspectInfoDialog(
                     if (synastryInterpretation != null) {
                         Text(
                             text = synastryInterpretation.relationshipTheme,
+                            modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = aspectColors.second.copy(alpha = 0.9f)
