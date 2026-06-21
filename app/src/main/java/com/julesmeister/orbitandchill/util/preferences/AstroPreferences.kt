@@ -20,8 +20,6 @@ internal object AstroPreferences {
     private const val KEY_VEDIC_ZOOM = "vedic_zoom_scale"
     private const val KEY_VEDIC_OFFSET = "vedic_time_offset"
     private const val KEY_VEDIC_LEVEL = "vedic_dasa_level"
-    private const val KEY_VEDIC_SHOW_DETAILS = "vedic_show_details"
-    private const val KEY_VEDIC_SHOW_BINDU = "vedic_show_bindu"
     private const val KEY_SYNASTRY_SELECTED_ASPECT_TYPES = "synastry_selected_aspect_types"
     private const val KEY_SYNASTRY_SELECTED_TONE = "synastry_selected_tone"
     private const val KEY_SYNASTRY_FILTERS_VISIBLE = "synastry_filters_visible"
@@ -243,17 +241,4 @@ internal object AstroPreferences {
     fun getCompositeFiltersVisible(context: Context): Boolean =
         PrefsStore.get(context).getBoolean(KEY_COMPOSITE_FILTERS_VISIBLE, true)
 
-    fun saveVedicShowDetails(context: Context, show: Boolean) {
-        PrefsStore.get(context).edit().putBoolean(KEY_VEDIC_SHOW_DETAILS, show).apply()
-    }
-
-    fun getVedicShowDetails(context: Context): Boolean =
-        PrefsStore.get(context).getBoolean(KEY_VEDIC_SHOW_DETAILS, false)
-
-    fun saveVedicShowBindu(context: Context, show: Boolean) {
-        PrefsStore.get(context).edit().putBoolean(KEY_VEDIC_SHOW_BINDU, show).apply()
-    }
-
-    fun getVedicShowBindu(context: Context): Boolean =
-        PrefsStore.get(context).getBoolean(KEY_VEDIC_SHOW_BINDU, false)
 }

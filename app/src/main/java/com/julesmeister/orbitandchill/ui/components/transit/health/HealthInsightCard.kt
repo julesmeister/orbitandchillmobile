@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.service.HealthAstrologyService
+import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
 
 /**
  * Health Insight Card Component
@@ -48,20 +49,12 @@ fun HealthInsightCard(
         else -> Color(0xFFD97706)  // Amber
     }
 
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = cardColor,
-        tonalElevation = if (isActive) 2.dp else 0.dp
+    HangingLabelCard(
+        label = insight.bodySystem.name.uppercase(),
+        containerColor = cardColor,
+        labelColor = accentColor,
+        onClick = onClick
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Header: Icon + System Name
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -72,27 +65,17 @@ fun HealthInsightCard(
                     style = MaterialTheme.typography.headlineSmall,
                     fontSize = 24.sp
                 )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = insight.bodySystem.name.uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        color = textColor,
-                        fontSize = 14.sp,
-                        letterSpacing = 0.5.sp
-                    )
-                    Text(
-                        text = insight.bodySystem.description,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = textColor.copy(alpha = 0.6f),
-                        fontSize = 9.sp,
-                        lineHeight = 12.sp
-                    )
-                }
+                Text(
+                    text = insight.bodySystem.description,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = textColor.copy(alpha = 0.6f),
+                    fontSize = 11.sp,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             if (isActive) {
-                // Health status bar
+                Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -105,8 +88,8 @@ fun HealthInsightCard(
                     )
                 }
 
-                // Aspect breakdown
                 if (insight.harmonious > 0 || insight.challenging > 0 || insight.neutral > 0) {
+                    Spacer(Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -138,7 +121,7 @@ fun HealthInsightCard(
                     }
                 }
 
-                // Status indicator
+                Spacer(Modifier.height(10.dp))
                 val statusText = when {
                     insight.score > 2 -> "✨ Excellent vitality"
                     insight.score > 0 -> "💫 Well-supported"
@@ -149,31 +132,30 @@ fun HealthInsightCard(
 
                 Text(
                     text = statusText,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = accentColor,
-                    fontSize = 10.sp,
+                    fontSize = 13.sp,
                     letterSpacing = 1.sp
                 )
 
-                // Brief interpretation
+                Spacer(Modifier.height(8.dp))
                 Text(
                     text = insight.interpretation,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = textColor.copy(alpha = 0.8f),
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
             } else {
                 Text(
                     text = "🌙 No significant transits affecting this area",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = textColor.copy(alpha = 0.6f),
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                    fontSize = 12.sp
+                    fontSize = 14.sp
                 )
             }
-        }
     }
 }
 
@@ -187,8 +169,8 @@ fun HealthStatusBar(
     modifier: Modifier = Modifier
 ) {
     val isPositive = score > 0
-    val barsFilled = (totalAspects.coerceAtMost(10))
-    val barColor = if (isPositive) Color(0xFF10B981) else Color(0xFFFBBF24)  // Green or amber (not red)
+    val barColor = if (isPositive) Color(0xFF10B981) else Color(0xFFF59E0B)
+    val barsFilled = kotlin.math.abs(score).coerceIn(0, 10)
 
     Row(
         modifier = modifier,

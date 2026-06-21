@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.service.HouseThemesService
+import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
 
 /**
  * Energy Bar Component - Game-style activity indicator
@@ -91,21 +92,12 @@ fun ThemeCard(
         else -> Color(0xFFEA580C)  // Darker orange accent
     }
 
-    Surface(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = cardColor,
-        tonalElevation = if (isActive) 2.dp else 0.dp
+    HangingLabelCard(
+        label = activation.theme.displayName.uppercase(),
+        containerColor = cardColor,
+        labelColor = accentColor,
+        onClick = onClick
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Header: Icon + Title
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -116,34 +108,23 @@ fun ThemeCard(
                     style = MaterialTheme.typography.headlineSmall,
                     fontSize = 24.sp
                 )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = activation.theme.displayName.uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        color = textColor,
-                        fontSize = 14.sp,
-                        letterSpacing = 0.5.sp
-                    )
-                    if (isActive) {
-                        // Duration estimate based on activity level
-                        val durationText = when {
-                            activityLevel >= 8 -> "📍 Peak period - 1-2 weeks"
-                            activityLevel >= 5 -> "📅 Active now - 2-4 weeks"
-                            else -> "⏰ Gentle phase - ongoing"
-                        }
-                        Text(
-                            text = durationText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = textColor.copy(alpha = 0.6f),
-                            fontSize = 9.sp
-                        )
+                if (isActive) {
+                    val durationText = when {
+                        activityLevel >= 8 -> "📍 Peak period - 1-2 weeks"
+                        activityLevel >= 5 -> "📅 Active now - 2-4 weeks"
+                        else -> "⏰ Gentle phase - ongoing"
                     }
+                    Text(
+                        text = durationText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = textColor.copy(alpha = 0.6f),
+                        fontSize = 12.sp
+                    )
                 }
             }
 
             if (isActive) {
-                // Energy bar with activity text
+                Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -156,22 +137,22 @@ fun ThemeCard(
                     )
                     Text(
                         text = "$activityLevel/10 ACTIVITY",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = textColor.copy(alpha = 0.8f),
-                        fontSize = 10.sp,
+                        fontSize = 13.sp,
                         letterSpacing = 1.sp
                     )
                 }
 
-                // Power-ups active (aspect breakdown)
+                Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = "⚡ POWER-UPS ACTIVE:",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFD97706),  // Darker amber for better contrast
-                        fontSize = 11.sp
+                        color = Color(0xFFD97706),
+                        fontSize = 12.sp
                     )
 
                     Row(
@@ -183,7 +164,7 @@ fun ThemeCard(
                                 icon = "✨",
                                 count = activation.harmonious,
                                 label = "Flow",
-                                color = Color(0xFF059669)  // Darker green
+                                color = Color(0xFF059669)
                             )
                         }
                         if (activation.challenging > 0) {
@@ -191,7 +172,7 @@ fun ThemeCard(
                                 icon = "⚔️",
                                 count = activation.challenging,
                                 label = "Challenge",
-                                color = Color(0xFFEA580C)  // Darker orange
+                                color = Color(0xFFEA580C)
                             )
                         }
                         if (activation.neutral > 0) {
@@ -199,13 +180,13 @@ fun ThemeCard(
                                 icon = "🎯",
                                 count = activation.neutral,
                                 label = "Focus",
-                                color = Color(0xFF4B5563)  // Darker gray
+                                color = Color(0xFF4B5563)
                             )
                         }
                     }
                 }
 
-                // Quality indicator based on harmonious/challenging nature
+                Spacer(Modifier.height(10.dp))
                 val qualityText = when {
                     isHarmonious && activityLevel >= 7 -> "✨ HIGHLY BENEFICIAL"
                     isHarmonious -> "💫 SUPPORTIVE ENERGY"
@@ -216,26 +197,25 @@ fun ThemeCard(
 
                 Text(
                     text = qualityText,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = when {
-                        isHarmonious -> Color(0xFF059669)  // Darker green
-                        isChallenging -> Color(0xFFDC2626)  // Darker red
-                        else -> Color(0xFFD97706)  // Darker amber for neutral
+                        isHarmonious -> Color(0xFF059669)
+                        isChallenging -> Color(0xFFDC2626)
+                        else -> Color(0xFFD97706)
                     },
-                    fontSize = 10.sp,
+                    fontSize = 13.sp,
                     letterSpacing = 1.sp
                 )
             } else {
                 Text(
                     text = "🌙 Quiet period - no active transits",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = textColor.copy(alpha = 0.6f),
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                    fontSize = 12.sp
+                    fontSize = 14.sp
                 )
             }
-        }
     }
 }
 

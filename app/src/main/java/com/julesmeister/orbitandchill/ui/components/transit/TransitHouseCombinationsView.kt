@@ -15,6 +15,8 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.ui.components.transit.themes.ThemeCard
 import com.julesmeister.orbitandchill.ui.components.transit.themes.ThemeDetailDialog
+import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
+import androidx.compose.ui.graphics.Color
 
 /**
  * Transit House Combinations View
@@ -46,31 +48,11 @@ fun TransitHouseCombinationsView(
     }
 
     // Game-style monthly header
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.primaryContainer
+    HangingLabelCard(
+        label = "Your Cosmic Report",
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        labelColor = Color(0xFF7C3AED)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "🗓️ YOUR COSMIC REPORT",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    letterSpacing = 1.sp
-                )
-            }
-
             Text(
                 text = "Life themes being activated by current transits",
                 style = MaterialTheme.typography.bodySmall,
@@ -94,13 +76,12 @@ fun TransitHouseCombinationsView(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
-        }
     }
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(12.dp))
 
     // Selected theme for dialog
     var selectedTheme by remember { mutableStateOf<HouseThemesService.ThemeActivation?>(null) }

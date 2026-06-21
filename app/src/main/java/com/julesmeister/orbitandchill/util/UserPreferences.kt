@@ -134,19 +134,6 @@ object UserPreferences {
     fun getCompositeFiltersVisible(context: Context): Boolean =
         AstroPreferences.getCompositeFiltersVisible(context)
 
-    // ==================== Vedic Life Predictor ====================
-    fun saveVedicShowDetails(context: Context, show: Boolean) =
-        AstroPreferences.saveVedicShowDetails(context, show)
-
-    fun getVedicShowDetails(context: Context): Boolean =
-        AstroPreferences.getVedicShowDetails(context)
-
-    fun saveVedicShowBindu(context: Context, show: Boolean) =
-        AstroPreferences.saveVedicShowBindu(context, show)
-
-    fun getVedicShowBindu(context: Context): Boolean =
-        AstroPreferences.getVedicShowBindu(context)
-
     // ==================== Astrocartography ====================
     fun saveAstroSelectedPlanets(context: Context, planets: Set<String>) =
         AstroPreferences.saveAstroSelectedPlanets(context, planets)

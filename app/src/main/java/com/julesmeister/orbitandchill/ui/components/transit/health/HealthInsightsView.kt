@@ -86,7 +86,7 @@ fun HealthInsightsView(
         onForecastClick = onForecastClick
     )
 
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(12.dp))
 
     // Selected insight for detail dialog
     var selectedInsight by remember { mutableStateOf<HealthAstrologyService.HealthInsight?>(null) }

@@ -66,7 +66,7 @@ android {
         applicationId = "com.julesmeister.orbitandchill"
         minSdk = 29
         targetSdk = 36
-        versionName = "2.7"
+        versionName = "2.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

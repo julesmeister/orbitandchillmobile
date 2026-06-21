@@ -95,10 +95,10 @@ fun InfoDetailCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
@@ -116,18 +116,20 @@ fun InfoDetailCard(
                 }
                 if (positionLabel.isNotEmpty()) {
                     val circleColor = MaterialTheme.colorScheme.primaryContainer
+                    val isMultiChar = positionLabel.length > 1
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(if (isMultiChar) 40.dp else 28.dp)
                             .clip(CircleShape)
                             .background(circleColor),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = positionLabel,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = if (isMultiChar) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = circleColor.copy(alpha = 0.6f)
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1
                         )
                     }
                 }

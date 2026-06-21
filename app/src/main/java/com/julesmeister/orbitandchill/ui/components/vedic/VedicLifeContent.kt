@@ -62,10 +62,7 @@ fun VedicLifeContent(
     LaunchedEffect(zoomScale) { prefs.saveVedicZoomScale(context, zoomScale) }
     LaunchedEffect(timeOffsetYears) { prefs.saveVedicTimeOffset(context, timeOffsetYears) }
     LaunchedEffect(selectedLevel) { prefs.saveVedicDasaLevel(context, selectedLevel) }
-    var showDetails by remember { mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getVedicShowDetails(context)) }
-    var showBindu by remember { mutableStateOf(com.julesmeister.orbitandchill.util.UserPreferences.getVedicShowBindu(context)) }
-    LaunchedEffect(showDetails) { com.julesmeister.orbitandchill.util.UserPreferences.saveVedicShowDetails(context, showDetails) }
-    LaunchedEffect(showBindu) { com.julesmeister.orbitandchill.util.UserPreferences.saveVedicShowBindu(context, showBindu) }
+
 
     val visibleSpan = totalSpanYears / zoomScale.coerceIn(1f, 130f)
     val visibleStart = timeOffsetYears.coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0))
@@ -195,14 +192,11 @@ fun VedicLifeContent(
 
         FocusedSummaryCard(dasaPeriods, prediction.currentActiveDasa, focusedDate, visibleL1)
 
-        TextButton(onClick = { showDetails = !showDetails }) { Text(if (showDetails) "Hide Details" else "Show Details") }
-        if (showDetails) {
-            DasaPeriodDetailCard(dasaPeriods, focusedDate)
-            NakshatraCompactCard(prediction.birthNakshatra, prediction.moonSiderealLongitude, prediction.ayanamsa, prediction.currentActiveDasa)
-            if (focusGochara.isNotEmpty()) GocharaCompactCard(focusGochara)
-            if (focusMuhurtha != null) MuhurthaCompactCard(focusMuhurtha)
-            if (prediction.ashtakavargaScores.isNotEmpty()) AshtakavargaDetailCard(prediction.ashtakavargaScores, showBindu) { showBindu = it }
-            Spacer(modifier = Modifier.height(32.dp))
-        }
+        DasaPeriodDetailCard(dasaPeriods, focusedDate)
+        NakshatraCompactCard(prediction.birthNakshatra, prediction.moonSiderealLongitude, prediction.ayanamsa, prediction.currentActiveDasa)
+        if (focusGochara.isNotEmpty()) GocharaCompactCard(focusGochara)
+        if (focusMuhurtha != null) MuhurthaCompactCard(focusMuhurtha)
+        if (prediction.ashtakavargaScores.isNotEmpty()) AshtakavargaDetailCard(prediction.ashtakavargaScores)
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }
