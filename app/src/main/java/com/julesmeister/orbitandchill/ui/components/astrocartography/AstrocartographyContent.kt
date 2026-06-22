@@ -7,14 +7,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.ParanCalculator
-import com.julesmeister.orbitandchill.ui.components.common.AnalysisSectionHeader
+import com.julesmeister.orbitandchill.ui.components.GradientBox
 import com.julesmeister.orbitandchill.ui.components.common.CompactToggle
 import com.julesmeister.orbitandchill.ui.components.astrocartography.analysis.LocationAnalysisSheet
 import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
@@ -130,28 +132,47 @@ fun AstrocartographyContent(
             .fillMaxWidth()
             // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
     ) {
-        // Header with view mode switcher
-        AnalysisSectionHeader(
-            title = "Astrocartography",
-            subtitle = when (viewMode) {
-                AstroViewMode.GLOBAL ->
-                    "Planetary lines show where specific energies are strongest worldwide."
-                AstroViewMode.LOCAL ->
-                    "Local Space shows which direction to face or travel for planetary energies."
-            },
-            modifier = Modifier.padding(horizontal = 16.dp),
-            trailingContent = {
-                CompactToggle(
-                    option1 = "Global",
-                    option2 = "Local",
-                    isOption1Selected = viewMode == AstroViewMode.GLOBAL,
-                    onToggle = { isGlobal ->
-                        viewMode = if (isGlobal) AstroViewMode.GLOBAL else AstroViewMode.LOCAL
-                        UserPreferences.saveAstroViewMode(context, isGlobal)
+        // Header with gradient background (matching Bazi/Qimen pattern)
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            GradientBox {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Astrocartography",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        CompactToggle(
+                            option1 = "Global",
+                            option2 = "Local",
+                            isOption1Selected = viewMode == AstroViewMode.GLOBAL,
+                            onToggle = { isGlobal ->
+                                viewMode = if (isGlobal) AstroViewMode.GLOBAL else AstroViewMode.LOCAL
+                                UserPreferences.saveAstroViewMode(context, isGlobal)
+                            }
+                        )
                     }
-                )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = when (viewMode) {
+                            AstroViewMode.GLOBAL ->
+                                "Planetary lines show where specific energies are strongest worldwide."
+                            AstroViewMode.LOCAL ->
+                                "Local Space shows which direction to face or travel for planetary energies."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    )
+                }
             }
-        )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

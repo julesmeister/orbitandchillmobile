@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.PlanetaryAstroData
 import com.julesmeister.orbitandchill.data.PlanetColors
+import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
@@ -36,64 +37,63 @@ fun LegendSection(
     planets: List<PlanetaryAstroData>,
     selectedPlanets: Set<String>
 ) {
-    // No card container - matches transit style
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    HangingLabelCard(
+        label = "Legend",
+        containerColor = MaterialTheme.colorScheme.surface,
+        labelColor = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        // Section title
-        Text(
-            text = "Legend",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        // FlowRow for planets - compact chips without background
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            planets.filter { it.planet in selectedPlanets }.take(8).forEach { planet ->
-                LegendChip(
-                    label = planet.planet,
-                    color = PlanetColors.getColor(planet.planet)
+            Text(
+                text = "Legend",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                planets.filter { it.planet in selectedPlanets }.take(8).forEach { planet ->
+                    LegendChip(
+                        label = planet.planet,
+                        color = PlanetColors.getColor(planet.planet)
+                    )
+                }
+            }
+
+            WavyDivider(
+                modifier = Modifier.padding(vertical = 4.dp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                LegendItem("MC/IC", "Career/Home", MaterialTheme.colorScheme.primary)
+                LegendItem("AC/DC", "Identity/Relations", MaterialTheme.colorScheme.secondary)
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(Color(0xFFFFD700), CircleShape)
+                )
+                Text(
+                    text = "★ Major Paran (planetary crossing)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        }
-
-        // Wavy separator between planets and line types
-        WavyDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-        )
-
-        // Line types legend - compact row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            LegendItem("MC/IC", "Career/Home", MaterialTheme.colorScheme.primary)
-            LegendItem("AC/DC", "Identity/Relations", MaterialTheme.colorScheme.secondary)
-        }
-
-        // Paran legend
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(12.dp)
-                    .background(Color(0xFFFFD700), CircleShape)
-            )
-            Text(
-                text = "★ Major Paran (planetary crossing)",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

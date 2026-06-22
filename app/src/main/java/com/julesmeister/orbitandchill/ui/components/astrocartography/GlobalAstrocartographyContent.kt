@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.BestPlacesSummaryCard
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
@@ -26,7 +27,16 @@ fun GlobalAstrocartographyContent(
     onMapTap: (Double, Double) -> Unit,
     onMapReadyForLocation: ((Double, Double) -> Unit) -> Unit
 ) {
-    Column {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Best Places Summary - Energy-based city ranking
+        BestPlacesSummaryCard(
+            astroData = astroData,
+            selectedPlanets = selectedPlanets,
+            onCityClick = { city -> }
+        )
+
         // Filters
         Box(
             modifier = Modifier.padding(horizontal = 16.dp)
@@ -44,37 +54,39 @@ fun GlobalAstrocartographyContent(
             )
         }
 
-        // Best Places Summary - Energy-based city ranking
-        BestPlacesSummaryCard(
-            astroData = astroData,
-            selectedPlanets = selectedPlanets,
-            onCityClick = { city ->
-                // City clicked - could zoom map if needed
-            }
-        )
-
         // Full Screen 3D Globe Map with planetary lines
-        Globe3DMapCard(
-            astroData = astroData,
-            selectedPlanets = selectedPlanets,
-            selectedLineTypes = selectedLineTypes,
-            onMapTap = onMapTap,
-            modifier = Modifier.fillMaxWidth(),
-            showParans = showParans,
-            fullScreen = true,
-            onMapReadyForLocation = onMapReadyForLocation
-        )
+        Box(
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            Globe3DMapCard(
+                astroData = astroData,
+                selectedPlanets = selectedPlanets,
+                selectedLineTypes = selectedLineTypes,
+                onMapTap = onMapTap,
+                modifier = Modifier.fillMaxWidth(),
+                showParans = showParans,
+                fullScreen = true,
+                onMapReadyForLocation = onMapReadyForLocation
+            )
+        }
+
+        // Wavy divider before legend
+        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            WavyDivider(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+            )
+        }
 
         // Legend
         Box(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
+            modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             LegendSection(astroData.planets, selectedPlanets)
         }
 
         // Planetary Line Meanings reference
         Box(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
+            modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             PlanetaryLineMeaningsSection()
         }

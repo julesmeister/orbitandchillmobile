@@ -24,8 +24,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.ui.components.FilterSpacing
+import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 
 /**
  * Filter components for Astrocartography
@@ -98,18 +98,18 @@ fun PlanetFilterChips(
     onPlanetToggle: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Planet colors matching chart filter style
+    // Planet colors unified with PlanetColors for consistency across Astrocartography
     val planetData = listOf(
-        "Sun" to Color(0xFFFDD835),
-        "Moon" to Color(0xFFE0E0E0),
-        "Mercury" to Color(0xFF4FC3F7),
-        "Venus" to Color(0xFFFF80AB),
-        "Mars" to Color(0xFFEF5350),
-        "Jupiter" to Color(0xFF8B6914),
-        "Saturn" to Color(0xFF90A4AE),
-        "Uranus" to Color(0xFF4DD0E1),
-        "Neptune" to Color(0xFF7E57C2),
-        "Pluto" to Color(0xFFAB47BC)
+        "Sun" to PlanetColors.getColor("Sun"),
+        "Moon" to PlanetColors.getColor("Moon"),
+        "Mercury" to PlanetColors.getColor("Mercury"),
+        "Venus" to PlanetColors.getColor("Venus"),
+        "Mars" to PlanetColors.getColor("Mars"),
+        "Jupiter" to PlanetColors.getColor("Jupiter"),
+        "Saturn" to PlanetColors.getColor("Saturn"),
+        "Uranus" to PlanetColors.getColor("Uranus"),
+        "Neptune" to PlanetColors.getColor("Neptune"),
+        "Pluto" to PlanetColors.getColor("Pluto")
     )
 
     Column(
@@ -147,7 +147,7 @@ fun PlanetFilterChips(
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = OrbitCardBg.copy(alpha = 0.5f),
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                     labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 border = null
@@ -183,11 +183,13 @@ fun PlanetFilterChips(
 fun FilterSection(
     selectedPlanets: Set<String>,
     onPlanetToggle: (String) -> Unit,
-    selectedLineTypes: Set<AstroLineType>,
-    onLineTypeToggle: (AstroLineType) -> Unit,
-    showParans: Boolean = true,
+    selectedLineTypes: Set<AstroLineType> = emptySet(),
+    onLineTypeToggle: (AstroLineType) -> Unit = {},
+    showParans: Boolean = false,
     onShowParansToggle: () -> Unit = {},
-    paransCount: Int = 0
+    paransCount: Int = 0,
+    showLineTypes: Boolean = true,
+    showParansToggle: Boolean = true
 ) {
     val lineTypes = listOf(
         AstroLineType.MC to "MC (Career)",
@@ -196,105 +198,115 @@ fun FilterSection(
         AstroLineType.DC to "DC (Relationships)"
     )
 
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(FilterSpacing.betweenGroups)
+    HangingLabelCard(
+        label = "Filters",
+        containerColor = MaterialTheme.colorScheme.surface,
+        labelColor = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        PlanetFilterChips(
-            selectedPlanets = selectedPlanets,
-            onPlanetToggle = onPlanetToggle
-        )
-
-        // Wavy separator between planets and line types
-        WavyDivider(
-            modifier = Modifier.padding(vertical = 12.dp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-        )
-
-        // Line type filters - matching chart style
-        Text(
-            text = "Line Type Filters",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = FilterSpacing.labelBottom)
-        )
-
-        androidx.compose.foundation.layout.FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
-            verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(FilterSpacing.betweenGroups)
         ) {
-            lineTypes.forEach { (type, label) ->
-                val isSelected = type in selectedLineTypes
-                val typeColor = when (type) {
-                    AstroLineType.MC -> Color(0xFF4CAF50) // Green
-                    AstroLineType.IC -> Color(0xFF2196F3) // Blue
-                    AstroLineType.AC -> Color(0xFFFF9800) // Orange
-                    AstroLineType.DC -> Color(0xFF9C27B0) // Purple
-                }
-
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { onLineTypeToggle(type) },
-                    modifier = Modifier.height(FilterSpacing.chipHeight),
-                    label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = typeColor.copy(alpha = 0.2f),
-                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                        containerColor = Color.Transparent,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    ),
-                    border = if (isSelected) {
-                        FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = true,
-                            borderColor = typeColor
-                        )
-                    } else null
-                )
-            }
-
-            // Show Parans toggle chip
-            val paranColor = Color(0xFFFFD700) // Gold color for parans
-            FilterChip(
-                selected = showParans,
-                onClick = onShowParansToggle,
-                modifier = Modifier.height(FilterSpacing.chipHeight),
-                label = { 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Show Parans", style = MaterialTheme.typography.labelMedium)
-                        if (paransCount > 0) {
-                            Text(
-                                text = "($paransCount)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = paranColor.copy(alpha = 0.2f),
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    containerColor = Color.Transparent,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                border = if (showParans) {
-                    FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = true,
-                        borderColor = paranColor
-                    )
-                } else {
-                    FilterChipDefaults.filterChipBorder(
-                        enabled = false,
-                        selected = false,
-                        borderColor = Color.Transparent
-                    )
-                }
+            PlanetFilterChips(
+                selectedPlanets = selectedPlanets,
+                onPlanetToggle = onPlanetToggle
             )
+
+            // Wavy separator between planets and line types
+            if (showLineTypes) {
+                WavyDivider(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                )
+
+                // Line type filters - matching chart style
+                Text(
+                    text = "Line Type Filters",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = FilterSpacing.labelBottom)
+                )
+
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(FilterSpacing.chipHorizontalGap),
+                    verticalArrangement = Arrangement.spacedBy(FilterSpacing.chipVerticalGap)
+                ) {
+                    lineTypes.forEach { (type, label) ->
+                        val isSelected = type in selectedLineTypes
+                        val typeColor = when (type) {
+                            AstroLineType.MC -> Color(0xFF4CAF50) // Green
+                            AstroLineType.IC -> Color(0xFF2196F3) // Blue
+                            AstroLineType.AC -> Color(0xFFFF9800) // Orange
+                            AstroLineType.DC -> Color(0xFF9C27B0) // Purple
+                        }
+
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { onLineTypeToggle(type) },
+                            modifier = Modifier.height(FilterSpacing.chipHeight),
+                            label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = typeColor.copy(alpha = 0.2f),
+                                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                                containerColor = Color.Transparent,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            border = if (isSelected) {
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = true,
+                                    borderColor = typeColor
+                                )
+                            } else null
+                        )
+                    }
+
+                    // Show Parans toggle chip
+                    if (showParansToggle) {
+                        val paranColor = Color(0xFFFFD700) // Gold color for parans
+                        FilterChip(
+                            selected = showParans,
+                            onClick = onShowParansToggle,
+                            modifier = Modifier.height(FilterSpacing.chipHeight),
+                            label = {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Show Parans", style = MaterialTheme.typography.labelMedium)
+                                    if (paransCount > 0) {
+                                        Text(
+                                            text = "($paransCount)",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = paranColor.copy(alpha = 0.2f),
+                                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                                containerColor = Color.Transparent,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            border = if (showParans) {
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = true,
+                                    borderColor = paranColor
+                                )
+                            } else {
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = false,
+                                    selected = false,
+                                    borderColor = Color.Transparent
+                                )
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }

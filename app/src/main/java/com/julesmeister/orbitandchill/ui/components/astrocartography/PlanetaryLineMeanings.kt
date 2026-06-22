@@ -3,68 +3,97 @@ package com.julesmeister.orbitandchill.ui.components.astrocartography
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.PlanetColors
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 
 /**
  * Planetary Line Meanings Section - Reference guide for astrocartography
- * Shows what each planetary line and line type means
  */
 @Composable
 fun PlanetaryLineMeaningsSection() {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    HangingLabelCard(
+        label = "Line Meanings",
+        containerColor = MaterialTheme.colorScheme.surface,
+        labelColor = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            text = "Planetary Line Meanings",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Planetary Line Meanings",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
 
-        // Line type meanings
-        LineTypeMeaningCard("MC (Career Line)", "Places where your career and public reputation shine. You'll feel professionally energized, recognized for achievements, and opportunities for advancement flow naturally")
-        LineTypeMeaningCard("IC (Home Line)", "Places where you feel deeply grounded and secure. Great for family life, building roots, and finding emotional peace. You'll retreat here to recharge")
-        LineTypeMeaningCard("AC (Self Line)", "Places where you feel most like your authentic self. Your personality shines, confidence flows, and you naturally attract attention and respect")
-        LineTypeMeaningCard("DC (Relationship Line)", "Places where you connect deeply with others. Partnerships thrive, relationships feel meaningful, and you'll find your people")
+            LineTypeMeaningCard(
+                "MC (Career Line)",
+                "Places where your career and public reputation shine. You'll feel professionally energized, recognized for achievements, and opportunities for advancement flow naturally",
+                MaterialTheme.colorScheme.primaryContainer
+            )
+            LineTypeMeaningCard(
+                "IC (Home Line)",
+                "Places where you feel deeply grounded and secure. Great for family life, building roots, and finding emotional peace. You'll retreat here to recharge",
+                MaterialTheme.colorScheme.tertiaryContainer
+            )
+            LineTypeMeaningCard(
+                "AC (Self Line)",
+                "Places where you feel most like your authentic self. Your personality shines, confidence flows, and you naturally attract attention and respect",
+                MaterialTheme.colorScheme.secondaryContainer
+            )
+            LineTypeMeaningCard(
+                "DC (Relationship Line)",
+                "Places where you connect deeply with others. Partnerships thrive, relationships feel meaningful, and you'll find your people",
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            WavyDivider(
+                modifier = Modifier.padding(vertical = 4.dp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+            )
 
-        // Planet meanings - what it's like to live there
-        Text(
-            text = "Living on Planetary Lines",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+            Text(
+                text = "Living on Planetary Lines",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-        PlanetMeaningCard("Sun", "You'll feel energized, confident, and recognized. Success comes more easily, leadership roles feel natural, and your vitality is high")
-        PlanetMeaningCard("Moon", "You'll feel emotionally nourished and intuitively guided. Home life is peaceful, relationships feel nurturing, and you trust your feelings")
-        PlanetMeaningCard("Mercury", "Your mind is sharp and communication flows. Great for learning, writing, business, and intellectual pursuits. Ideas come easily")
-        PlanetMeaningCard("Venus", "Beauty, love, and harmony surround you. Relationships feel blessed, artistic creativity flows, and life feels more pleasurable")
-        PlanetMeaningCard("Mars", "You'll feel driven, active, and ambitious. Energy is high, initiative comes naturally, and you're motivated to take action and achieve")
-        PlanetMeaningCard("Jupiter", "Luck, growth, and expansion find you. Opportunities appear, life feels abundant, and optimism is your natural state")
-        PlanetMeaningCard("Saturn", "You'll build lasting foundations. Discipline feels natural, long-term goals succeed, and you master challenges through patience and structure")
-        PlanetMeaningCard("Uranus", "Life is exciting and unconventional. Innovation flows, you embrace change, and breakthrough insights come naturally. Freedom is essential")
-        PlanetMeaningCard("Neptune", "Dreams and intuition guide you. Creativity flows, spiritual insights deepen, and life feels more magical and inspired")
-        PlanetMeaningCard("Pluto", "Deep transformation and empowerment occur. You face and overcome challenges, emerge stronger, and access hidden power within yourself")
+            PlanetMeaningCard("Sun", "You'll feel energized, confident, and recognized. Success comes more easily, leadership roles feel natural, and your vitality is high")
+            PlanetMeaningCard("Moon", "You'll feel emotionally nourished and intuitively guided. Home life is peaceful, relationships feel nurturing, and you trust your feelings")
+            PlanetMeaningCard("Mercury", "Your mind is sharp and communication flows. Great for learning, writing, business, and intellectual pursuits. Ideas come easily")
+            PlanetMeaningCard("Venus", "Beauty, love, and harmony surround you. Relationships feel blessed, artistic creativity flows, and life feels more pleasurable")
+            PlanetMeaningCard("Mars", "You'll feel driven, active, and ambitious. Energy is high, initiative comes naturally, and you're motivated to take action and achieve")
+            PlanetMeaningCard("Jupiter", "Luck, growth, and expansion find you. Opportunities appear, life feels abundant, and optimism is your natural state")
+            PlanetMeaningCard("Saturn", "You'll build lasting foundations. Discipline feels natural, long-term goals succeed, and you master challenges through patience and structure")
+            PlanetMeaningCard("Uranus", "Life is exciting and unconventional. Innovation flows, you embrace change, and breakthrough insights come naturally. Freedom is essential")
+            PlanetMeaningCard("Neptune", "Dreams and intuition guide you. Creativity flows, spiritual insights deepen, and life feels more magical and inspired")
+            PlanetMeaningCard("Pluto", "Deep transformation and empowerment occur. You face and overcome challenges, emerge stronger, and access hidden power within yourself")
+        }
     }
 }
 
 @Composable
-private fun LineTypeMeaningCard(title: String, description: String) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
-        ),
+private fun LineTypeMeaningCard(
+    title: String,
+    description: String,
+    backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = backgroundColor,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MyLocation
@@ -12,15 +13,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.astrocartography.LocalSpaceCalculator
-import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.PlanetFilterChips
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
+import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
+import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.util.LocationHelper
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
@@ -104,7 +105,8 @@ fun LocalSpaceContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header
         HeaderSection(
@@ -136,42 +138,47 @@ fun LocalSpaceContent(
             }
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
-
         // Info text
         InfoCard()
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         // Planet filters — shared with Global mode
-        PlanetFilterChips(
+        FilterSection(
             selectedPlanets = selectedPlanets,
-            onPlanetToggle = onPlanetToggle
+            onPlanetToggle = onPlanetToggle,
+            showLineTypes = false,
+            showParansToggle = false
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         // Local Space Map
-        LocalSpaceMapView(
-            centerLat = centerLat,
-            centerLng = centerLng,
-            localSpaceData = localSpaceData,
-            selectedPlanets = selectedPlanets,
-            onMapTap = { lat, lng ->
-                val azimuth = calculateAzimuth(centerLat, centerLng, lat, lng)
-                selectedDirection = azimuth
-            },
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(400.dp)
-        )
+                .height(400.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+            LocalSpaceMapView(
+                centerLat = centerLat,
+                centerLng = centerLng,
+                localSpaceData = localSpaceData,
+                selectedPlanets = selectedPlanets,
+                onMapTap = { lat, lng ->
+                    val azimuth = calculateAzimuth(centerLat, centerLng, lat, lng)
+                    selectedDirection = azimuth
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(400.dp)
+            )
+        }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        WavyDivider(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+        )
 
         // Center Info Card
         CenterInfoCard(localSpaceData.centerInfo)
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         // Quick Directions Reference
         QuickDirectionsCard(localSpaceData, selectedPlanets)
@@ -285,35 +292,44 @@ private fun HeaderSection(
 
 @Composable
 private fun InfoCard() {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        )
+    HangingLabelCard(
+        label = "How It Works",
+        containerColor = MaterialTheme.colorScheme.surface,
+        labelColor = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top
         ) {
-            Icon(
-                imageVector = Icons.Default.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(20.dp)
-            )
-            Column {
+            Box(
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(20.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 Text(
                     text = "How Local Space Works",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Lines radiate from your center point showing which direction to face " +
                            "or travel for each planetary energy. " +
                            "Tap any direction to see detailed influences.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -322,13 +338,13 @@ private fun InfoCard() {
 
 @Composable
 private fun CenterInfoCard(centerInfo: LocalSpaceCenterInfo) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
-        )
+    HangingLabelCard(
+        label = "Key Positions",
+        containerColor = MaterialTheme.colorScheme.surface,
+        labelColor = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -411,13 +427,13 @@ private fun QuickDirectionsCard(
 ) {
     val cardinalDirections = LocalSpaceCalculator.getCardinalDirections(localSpaceData)
     
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
-        )
+    HangingLabelCard(
+        label = "Primary Directions",
+        containerColor = MaterialTheme.colorScheme.surface,
+        labelColor = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -454,7 +470,8 @@ private fun QuickDirectionsCard(
                                     colors = SuggestionChipDefaults.suggestionChipColors(
                                         containerColor = color.copy(alpha = 0.15f),
                                         labelColor = color
-                                    )
+                                    ),
+                                    border = null
                                 )
                             }
                         }

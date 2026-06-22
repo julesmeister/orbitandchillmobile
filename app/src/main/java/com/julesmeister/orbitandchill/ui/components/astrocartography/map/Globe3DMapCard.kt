@@ -1,11 +1,14 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.map
 
 import android.view.MotionEvent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,14 +44,18 @@ fun Globe3DMapCard(
     var mapInstance by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
 
-    // Container without rounded edges - full screen or compact mode
-    Box(
+    // Card-wrapped globe container with polished styling
+    Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(if (fullScreen) 500.dp else 350.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .height(if (fullScreen) 500.dp else 350.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize()) {
             Globe3DView(
                 modifier = Modifier.fillMaxSize(),
                 onMapTap = { lat, lng ->
@@ -142,6 +149,7 @@ fun Globe3DMapCard(
             )
         }
     }
+    } // Close outer Box
 
     LaunchedEffect(selectedPlanets, selectedLineTypes, showParans, style) {
         style?.let { s ->

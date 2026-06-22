@@ -26,6 +26,15 @@ val OrbitCardBg = Color(0xFF5C6BC0).copy(alpha = 0.12f)
 
 val OrbitCardGradientColors = listOf(Color(0xFF5C6BC0).copy(alpha = 0.08f), Color(0xFF5C6BC0).copy(alpha = 0.12f))
 
+val OrbitCardGradientVertical = listOf(
+    Color(0xFF6366F1).copy(alpha = 0.06f),
+    Color(0xFF5C6BC0).copy(alpha = 0.10f),
+    Color(0xFF5C6BC0).copy(alpha = 0.05f)
+)
+
+val OrbitCardBorder = Color(0xFF6366F1).copy(alpha = 0.10f)
+val OrbitSectionHighlight = Color(0xFF6366F1).copy(alpha = 0.18f)
+
 // ── Tight Line Heights ─────────────────────────────────────────────────────────
 // Use these for title/subtitle pairs in list rows so lines sit closer together
 // than Compose defaults (~fontSize + 8sp) without touching.
