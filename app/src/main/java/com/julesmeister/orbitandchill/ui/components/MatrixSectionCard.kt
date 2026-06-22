@@ -58,12 +58,6 @@ fun MatrixSectionCard(
                 )
             }
 
-            WavyDivider(
-                color = vibrantColor.copy(alpha = 0.15f),
-                amplitude = 2.dp,
-                wavelength = 15.dp
-            )
-
             if (section.subtitle != null) {
                 Text(
                     text = section.subtitle,
@@ -71,6 +65,12 @@ fun MatrixSectionCard(
                     color = OrbitOnSurfaceVariant
                 )
             }
+
+            WavyDivider(
+                color = vibrantColor.copy(alpha = 0.15f),
+                amplitude = 2.dp,
+                wavelength = 15.dp
+            )
 
             section.arcanaNumbers.forEach { (arcanaNumber, _) ->
                 ArcanaBodyContent(
