@@ -70,8 +70,8 @@ fun BaziHiddenStems(baziChart: BaziChart, onHiddenStemInfoClick: () -> Unit = {}
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(text = hiddenStem.branch, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
-                    Text(text = hiddenStem.hiddenStem, style = MaterialTheme.typography.bodyMedium, color = hiddenStem.element.color)
+                    Text(text = hiddenStem.branch.chinese, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
+                    Text(text = hiddenStem.hiddenStem.chinese, style = MaterialTheme.typography.bodyMedium, color = hiddenStem.element.color)
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
                     Text(text = hiddenStem.trait, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

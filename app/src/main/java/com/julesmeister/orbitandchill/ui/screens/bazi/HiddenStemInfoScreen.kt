@@ -123,7 +123,7 @@ private fun HiddenStemDetailCard(
     position: String
 ) {
     val detail = HiddenStemInterpretations.getHiddenStemInterpretation(
-        Branch.entries.find { it.chinese == hiddenStem.branch } ?: Branch.ZI,
+        hiddenStem.branch,
         position
     )
 
@@ -140,7 +140,7 @@ private fun HiddenStemDetailCard(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "${hiddenStem.branch} ${detail.name.substringAfter(" ")}",
+                text = "${hiddenStem.branch.chinese} ${detail.name.substringAfter(" ")}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = hiddenStem.element.color

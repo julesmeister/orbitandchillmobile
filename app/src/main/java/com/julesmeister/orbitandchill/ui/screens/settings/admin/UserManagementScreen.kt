@@ -1,8 +1,10 @@
 package com.julesmeister.orbitandchill.ui.screens.settings.admin
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -13,9 +15,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.julesmeister.orbitandchill.data.model.User
+import com.julesmeister.orbitandchill.data.model.UserRole
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.viewmodel.UserManagementUiState
 import com.julesmeister.orbitandchill.viewmodel.UserManagementViewModel
+
+private enum class UserFilter(val label: String) {
+    ALL("All"), ACTIVE("Active"), BANNED("Banned"), ADMINS("Admins"), PREMIUM("Premium")
+}
+
+private fun List<User>.applyFilter(filter: UserFilter): List<User> = when (filter) {
+    UserFilter.ALL -> this
+    UserFilter.ACTIVE -> filter { it.isActive }
+    UserFilter.BANNED -> filter { !it.isActive }
+    UserFilter.ADMINS -> filter { it.role == UserRole.ADMIN || it.role == UserRole.SUPER_ADMIN }
+    UserFilter.PREMIUM -> filter { it.isPremium }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,6 +42,7 @@ fun UserManagementScreen(
     val uiState by viewModel.uiState.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     var showStatsScreen by remember { mutableStateOf(false) }
+    var activeFilter by remember { mutableStateOf(UserFilter.ALL) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -82,6 +99,30 @@ fun UserManagementScreen(
                 onQueryChange = { viewModel.updateSearchQuery(it) }
             )
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                UserFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = activeFilter == filter,
+                        onClick = { activeFilter = filter },
+                        label = { Text(filter.label, style = MaterialTheme.typography.labelMedium) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = OrbitPrimary.copy(alpha = 0.15f),
+                            selectedLabelColor = OrbitPrimary,
+                            containerColor = OrbitSelectorBg,
+                            labelColor = OrbitOnSurfaceVariant
+                        ),
+                        border = if (activeFilter == filter) {
+                            FilterChipDefaults.filterChipBorder(enabled = true, selected = true)
+                        } else null
+                    )
+                }
+            }
+
             when (val state = uiState) {
                 is UserManagementUiState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -94,16 +135,26 @@ fun UserManagementScreen(
                     }
                 }
                 is UserManagementUiState.Success -> {
-                    if (state.users.isEmpty()) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No users found", color = OrbitOnSurfaceVariant)
-                        }
+                    val filteredUsers = state.users.applyFilter(activeFilter)
+
+                    Text(
+                        text = "${filteredUsers.size} user${if (filteredUsers.size == 1) "" else "s"}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = OrbitOnSurfaceVariant
+                    )
+
+                    if (filteredUsers.isEmpty()) {
+                        AdminEmptyState(
+                            icon = Icons.Default.PersonSearch,
+                            title = "No users found",
+                            description = "Try a different search term or filter"
+                        )
                     } else {
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(items = state.users, key = { it.id }) { user ->
+                            items(items = filteredUsers, key = { it.id }) { user ->
                                 UserItem(
                                     user = user,
                                     onToggleStatus = { viewModel.toggleUserActiveStatus(user.id, user.isActive) },
@@ -118,3 +169,4 @@ fun UserManagementScreen(
         }
     }
 }
+

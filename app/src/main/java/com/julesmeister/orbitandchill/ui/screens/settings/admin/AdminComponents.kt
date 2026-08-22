@@ -3,7 +3,9 @@ package com.julesmeister.orbitandchill.ui.screens.settings.admin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -56,6 +58,39 @@ internal fun AdminSearchField(
 }
 
 @Composable
+internal fun AdminEmptyState(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .background(OrbitPrimary.copy(alpha = 0.1f), RoundedCornerShape(20.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, null, tint = OrbitPrimary.copy(alpha = 0.6f), modifier = Modifier.size(32.dp))
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = OrbitOnSurface)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            description,
+            fontSize = 13.sp,
+            color = OrbitOnSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 32.dp)
+        )
+    }
+}
+
+@Composable
 private fun AdminConfirmDialog(
     title: String,
     message: String,
@@ -63,8 +98,7 @@ private fun AdminConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     confirmColor: Color = Color.Red
-) {
-    AlertDialog(
+) {    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(message) },
@@ -362,7 +396,13 @@ internal fun AdminGlobalSettingsDialog(
         onDismissRequest = onDismiss,
         title = { Text("Global Settings") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                AdminDialogSectionLabel("Ads")
                 OrbitListCard {
                     OrbitListRow(
                         icon = { Icon(Icons.Default.VisibilityOff, null, tint = OrbitPrimary) },
@@ -378,6 +418,7 @@ internal fun AdminGlobalSettingsDialog(
                     )
                 }
 
+                AdminDialogSectionLabel("Export Visibility")
                 OrbitListCard {
                     OrbitListRow(
                         icon = { Icon(Icons.Default.PictureAsPdf, null, tint = OrbitPrimary) },

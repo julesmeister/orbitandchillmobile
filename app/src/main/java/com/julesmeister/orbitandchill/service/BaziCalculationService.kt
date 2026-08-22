@@ -112,10 +112,10 @@ object BaziCalculationService {
 
     private fun createChartMatrix(yearPillar: Pillar, monthPillar: Pillar, dayPillar: Pillar, hourPillar: Pillar) =
         listOf(listOf(
-            PillarCell(yearPillar, "Year", yearPillar.branchElement),
-            PillarCell(monthPillar, "Month", monthPillar.branchElement),
-            PillarCell(dayPillar, "Day", dayPillar.branchElement, isDayMaster = true),
-            PillarCell(hourPillar, "Hour", hourPillar.branchElement)
+            PillarCell(yearPillar, PillarPosition.YEAR, yearPillar.branchElement),
+            PillarCell(monthPillar, PillarPosition.MONTH, monthPillar.branchElement),
+            PillarCell(dayPillar, PillarPosition.DAY, dayPillar.branchElement, isDayMaster = true),
+            PillarCell(hourPillar, PillarPosition.HOUR, hourPillar.branchElement)
         ))
 
     private fun generateSummary(

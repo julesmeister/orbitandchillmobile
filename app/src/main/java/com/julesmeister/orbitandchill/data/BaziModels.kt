@@ -31,10 +31,14 @@ data class Pillar(
 
 data class PillarCell(
     val pillar: Pillar,
-    val position: String, // "Year", "Month", "Day", "Hour"
+    val position: PillarPosition,
     val element: Element,
     val isDayMaster: Boolean = false
 )
+
+enum class PillarPosition {
+    YEAR, MONTH, DAY, HOUR
+}
 
 enum class Stem(val chinese: String, val englishName: String, val element: Element, val number: Int) {
     JIA_YANG("甲", "Yang Wood", Element.WOOD, 1),
@@ -64,12 +68,12 @@ enum class Branch(val chinese: String, val element: Element, val zodiac: String)
     HAI("亥", Element.WATER, "Pig")
 }
 
-enum class Element(val chinese: String, val englishName: String, val color: Color, val isYang: Boolean?) {
-    WOOD("木", "Wood", Color(0xFF8B4513), true),
-    FIRE("火", "Fire", Color(0xFFFF4500), true),
-    EARTH("土", "Earth", Color(0xFFDAA520), null),
-    METAL("金", "Metal", Color(0xFFC0C0C0), true),
-    WATER("水", "Water", Color(0xFF4169E1), true)
+enum class Element(val chinese: String, val englishName: String, val color: Color) {
+    WOOD("木", "Wood", Color(0xFF8B4513)),
+    FIRE("火", "Fire", Color(0xFFFF4500)),
+    EARTH("土", "Earth", Color(0xFFDAA520)),
+    METAL("金", "Metal", Color(0xFFC0C0C0)),
+    WATER("水", "Water", Color(0xFF4169E1))
 }
 
 data class BaziSummary(
@@ -114,8 +118,8 @@ data class LuckPillar(
 )
 
 data class HiddenStem(
-    val branch: String,
-    val hiddenStem: String,
+    val branch: Branch,
+    val hiddenStem: Stem,
     val element: Element,
     val trait: String
 )

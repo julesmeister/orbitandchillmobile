@@ -1,16 +1,31 @@
 package com.julesmeister.orbitandchill.ui.screens.settings.admin
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FeaturedVideo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.julesmeister.orbitandchill.ui.components.*
 import com.julesmeister.orbitandchill.viewmodel.AppConfigViewModel
+
+@Composable
+internal fun AdminDialogSectionLabel(text: String) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        color = OrbitOnSurfaceVariant,
+        letterSpacing = 0.8.sp
+    )
+}
 
 @Composable
 internal fun AdminAdSettingsDialog(
@@ -23,7 +38,13 @@ internal fun AdminAdSettingsDialog(
         onDismissRequest = onDismiss,
         title = { Text("Ad Settings") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                AdminDialogSectionLabel("Ad Types")
                 OrbitListCard {
                     OrbitListRow(
                         icon = { Icon(Icons.Default.Web, contentDescription = null, tint = OrbitPrimary) },
@@ -69,6 +90,7 @@ internal fun AdminAdSettingsDialog(
                     )
                 }
 
+                AdminDialogSectionLabel("Debug")
                 OrbitListCard {
                     OrbitListRow(
                         icon = { Icon(Icons.Default.BugReport, contentDescription = null, tint = OrbitPrimary) },
@@ -84,6 +106,7 @@ internal fun AdminAdSettingsDialog(
                     )
                 }
 
+                AdminDialogSectionLabel("Frequency")
                 Column(modifier = Modifier.padding(horizontal = 4.dp)) {
                     Text(
                         "Ad Frequency: ${settings.adFrequencyMinutes} min",

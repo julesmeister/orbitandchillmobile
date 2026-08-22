@@ -201,26 +201,26 @@ object BaziAdvancedInterpretations {
         hourPillar: Pillar
     ): List<HiddenStem> {
         return listOf(
-            HiddenStem(yearPillar.branch.chinese, getHiddenStemForBranch(yearPillar.branch), getHiddenStemElement(yearPillar.branch), "Hidden talent from ${yearPillar.branch.zodiac} energy: ${getHiddenStemTrait(yearPillar.branch)}"),
-            HiddenStem(monthPillar.branch.chinese, getHiddenStemForBranch(monthPillar.branch), getHiddenStemElement(monthPillar.branch), "Hidden talent from ${monthPillar.branch.zodiac} energy: ${getHiddenStemTrait(monthPillar.branch)}"),
-            HiddenStem(dayPillar.branch.chinese, getHiddenStemForBranch(dayPillar.branch), getHiddenStemElement(dayPillar.branch), "Hidden talent from ${dayPillar.branch.zodiac} energy: ${getHiddenStemTrait(dayPillar.branch)}"),
-            HiddenStem(hourPillar.branch.chinese, getHiddenStemForBranch(hourPillar.branch), getHiddenStemElement(hourPillar.branch), "Hidden talent from ${hourPillar.branch.zodiac} energy: ${getHiddenStemTrait(hourPillar.branch)}")
+            HiddenStem(yearPillar.branch, getHiddenStemForBranch(yearPillar.branch), getHiddenStemElement(yearPillar.branch), "Hidden talent from ${yearPillar.branch.zodiac} energy: ${getHiddenStemTrait(yearPillar.branch)}"),
+            HiddenStem(monthPillar.branch, getHiddenStemForBranch(monthPillar.branch), getHiddenStemElement(monthPillar.branch), "Hidden talent from ${monthPillar.branch.zodiac} energy: ${getHiddenStemTrait(monthPillar.branch)}"),
+            HiddenStem(dayPillar.branch, getHiddenStemForBranch(dayPillar.branch), getHiddenStemElement(dayPillar.branch), "Hidden talent from ${dayPillar.branch.zodiac} energy: ${getHiddenStemTrait(dayPillar.branch)}"),
+            HiddenStem(hourPillar.branch, getHiddenStemForBranch(hourPillar.branch), getHiddenStemElement(hourPillar.branch), "Hidden talent from ${hourPillar.branch.zodiac} energy: ${getHiddenStemTrait(hourPillar.branch)}")
         )
     }
 
-    private fun getHiddenStemForBranch(branch: Branch): String = when (branch) {
-        Branch.ZI -> "癸"
-        Branch.CHOU -> "辛"
-        Branch.YIN -> "甲"
-        Branch.MAO -> "乙"
-        Branch.CHEN -> "乙"
-        Branch.SI -> "庚"
-        Branch.WU -> "己"
-        Branch.WEI -> "丁"
-        Branch.SHEN -> "壬"
-        Branch.YOU -> "辛"
-        Branch.XU -> "丁"
-        Branch.HAI -> "甲"
+    private fun getHiddenStemForBranch(branch: Branch): Stem = when (branch) {
+        Branch.ZI -> Stem.GUI_YIN
+        Branch.CHOU -> Stem.XIN_YIN
+        Branch.YIN -> Stem.JIA_YANG
+        Branch.MAO -> Stem.YI_YIN
+        Branch.CHEN -> Stem.YI_YIN
+        Branch.SI -> Stem.GENG_YANG
+        Branch.WU -> Stem.JI_YIN
+        Branch.WEI -> Stem.DING_YIN
+        Branch.SHEN -> Stem.REN_YANG
+        Branch.YOU -> Stem.XIN_YIN
+        Branch.XU -> Stem.DING_YIN
+        Branch.HAI -> Stem.JIA_YANG
     }
 
     private fun getHiddenStemElement(branch: Branch): Element = when (branch) {

@@ -2,12 +2,14 @@ package com.julesmeister.orbitandchill.ui.screens.settings
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -126,6 +128,19 @@ internal fun PreferencesSection(
     }
 }
 
+/** Circular tinted icon used for admin panel rows so each destination reads distinctly at a glance. */
+@Composable
+private fun AdminRowIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color) {
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .background(color.copy(alpha = 0.12f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+    }
+}
+
 @Composable
 internal fun AdminPanelSection(
     onUserManagementClick: () -> Unit,
@@ -135,46 +150,54 @@ internal fun AdminPanelSection(
     onGlobalSettingsClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SettingsSectionTitle("Admin Panel")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SettingsSectionTitle("Admin Panel")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), androidx.compose.foundation.shape.RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Shield,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(12.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    "Owner only",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
         OrbitListCard {
             OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.People,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
+                icon = { AdminRowIcon(Icons.Default.People, Color(0xFF6366F1)) },
                 label = "User Management",
-                description = "Manage users and roles",
+                description = "Search, ban, and change roles",
                 onClick = onUserManagementClick
             )
 
             OrbitListDivider()
 
             OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
+                icon = { AdminRowIcon(Icons.Default.Star, Color(0xFFF59E0B)) },
                 label = "Premium Management",
-                description = "Grant/remove premium access",
+                description = "Grant or revoke premium access",
                 onClick = onPremiumManagementClick
             )
 
             OrbitListDivider()
 
             OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.AttachMoney,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
+                icon = { AdminRowIcon(Icons.Default.AttachMoney, Color(0xFF10B981)) },
                 label = "Subscription Pricing",
                 description = "Set base and per-person prices",
                 onClick = onSubscriptionPricingClick
@@ -183,28 +206,16 @@ internal fun AdminPanelSection(
             OrbitListDivider()
 
             OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Campaign,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
+                icon = { AdminRowIcon(Icons.Default.Campaign, Color(0xFF8B5CF6)) },
                 label = "Ad Settings",
-                description = "Configure ad placements",
+                description = "Configure ad placements and frequency",
                 onClick = onAdSettingsClick
             )
 
             OrbitListDivider()
 
             OrbitListRow(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = null,
-                        tint = OrbitPrimary
-                    )
-                },
+                icon = { AdminRowIcon(Icons.Default.Settings, Color(0xFF64748B)) },
                 label = "Global Settings",
                 description = "Hide ads, export visibility",
                 onClick = onGlobalSettingsClick
