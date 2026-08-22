@@ -68,18 +68,18 @@ fun OrbitStatusBadge(
                 scaleY = scale.value
                 this.alpha = alpha.value
             }
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(OrbitRadiusPill))
             .background(containerColor)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = OrbitSpace10, vertical = OrbitSpace4),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(icon, null, tint = color, modifier = Modifier.size(13.dp))
-                Spacer(modifier = Modifier.width(4.dp))
+                Icon(icon, null, tint = color, modifier = Modifier.size(OrbitIcon13))
+                Spacer(modifier = Modifier.width(OrbitSpace4))
             }
             Text(
                 text,
-                fontSize = 11.sp,
+                fontSize = OrbitText11,
                 fontWeight = FontWeight.SemiBold,
                 color = color,
             )
@@ -93,16 +93,16 @@ fun OrbitStatusBadge(
 fun OrbitTonalBadge(text: String, icon: ImageVector, color: Color) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(OrbitRadius6))
             .background(color.copy(alpha = OrbitAlphaSoft))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = OrbitSpace8, vertical = OrbitSpace3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, modifier = Modifier.size(13.dp), tint = color)
-        Spacer(modifier = Modifier.width(4.dp))
+        Icon(icon, null, modifier = Modifier.size(OrbitIcon13), tint = color)
+        Spacer(modifier = Modifier.width(OrbitSpace4))
         Text(
             text,
-            fontSize = 11.sp,
+            fontSize = OrbitText11,
             fontWeight = FontWeight.SemiBold,
             color = color,
             maxLines = 1,
@@ -120,8 +120,8 @@ fun OrbitBadgeRow(
 ) {
     FlowRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace6),
+        verticalArrangement = Arrangement.spacedBy(OrbitSpace4),
     ) {
         content()
     }
@@ -138,14 +138,14 @@ fun OrbitSegmentedSelector(
     accentColor: Color? = null,
 ) {
     val selectedIndex = options.indexOf(selected).coerceAtLeast(0)
-    val spacing = 3.dp
+    val spacing = OrbitSpace3
 
     val density = LocalDensity.current
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(OrbitRadius12))
             .background(OrbitSelectorBg)
             .padding(spacing),
     ) {
@@ -158,10 +158,10 @@ fun OrbitSegmentedSelector(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(vertical = 10.dp),
+                        .padding(vertical = OrbitSpace10),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(it, fontSize = 14.sp, color = OrbitTransparent)
+                    Text(it, fontSize = OrbitText14, color = OrbitTransparent)
                 }
             }
         }
@@ -187,7 +187,7 @@ fun OrbitSegmentedSelector(
                     .offset(x = with(density) { animatedOffset.toDp() })
                     .width(with(density) { itemPx.toDp() })
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(OrbitRadius9))
                     .background(OrbitWhite),
             )
         }
@@ -203,13 +203,13 @@ fun OrbitSegmentedSelector(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(9.dp))
+                        .clip(RoundedCornerShape(OrbitRadius9))
                         .clickable { onSelect(option) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = option,
-                        fontSize = 14.sp,
+                        fontSize = OrbitText14,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (isSelected) (accentColor ?: OrbitOnSurface) else OrbitOnSurfaceVariant,
                     )
@@ -235,14 +235,14 @@ fun OrbitSectionLabel(
     Row(
         modifier = Modifier
             .graphicsLayer { this.alpha = alpha.value }
-            .padding(horizontal = 20.dp, vertical = 6.dp),
+            .padding(horizontal = OrbitSpace20, vertical = OrbitSpace6),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(8.dp))
+        Icon(icon, null, tint = color, modifier = Modifier.size(OrbitIcon18))
+        Spacer(modifier = Modifier.width(OrbitSpace8))
         Text(
             title,
-            fontSize = 14.sp,
+            fontSize = OrbitText14,
             fontWeight = FontWeight.SemiBold,
             color = color,
             letterSpacing = 0.5.sp,

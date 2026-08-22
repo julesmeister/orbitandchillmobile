@@ -36,21 +36,21 @@ fun CardSectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = OrbitSpace4),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
     ) {
         Box(
             modifier = Modifier
-                .size(24.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .size(OrbitIcon24)
+                .clip(RoundedCornerShape(OrbitRadius6))
                 .background(color.copy(alpha = OrbitAlphaSubtle)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size(OrbitIcon14),
                 tint = color
             )
         }

@@ -71,9 +71,9 @@ fun OrbitFormDialog(
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight()
                 .heightIn(max = 640.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(OrbitRadius24),
             color = OrbitFormDialogBg,
-            tonalElevation = 6.dp,
+            tonalElevation = OrbitSpace6,
         ) {
             Box {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -82,35 +82,35 @@ fun OrbitFormDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(OrbitDialogHeaderTint)
-                            .padding(horizontal = 24.dp)
-                            .padding(top = 24.dp, bottom = 20.dp),
+                            .padding(horizontal = OrbitSpace24)
+                            .padding(top = OrbitSpace24, bottom = OrbitSpace20),
                         horizontalAlignment = if (icon != null) Alignment.CenterHorizontally
                         else Alignment.Start,
                     ) {
                         if (icon != null) {
                             Box(
                                 modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .size(OrbitIcon48)
+                                    .clip(RoundedCornerShape(OrbitRadius14))
                                     .background(OrbitWhite80),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     icon, null,
                                     tint = OrbitPrimary,
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(OrbitIcon24),
                                 )
                             }
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(OrbitSpace12))
                         }
                         Text(
                             text = title,
-                            fontSize = 20.sp,
+                            fontSize = OrbitText20,
                             fontWeight = FontWeight.Bold,
                             color = OrbitOnSurface,
                         )
                         if (headerExtra != null) {
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(OrbitSpace8))
                             headerExtra()
                         }
                     }
@@ -120,9 +120,9 @@ fun OrbitFormDialog(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 24.dp)
-                            .padding(top = 20.dp, bottom = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                            .padding(horizontal = OrbitSpace24)
+                            .padding(top = OrbitSpace20, bottom = OrbitSpace20),
+                        verticalArrangement = Arrangement.spacedBy(OrbitSpace16),
                     ) {
                         if (snackbarHostState != null) {
                             SnackbarHost(
@@ -138,7 +138,7 @@ fun OrbitFormDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(OrbitFormButtonBarBg)
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                            .padding(horizontal = OrbitSpace16, vertical = OrbitSpace14),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -155,7 +155,7 @@ fun OrbitFormDialog(
 
                         Button(
                             onClick = onDismiss,
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(OrbitRadiusPill),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = OrbitFormFieldBg,
                                 contentColor = OrbitOnSurfaceVariant,
@@ -164,11 +164,11 @@ fun OrbitFormDialog(
                         ) {
                             Text(dismissLabel, fontWeight = FontWeight.Medium)
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(OrbitSpace10))
                         Button(
                             onClick = onConfirm,
                             enabled = confirmEnabled && !isLoading,
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(OrbitRadiusPill),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = OrbitPrimary,
                                 contentColor = OrbitWhite,
@@ -179,7 +179,7 @@ fun OrbitFormDialog(
                         ) {
                             if (isLoading) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(OrbitIcon16),
                                     strokeWidth = 2.dp,
                                     color = OrbitWhite,
                                 )

@@ -44,7 +44,7 @@ fun OrbitInfoButton(
             imageVector = Icons.Default.Info,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(OrbitIcon16)
         )
     }
 }
@@ -57,9 +57,9 @@ fun OrbitTonalActionButton(
     onClick: () -> Unit,
     tint: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 36.dp,
-    iconSize: Dp = 18.dp,
-    cornerRadius: Dp = 10.dp,
+    size: Dp = OrbitIcon36,
+    iconSize: Dp = OrbitIcon18,
+    cornerRadius: Dp = OrbitRadius10,
 ) {
     Box(
         modifier = modifier
@@ -81,8 +81,8 @@ fun OrbitIconBox(
     tint: Color,
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
-    iconSize: Dp = 20.dp,
-    cornerRadius: Dp = 12.dp,
+    iconSize: Dp = OrbitIcon20,
+    cornerRadius: Dp = OrbitRadius12,
     bgAlpha: Float = OrbitAlphaSoft,
     backgroundColor: Color? = null,
 ) {

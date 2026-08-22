@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 fun OrbitListCard(
     modifier: Modifier = Modifier,
     animationDelay: Int = 0,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp),
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(OrbitRadius20),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val alpha = remember { Animatable(0f) }
@@ -107,7 +107,7 @@ fun OrbitDashboardCard(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(OrbitRadius24),
             colors = CardDefaults.cardColors(containerColor = containerColor),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
@@ -123,20 +123,20 @@ fun OrbitDashboardCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = OrbitSpace20),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
                 if (label != null) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp))
+                            .clip(RoundedCornerShape(bottomStart = OrbitRadius10, bottomEnd = OrbitRadius10))
                             .background(labelColor.copy(alpha = OrbitAlphaSubtle))
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                            .padding(horizontal = OrbitSpace14, vertical = OrbitSpace6),
                     ) {
                         Text(
                             text = label.uppercase(),
-                            fontSize = 11.sp,
+                            fontSize = OrbitText11,
                             fontWeight = FontWeight.Bold,
                             color = labelColor,
                             letterSpacing = 0.8.sp,
@@ -148,9 +148,9 @@ fun OrbitDashboardCard(
 
                 if (actions != null) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(OrbitSpace6),
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
+                        modifier = Modifier.padding(top = OrbitSpace12, bottom = OrbitSpace12),
                     ) {
                         actions()
                     }
@@ -175,7 +175,7 @@ fun HangingLabelCard(
     Box(modifier = modifier.fillMaxWidth()) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(OrbitRadius24),
             colors = CardDefaults.cardColors(containerColor = containerColor),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
@@ -186,14 +186,14 @@ fun HangingLabelCard(
         Box(
             modifier = Modifier
                 .then(clickModifier)
-                .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp))
+                .padding(horizontal = OrbitSpace16)
+                .clip(RoundedCornerShape(bottomStart = OrbitRadius10, bottomEnd = OrbitRadius10))
                 .background(labelColor.copy(alpha = OrbitAlphaSubtle))
-                .padding(horizontal = 14.dp, vertical = 6.dp),
+                .padding(horizontal = OrbitSpace14, vertical = OrbitSpace6),
         ) {
             Text(
                 text = label.uppercase(),
-                fontSize = 11.sp,
+                fontSize = OrbitText11,
                 fontWeight = FontWeight.Bold,
                 color = labelColor,
                 letterSpacing = 0.8.sp,

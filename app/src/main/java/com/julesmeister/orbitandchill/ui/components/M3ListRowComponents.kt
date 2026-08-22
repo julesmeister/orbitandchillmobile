@@ -69,7 +69,7 @@ fun OrbitListRow(
                 this.translationX = translationX.value
             }
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = OrbitSpace16, vertical = OrbitSpace12),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -78,11 +78,11 @@ fun OrbitListRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon()
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(OrbitSpace14))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     label,
-                    fontSize = 16.sp,
+                    fontSize = OrbitText16,
                     lineHeight = OrbitLineHeight16,
                     fontWeight = FontWeight.Medium,
                     color = OrbitOnSurface,
@@ -92,7 +92,7 @@ fun OrbitListRow(
                 if (description.isNotBlank()) {
                     Text(
                         description,
-                        fontSize = 13.sp,
+                        fontSize = OrbitText13,
                         lineHeight = OrbitLineHeight13,
                         color = OrbitOnSurfaceVariant,
                         maxLines = 2,
@@ -101,7 +101,7 @@ fun OrbitListRow(
                 }
             }
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(OrbitSpace8))
         trailing()
     }
 }
@@ -147,7 +147,7 @@ fun OrbitListRowInitial(
                 this.translationX = translationX.value
             }
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = OrbitSpace16, vertical = OrbitSpace12),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -157,27 +157,27 @@ fun OrbitListRowInitial(
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(OrbitIcon44)
                     .graphicsLayer {
                         scaleX = initialScale.value
                         scaleY = initialScale.value
                     }
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(OrbitRadius14))
                     .background(initialBg),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     initial.take(1).uppercase(),
-                    fontSize = 20.sp,
+                    fontSize = OrbitText20,
                     fontWeight = FontWeight.Bold,
                     color = initialColor,
                 )
             }
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(OrbitSpace14))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     label,
-                    fontSize = 16.sp,
+                    fontSize = OrbitText16,
                     lineHeight = OrbitLineHeight16,
                     fontWeight = FontWeight.Medium,
                     color = OrbitOnSurface,
@@ -187,7 +187,7 @@ fun OrbitListRowInitial(
                 if (description.isNotBlank()) {
                     Text(
                         description,
-                        fontSize = 13.sp,
+                        fontSize = OrbitText13,
                         lineHeight = OrbitLineHeight13,
                         color = OrbitOnSurfaceVariant,
                         maxLines = 2,
@@ -196,7 +196,7 @@ fun OrbitListRowInitial(
                 }
             }
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(OrbitSpace8))
         trailing()
     }
 }
@@ -218,7 +218,7 @@ fun OrbitListDivider() {
         HorizontalDivider(
             color = OrbitOutlineSoft,
             thickness = 0.5.dp,
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = OrbitSpace16),
         )
     }
 }
