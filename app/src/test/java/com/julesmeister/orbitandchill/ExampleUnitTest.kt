@@ -17,7 +17,7 @@ class ExampleUnitTest {
             Triple("Seattle, WA", 47.6062, -122.3321) to "America/Los_Angeles",
             Triple("Lisbon, Portugal", 38.7223, -9.1393) to "Europe/Lisbon",
             Triple("London, UK", 51.5074, -0.1278) to "Europe/London",
-            Triple("Dublin, Ireland", 53.3498, -6.2603) to "Europe/London"
+            Triple("Dublin, Ireland", 53.3498, -6.2603) to "Europe/Dublin"
         )
 
         for ((coords, expectedTimezone) in testCases) {

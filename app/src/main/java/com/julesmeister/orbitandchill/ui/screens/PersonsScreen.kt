@@ -6,8 +6,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -63,7 +63,6 @@ fun PersonsScreen(
     var personToEdit by remember { mutableStateOf<Person?>(null) }
     var personToDelete by remember { mutableStateOf<Person?>(null) }
     var personToSetAlarm by remember { mutableStateOf<Person?>(null) }
-    var showMenu by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
 
     // Snackbar state for success feedback
@@ -105,16 +104,9 @@ fun PersonsScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier
-                .nestedScroll(appBarState.nestedScrollConnection)
-                .consumeWindowInsets(
-                    WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
-                ),
-            containerColor = com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg,
-            snackbarHost = {
-                SnackbarHost(hostState = snackbarHostState)
-            },
+        OrbitScreenScaffold(
+            nestedScrollConnection = appBarState.nestedScrollConnection,
+            snackbarHostState = snackbarHostState,
             topBar = {
             com.julesmeister.orbitandchill.ui.screens.persons.PersonsTopAppBar(
                 personCount = persons.size,
@@ -128,7 +120,7 @@ fun PersonsScreen(
             )
         },
         bottomBar = { BannerAdView() }
-    ) { paddingValues ->
+        ) { paddingValues ->
         PullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = {
@@ -166,21 +158,16 @@ fun PersonsScreen(
         }
     }
 
-    FloatingActionButton(
-        onClick = { showAddDialog = true },
-        modifier = Modifier
-            .align(Alignment.BottomEnd)
-            .padding(16.dp)
-            .shadow(
-                elevation = 3.dp,
-                shape = RoundedCornerShape(16.dp),
-                ambientColor = Color.Black.copy(alpha = 0.15f),
-                spotColor = Color.Black.copy(alpha = 0.15f),
-            ),
-        shape = RoundedCornerShape(16.dp),
-        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-    ) {
-        Icon(Icons.Default.Add, contentDescription = "Add Person")
+    if (persons.isNotEmpty()) {
+        FloatingActionButton(
+            onClick = { showAddDialog = true },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            shape = CircleShape,
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Add Person")
+        }
     }
     }
 

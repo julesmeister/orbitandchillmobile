@@ -14,6 +14,12 @@ interface PersonDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPerson(person: Person)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPersons(persons: List<Person>)
+
+    @Query("SELECT * FROM persons WHERE birthDateTime = :birthDateTime")
+    suspend fun getPersonsByBirthDateTime(birthDateTime: java.time.LocalDateTime): List<Person>
+
     @Update
     suspend fun updatePerson(person: Person)
 
@@ -22,4 +28,7 @@ interface PersonDao {
 
     @Query("DELETE FROM persons WHERE id = :id")
     suspend fun deletePersonById(id: String)
+
+    @Query("DELETE FROM persons WHERE id IN (:ids)")
+    suspend fun deletePersonsByIds(ids: List<String>)
 }

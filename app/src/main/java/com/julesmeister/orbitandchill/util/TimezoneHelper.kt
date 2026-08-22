@@ -7,7 +7,8 @@ import com.julesmeister.orbitandchill.data.WorldCities
  * Strategy: nearest city lookup via WorldCities, then bounding box fallback.
  */
 fun determineTimezoneFromCoordinates(latitude: Double, longitude: Double): String {
-    WorldCities.findNearestCity(latitude, longitude)?.timezone?.let { return it }
+    // Check geographic bounding boxes first. This avoids mis-assigning locations near
+    // international borders to a closer foreign city (e.g. Key West -> Havana).
 
     // North America
     if (longitude in -170.0..-130.0 && latitude in 50.0..72.0) return "America/Anchorage" // Alaska
@@ -34,7 +35,8 @@ fun determineTimezoneFromCoordinates(latitude: Double, longitude: Double): Strin
     if (longitude in -80.0..-75.0 && latitude in -5.0..5.0) return "America/Guayaquil" // Ecuador
 
     // Europe
-    if (longitude in -11.0..2.0 && latitude in 49.0..61.0) return "Europe/London" // UK/Ireland
+    if (longitude in -11.0..-6.0 && latitude in 51.0..55.5) return "Europe/Dublin" // Ireland
+    if (longitude in -8.0..2.0 && latitude in 49.5..61.0) return "Europe/London" // UK
     if (longitude in -10.0..-6.0 && latitude in 36.0..42.2) return "Europe/Lisbon" // Portugal
     if (longitude in -6.0..4.0 && latitude in 36.0..44.0) return "Europe/Madrid" // Spain
     if (longitude in -5.0..10.0 && latitude in 42.0..51.0) return "Europe/Paris" // France
@@ -140,6 +142,9 @@ fun determineTimezoneFromCoordinates(latitude: Double, longitude: Double): Strin
     if (longitude in 172.0..175.0 && latitude in -44.0..-41.0) return "Pacific/Auckland" // New Zealand
     if (longitude in 174.0..176.0 && latitude in -42.0..-40.0) return "Pacific/Wellington" // NZ Capital
     if (longitude in 170.0..173.0 && latitude in -44.0..-42.0) return "Pacific/Christchurch" // NZ South
+
+    // Fallback to nearest known city for locations not covered by bounding boxes
+    WorldCities.findNearestCity(latitude, longitude)?.timezone?.let { return it }
 
     // Default fallback
     return "UTC"

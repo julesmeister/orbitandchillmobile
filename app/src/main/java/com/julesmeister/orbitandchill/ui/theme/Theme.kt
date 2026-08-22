@@ -19,24 +19,30 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-    surface = Color(0xFFFBFBFE),
+    primary = OrbitPrimary,
+    onPrimary = Color.White,
+    primaryContainer = OrbitPrimaryContainer,
+    onPrimaryContainer = Color(0xFF1E1B4B),
+    secondary = OrbitSecondary,
+    onSecondary = Color.White,
+    secondaryContainer = OrbitSecondaryContainer,
+    onSecondaryContainer = Color(0xFF042F2E),
+    tertiary = Color(0xFFB45309),
+    surface = OrbitSurface,
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFF2F2FA),
     surfaceContainer = Color(0xFFEBEBF5),
     surfaceContainerHigh = Color(0xFFE3E3EF),
     surfaceContainerHighest = Color(0xFFDBDBEA),
     surfaceVariant = Color(0xFFE3E3EF),
-    onSurface = Color(0xFF1D1B20),
-    onSurfaceVariant = Color(0xFF49454F),
+    onSurface = OrbitOnSurface,
+    onSurfaceVariant = OrbitOnSurfaceVariant,
 )
 
 @Composable
 fun OrbitAndChillTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

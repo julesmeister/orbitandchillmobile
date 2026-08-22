@@ -23,11 +23,11 @@ fun GroupedTransitCard(
     onClick: () -> Unit
 ) {
     val toneColor = when (groupedTransit.overallTone) {
-        AspectTone.HIGHLY_BENEFICIAL -> Color(0xFF66BB6A)
-        AspectTone.BENEFICIAL -> Color(0xFF4CAF50)
-        AspectTone.MIXED -> OrbitOnSurfaceVariant
-        AspectTone.CHALLENGING -> Color(0xFFF59E0B)
-        AspectTone.HIGHLY_CHALLENGING -> Color(0xFFEF4444)
+        AspectTone.HIGHLY_BENEFICIAL -> com.julesmeister.orbitandchill.ui.components.AppColors.AspectTones.HighlyBeneficial
+        AspectTone.BENEFICIAL -> com.julesmeister.orbitandchill.ui.components.AppColors.AspectTones.Beneficial
+        AspectTone.MIXED -> com.julesmeister.orbitandchill.ui.components.AppColors.AspectTones.Mixed
+        AspectTone.CHALLENGING -> com.julesmeister.orbitandchill.ui.components.AppColors.AspectTones.Challenging
+        AspectTone.HIGHLY_CHALLENGING -> com.julesmeister.orbitandchill.ui.components.AppColors.AspectTones.HighlyChallenging
     }
 
     val label = "${groupedTransit.transitingPlanet}  ·  ${groupedTransit.aspects.size} aspects"

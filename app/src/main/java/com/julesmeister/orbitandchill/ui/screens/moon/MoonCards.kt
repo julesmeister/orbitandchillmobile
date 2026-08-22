@@ -1,14 +1,28 @@
 package com.julesmeister.orbitandchill.ui.screens.moon
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.MoonDay
@@ -71,41 +85,94 @@ fun CompactMoonTransitRow(
 }
 
 /**
- * Moon Day Row - flat row for use inside OrbitListCard
+ * Rotating gradient ring drawn around the day icon to spotlight today's moon phase cell.
+ */
+@Composable
+private fun TodayIconRing(size: Dp) {
+    val infiniteTransition = rememberInfiniteTransition(label = "todayRing")
+    val angle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing)),
+        label = "todayRingAngle"
+    )
+    val ringColors = listOf(
+        Color(0xFF6366F1), Color(0xFFA855F7), Color(0xFFEC4899), Color(0xFF6366F1)
+    )
+    Canvas(modifier = Modifier.size(size)) {
+        rotate(angle) {
+            drawRoundRect(
+                brush = Brush.sweepGradient(ringColors, center = center),
+                cornerRadius = CornerRadius(size.toPx() / 3f, size.toPx() / 3f),
+                style = Stroke(width = 3.dp.toPx())
+            )
+        }
+    }
+}
+
+/**
+ * Moon Day Row - flat row for use inside OrbitListCard.
+ * When [isToday] is true, the row gets a pulsing highlight and the icon gets a spinning ring.
  */
 @Composable
 fun CompactMoonDayRow(
     moonDay: MoonDay,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isToday: Boolean = false
 ) {
     val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d")
     val zodiacGlyph = getZodiacGlyph(moonDay.sign)
     val zodiacColor = getZodiacPastelColor(moonDay.sign, false)
     val zodiacTextColor = AppColors.ZodiacText
 
+    val rowModifier = if (isToday) {
+        val infiniteTransition = rememberInfiniteTransition(label = "todayPulse")
+        val pulseAlpha by infiniteTransition.animateFloat(
+            initialValue = 0.05f,
+            targetValue = 0.16f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1200, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "todayPulseAlpha"
+        )
+        Modifier.background(
+            color = Color(0xFF6366F1).copy(alpha = pulseAlpha),
+            shape = RoundedCornerShape(12.dp)
+        )
+    } else {
+        Modifier
+    }
+
     OrbitListRow(
+        modifier = rowModifier,
         icon = {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        color = if (moonDay.isVoidOfCourse)
-                            MaterialTheme.colorScheme.tertiaryContainer
-                        else
-                            zodiacColor,
-                        shape = RoundedCornerShape(12.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = zodiacGlyph,
-                    fontFamily = zodiacFontFamily,
-                    fontSize = 20.sp,
-                    color = zodiacTextColor
-                )
+            Box(contentAlignment = Alignment.Center) {
+                if (isToday) {
+                    TodayIconRing(size = 48.dp)
+                }
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            color = if (moonDay.isVoidOfCourse)
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            else
+                                zodiacColor,
+                            shape = RoundedCornerShape(12.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = zodiacGlyph,
+                        fontFamily = zodiacFontFamily,
+                        fontSize = 20.sp,
+                        color = zodiacTextColor
+                    )
+                }
             }
         },
-        label = moonDay.date.format(dateFormatter),
+        label = if (isToday) "Today, ${moonDay.date.format(dateFormatter)}" else moonDay.date.format(dateFormatter),
         description = "${moonDay.phase} • ${moonDay.sign.capitalizedFirst()}" +
                 if (moonDay.isVoidOfCourse) " • ⚠️ VOC" else "",
         onClick = onClick,

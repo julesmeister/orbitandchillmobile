@@ -5,11 +5,12 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,23 @@ fun ElectionalGoalSelection(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Spacer(modifier = Modifier.height(4.dp))
+
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "Choose your moment",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = OrbitOnSurface,
+            )
+            Text(
+                text = "Find a supportive window for what matters next.",
+                fontSize = 14.sp,
+                color = OrbitOnSurfaceVariant,
+            )
+        }
 
         // Person header — dashboard card with "PERSON" label
         OrbitDashboardCard(
@@ -82,6 +101,7 @@ fun ElectionalGoalSelection(
                         color = OrbitOnSurfaceVariant,
                     )
                 }
+
             }
         }
 
@@ -113,6 +133,33 @@ fun ElectionalGoalSelection(
                         }
                         repeat(3 - rowGoals.size) {
                             Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+
+                selectedGoal?.let { goal ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF5F3FF))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(text = goal.icon, fontSize = 18.sp)
+                        Column {
+                            Text(
+                                text = goal.displayName,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF6D28D9),
+                            )
+                            Text(
+                                text = goal.description,
+                                fontSize = 12.sp,
+                                color = OrbitOnSurfaceVariant,
+                            )
                         }
                     }
                 }
@@ -238,28 +285,22 @@ private fun GoalChip(
                 this.translationY = translationY.value
             }
             .clip(RoundedCornerShape(20.dp))
+            .border(
+                width = if (isSelected) 2.dp else 1.dp,
+                color = if (isSelected) accentColor else Color(0xFFE5E7EB),
+                shape = RoundedCornerShape(20.dp),
+            )
             .background(
                 if (isSelected) accentColor.copy(alpha = 0.10f)
                 else OrbitSurfaceBg
             )
-            .then(
-                if (isSelected) Modifier
-                else Modifier
-            )
-            .clickable(onClick = onClick),
+            .selectable(
+                selected = isSelected,
+                onClick = onClick,
+                role = Role.RadioButton,
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        // Accent border when selected
-        if (isSelected) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.Transparent)
-                    .then(Modifier)
-            )
-        }
-
         Column(
             modifier = Modifier.padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

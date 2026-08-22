@@ -106,6 +106,14 @@ fun BirthPlaceSection(
     onMapClick: () -> Unit,
     onCitySelected: (WorldCity) -> Unit
 ) {
+    val hasSelectedCoordinates = latitude != 0.0 || longitude != 0.0
+    val timezoneText = remember(latitude, longitude) {
+        if (latitude != 0.0 && longitude != 0.0) {
+            com.julesmeister.orbitandchill.util.determineTimezoneFromCoordinates(latitude, longitude)
+        } else null
+    }
+    val noResultsFound = showAutocomplete && birthPlace.length >= 2 && !isLoadingAutocomplete && allAutocompleteResults.isEmpty()
+
     Column(modifier = Modifier.fillMaxWidth()) {
         FormTextField(
             value = birthPlace,
@@ -118,8 +126,50 @@ fun BirthPlaceSection(
             onIconClick = onLocationSearchClick,
             trailingIcon = Icons.Default.Map,
             onTrailingIconClick = onMapClick,
-            helperText = "Type or use search to find coordinates"
+            helperText = if (hasSelectedCoordinates) "Location confirmed" else "Type a city, or use the map search for a precise place"
         )
+
+        AnimatedVisibility(
+            visible = noResultsFound,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { -12 }),
+            exit = fadeOut() + slideOutVertically(targetOffsetY = { -12 })
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, OrbitOutline.copy(alpha = 0.7f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "No exact match found",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Try a broader city name, or choose the exact place from the map.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OrbitOnSurfaceVariant
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = onMapClick) {
+                            Text("Use map")
+                        }
+                        TextButton(onClick = onLocationSearchClick) {
+                            Text("Open location search")
+                        }
+                    }
+                }
+            }
+        }
 
         AnimatedVisibility(
             visible = showAutocomplete && (allAutocompleteResults.isNotEmpty() || isLoadingAutocomplete),
@@ -142,6 +192,41 @@ fun BirthPlaceSection(
                     AutocompleteDropdown(
                         results = allAutocompleteResults,
                         onCitySelected = onCitySelected
+                    )
+                }
+            }
+        }
+
+        if (hasSelectedCoordinates && birthPlace.isNotBlank()) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, OrbitOutline.copy(alpha = 0.5f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "Selected birth location",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = birthPlace,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = OrbitOnSurface,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${String.format("%.4f", latitude)}°, ${String.format("%.4f", longitude)}°" +
+                            if (timezoneText != null) " • $timezoneText" else "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OrbitOnSurfaceVariant
                     )
                 }
             }

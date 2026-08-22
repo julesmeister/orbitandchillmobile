@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.julesmeister.orbitandchill.R
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.OrbitListCard
 import com.julesmeister.orbitandchill.ui.components.OrbitListRowInitial
@@ -69,7 +71,7 @@ fun EmptyPersonsState(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "No Persons Added",
+            text = stringResource(R.string.persons_empty_title),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -77,7 +79,7 @@ fun EmptyPersonsState(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Add a person to create their natal chart",
+            text = stringResource(R.string.persons_empty_message),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -95,7 +97,7 @@ fun EmptyPersonsState(
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Add Person")
+            Text(stringResource(R.string.persons_add_action))
         }
     }
 }

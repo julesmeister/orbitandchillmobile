@@ -66,9 +66,9 @@ fun ChartHeader(
             .background(
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFF7E5FE8),
-                        Color(0xFF7B5FD4),
-                        Color(0xFF5E44B0),
+                        OrbitPrimary,
+                        OrbitPrimary.copy(alpha = 0.92f),
+                        Color(0xFF4338CA),
                     ),
                     start = Offset(0f, 0f),
                     end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)

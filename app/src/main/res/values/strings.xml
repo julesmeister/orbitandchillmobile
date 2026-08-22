@@ -4,4 +4,7 @@
     <string name="tiny_widget_description">Compact planetary hour widget (1x2)</string>
     <string name="compact_widget_description">Medium planetary hour widget (2x2)</string>
     <string name="wide_widget_description">Wide planetary hour widget (4x2)</string>
+    <string name="persons_empty_title">No Persons Added</string>
+    <string name="persons_empty_message">Add a person to create their natal chart</string>
+    <string name="persons_add_action">Add Person</string>
 </resources>

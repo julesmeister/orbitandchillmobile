@@ -1,7 +1,6 @@
 package com.julesmeister.orbitandchill
 
 import android.app.Activity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ScrollState
@@ -19,6 +18,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,14 +77,10 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var googleEmail by rememberSaveable { mutableStateOf(UserSession.getEmail(context) ?: "") }
     var isSigningIn by remember { mutableStateOf(false) }
     var signInMessage by remember { mutableStateOf<String?>(null) }
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.CHART) }
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route ?: AppRoutes.CHART
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showPlanetaryHours by rememberSaveable { mutableStateOf(startDestination == "planetary_hours") }
-    var showElectional by rememberSaveable { mutableStateOf(false) }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
-    var showUserManagement by rememberSaveable { mutableStateOf(false) }
-    var showPremiumManagement by rememberSaveable { mutableStateOf(false) }
-    var showSubscriptionPricing by rememberSaveable { mutableStateOf(false) }
     var showPremiumUrge by rememberSaveable { mutableStateOf(false) }
     var showUrgeSubscriptionDialog by rememberSaveable { mutableStateOf(false) }
     var isPremium by remember { mutableStateOf(UserPreferences.isSubscriptionActive(context)) }
@@ -179,115 +178,104 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
         }
     }
 
-    if (showPlanetaryHours) {
-        BackHandler { showPlanetaryHours = false }
-        PlanetaryHoursScreen(
-            onNavigateBack = { showPlanetaryHours = false }
-        )
-    } else if (showElectional) {
-        BackHandler { showElectional = false }
-        ElectionalScreen(
-            onNavigateBack = { showElectional = false },
-            onNavigateToPlanetaryHours = {
-                showElectional = false
-                showPlanetaryHours = true
-            }
-        )
-    } else if (showUserManagement) {
-        BackHandler { showUserManagement = false }
-        com.julesmeister.orbitandchill.ui.screens.settings.admin.UserManagementScreen(
-            onNavigateBack = { showUserManagement = false }
-        )
-    } else if (showPremiumManagement) {
-        BackHandler { showPremiumManagement = false }
-        com.julesmeister.orbitandchill.ui.screens.settings.admin.PremiumManagementScreen(
-            onNavigateBack = { showPremiumManagement = false }
-        )
-    } else if (showSubscriptionPricing) {
-        BackHandler { showSubscriptionPricing = false }
-        com.julesmeister.orbitandchill.ui.screens.settings.admin.SubscriptionPricingScreen(
-            onNavigateBack = { showSubscriptionPricing = false }
-        )
-    } else if (showSettings) {
-        BackHandler { showSettings = false }
-        SettingsScreen(
-            scrollState = settingsScrollState,
-            onNavigateBack = { showSettings = false },
-            onNavigateToUserManagement = { showUserManagement = true },
-            onNavigateToPremiumManagement = { showPremiumManagement = true },
-            onNavigateToSubscriptionPricing = { showSubscriptionPricing = true },
-            onSignIn = onGoogleSignIn,
-            onSignOut = onGoogleSignOut,
-            isGoogleSignedIn = isGoogleSignedIn,
-            isSigningIn = isSigningIn,
-            signInMessage = signInMessage,
-            onSignInMessageShown = { signInMessage = null },
-            googleDisplayName = googleDisplayName,
-            googleEmail = googleEmail
-        )
-    } else {
-        NavigationSuiteScaffold(
-            layoutType = NavigationSuiteType.NavigationBar,
-            containerColor = Color(0xFFFFFBF5),
-            navigationSuiteItems = {
-                AppDestinations.entries.forEach {
-                    item(
-                        icon = {
-                            Icon(
-                                it.icon,
-                                contentDescription = it.label
-                            )
-                        },
-                        label = { Text(it.label) },
-                        selected = it == currentDestination,
-                        onClick = {
-                            currentDestination = it
-                        }
-                    )
-                }
-            }
-        ) {
-            androidx.compose.runtime.key(currentDestination) {
-                when (currentDestination) {
-                    AppDestinations.CHART -> {
-                        ChartScreen(
-                            onNavigateToPersons = onNavigateToPersons,
-                            preselectedPersonId = selectedPersonId,
-                            onNavigateToSettings = { showSettings = true },
-                            personsViewModel = personsViewModel
-                        )
-                    }
-                    AppDestinations.PERSONS -> {
-                        PersonsScreen(
-                            onPersonClick = onPersonClick,
-                            personsViewModel = personsViewModel
-                        )
-                    }
-                    AppDestinations.MOON -> {
-                        MoonScreen()
-                    }
-                    AppDestinations.SYNASTRY -> {
-                        SynastryScreen(
-                            personsViewModel = personsViewModel
-                        )
-                    }
-                    AppDestinations.TIME -> {
-                        TimeScreen(
-                            onNavigateToPlanetaryHours = { showPlanetaryHours = true },
-                            onNavigateToElectional = { showElectional = true }
-                        )
-                    }
-                }
-            }
+    LaunchedEffect(startDestination) {
+        if (startDestination == AppRoutes.PLANETARY_HOURS && currentRoute != AppRoutes.PLANETARY_HOURS) {
+            navController.navigate(AppRoutes.PLANETARY_HOURS)
+            onNavigationHandled()
         }
+    }
 
-        LaunchedEffect(currentDestination) {
-            if (!isPremium && !showPremiumUrge && PremiumUrgePreferences.shouldShowUrge(context)) {
-                PremiumUrgePreferences.markUrgeShown(context)
-                delay(8_000L)
-                showPremiumUrge = true
+    NavigationSuiteScaffold(
+        layoutType = NavigationSuiteType.NavigationBar,
+        containerColor = Color(0xFFFFFBF5),
+        navigationSuiteItems = {
+            AppDestinations.entries.forEach { destination ->
+                item(
+                    icon = { Icon(destination.icon, contentDescription = destination.label) },
+                    label = { Text(destination.label) },
+                    selected = destination.route == currentRoute,
+                    onClick = {
+                        navController.navigate(destination.route) {
+                            popUpTo(AppRoutes.CHART) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
             }
         }
+    ) {
+        NavHost(navController = navController, startDestination = AppRoutes.CHART) {
+            composable(AppRoutes.CHART) {
+                ChartScreen(
+                    onNavigateToPersons = onNavigateToPersons,
+                    preselectedPersonId = selectedPersonId,
+                    onNavigateToSettings = { navController.navigate(AppRoutes.SETTINGS) },
+                    personsViewModel = personsViewModel
+                )
+            }
+            composable(AppRoutes.PERSONS) {
+                PersonsScreen(onPersonClick = onPersonClick, personsViewModel = personsViewModel)
+            }
+            composable(AppRoutes.MOON) { MoonScreen() }
+            composable(AppRoutes.SYNASTRY) { SynastryScreen(personsViewModel = personsViewModel) }
+            composable(AppRoutes.TIME) {
+                TimeScreen(
+                    onNavigateToPlanetaryHours = { navController.navigate(AppRoutes.PLANETARY_HOURS) },
+                    onNavigateToElectional = { navController.navigate(AppRoutes.ELECTIONAL) }
+                )
+            }
+            composable(AppRoutes.PLANETARY_HOURS) {
+                PlanetaryHoursScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable(AppRoutes.ELECTIONAL) {
+                ElectionalScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToPlanetaryHours = { navController.navigate(AppRoutes.PLANETARY_HOURS) }
+                )
+            }
+            composable(AppRoutes.SETTINGS) {
+                SettingsScreen(
+                    scrollState = settingsScrollState,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToUserManagement = { navController.navigate(AppRoutes.USER_MANAGEMENT) },
+                    onNavigateToPremiumManagement = { navController.navigate(AppRoutes.PREMIUM_MANAGEMENT) },
+                    onNavigateToSubscriptionPricing = { navController.navigate(AppRoutes.SUBSCRIPTION_PRICING) },
+                    onSignIn = onGoogleSignIn,
+                    onSignOut = onGoogleSignOut,
+                    isGoogleSignedIn = isGoogleSignedIn,
+                    isSigningIn = isSigningIn,
+                    signInMessage = signInMessage,
+                    onSignInMessageShown = { signInMessage = null },
+                    googleDisplayName = googleDisplayName,
+                    googleEmail = googleEmail
+                )
+            }
+            composable(AppRoutes.USER_MANAGEMENT) {
+                com.julesmeister.orbitandchill.ui.screens.settings.admin.UserManagementScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+            composable(AppRoutes.PREMIUM_MANAGEMENT) {
+                com.julesmeister.orbitandchill.ui.screens.settings.admin.PremiumManagementScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+            composable(AppRoutes.SUBSCRIPTION_PRICING) {
+                com.julesmeister.orbitandchill.ui.screens.settings.admin.SubscriptionPricingScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+        }
+    }
+
+    LaunchedEffect(currentRoute) {
+        if (!isPremium && !showPremiumUrge && PremiumUrgePreferences.shouldShowUrge(context)) {
+            PremiumUrgePreferences.markUrgeShown(context)
+            delay(8_000L)
+            showPremiumUrge = true
+        }
+    }
 
         if (showPremiumUrge) {
             PremiumUrgeBottomSheet(

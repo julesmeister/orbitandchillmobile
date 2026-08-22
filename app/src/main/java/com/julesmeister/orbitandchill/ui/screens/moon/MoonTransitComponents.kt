@@ -13,6 +13,7 @@ import com.julesmeister.orbitandchill.data.MoonTransit
 import com.julesmeister.orbitandchill.ui.components.OrbitListCard
 import com.julesmeister.orbitandchill.ui.components.OrbitListDivider
 import com.julesmeister.orbitandchill.ui.components.OrbitSectionLabel
+import java.time.LocalDate
 
 /**
  * Main Moon Transits Content with grouped M3 card layout
@@ -65,11 +66,13 @@ fun MoonTransitsContent(
 
         // Grouped calendar card
         item {
+            val today = remember { LocalDate.now() }
             OrbitListCard(animationDelay = 150) {
                 calendar.forEachIndexed { index, moonDay ->
                     CompactMoonDayRow(
                         moonDay = moonDay,
-                        onClick = { selectedMoonDay = moonDay }
+                        onClick = { selectedMoonDay = moonDay },
+                        isToday = moonDay.date.toLocalDate() == today
                     )
                     if (index < calendar.lastIndex) {
                         OrbitListDivider()
