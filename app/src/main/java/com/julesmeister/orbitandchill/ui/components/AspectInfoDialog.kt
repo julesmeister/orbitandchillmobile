@@ -65,10 +65,10 @@ fun AspectInfoDialog(
                     fontWeight = FontWeight.Bold,
                     color = aspectColors.second
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace4))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(OrbitSpace16)
                 ) {
                     Text(
                         text = "Orb: ${String.format("%.1f", aspect.orb)}°",
@@ -103,7 +103,7 @@ fun AspectInfoDialog(
                     text = interpretation,
                     style = MaterialTheme.typography.bodyLarge,
                     color = AppColors.ZodiacText,
-                    lineHeight = 24.sp
+                    lineHeight = OrbitText24
                 )
             }
         }
@@ -122,23 +122,23 @@ fun AspectInfoDialog(
         if (example.isNotEmpty()) {
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFFEF3C7),
+                color = OrbitNoteWarmBg,
                 delay = if (interpretation.isNotEmpty()) 200 else 100,
                 straightEdgeOnLeft = if (interpretation.isNotEmpty()) true else false,
                 dialogVisible = visible
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace10)) {
                     Text(
                         text = "📋 Example",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF78350F)
+                        color = OrbitNoteWarmTitle
                     )
                     Text(
                         text = example,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF92400E),
-                        lineHeight = 22.sp
+                        color = OrbitNoteWarmText,
+                        lineHeight = OrbitText22
                     )
                 }
             }
@@ -156,12 +156,12 @@ fun AspectInfoDialog(
                 straightEdgeOnLeft = if (example.isNotEmpty()) false else if (interpretation.isNotEmpty()) true else false,
                 dialogVisible = visible
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace12)) {
                     Text(
                         text = "💫 Personality Traits",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1B5E20)
+                        color = OrbitPositiveTitle
                     )
                     PersonalityTraitsChips(
                         traits = traits,

@@ -5,7 +5,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace16
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace6
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace8
 import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.PlanetPosition
@@ -46,7 +48,7 @@ fun AspectsListLayout(
             text = "No planetary aspects found",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 16.dp)
+            modifier = Modifier.padding(vertical = OrbitSpace16)
         )
         return
     }
@@ -58,7 +60,7 @@ fun AspectsListLayout(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(OrbitSpace8)
     ) {
         // Display archetypes first (before individual aspects)
         if (showArchetypes && detectedArchetypes.isNotEmpty()) {
@@ -114,7 +116,7 @@ private fun TabletAspectsLayout(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(OrbitSpace8)
     ) {
         if (hasPatterns) {
             PatternsHeader(aspectPatterns.size)
@@ -125,7 +127,7 @@ private fun TabletAspectsLayout(
             chunkedPatterns.forEach { rowPatterns ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
                 ) {
                     rowPatterns.forEach { pattern ->
                         Box(modifier = Modifier.weight(1f)) {
@@ -149,7 +151,7 @@ private fun TabletAspectsLayout(
         chunkedAspects.forEach { rowAspects ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
             ) {
                 rowAspects.forEach { scoredAspect ->
                     Box(modifier = Modifier.weight(1f)) {
@@ -181,7 +183,7 @@ private fun PhoneAspectsLayout(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(OrbitSpace6)
     ) {
         if (hasPatterns) {
             PatternsHeader(aspectPatterns.size)
@@ -216,18 +218,18 @@ private fun PatternsHeader(count: Int) {
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(vertical = 8.dp)
+        modifier = Modifier.padding(vertical = OrbitSpace8)
     )
 }
 
 @Composable
 private fun PatternAspectDivider() {
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(OrbitSpace8))
     Text(
         text = "Planetary Aspects",
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(vertical = 8.dp)
+        modifier = Modifier.padding(vertical = OrbitSpace8)
     )
 }

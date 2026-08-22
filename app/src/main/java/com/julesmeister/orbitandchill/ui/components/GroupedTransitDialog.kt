@@ -41,7 +41,7 @@ private fun RowScope.GroupedTransitDialogHeaderContent(
     closeButtonTint: Color
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace12),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.weight(1f)
     ) {
@@ -57,7 +57,7 @@ private fun RowScope.GroupedTransitDialogHeaderContent(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(OrbitSpace4))
             Text(
                 text = com.julesmeister.orbitandchill.data.getTransitDescription(groupedTransit.transit),
                 style = MaterialTheme.typography.titleSmall,
@@ -66,12 +66,12 @@ private fun RowScope.GroupedTransitDialogHeaderContent(
 
             // Duration information - show if any aspect has duration data
             groupedTransit.aspects.firstOrNull()?.duration?.let { duration ->
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace8))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                        .padding(top = OrbitSpace4),
+                    verticalArrangement = Arrangement.spacedBy(OrbitSpace2)
                 ) {
                     // Duration and time remaining
                     Text(
@@ -86,7 +86,7 @@ private fun RowScope.GroupedTransitDialogHeaderContent(
                         text = com.julesmeister.orbitandchill.service.TransitDurationService.getEnergyManifestationText(duration, groupedTransit.transitingPlanet),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f),
-                        lineHeight = 16.sp
+                        lineHeight = OrbitText16
                     )
                 }
             }

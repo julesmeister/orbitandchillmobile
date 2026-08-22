@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
  * @param color The primary color for the radial gradient.
  * @param alpha The alpha value applied to the color. Defaults to 0.4f.
  * @param blurRadius The blur radius applied to the background. Defaults to 100.dp.
- * @param secondColor Optional second color in the gradient. Defaults to Color.Transparent.
+ * @param secondColor Optional second color in the gradient. Defaults to OrbitTransparent.
  * @param modifier Optional modifier override. Defaults to fillMaxSize().
  */
 @Composable
@@ -25,7 +25,7 @@ fun DialogBlurredBackground(
     color: Color,
     alpha: Float = 0.4f,
     blurRadius: Dp = 100.dp,
-    secondColor: Color = Color.Transparent,
+    secondColor: Color = OrbitTransparent,
     modifier: Modifier = Modifier.fillMaxSize()
 ) {
     Box(

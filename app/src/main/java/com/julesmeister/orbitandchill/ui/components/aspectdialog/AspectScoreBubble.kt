@@ -5,12 +5,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
+import com.julesmeister.orbitandchill.ui.components.OrbitPositiveBubbleBg
+import com.julesmeister.orbitandchill.ui.components.OrbitPositiveDeep
+import com.julesmeister.orbitandchill.ui.components.OrbitPositiveStrong
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace10
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace8
+import com.julesmeister.orbitandchill.ui.components.OrbitText22
+import com.julesmeister.orbitandchill.ui.components.OrbitWarningBubbleBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWarningStrong
+import com.julesmeister.orbitandchill.ui.components.OrbitWarningText
 import com.julesmeister.orbitandchill.ui.utils.capitalizedFirst
 
 /**
@@ -74,34 +80,34 @@ fun AspectScoreBubble(
 
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = if (isHarmonious) Color(0xFFD4F4DD) else Color(0xFFFFE4D6),
+        color = if (isHarmonious) OrbitPositiveBubbleBg else OrbitWarningBubbleBg,
         delay = if (interpretation.isNotEmpty()) 200 else 100,
         straightEdgeOnLeft = if (interpretation.isNotEmpty()) true else false,
         dialogVisible = visible
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace10)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace8),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = if (isHarmonious) "+$score" else "$score",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = if (isHarmonious) Color(0xFF0A5D2E) else Color(0xFF92400E)
+                    color = if (isHarmonious) OrbitPositiveStrong else OrbitWarningStrong
                 )
                 Text(
                     text = if (isHarmonious) "✨ Aspect Significance Score" else "⚡ Aspect Significance Score",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = if (isHarmonious) Color(0xFF0A5D2E) else Color(0xFF92400E)
+                    color = if (isHarmonious) OrbitPositiveStrong else OrbitWarningStrong
                 )
             }
             Text(
                 text = scoreExplanation,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isHarmonious) Color(0xFF0F4C2A) else Color(0xFF7C2D12),
-                lineHeight = 22.sp
+                color = if (isHarmonious) OrbitPositiveDeep else OrbitWarningText,
+                lineHeight = OrbitText22
             )
         }
     }

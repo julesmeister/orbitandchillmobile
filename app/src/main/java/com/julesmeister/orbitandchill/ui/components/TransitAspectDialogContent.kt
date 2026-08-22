@@ -36,7 +36,7 @@ fun ColumnScope.TransitAspectDialogContent(
             straightEdgeOnLeft = false,
             dialogVisible = visible
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace8)) {
                 Text(
                     text = "🌟 Transit Meaning",
                     style = MaterialTheme.typography.titleMedium,
@@ -47,7 +47,7 @@ fun ColumnScope.TransitAspectDialogContent(
                     text = interpretation,
                     style = MaterialTheme.typography.bodyLarge,
                     color = AppColors.ZodiacText,
-                    lineHeight = 24.sp
+                    lineHeight = OrbitText24
                 )
             }
         }
@@ -80,18 +80,18 @@ fun ColumnScope.TransitAspectDialogContent(
             straightEdgeOnLeft = if (score != 0) true else false,
             dialogVisible = visible
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace12)) {
                 Text(
                     text = "💫 Traits Influenced by This Transit",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1B5E20)
+                    color = OrbitPositiveTitle
                 )
                 Text(
                     text = "This transit temporarily activates or challenges these aspects of your personality:",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF2E7D32),
-                    lineHeight = 20.sp
+                    color = OrbitPositiveText,
+                    lineHeight = OrbitText20
                 )
                 PersonalityTraitsChips(
                     traits = traits,
@@ -161,29 +161,29 @@ fun TransitScoreBubble(
         straightEdgeOnLeft = true,
         dialogVisible = visible
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace10)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace8),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = if (isHarmonious) "+$score" else "$score",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = if (isHarmonious) Color(0xFF0A5D2E) else Color(0xFF92400E)
+                    color = if (isHarmonious) OrbitPositiveStrong else OrbitNoteWarmText
                 )
                 Text(
                     text = if (isHarmonious) "✨ Transit Significance Score" else "⚡ Transit Significance Score",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = if (isHarmonious) Color(0xFF0A5D2E) else Color(0xFF92400E)
+                    color = if (isHarmonious) OrbitPositiveStrong else OrbitNoteWarmText
                 )
             }
             Text(
                 text = scoreExplanation,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isHarmonious) Color(0xFF0F4C2A) else Color(0xFF7C2D12),
-                lineHeight = 22.sp
+                color = if (isHarmonious) OrbitPositiveDeep else OrbitWarningText,
+                lineHeight = OrbitText22
             )
         }
     }
@@ -200,48 +200,48 @@ fun TransitCharacteristicsBubble(
 ) {
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFE0F2FE),
+        color = OrbitInfoBg,
         delay = if (score != 0) 300 else 200,
         straightEdgeOnLeft = if (score != 0) false else true,
         dialogVisible = visible
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace10)) {
             Text(
                 text = "⏱️ Transit Characteristics",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF0C4A6E)
+                color = OrbitInfoTitle
             )
             Text(
                 text = "• Transiting Planet: ${transitAspect.transitingPlanet.capitalizedFirst()} (currently in the sky)",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF075985),
-                lineHeight = 22.sp
+                color = OrbitInfoText,
+                lineHeight = OrbitText22
             )
             Text(
                 text = "• Natal Planet: ${transitAspect.natalPlanet.capitalizedFirst()} (your birth chart)",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF075985),
-                lineHeight = 22.sp
+                color = OrbitInfoText,
+                lineHeight = OrbitText22
             )
             Text(
                 text = "• Aspect Type: ${transitAspect.aspectType.capitalizedFirst()}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF075985),
-                lineHeight = 22.sp
+                color = OrbitInfoText,
+                lineHeight = OrbitText22
             )
             Text(
                 text = "• Status: ${if (transitAspect.applying) "Building toward exact" else "Moving away from exact"}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF075985),
-                lineHeight = 22.sp
+                color = OrbitInfoText,
+                lineHeight = OrbitText22
             )
             // Add transit duration info
             Text(
                 text = "• Duration: ${com.julesmeister.orbitandchill.service.TransitInterpretationService.getTransitDuration(transitAspect.transitingPlanet)}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF075985),
-                lineHeight = 22.sp
+                color = OrbitInfoText,
+                lineHeight = OrbitText22
             )
         }
     }

@@ -31,6 +31,7 @@ const val OrbitAlphaSoft = 0.10f
 const val OrbitAlphaSubtle = 0.12f
 const val OrbitAlphaMuted = 0.5f
 const val OrbitAlphaHelper = 0.7f
+const val OrbitAlphaTint = 0.15f
 const val OrbitAlphaDisabled = 0.4f
 const val OrbitAlphaDialogHeader = 0.35f
 const val OrbitAlphaOverlay = 0.6f
@@ -48,6 +49,7 @@ val OrbitCardGradientVertical = listOf(
 val OrbitCardBorder = Color(0xFF6366F1).copy(alpha = 0.10f)
 val OrbitSectionHighlight = Color(0xFF6366F1).copy(alpha = 0.18f)
 val OrbitPrimarySoftBg = OrbitPrimary.copy(alpha = OrbitAlphaSubtle)
+val OrbitPrimaryStrong = Color(0xFF4338CA)
 val OrbitPrimaryLabel = OrbitPrimary
 val OrbitPrimaryDisabled = OrbitPrimary.copy(alpha = OrbitAlphaDisabled)
 
@@ -68,6 +70,47 @@ val OrbitDialogFieldBg = Color(0xFFF0F1FA)
 val OrbitDialogHeaderBg = Color(0xFFEEF0FE)
 val OrbitDialogHeaderTint = OrbitPrimaryContainer.copy(alpha = OrbitAlphaDialogHeader)
 val OrbitDialogScrim = OrbitDialogSurface.copy(alpha = OrbitAlphaOverlay)
+
+val OrbitNoteWarmBg = Color(0xFFFEF3C7)
+val OrbitNoteWarmTitle = Color(0xFF78350F)
+val OrbitNoteWarmText = Color(0xFF92400E)
+val OrbitPositiveTitle = Color(0xFF1B5E20)
+val OrbitPositiveText = Color(0xFF2E7D32)
+val OrbitPositiveStrong = Color(0xFF0A5D2E)
+val OrbitPositiveDeep = Color(0xFF0F4C2A)
+val OrbitInfoBg = Color(0xFFE0F2FE)
+val OrbitInfoTitle = Color(0xFF0C4A6E)
+val OrbitInfoText = Color(0xFF075985)
+val OrbitInfoDeepBlue = Color(0xFF1E3A8A)
+val OrbitWarningText = Color(0xFF7C2D12)
+val OrbitBodyNeutral = Color(0xFF2D3436)
+val OrbitBodyDeep = Color(0xFF1A1A2E)
+val OrbitPanelNeutral = Color(0xFFF8F9FA)
+val OrbitPanelBlue = Color(0xFFDBEAFE)
+
+val OrbitInsightLifeDirection = Color(0xFF8B5CF6)
+val OrbitInsightLifeTheme = Color(0xFF7C3AED)
+val OrbitInsightAdvice = Color(0xFF6D28D9)
+val OrbitInsightParental = Color(0xFFF59E0B)
+val OrbitInsightPattern = Color(0xFFD97706)
+val OrbitInsightHealing = Color(0xFF10B981)
+val OrbitInsightStellium = Color(0xFFEC4899)
+val OrbitInsightElement = Color(0xFF0EA5E9)
+val OrbitInsightElementDeep = Color(0xFF0891B2)
+val OrbitInsightMuted = Color(0xFF64748B)
+
+val OrbitScoreHarmonious = Color(0xFF66BB6A)
+val OrbitScoreHarmoniousBg = Color(0xFFE8F5E9)
+val OrbitScoreChallenging = Color(0xFFEF5350)
+val OrbitScoreChallengingBg = Color(0xFFFFEBEE)
+val OrbitScoreNetPositive = Color(0xFF42A5F5)
+val OrbitScoreNetPositiveBg = Color(0xFFE3F2FD)
+val OrbitScoreNetNegative = Color(0xFFFF9800)
+val OrbitScoreNetNegativeBg = Color(0xFFFFF3E0)
+
+val OrbitPositiveBubbleBg = Color(0xFFD4F4DD)
+val OrbitWarningBubbleBg = Color(0xFFFFE4D6)
+val OrbitWarningStrong = Color(0xFF92400E)
 
 // ── Tight Line Heights ─────────────────────────────────────────────────────────
 // Use these for title/subtitle pairs in list rows so lines sit closer together

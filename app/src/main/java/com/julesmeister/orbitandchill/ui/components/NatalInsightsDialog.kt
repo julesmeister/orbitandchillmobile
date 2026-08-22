@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.NatalInsightsService
 import com.julesmeister.orbitandchill.ui.components.insights.ElementChip
 import com.julesmeister.orbitandchill.ui.components.insights.InsightBubble
@@ -27,19 +25,19 @@ fun NatalInsightsDialog(
 ) {
     BaseAnimatedDialog(
         onDismiss = onDismiss,
-        backgroundColor = Color(0xFF6366F1),
+        backgroundColor = OrbitPrimary,
         headerContent = { onClose, closeButtonTint ->
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Your Life Story",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OrbitWhite
                 )
                 Text(
                     text = personName,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.9f)
+                    color = OrbitWhite.copy(alpha = 0.9f)
                 )
             }
             DialogCloseButton(onClick = onClose, tint = closeButtonTint)
@@ -58,81 +56,81 @@ fun ColumnScope.NatalInsightsContent(
 
     // Chart Ruler
     insights.chartRuler?.let { ruler ->
-        InsightSectionHeader("Your Life Direction", Color(0xFF8B5CF6), delay)
+        InsightSectionHeader("Your Life Direction", OrbitInsightLifeDirection, delay)
         delay += 50L
         InsightBubble(
             title = "${ruler.rulerDisplayName} in House ${ruler.rulerHouse}",
             subtitle = "Chart Ruler (${ruler.ascendantSign.replaceFirstChar { it.uppercase() }} Rising)",
             body = ruler.narrative,
-            color = Color(0xFF8B5CF6), delay = delay, leftEdge = false
+            color = OrbitInsightLifeDirection, delay = delay, leftEdge = false
         )
         delay += 50L
         InsightBubble(title = "Life Theme", body = ruler.lifeTheme,
-            color = Color(0xFF7C3AED), delay = delay, leftEdge = true)
+            color = OrbitInsightLifeTheme, delay = delay, leftEdge = true)
         delay += 50L
         InsightBubble(title = "Advice", body = ruler.advice,
-            color = Color(0xFF6D28D9), delay = delay, leftEdge = false)
+            color = OrbitInsightAdvice, delay = delay, leftEdge = false)
         delay += 50L
     }
 
     // Chiron Wound
     insights.chironWound?.let { chiron ->
-        InsightSectionHeader("Your Core Wound", Color(0xFFEF4444), delay)
+        InsightSectionHeader("Your Core Wound", OrbitError, delay)
         delay += 50L
         InsightBubble(
             title = "Chiron in ${chiron.sign.replaceFirstChar { it.uppercase() }}, House ${chiron.house}",
             subtitle = "The Wounded Healer",
             body = chiron.woundSummary,
-            color = Color(0xFFEF4444), delay = delay, leftEdge = false
+            color = OrbitError, delay = delay, leftEdge = false
         )
         delay += 50L
     }
 
     // Parental Wounds
     if (insights.parentalWounds.isNotEmpty()) {
-        InsightSectionHeader("Parental Patterns", Color(0xFFF59E0B), delay)
+        InsightSectionHeader("Parental Patterns", OrbitInsightParental, delay)
         delay += 50L
         insights.parentalWounds.forEach { wound ->
             InsightBubble(
                 title = wound.interpretation.title,
                 subtitle = "${wound.planet1} ${wound.aspect} ${wound.planet2}",
                 body = wound.interpretation.wound,
-                color = Color(0xFFF59E0B), delay = delay, leftEdge = false
+                color = OrbitInsightParental, delay = delay, leftEdge = false
             )
             delay += 50L
             InsightBubble(title = "Pattern", body = wound.interpretation.pattern,
-                color = Color(0xFFD97706), delay = delay, leftEdge = true)
+                color = OrbitInsightPattern, delay = delay, leftEdge = true)
             delay += 50L
             InsightBubble(title = "Healing Path", body = wound.interpretation.healing,
-                color = Color(0xFF10B981), delay = delay, leftEdge = false)
+                color = OrbitInsightHealing, delay = delay, leftEdge = false)
             delay += 50L
         }
     }
 
     // North Node Purpose
     insights.nodePurpose?.let { node ->
-        InsightSectionHeader("Your Soul's Purpose", Color(0xFF6366F1), delay)
+        InsightSectionHeader("Your Soul's Purpose", OrbitPrimary, delay)
         delay += 50L
         val body = "FROM PAST LIVES: ${node.fromPastLives}\n\nSOUL'S WORK: ${node.soulWork}\n\nTHE GIFT: ${node.theGift}\n\nTHE TRAP: ${node.theTrap}\n\nYOUR PATH: ${node.yourPath}"
         InsightBubble(
             title = "North Node in ${node.northNodeSign.replaceFirstChar { it.uppercase() }}, House ${node.northNodeHouse}",
             subtitle = "South Node in ${node.southNodeSign.replaceFirstChar { it.uppercase() }}, House ${node.southNodeHouse}",
             body = body,
-            color = Color(0xFF6366F1), delay = delay, leftEdge = false
+            color = OrbitPrimary, delay = delay, leftEdge = false
         )
         delay += 50L
     }
 
     // Stelliums
     if (insights.stelliums.isNotEmpty()) {
-        InsightSectionHeader("Energy Concentrations", Color(0xFFEC4899), delay)
+        InsightSectionHeader("Energy Concentrations", OrbitInsightStellium, delay)
         delay += 50L
         insights.stelliums.forEachIndexed { index, stellium ->
             InsightBubble(
                 title = "${stellium.location} Stellium",
                 subtitle = stellium.planets.joinToString(", "),
                 body = stellium.narrative,
-                color = Color(0xFFEC4899), delay = delay, leftEdge = index % 2 == 1
+                color = OrbitInsightStellium, delay = delay, leftEdge = index % 2 == 1
             )
             delay += 50L
         }
@@ -140,20 +138,20 @@ fun ColumnScope.NatalInsightsContent(
 
     // Element Balance
     val elem = insights.elementBalance
-    InsightSectionHeader("Elemental Nature", Color(0xFF0EA5E9), delay)
+    InsightSectionHeader("Elemental Nature", OrbitInsightElement, delay)
     delay += 50L
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFF0EA5E9), delay = delay, straightEdgeOnLeft = false
+        color = OrbitInsightElement, delay = delay, straightEdgeOnLeft = false
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace8)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                ElementChip("Fire", elem.fire, Color(0xFFEF4444))
-                ElementChip("Earth", elem.earth, Color(0xFF10B981))
-                ElementChip("Air", elem.air, Color(0xFF0EA5E9))
-                ElementChip("Water", elem.water, Color(0xFF6366F1))
+                ElementChip("Fire", elem.fire, OrbitError)
+                ElementChip("Earth", elem.earth, OrbitInsightHealing)
+                ElementChip("Air", elem.air, OrbitInsightElement)
+                ElementChip("Water", elem.water, OrbitPrimary)
             }
-            Text(elem.narrative, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(elem.narrative, style = MaterialTheme.typography.bodyMedium, color = OrbitWhite)
         }
     }
     delay += 50L
@@ -162,15 +160,15 @@ fun ColumnScope.NatalInsightsContent(
     val mod = insights.modalityBalance
     AnimatedBubble(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFF0891B2), delay = delay, straightEdgeOnLeft = true
+        color = OrbitInsightElementDeep, delay = delay, straightEdgeOnLeft = true
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace8)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                ElementChip("Cardinal", mod.cardinal, Color(0xFFF59E0B))
-                ElementChip("Fixed", mod.fixed, Color(0xFF8B5CF6))
-                ElementChip("Mutable", mod.mutable, Color(0xFF10B981))
+                ElementChip("Cardinal", mod.cardinal, OrbitInsightParental)
+                ElementChip("Fixed", mod.fixed, OrbitInsightLifeDirection)
+                ElementChip("Mutable", mod.mutable, OrbitInsightHealing)
             }
-            Text(mod.narrative, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(mod.narrative, style = MaterialTheme.typography.bodyMedium, color = OrbitWhite)
         }
     }
     delay += 50L
@@ -181,7 +179,7 @@ fun ColumnScope.NatalInsightsContent(
             title = "Unaspected Planets",
             subtitle = insights.unaspectedPlanets.joinToString(", "),
             body = "These planets operate in raw, unfiltered form — their energy isn't moderated by connections to other planets. You may express them in extreme, all-or-nothing ways that surprise even yourself.",
-            color = Color(0xFF64748B), delay = delay, leftEdge = false
+            color = OrbitInsightMuted, delay = delay, leftEdge = false
         )
     }
 }

@@ -6,16 +6,28 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.AspectPattern
 import com.julesmeister.orbitandchill.service.AspectPatternInterpretationService
 import com.julesmeister.orbitandchill.ui.components.AnimatedBubble
 import com.julesmeister.orbitandchill.ui.components.AppColors
 import com.julesmeister.orbitandchill.ui.components.BaseAnimatedDialog
 import com.julesmeister.orbitandchill.ui.components.DialogCloseButton
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaTint
+import com.julesmeister.orbitandchill.ui.components.OrbitInsightLifeTheme
+import com.julesmeister.orbitandchill.ui.components.OrbitPanelNeutral
+import com.julesmeister.orbitandchill.ui.components.OrbitPositiveDeep
+import com.julesmeister.orbitandchill.ui.components.OrbitPositiveStrong
+import com.julesmeister.orbitandchill.ui.components.OrbitScoreHarmoniousBg
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace10
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace16
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace4
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace8
+import com.julesmeister.orbitandchill.ui.components.OrbitText22
+import com.julesmeister.orbitandchill.ui.components.OrbitText24
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite80
+import com.julesmeister.orbitandchill.ui.components.OrbitRadius6
 
 /**
  * Dialog for aspect pattern details with bubble style matching AspectInfoDialog.
@@ -29,7 +41,7 @@ fun AspectPatternInfoDialog(
 
     // Get badge color
     val badgeColor = AppColors.getElementOrQualityColor(pattern.element ?: pattern.quality)
-        ?: Color(0xFF7C3AED)
+        ?: OrbitInsightLifeTheme
 
     BaseAnimatedDialog(
         onDismiss = onDismiss,
@@ -38,53 +50,53 @@ fun AspectPatternInfoDialog(
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
                 ) {
                     Text(
                         text = pattern.name,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = OrbitWhite
                     )
 
                     // Element/Quality badge
                     val badgeText = pattern.element ?: pattern.quality
                     if (badgeText != null) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Color.White.copy(alpha = 0.3f)
+                            shape = RoundedCornerShape(OrbitRadius6),
+                            color = OrbitWhite.copy(alpha = OrbitAlphaTint)
                         ) {
                             Text(
                                 text = badgeText,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = OrbitWhite,
+                                modifier = Modifier.padding(horizontal = OrbitSpace8, vertical = OrbitSpace4)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace4))
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(OrbitSpace16)
                 ) {
                     Text(
                         text = "Planets: ${pattern.planets.joinToString(", ")}",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = OrbitWhite80
                     )
                 }
 
                 // Apex planet for T-Square
                 if (pattern.apexPlanet != null) {
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(OrbitSpace4))
                     Text(
                         text = "Focal Point: ${pattern.apexPlanet}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.95f)
+                        color = OrbitWhite
                     )
                 }
             }
@@ -100,7 +112,7 @@ fun AspectPatternInfoDialog(
             if (interpretation.isNotEmpty()) {
                 AnimatedBubble(
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFFF8F9FA),
+                    color = OrbitPanelNeutral,
                     delay = 100,
                     straightEdgeOnLeft = false,
                     dialogVisible = visible
@@ -109,7 +121,7 @@ fun AspectPatternInfoDialog(
                         text = interpretation,
                         style = MaterialTheme.typography.bodyLarge,
                         color = AppColors.ZodiacText,
-                        lineHeight = 24.sp
+                        lineHeight = OrbitText24
                     )
                 }
             }
@@ -117,27 +129,27 @@ fun AspectPatternInfoDialog(
             // Strength explanation bubble
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFE8F5E9),
+                color = OrbitScoreHarmoniousBg,
                 delay = if (interpretation.isNotEmpty()) 200 else 100,
                 straightEdgeOnLeft = if (interpretation.isNotEmpty()) true else false,
                 dialogVisible = visible
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace10)) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(OrbitSpace8),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = "${(pattern.strength * 100).toInt()}%",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0A5D2E)
+                            color = OrbitPositiveStrong
                         )
                         Text(
                             text = "\u2B50 Pattern Strength",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0A5D2E)
+                            color = OrbitPositiveStrong
                         )
                     }
                     Text(
@@ -150,14 +162,14 @@ fun AspectPatternInfoDialog(
                             }
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF0F4C2A),
-                        lineHeight = 22.sp
+                        color = OrbitPositiveDeep,
+                        lineHeight = OrbitText22
                     )
                 }
             }
 
             // Bottom spacing
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(OrbitSpace16))
         }
     )
 }

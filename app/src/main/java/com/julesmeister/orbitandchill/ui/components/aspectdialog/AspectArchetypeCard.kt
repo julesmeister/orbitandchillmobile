@@ -24,12 +24,23 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.PlanetPosition
 import com.julesmeister.orbitandchill.service.ArchetypeCategory
 import com.julesmeister.orbitandchill.service.AspectArchetypeService
 import com.julesmeister.orbitandchill.service.DetectedArchetype
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaSoft
+import com.julesmeister.orbitandchill.ui.components.OrbitInsightLifeDirection
+import com.julesmeister.orbitandchill.ui.components.OrbitLineHeight16
+import com.julesmeister.orbitandchill.ui.components.OrbitLineHeight18
+import com.julesmeister.orbitandchill.ui.components.OrbitRadius16
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace12
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace16
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace2
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace20
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace4
+import com.julesmeister.orbitandchill.ui.components.OrbitSpace8
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 import com.julesmeister.orbitandchill.ui.components.OrbitDashboardCard
 
 @Composable
@@ -41,13 +52,13 @@ fun AspectArchetypeCard(
 
     OrbitDashboardCard(
         label = "Aspect Archetypes",
-        labelColor = Color(0xFF8B5CF6),
+        labelColor = OrbitInsightLifeDirection,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = OrbitSpace20, vertical = OrbitSpace12),
+            verticalArrangement = Arrangement.spacedBy(OrbitSpace8)
         ) {
             archetypes.forEach { archetype ->
                 ArchetypeItem(
@@ -75,13 +86,13 @@ private fun ArchetypeItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(vertical = OrbitSpace8),
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace12),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(OrbitSpace2)
         ) {
             Text(
                 text = archetype.name,
@@ -101,7 +112,7 @@ private fun ArchetypeItem(
             progress = { strength },
             modifier = Modifier.width(60.dp).height(6.dp),
             color = categoryColor,
-            trackColor = categoryColor.copy(alpha = 0.2f),
+            trackColor = categoryColor.copy(alpha = OrbitAlphaSoft),
             strokeCap = StrokeCap.Round
         )
     }
@@ -123,16 +134,16 @@ fun ArchetypeDetailDialog(
         onDismissRequest = onDismiss
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = Color.White,
+            shape = RoundedCornerShape(OrbitRadius16),
+            color = OrbitWhite,
             tonalElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(OrbitSpace16)
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(OrbitSpace20),
+                verticalArrangement = Arrangement.spacedBy(OrbitSpace12)
             ) {
                 // Header
                 Row(
@@ -159,7 +170,7 @@ fun ArchetypeDetailDialog(
                         modifier = Modifier
                             .size(36.dp)
                             .background(
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = OrbitAlphaSoft),
                                 CircleShape
                             )
                     ) {
@@ -171,11 +182,11 @@ fun ArchetypeDetailDialog(
                 Text(
                     text = archetype.description,
                     style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 20.sp
+                    lineHeight = OrbitLineHeight16
                 )
 
                 // Strength bar
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace4)) {
                     Text(
                         text = "Strength:",
                         style = MaterialTheme.typography.bodySmall,
@@ -187,22 +198,22 @@ fun ArchetypeDetailDialog(
                         progress = { strength },
                         modifier = Modifier.fillMaxWidth().height(8.dp),
                         color = categoryColor,
-                        trackColor = categoryColor.copy(alpha = 0.2f),
+                        trackColor = categoryColor.copy(alpha = OrbitAlphaSoft),
                         strokeCap = StrokeCap.Round
                     )
                     Text(
                         text = "Based on ${archetype.matchingAspects.size} matching aspect${if (archetype.matchingAspects.size != 1) "s" else ""} in your chart. Score weighted by: pattern importance, orb tightness (tighter = higher), applying vs separating, aspect type (conjunction/square/opposition > trine/sextile), planet dignity (ruling/exaltation boost, detriment/fall reduce), and house placement (certain houses amplify/diminish). Higher strength = stronger, more precise aspect support.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 14.sp
+                        lineHeight = OrbitLineHeight18
                     )
                 }
 
                 WavyLine(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                        .padding(vertical = OrbitSpace8),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = OrbitAlphaSoft),
                     amplitude = 3.dp,
                     wavelength = 20.dp,
                     strokeWidth = 1.5.dp
@@ -217,7 +228,7 @@ fun ArchetypeDetailDialog(
 
                 LazyColumn(
                     modifier = Modifier.heightIn(max = 200.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(OrbitSpace4)
                 ) {
                     items(archetype.matchingAspects) { aspect ->
                         val planet1Pos = planetPositions?.get(aspect.planet1.lowercase())
@@ -234,7 +245,7 @@ fun ArchetypeDetailDialog(
                                     fontWeight = FontWeight.Medium,
                                     color = categoryColor
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)) {
                                     if (planet1Pos != null) {
                                         Text(
                                             text = "${planet1Pos.sign} H${planet1Pos.house}",
@@ -307,7 +318,7 @@ private fun getCategoryLabel(category: ArchetypeCategory): String {
 @Composable
 private fun WavyLine(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = OrbitAlphaSoft),
     amplitude: androidx.compose.ui.unit.Dp = 3.dp,
     wavelength: androidx.compose.ui.unit.Dp = 20.dp,
     strokeWidth: androidx.compose.ui.unit.Dp = 1.5.dp

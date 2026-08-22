@@ -84,7 +84,7 @@ fun BaseAnimatedDialog(
                     ) {
                         headerContent(
                             { dismissWithAnimation() },
-                            Color.White
+                            OrbitWhite
                         )
                     }
                 }
@@ -115,8 +115,8 @@ fun BaseAnimatedDialog(
 @Composable
 fun DialogCloseButton(
     onClick: () -> Unit,
-    tint: Color = Color.White,
-    backgroundColor: Color = Color.White.copy(alpha = 0.2f)
+    tint: Color = OrbitWhite,
+    backgroundColor: Color = OrbitWhite.copy(alpha = 0.2f)
 ) {
     Surface(
         onClick = onClick,

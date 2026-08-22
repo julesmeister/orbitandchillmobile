@@ -5,7 +5,6 @@ import androidx.compose.material3.*
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.data.ChartAspect
 import com.julesmeister.orbitandchill.data.AspectPattern
@@ -76,7 +75,7 @@ fun AspectsTable(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(if (isTablet) 16.dp else 12.dp)
+            .padding(if (isTablet) OrbitSpace16 else OrbitSpace12)
     ) {
         // Chart Strengths Summary (only on first page)
         if (pageIndex == 0) {
@@ -93,7 +92,7 @@ fun AspectsTable(
                         selectedArchetypeIndex = if (index >= 0) index else null
                     }
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace12))
             }
 
             // Filters below archetypes (hidden for PDF export)

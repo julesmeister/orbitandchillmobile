@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
 // Orbit app bar colors — soft M3 gradient matching cosmic theme
@@ -41,13 +40,13 @@ val OrbitAppBarGradient = Brush.linearGradient(
     colors = listOf(
         OrbitPrimary,
         OrbitPrimary.copy(alpha = 0.92f),
-        Color(0xFF4338CA),
+        OrbitPrimaryStrong,
     ),
     start = Offset(0f, 0f),
     end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
 )
-private val AppBarButtonBg = Color.White.copy(alpha = 0.15f)
-private val AppBarShape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
+private val AppBarButtonBg = OrbitWhite.copy(alpha = OrbitAlphaTint)
+private val AppBarShape = RoundedCornerShape(bottomStart = OrbitRadius20, bottomEnd = OrbitRadius20)
 
 /**
  * Unified app bar zone with rounded bottom corners and deep indigo background.
@@ -62,7 +61,7 @@ fun OrbitAppBarZone(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.White)   // opaque status bar backing
+            .background(OrbitWhite)   // opaque status bar backing
     ) {
         Spacer(Modifier.statusBarsPadding())
         Column(
@@ -177,7 +176,7 @@ fun OrbitAppBarZone(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = modifier.fillMaxWidth().background(Color.White)) {
+    Column(modifier = modifier.fillMaxWidth().background(OrbitWhite)) {
         Spacer(Modifier.statusBarsPadding())
         Layout(
             content = {
@@ -216,7 +215,7 @@ fun OrbitAppBarZone(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.White),
+            .background(OrbitWhite),
     ) {
         Spacer(Modifier.statusBarsPadding())
         Column(
@@ -231,7 +230,7 @@ fun OrbitAppBarZone(
             content = {
                 Column {
                     collapsibleContent()
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(OrbitSpace8))
                 }
             },
             modifier = Modifier.clipToBounds(),
@@ -255,7 +254,7 @@ fun OrbitAppBarZone(
 fun OrbitBackButton(onClick: () -> Unit) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.padding(start = 4.dp),
+        modifier = Modifier.padding(start = OrbitSpace4),
     ) {
         Box(
             modifier = Modifier
@@ -264,7 +263,7 @@ fun OrbitBackButton(onClick: () -> Unit) {
                 .background(AppBarButtonBg),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = OrbitWhite)
         }
     }
 }
@@ -277,7 +276,7 @@ fun OrbitAppBarAction(
     icon: ImageVector,
     contentDescription: String? = null,
     onClick: () -> Unit,
-    tint: Color = Color.White,
+    tint: Color = OrbitWhite,
 ) {
     IconButton(onClick = onClick) {
         Box(
@@ -287,7 +286,7 @@ fun OrbitAppBarAction(
                 .background(AppBarButtonBg),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription, modifier = Modifier.size(18.dp), tint = tint)
+            Icon(icon, contentDescription, modifier = Modifier.size(OrbitIcon18), tint = tint)
         }
     }
 }
@@ -303,18 +302,18 @@ fun OrbitAppBarTitle(
     Column(Modifier.fillMaxWidth()) {
         Text(
             title,
-            fontSize = 20.sp,
+            fontSize = OrbitText20,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = OrbitWhite,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         if (subtitle.isNotBlank()) {
             Text(
                 subtitle,
-                fontSize = 14.sp,
-                color = Color.White.copy(alpha = 0.8f),
-                lineHeight = 16.sp,
+                fontSize = OrbitText14,
+                color = OrbitWhite80,
+                lineHeight = OrbitText16,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -347,13 +346,13 @@ fun OrbitTopAppBar(
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
-                titleContentColor = Color.White,
-                navigationIconContentColor = Color.White,
-                actionIconContentColor = Color.White,
+                titleContentColor = OrbitWhite,
+                navigationIconContentColor = OrbitWhite,
+                actionIconContentColor = OrbitWhite,
             ),
             windowInsets = WindowInsets(0),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(OrbitSpace8))
     }
 
     if (hideableState != null) {

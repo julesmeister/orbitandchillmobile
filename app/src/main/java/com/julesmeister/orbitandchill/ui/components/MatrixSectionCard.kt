@@ -47,13 +47,13 @@ fun MatrixSectionCard(
         label = label,
         labelColor = vibrantColor,
         containerColor = cardTint,
-        modifier = modifier.then(if (cardPadding) Modifier.padding(horizontal = 16.dp) else Modifier),
+        modifier = modifier.then(if (cardPadding) Modifier.padding(horizontal = OrbitSpace16) else Modifier),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = OrbitSpace20, vertical = OrbitSpace10),
+            verticalArrangement = Arrangement.spacedBy(OrbitSpace8)
         ) {
             section.arcanaNumbers.forEach { (arcanaNumber, emoji) ->
                 ArcanaNameRow(
@@ -72,7 +72,7 @@ fun MatrixSectionCard(
             }
 
             WavyDivider(
-                color = vibrantColor.copy(alpha = 0.15f),
+                color = vibrantColor.copy(alpha = OrbitAlphaTint),
                 amplitude = 2.dp,
                 wavelength = 15.dp
             )
@@ -101,7 +101,7 @@ private fun ArcanaNameRow(
         ArcanaInfoService.getArcanaInfo(arcanaNumber)
     }
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(text = emoji, style = MaterialTheme.typography.titleMedium)
@@ -146,20 +146,20 @@ private fun ArcanaBodyContent(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (interpretation != null) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace8),
+                verticalArrangement = Arrangement.spacedBy(OrbitSpace8)
             ) {
                 interpretation.keywords.forEach { keyword ->
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = vibrantColor.copy(alpha = 0.15f)
+                        shape = RoundedCornerShape(OrbitRadius8),
+                        color = vibrantColor.copy(alpha = OrbitAlphaTint)
                     ) {
                         Text(
                             text = keyword,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = darkerTextColor,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = OrbitSpace10, vertical = OrbitSpace4)
                         )
                     }
                 }
@@ -177,7 +177,7 @@ private fun ArcanaBodyContent(
         }
 
         if (hasMultipleArcana && !isLastItem) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(OrbitSpace8))
         }
     }
 }

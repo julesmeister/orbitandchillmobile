@@ -23,7 +23,7 @@ internal fun GroupedTransitDialogContent(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(OrbitSpace12)
     ) {
         // Summary bubble
         AnimatedBubble(
@@ -37,7 +37,7 @@ internal fun GroupedTransitDialogContent(
                 text = groupedTransit.weightedSummary,
                 style = MaterialTheme.typography.bodyLarge,
                 color = AppColors.ZodiacText,
-                lineHeight = 24.sp
+                lineHeight = OrbitText24
             )
         }
 
@@ -51,7 +51,7 @@ internal fun GroupedTransitDialogContent(
         }
 
         // Bottom spacing
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(OrbitSpace16))
     }
 }
 
@@ -72,7 +72,7 @@ private fun TransitAspectBubble(
         straightEdgeOnLeft = index % 2 == 1,
         dialogVisible = visible
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace8)) {
             // Compact header row
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -81,7 +81,7 @@ private fun TransitAspectBubble(
             ) {
                 // Aspect type badge
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(OrbitRadius8),
                     color = aspectColors.second.copy(alpha = 0.15f)
                 ) {
                     Text(
@@ -89,7 +89,7 @@ private fun TransitAspectBubble(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = aspectColors.second,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = OrbitSpace10, vertical = OrbitSpace4)
                     )
                 }
 
@@ -123,8 +123,8 @@ private fun TransitAspectBubble(
             // Interpretation in white curved container
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = Color.White,
+                shape = RoundedCornerShape(OrbitRadius12),
+                color = OrbitWhite,
                 shadowElevation = 1.dp
             ) {
                 Text(
@@ -135,8 +135,8 @@ private fun TransitAspectBubble(
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppColors.ZodiacText,
-                    lineHeight = 20.sp,
-                    modifier = Modifier.padding(12.dp)
+                    lineHeight = OrbitText20,
+                    modifier = Modifier.padding(OrbitSpace12)
                 )
             }
         }
@@ -156,7 +156,7 @@ private fun TransitPlanetRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace6),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

@@ -210,8 +210,8 @@ fun TransitPlanetInfoDialog(
                     Text(
                         text = "Current transit position of ${planetInfo.displayName}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF2d3436),
-                        lineHeight = 22.sp
+                        color = OrbitBodyNeutral,
+                        lineHeight = OrbitText22
                     )
 
                     ContentDivider()
@@ -224,7 +224,7 @@ fun TransitPlanetInfoDialog(
                         SignInterpretationService.getInterpretation(transit.planetName, transit.sign)
                     }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace8)) {
                         Text(
                             text = "${planetInfo.displayName} transiting ${transit.sign}",
                             style = MaterialTheme.typography.titleSmall,
@@ -234,8 +234,8 @@ fun TransitPlanetInfoDialog(
                         Text(
                             text = signInterpretation,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF2d3436),
-                            lineHeight = 22.sp
+                            color = OrbitBodyNeutral,
+                            lineHeight = OrbitText22
                         )
                     }
                 }

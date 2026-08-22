@@ -80,9 +80,9 @@ fun RowScope.TransitAspectDialogHeader(
             fontWeight = FontWeight.Bold,
             color = aspectColors.second
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(OrbitSpace4))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(OrbitSpace16)
         ) {
             Text(
                 text = "Orb: ${String.format("%.1f", transitAspect.orb)}°",
@@ -97,7 +97,7 @@ fun RowScope.TransitAspectDialogHeader(
         }
         // Add exact date if available
         transitAspect.exactDate?.let { exactDate ->
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(OrbitSpace4))
             Text(
                 text = "Exact: ${exactDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"))}",
                 style = MaterialTheme.typography.bodyMedium,

@@ -7,10 +7,8 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.service.ChartScoringService
@@ -64,8 +62,8 @@ private fun TabletBalanceLayout(
                     label = "Harmonious",
                     score = "+${chartScore.totalPositive}",
                     count = "${chartScore.harmoniousCount} aspects",
-                    color = Color(0xFF66BB6A),
-                    backgroundColor = Color(0xFFE8F5E9),
+                    color = OrbitScoreHarmonious,
+                    backgroundColor = OrbitScoreHarmoniousBg,
                     icon = "\u2713"
                 )
                 ScoreCard(
@@ -73,8 +71,8 @@ private fun TabletBalanceLayout(
                     label = "Challenging",
                     score = "${chartScore.totalNegative}",
                     count = "${chartScore.challengingCount} aspects",
-                    color = Color(0xFFEF5350),
-                    backgroundColor = Color(0xFFFFEBEE),
+                    color = OrbitScoreChallenging,
+                    backgroundColor = OrbitScoreChallengingBg,
                     icon = "\u2715"
                 )
                 ScoreCard(
@@ -82,8 +80,8 @@ private fun TabletBalanceLayout(
                     label = "Net Score",
                     score = if (chartScore.netScore >= 0) "+${chartScore.netScore}" else "${chartScore.netScore}",
                     count = "Overall balance",
-                    color = if (chartScore.netScore >= 0) Color(0xFF42A5F5) else Color(0xFFFF9800),
-                    backgroundColor = if (chartScore.netScore >= 0) Color(0xFFE3F2FD) else Color(0xFFFFF3E0),
+                    color = if (chartScore.netScore >= 0) OrbitScoreNetPositive else OrbitScoreNetNegative,
+                    backgroundColor = if (chartScore.netScore >= 0) OrbitScoreNetPositiveBg else OrbitScoreNetNegativeBg,
                     icon = "\u2605"
                 )
             }
@@ -110,7 +108,7 @@ private fun TabletBalanceLayout(
                     text = balanceInterpretation,
                     style = MaterialTheme.typography.bodyMedium,
                     color = OrbitOnSurface,
-                    lineHeight = 22.sp,
+                    lineHeight = OrbitText22,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -143,24 +141,24 @@ private fun PhoneBalanceLayout(
                     score = "+${chartScore.totalPositive}",
                     label = "Harmonious",
                     count = "${chartScore.harmoniousCount}",
-                    color = Color(0xFF66BB6A),
-                    backgroundColor = Color(0xFFE8F5E9)
+                    color = OrbitScoreHarmonious,
+                    backgroundColor = OrbitScoreHarmoniousBg
                 )
                 ScoreMiniCard(
                     modifier = Modifier.weight(1f),
                     score = "${chartScore.totalNegative}",
                     label = "Challenging",
                     count = "${chartScore.challengingCount}",
-                    color = Color(0xFFEF5350),
-                    backgroundColor = Color(0xFFFFEBEE)
+                    color = OrbitScoreChallenging,
+                    backgroundColor = OrbitScoreChallengingBg
                 )
                 ScoreMiniCard(
                     modifier = Modifier.weight(1f),
                     score = if (chartScore.netScore >= 0) "+${chartScore.netScore}" else "${chartScore.netScore}",
                     label = "Net",
                     count = "",
-                    color = if (chartScore.netScore >= 0) Color(0xFF42A5F5) else Color(0xFFFF9800),
-                    backgroundColor = if (chartScore.netScore >= 0) Color(0xFFE3F2FD) else Color(0xFFFFF3E0)
+                    color = if (chartScore.netScore >= 0) OrbitScoreNetPositive else OrbitScoreNetNegative,
+                    backgroundColor = if (chartScore.netScore >= 0) OrbitScoreNetPositiveBg else OrbitScoreNetNegativeBg
                 )
             }
 
@@ -173,7 +171,7 @@ private fun PhoneBalanceLayout(
                 text = balanceInterpretation,
                 style = MaterialTheme.typography.bodyMedium,
                 color = OrbitOnSurfaceVariant,
-                lineHeight = 20.sp
+                lineHeight = OrbitText20
             )
         }
     }
@@ -185,8 +183,8 @@ private fun ScoreMiniCard(
     score: String,
     label: String,
     count: String,
-    color: Color,
-    backgroundColor: Color
+    color: androidx.compose.ui.graphics.Color,
+    backgroundColor: androidx.compose.ui.graphics.Color
 ) {
     Surface(
         modifier = modifier,

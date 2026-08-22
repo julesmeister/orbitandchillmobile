@@ -5,7 +5,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.*
 
 @Composable
@@ -64,7 +63,7 @@ private fun TabletFilterLayout(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace16)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             FilterLabel("Filter by Planet")

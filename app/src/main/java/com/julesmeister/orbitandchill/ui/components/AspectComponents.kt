@@ -57,14 +57,14 @@ fun AspectRow(
         sections = listOf(
             SplitSection(
                 weight = planetWeight,
-                color = Color.White
+                color = OrbitWhite
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = if (isTablet) if (isSynastry) 12.dp else 16.dp else 4.dp),
+                        .padding(horizontal = if (isTablet) if (isSynastry) OrbitSpace12 else OrbitSpace16 else OrbitSpace4),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (isTablet) Arrangement.spacedBy(6.dp) else Arrangement.SpaceEvenly
+                    horizontalArrangement = if (isTablet) Arrangement.spacedBy(OrbitSpace6) else Arrangement.SpaceEvenly
                 ) {
                     AspectGlyphDisplay(
                         planetName = planet1,
@@ -85,7 +85,7 @@ fun AspectRow(
                                         text = person1Name.take(10),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 9.sp
+                                        fontSize = OrbitText9
                                     )
                                 }
                             }
@@ -98,7 +98,7 @@ fun AspectRow(
                                 )
                             }
                             else -> {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OrbitSpace4)) {
                                     Text(
                                         text = planet1.capitalizedFirst(),
                                         style = MaterialTheme.typography.labelLarge,
@@ -135,7 +135,7 @@ fun AspectRow(
                                         text = person2Name.take(10),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 9.sp
+                                        fontSize = OrbitText9
                                     )
                                 }
                             }
@@ -148,7 +148,7 @@ fun AspectRow(
                                 )
                             }
                             else -> {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OrbitSpace4)) {
                                     Text(
                                         text = planet2.capitalizedFirst(),
                                         style = MaterialTheme.typography.labelLarge,
@@ -197,13 +197,13 @@ fun AspectRow(
             // Third section: Orb (with optional status subtitle for transits)
             SplitSection(
                 weight = orbWeight,
-                color = Color.White
+                color = OrbitWhite
             ) {
                 if (isTransit) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 8.dp),
+                            .padding(horizontal = OrbitSpace8),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -240,7 +240,7 @@ fun AspectRow(
                 color = when {
                     score > 0 -> AppColors.PositiveScore.copy(alpha = 0.15f)
                     score < 0 -> AppColors.NegativeScore.copy(alpha = 0.15f)
-                    else -> Color.White
+                    else -> OrbitWhite
                 }
             ) {
                 Box(

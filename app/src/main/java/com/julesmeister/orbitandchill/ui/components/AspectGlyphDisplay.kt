@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -80,7 +79,7 @@ fun AspectGlyphDisplay(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 9.sp
+                fontSize = OrbitText9
             )
         }
     } else {
@@ -126,14 +125,8 @@ fun CenteredAspectShapeIcon(
     size: Dp,
     modifier: Modifier = Modifier
 ) {
-    val aspectShapeColor = when (aspectType.lowercase()) {
-        "conjunction" -> Color(0xFFFFD700)  // Gold
-        "opposition" -> Color(0xFFFF6B6B)   // Red
-        "trine" -> Color(0xFF4ECDC4)        // Teal
-        "square" -> Color(0xFFFF8C00)       // Orange
-        "sextile" -> Color(0xFF9B59B6)      // Purple
-        else -> Color(0xFF666666)
-    }
+    val aspectShapeColor = AppColors.Aspects.fromType(aspectType, AppColors.FORCE_LIGHT_MODE)?.first
+        ?: OrbitOnSurfaceVariant
 
     Box(
         modifier = modifier.size(size),

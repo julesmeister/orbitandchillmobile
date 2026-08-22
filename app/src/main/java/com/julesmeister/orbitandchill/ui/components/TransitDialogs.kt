@@ -26,13 +26,13 @@ fun TransitAspectInfoDialog(
                     text = "Transit ${transitAspect.transitingPlanet} ${transitAspect.aspectType.capitalizedFirst()} Natal ${transitAspect.natalPlanet.capitalizedFirst()}",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OrbitWhite
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace4))
                 Text(
                     text = "${transitAspect.transitingPlanet} transiting natal ${transitAspect.natalPlanet.capitalizedFirst()}",
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White.copy(alpha = 0.9f)
+                    color = OrbitWhite.copy(alpha = 0.9f)
                 )
             }
             DialogCloseButton(onClick = onClose, tint = closeButtonTint)
@@ -41,13 +41,13 @@ fun TransitAspectInfoDialog(
             // Aspect details bubble
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFF8F9FA),
+                color = AppColors.Bubbles.LightGray,
                 delay = 100,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible
             ) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(OrbitSpace6)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -87,7 +87,7 @@ fun TransitAspectInfoDialog(
             // Interpretation bubble
             AnimatedBubble(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFE8F5E9),
+                color = AppColors.Bubbles.LightGreen,
                 delay = 200,
                 straightEdgeOnLeft = true,
                 dialogVisible = visible
@@ -100,7 +100,7 @@ fun TransitAspectInfoDialog(
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = AppColors.ZodiacText,
-                    lineHeight = 24.sp
+                    lineHeight = OrbitText24
                 )
             }
         }

@@ -213,7 +213,7 @@ fun AspectPatternDialog(
                         text = pattern.name,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = OrbitWhite
                     )
 
                     val badgeText = pattern.element ?: pattern.quality
@@ -256,7 +256,7 @@ fun AspectPatternDialog(
         },
         content = { visible ->
             AnimatedBubble(
-                color = Color(0xFFF8F9FA),
+                color = OrbitPanelNeutral,
                 delay = 100,
                 straightEdgeOnLeft = false,
                 dialogVisible = visible
@@ -264,12 +264,12 @@ fun AspectPatternDialog(
                 Text(
                     text = AspectPatternInterpretationService.getPatternInterpretation(pattern),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF1A1A2E)
+                    color = OrbitBodyDeep
                 )
             }
 
             AnimatedBubble(
-                color = Color(0xFFDBEAFE),
+                color = OrbitPanelBlue,
                 delay = 200,
                 straightEdgeOnLeft = true,
                 dialogVisible = visible
@@ -278,7 +278,7 @@ fun AspectPatternDialog(
                     text = "Pattern Strength: ${(pattern.strength * 100).toInt()}%",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1A1A2E)
+                    color = OrbitBodyDeep
                 )
             }
         }

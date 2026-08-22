@@ -61,7 +61,7 @@ fun HouseCuspInfoDialog(
                     text = interpretation,
                     style = MaterialTheme.typography.bodyLarge,
                     color = AppColors.ZodiacText,
-                    lineHeight = 24.sp
+                    lineHeight = OrbitText24
                 )
             }
 
@@ -78,13 +78,13 @@ fun HouseCuspInfoDialog(
                         text = "About the ${getOrdinalHouse(house.number)} House",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E3A8A)
+                        color = OrbitInfoDeepBlue
                     )
                     Text(
                         text = getHouseMeaning(house.number),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF1E3A8A),
-                        lineHeight = 22.sp
+                        color = OrbitInfoDeepBlue,
+                        lineHeight = OrbitText22
                     )
                 }
             }
@@ -102,13 +102,13 @@ fun HouseCuspInfoDialog(
                         text = "How to Activate This House",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0A5D2E)
+                        color = OrbitPositiveStrong
                     )
                     Text(
                         text = HouseActivationService.getHouseActivation(house.number, house.sign.lowercase()),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF0F4C2A),
-                        lineHeight = 22.sp
+                        color = OrbitPositiveDeep,
+                        lineHeight = OrbitText22
                     )
                 }
             }
