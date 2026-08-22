@@ -82,7 +82,7 @@ private fun TransitAspectBubble(
                 // Aspect type badge
                 Surface(
                     shape = RoundedCornerShape(OrbitRadius8),
-                    color = aspectColors.second.copy(alpha = 0.15f)
+                    color = aspectColors.second.copy(alpha = OrbitAlphaTint)
                 ) {
                     Text(
                         text = aspect.aspectType.uppercase(),
@@ -98,7 +98,7 @@ private fun TransitAspectBubble(
                     text = "${String.format("%.1f", aspect.orb)}° orb",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
-                    color = aspectColors.second.copy(alpha = 0.7f)
+                    color = aspectColors.second.copy(alpha = OrbitAlphaHelper)
                 )
             }
 
@@ -163,7 +163,7 @@ private fun TransitPlanetRow(
             text = "$label ",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = color.copy(alpha = 0.5f)
+            color = color.copy(alpha = OrbitAlphaMuted)
         )
         Text(
             text = planetName.capitalizedFirst(),

@@ -25,6 +25,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.NatalChartData
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaHelper
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaMuted
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaTint
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite70
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite80
 import com.julesmeister.orbitandchill.service.ElementalBalance
 import com.julesmeister.orbitandchill.service.getElementEmoji
 import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
@@ -47,8 +53,8 @@ internal val ChartHeaderGradient = Brush.linearGradient(
     end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
 )
 
-internal val PhoneHeaderShape = RoundedCornerShape(12.dp)
-internal val TabletHeaderShape = RoundedCornerShape(16.dp)
+internal val PhoneHeaderShape = RoundedCornerShape(OrbitRadius12)
+internal val TabletHeaderShape = RoundedCornerShape(OrbitRadius16)
 
 /**
  * Shared compact elemental balance section used by phone-like chart headers.
@@ -77,7 +83,7 @@ internal fun CompactElementalBalanceSection(balance: ElementalBalance) {
                     text = balance.dominant,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OrbitWhite
                 )
             }
 
@@ -140,7 +146,7 @@ fun CopyQualitiesButton(chartData: NatalChartData?) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(Color.White.copy(alpha = 0.15f))
+            .background(OrbitWhite.copy(alpha = OrbitAlphaTint))
             .clickable {
                 when {
                     !hasData -> Toast.makeText(context, "Select a person to copy chart", Toast.LENGTH_SHORT).show()
@@ -154,14 +160,14 @@ fun CopyQualitiesButton(chartData: NatalChartData?) {
         Icon(
             imageVector = Icons.Default.ContentCopy,
             contentDescription = "Copy chart qualities",
-            tint = if (showButton) Color.White.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.4f),
+            tint = if (showButton) OrbitWhite80 else OrbitWhite.copy(alpha = OrbitAlphaMuted),
             modifier = Modifier.size(14.dp)
         )
         Text(
             text = "COPY",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
-            color = if (showButton) Color.White.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.4f)
+            color = if (showButton) OrbitWhite80 else OrbitWhite.copy(alpha = OrbitAlphaMuted)
         )
     }
 }

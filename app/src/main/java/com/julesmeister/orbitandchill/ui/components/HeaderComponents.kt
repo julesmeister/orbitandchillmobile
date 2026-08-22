@@ -35,7 +35,7 @@ fun SectionHeader(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(OrbitIcon32),
             tint = MaterialTheme.colorScheme.primary
         )
         Column {
@@ -49,7 +49,7 @@ fun SectionHeader(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = OrbitAlphaHelper)
                 )
             }
         }

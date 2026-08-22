@@ -319,12 +319,12 @@ fun AspectPatternRow(
             // Left section: Pattern name (60%)
             SplitSection(
                 weight = 0.6f,
-                color = Color.White
+                color = OrbitWhite
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = if (isTablet) 16.dp else 12.dp),
+                        .padding(horizontal = if (isTablet) OrbitSpace16 else OrbitSpace12),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Start
                 ) {
@@ -340,7 +340,7 @@ fun AspectPatternRow(
             // Middle section: Element/Quality badge
             SplitSection(
                 weight = 0.25f,
-                color = badgeColor.copy(alpha = 0.2f),
+                color = badgeColor.copy(alpha = OrbitAlphaSoft),
                 tonalElevation = 0.dp
             ) {
                 Box(
@@ -359,7 +359,7 @@ fun AspectPatternRow(
             // Third section: Planets count
             SplitSection(
                 weight = 0.15f,
-                color = Color.White
+                color = OrbitWhite
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -377,7 +377,7 @@ fun AspectPatternRow(
             // Fourth section: Strength percentage
             SplitSection(
                 weight = 0.2f,
-                color = Color(0xFF7C3AED).copy(alpha = 0.15f)
+                color = OrbitInsightLifeTheme.copy(alpha = OrbitAlphaTint)
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -387,7 +387,7 @@ fun AspectPatternRow(
                         text = "${(pattern.strength * 100).toInt()}%",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF7C3AED)
+                        color = OrbitInsightLifeTheme
                     )
                 }
             }

@@ -116,7 +116,7 @@ fun BaseAnimatedDialog(
 fun DialogCloseButton(
     onClick: () -> Unit,
     tint: Color = OrbitWhite,
-    backgroundColor: Color = OrbitWhite.copy(alpha = 0.2f)
+    backgroundColor: Color = OrbitWhite.copy(alpha = OrbitAlphaTint)
 ) {
     Surface(
         onClick = onClick,

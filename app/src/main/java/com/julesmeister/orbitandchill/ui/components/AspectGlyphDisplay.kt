@@ -54,9 +54,9 @@ fun AspectGlyphDisplay(
                             color = planetColor,
                             radius = this.size.minDimension / 2,
                             style = Stroke(
-                                width = 2.dp.toPx(),
+                                width = OrbitSpace2.toPx(),
                                 pathEffect = PathEffect.dashPathEffect(
-                                    floatArrayOf(4.dp.toPx(), 2.dp.toPx()),
+                                    floatArrayOf(OrbitSpace4.toPx(), OrbitSpace2.toPx()),
                                     0f
                                 )
                             )
@@ -72,7 +72,7 @@ fun AspectGlyphDisplay(
                 )
             }
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(OrbitSpace2))
 
             Text(
                 text = planetName.capitalizedFirst(),
@@ -92,9 +92,9 @@ fun AspectGlyphDisplay(
                         color = planetColor,
                         radius = this.size.minDimension / 2,
                         style = Stroke(
-                            width = 2.dp.toPx(),
+                            width = OrbitSpace2.toPx(),
                             pathEffect = PathEffect.dashPathEffect(
-                                floatArrayOf(4.dp.toPx(), 2.dp.toPx()),
+                                floatArrayOf(OrbitSpace4.toPx(), OrbitSpace2.toPx()),
                                 0f
                             )
                         )

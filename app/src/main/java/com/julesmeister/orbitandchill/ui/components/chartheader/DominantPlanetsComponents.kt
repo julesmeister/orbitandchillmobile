@@ -13,6 +13,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.PlanetDominanceService
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaTint
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite60
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite70
 import com.julesmeister.orbitandchill.ui.components.zodiacFontFamily
 
 /**
@@ -111,7 +115,7 @@ fun DominantPlanetChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(if (isCompact) 12.dp else 16.dp))
-            .background(Color.White.copy(alpha = 0.15f))
+            .background(OrbitWhite.copy(alpha = OrbitAlphaTint))
             .padding(
                 horizontal = if (isCompact) 8.dp else 12.dp,
                 vertical = if (isCompact) 4.dp else 6.dp
@@ -126,7 +130,7 @@ fun DominantPlanetChip(
                 text = "$rank.",
                 style = if (isCompact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White.copy(alpha = 0.6f)
+                color = OrbitWhite60
             )
 
             // Planet glyph

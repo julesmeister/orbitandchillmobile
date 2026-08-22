@@ -44,8 +44,8 @@ fun CenteredEmptyState(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+            modifier = Modifier.size(OrbitIcon80),
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = OrbitAlphaOverlay)
         )
 
         Spacer(modifier = Modifier.height(24.dp))

@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.ChartSystemType
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaTint
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite70
 
 /**
  * Chart system switcher component that looks similar to the PLAC badge
@@ -27,7 +30,7 @@ fun ChartSystemSwitcher(
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(Color.White.copy(alpha = 0.15f))
+            .background(OrbitWhite.copy(alpha = OrbitAlphaTint))
             .padding(horizontal = 2.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -38,7 +41,7 @@ fun ChartSystemSwitcher(
                 modifier = Modifier
                     .clip(RoundedCornerShape(3.dp))
                     .background(
-                        if (isSelected) Color.White.copy(alpha = 0.3f)
+                        if (isSelected) OrbitWhite.copy(alpha = 0.30f)
                         else Color.Transparent
                     )
                     .clickable { onSystemChanged(system) }
@@ -48,7 +51,7 @@ fun ChartSystemSwitcher(
                     text = system.abbreviation,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isSelected) Color.White else Color.White.copy(alpha = 0.7f)
+                    color = if (isSelected) OrbitWhite else OrbitWhite70
                 )
             }
         }

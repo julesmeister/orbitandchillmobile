@@ -209,13 +209,13 @@ private fun ScoreMiniCard(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = color.copy(alpha = 0.8f)
+                color = color.copy(alpha = OrbitAlphaHelper)
             )
             if (count.isNotEmpty()) {
                 Text(
                     text = count,
                     style = MaterialTheme.typography.labelSmall,
-                    color = color.copy(alpha = 0.6f)
+                    color = color.copy(alpha = OrbitAlphaOverlay)
                 )
             }
         }
