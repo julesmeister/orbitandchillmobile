@@ -71,10 +71,13 @@ internal fun PlanetaryBadge(
  */
 @Composable
 internal fun ParanBadge(count: Int) {
+    val paranAccent = Color(0xFF9A6A16)
+    val paranContainer = Color(0xFFF1E3C2)
+
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFFFFD700).copy(alpha = 0.15f))
+            .background(paranContainer)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -83,13 +86,13 @@ internal fun ParanBadge(count: Int) {
             imageVector = Icons.Default.Star,
             contentDescription = null,
             modifier = Modifier.size(10.dp),
-            tint = Color(0xFFB8860B)
+            tint = paranAccent
         )
         Text(
             text = "$count crossing${if (count == 1) "" else "s"}",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
-            color = Color(0xFFB8860B),
+            color = paranAccent,
             fontSize = 10.sp
         )
     }
@@ -101,14 +104,14 @@ internal fun ParanBadge(count: Int) {
 @Composable
 internal fun RankBadge(rank: Int) {
     val backgroundColor = when (rank) {
-        1 -> Color(0xFFFFD700) // Gold
+        1 -> Color(0xFFD8A83E)
         2 -> Color(0xFFC0C0C0) // Silver
         3 -> Color(0xFFCD7F32) // Bronze
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
     
     val textColor = when (rank) {
-        1 -> Color(0xFFB8860B) // Dark gold
+        1 -> Color(0xFF3D2A0C)
         2 -> Color(0xFF707070) // Dark silver  
         3 -> Color(0xFF8B4513) // Dark bronze
         else -> MaterialTheme.colorScheme.onSurfaceVariant

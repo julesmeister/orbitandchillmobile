@@ -39,7 +39,8 @@ fun HouseQualityRow(
             // Left section: House number (35%)
             SplitSection(
                 weight = 0.35f,
-                color = Color.White
+                color = Color.White,
+                tonalElevation = 0.dp
             ) {
                 Box(
                     modifier = Modifier

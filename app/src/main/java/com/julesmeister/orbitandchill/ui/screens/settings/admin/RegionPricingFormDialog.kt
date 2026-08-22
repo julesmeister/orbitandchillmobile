@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.julesmeister.orbitandchill.data.COMMON_CURRENCIES
 import com.julesmeister.orbitandchill.data.CONTINENTS
 import com.julesmeister.orbitandchill.data.RegionPricing
@@ -40,14 +41,17 @@ fun RegionPricingFormDialog(
 
     val regionOptions = remember { CONTINENTS + "Global Default" }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = OrbitSurfaceBg,
             tonalElevation = 6.dp,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .fillMaxWidth(0.92f)
+                .wrapContentHeight()
         ) {
             Column(
                 modifier = Modifier
@@ -163,10 +167,10 @@ fun RegionPricingFormDialog(
                 // Default toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "Default Region",
                             style = MaterialTheme.typography.bodyMedium,
@@ -191,21 +195,19 @@ fun RegionPricingFormDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (onDelete != null) {
-                        OutlinedButton(
+                        OutlinedIconButton(
                             onClick = { onDelete(); onDismiss() },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.outlinedButtonColors(
+                            modifier = Modifier.size(48.dp),
+                            colors = IconButtonDefaults.outlinedIconButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                contentDescription = "Delete region",
+                                modifier = Modifier.size(20.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Delete")
                         }
                     }
                     Button(
@@ -220,7 +222,7 @@ fun RegionPricingFormDialog(
                             onSave(tier)
                             onDismiss()
                         },
-                        modifier = if (onDelete != null) Modifier.weight(1.5f) else Modifier.fillMaxWidth(),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = OrbitPrimary),
                         shape = RoundedCornerShape(12.dp),
                         enabled = regionName.isNotBlank() && basePrice.isNotBlank() && additionalPrice.isNotBlank()

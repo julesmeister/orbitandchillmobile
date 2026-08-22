@@ -1,9 +1,10 @@
 package com.julesmeister.orbitandchill.ui.screens.settings.admin
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -151,16 +153,24 @@ fun UserManagementScreen(
                         )
                     } else {
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(0.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(items = filteredUsers, key = { it.id }) { user ->
-                                UserItem(
-                                    user = user,
-                                    onToggleStatus = { viewModel.toggleUserActiveStatus(user.id, user.isActive) },
-                                    onRoleChange = { newRole -> viewModel.updateUserRole(user.id, newRole) },
-                                    onDelete = { viewModel.deleteUser(user.id) }
-                                )
+                            itemsIndexed(items = filteredUsers, key = { _, user -> user.id }) { index, user ->
+                                Column {
+                                    UserItem(
+                                        user = user,
+                                        onToggleStatus = { viewModel.toggleUserActiveStatus(user.id, user.isActive) },
+                                        onRoleChange = { newRole -> viewModel.updateUserRole(user.id, newRole) },
+                                        onDelete = { viewModel.deleteUser(user.id) },
+                                        shape = joinedListItemShape(index, filteredUsers.size)
+                                    )
+                                    if (index != filteredUsers.lastIndex) {
+                                        Box(Modifier.fillMaxWidth().background(Color.White)) {
+                                            OrbitListDivider()
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

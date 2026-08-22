@@ -1,9 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
@@ -14,9 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,11 +20,15 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.MoonTransitService
 import com.julesmeister.orbitandchill.service.calculateElementalBalance
-import com.julesmeister.orbitandchill.service.getElementEmoji
 import com.julesmeister.orbitandchill.ui.components.AppColors
+import com.julesmeister.orbitandchill.ui.components.chartheader.CompactElementalBalanceSection
+import com.julesmeister.orbitandchill.ui.components.chartheader.PhoneHeaderShape
+import com.julesmeister.orbitandchill.ui.components.chartheader.TabletHeaderShape
 import com.julesmeister.orbitandchill.ui.components.chartheader.TabletChartHeader
 import com.julesmeister.orbitandchill.ui.components.chartheader.PhoneChartHeader
 import com.julesmeister.orbitandchill.ui.components.chartheader.ChartSystemSwitcher
+import com.julesmeister.orbitandchill.ui.components.chartheader.chartHeaderSurface
+import com.julesmeister.orbitandchill.ui.components.chartheader.DefaultChartHeaderHexagonStyle
 
 /**
  * Main chart header component - responsive layout for tablet and phone
@@ -57,24 +55,11 @@ fun ChartHeader(
     // Use compact mode for portrait tablets
     val isCompact = isTablet && !isLandscape
 
-    // Gradient card with rounded corners
+    // Responsive outer spacing; each header variant owns its gradient container.
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(if (isTablet) 16.dp else 12.dp)
-            .clip(RoundedCornerShape(if (isTablet) 16.dp else 12.dp))
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        OrbitPrimary,
-                        OrbitPrimary.copy(alpha = 0.92f),
-                        Color(0xFF4338CA),
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
-                )
-            )
-            .padding(if (isTablet) 20.dp else 16.dp)
     ) {
         if (person != null) {
             if (isTablet) {
@@ -86,7 +71,7 @@ fun ChartHeader(
             }
         } else {
             // Current Day Chart mode - simplified header
-            CurrentDayChartHeader(chartData, chartSystem, onSystemChanged)
+            CurrentDayChartHeader(chartData, chartSystem, onSystemChanged, isTablet)
         }
     }
 }
@@ -95,7 +80,8 @@ fun ChartHeader(
 private fun CurrentDayChartHeader(
     chartData: NatalChartData?,
     chartSystem: ChartSystemType = ChartSystemType.PLACIDUS,
-    onSystemChanged: ((ChartSystemType) -> Unit)? = null
+    onSystemChanged: ((ChartSystemType) -> Unit)? = null,
+    isTablet: Boolean = false
 ) {
     val now = java.time.LocalDateTime.now(java.time.ZoneId.of("UTC"))
     val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy")
@@ -106,7 +92,13 @@ private fun CurrentDayChartHeader(
     val currentMoonPhase = remember { MoonTransitService.getCurrentMoonPhase(now) }
 
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .chartHeaderSurface(
+                shape = if (isTablet) TabletHeaderShape else PhoneHeaderShape,
+                patternStyle = DefaultChartHeaderHexagonStyle,
+            )
+            .padding(if (isTablet) 20.dp else 16.dp)
     ) {
         // Compact top row: Title and Sun Sign
         Row(
@@ -212,86 +204,7 @@ private fun CurrentDayChartHeader(
         chartData?.let {
             val balance = remember(chartData) { calculateElementalBalance(chartData) }
             Spacer(modifier = Modifier.height(8.dp))
-
-            // Single compact row with dominant/lacking and counts
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Dominant and lacking in compact format
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Dominant
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Text(
-                            text = getElementEmoji(balance.dominant),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Text(
-                            text = balance.dominant,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-
-                    // Lacking (if any)
-                    balance.lacking?.let { lacking ->
-                        Text(
-                            text = "\u2022",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.5f)
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text(
-                                text = getElementEmoji(lacking),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Text(
-                                text = "lacks $lacking",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Normal,
-                                color = Color.White.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                }
-
-                // Element counts (compact)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "\uD83D\uDD25${balance.fire}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "\uD83C\uDF0D${balance.earth}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "\uD83D\uDCA8${balance.air}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "\uD83D\uDCA7${balance.water}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                }
-            }
+            CompactElementalBalanceSection(balance)
         }
     }
 }

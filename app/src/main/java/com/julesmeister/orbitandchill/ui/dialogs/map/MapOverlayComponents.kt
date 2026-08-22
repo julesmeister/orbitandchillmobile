@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.julesmeister.orbitandchill.ui.components.OrbitFab
 
 @Composable
 fun CornerMaskOverlay(cornerRadius: Float, surfaceColor: Color) {
@@ -114,13 +115,11 @@ fun CenterCrosshair() {
 
 @Composable
 fun BoxScope.MyLocationFab(onClick: () -> Unit) {
-    FloatingActionButton(
+    OrbitFab(
         onClick = onClick,
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(end = 16.dp, bottom = 80.dp),
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            .padding(end = 16.dp, bottom = 80.dp)
     ) {
         Icon(
             imageVector = Icons.Default.MyLocation,

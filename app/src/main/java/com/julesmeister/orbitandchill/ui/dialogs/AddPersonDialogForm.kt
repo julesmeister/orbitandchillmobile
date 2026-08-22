@@ -28,6 +28,7 @@ import com.julesmeister.orbitandchill.data.WorldCity
 import com.julesmeister.orbitandchill.ui.components.FormDatePicker
 import com.julesmeister.orbitandchill.ui.components.FormTextField
 import com.julesmeister.orbitandchill.ui.components.FormTimePicker
+import com.julesmeister.orbitandchill.ui.components.OrbitDialogSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitFormFieldBg
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
@@ -182,7 +183,7 @@ fun BirthPlaceSection(
                     .padding(top = 4.dp)
                     .heightIn(max = 240.dp),
                 shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surface,
+                color = OrbitDialogSurface,
                 shadowElevation = 0.dp,
                 border = BorderStroke(1.dp, OrbitOutline)
             ) {

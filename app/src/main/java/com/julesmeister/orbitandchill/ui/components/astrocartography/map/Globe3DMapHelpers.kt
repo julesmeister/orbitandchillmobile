@@ -218,7 +218,7 @@ private fun addParanMarker(style: Style, paran: Paran, index: Int) {
         style = style,
         sourceId = "paran_${index}_${paran.planet1}_${paran.planet2}",
         lineCoordinates = linePoints,
-        color = "#FFD700", // Gold color for parans
+        color = "#D8A83E",
         width = 1f // Thin line for faint appearance
     )
 }

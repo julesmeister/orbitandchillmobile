@@ -5,8 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
@@ -158,12 +156,11 @@ fun PersonsScreen(
     }
 
     if (persons.isNotEmpty()) {
-        FloatingActionButton(
+        com.julesmeister.orbitandchill.ui.components.OrbitFab(
             onClick = { showAddDialog = true },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(16.dp),
-            shape = CircleShape,
+                .padding(16.dp)
         ) {
             Icon(Icons.Default.Add, contentDescription = "Add Person")
         }

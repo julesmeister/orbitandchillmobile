@@ -264,7 +264,7 @@ fun FilterSection(
 
                     // Show Parans toggle chip
                     if (showParansToggle) {
-                        val paranColor = Color(0xFFFFD700) // Gold color for parans
+                        val paranColor = Color(0xFF9A6A16)
                         FilterChip(
                             selected = showParans,
                             onClick = onShowParansToggle,

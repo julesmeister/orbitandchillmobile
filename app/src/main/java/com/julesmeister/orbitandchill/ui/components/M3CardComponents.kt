@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 fun OrbitListCard(
     modifier: Modifier = Modifier,
     animationDelay: Int = 0,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val alpha = remember { Animatable(0f) }
@@ -57,7 +58,7 @@ fun OrbitListCard(
                 this.alpha = alpha.value
                 this.translationY = translationY.value
             },
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
@@ -74,6 +75,7 @@ fun OrbitDashboardCard(
     modifier: Modifier = Modifier,
     label: String? = null,
     labelColor: Color = Color(0xFF6366F1),
+    containerColor: Color = Color.White,
     animationDelay: Int = 0,
     actions: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -106,7 +108,7 @@ fun OrbitDashboardCard(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = containerColor),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Column(

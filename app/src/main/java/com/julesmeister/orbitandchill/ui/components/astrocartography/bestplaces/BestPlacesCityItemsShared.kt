@@ -76,7 +76,7 @@ internal fun ExpandedDetailsContent(
         if (cityEnergy.paranCount > 0) {
             DetailRow(
                 icon = Icons.Default.Star,
-                iconColor = Color(0xFFB8860B),
+                iconColor = Color(0xFF9A6A16),
                 label = "Planetary Crossings",
                 value = "${cityEnergy.paranCount} crossing${if (cityEnergy.paranCount == 1) "" else "s"}"
             )

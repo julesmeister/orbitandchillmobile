@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.julesmeister.orbitandchill.service.monetization.SubscriptionManager
 import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
+import com.julesmeister.orbitandchill.ui.components.OrbitDialogSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 import com.julesmeister.orbitandchill.util.UserPreferences
@@ -73,7 +74,7 @@ fun SubscriptionDialog(
                 .fillMaxWidth(0.9f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface
+            color = OrbitDialogSurface
         ) {
             Column(
                 modifier = Modifier

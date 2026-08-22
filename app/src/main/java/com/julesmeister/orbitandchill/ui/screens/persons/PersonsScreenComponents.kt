@@ -27,7 +27,6 @@ import com.julesmeister.orbitandchill.R
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.ui.components.OrbitListCard
 import com.julesmeister.orbitandchill.ui.components.OrbitListRowInitial
-import com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg
 import java.time.format.DateTimeFormatter
 
 // Hue palette for person initials — warm, vibrant pastels
@@ -233,7 +232,6 @@ fun AlphabetHeader(letter: Char) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(OrbitSurfaceBg)
             .padding(horizontal = 20.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

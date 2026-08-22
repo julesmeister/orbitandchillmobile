@@ -35,6 +35,15 @@ val OrbitCardGradientVertical = listOf(
 val OrbitCardBorder = Color(0xFF6366F1).copy(alpha = 0.10f)
 val OrbitSectionHighlight = Color(0xFF6366F1).copy(alpha = 0.18f)
 
+// ── Dialog Palette ────────────────────────────────────────────────────────
+// Dialogs use a cool near-white instead of the warm cream app surface
+// (OrbitSurface #FFFBF5), which reads as yellow against dialog scrims.
+
+val OrbitDialogSurface = Color(0xFFFCFCFF)
+val OrbitDialogSurfaceElevated = Color(0xFFF6F6FE)
+val OrbitDialogFieldBg = Color(0xFFF0F1FA)
+val OrbitDialogHeaderBg = Color(0xFFEEF0FE)
+
 // ── Tight Line Heights ─────────────────────────────────────────────────────────
 // Use these for title/subtitle pairs in list rows so lines sit closer together
 // than Compose defaults (~fontSize + 8sp) without touching.

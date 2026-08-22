@@ -35,6 +35,10 @@ fun MatrixSectionCard(
         getDarkerTextColor(vibrantColor)
     }
 
+    val cardTint = remember(section.arcanaNumbers) {
+        getCardTintForArcana(section.arcanaNumbers.first().first)
+    }
+
     val label = remember(section) {
         section.title + "  ·  " + section.arcanaNumbers.joinToString(", ") { it.first.toString() }
     }
@@ -42,6 +46,7 @@ fun MatrixSectionCard(
     OrbitDashboardCard(
         label = label,
         labelColor = vibrantColor,
+        containerColor = cardTint,
         modifier = modifier.then(if (cardPadding) Modifier.padding(horizontal = 16.dp) else Modifier),
     ) {
         Column(

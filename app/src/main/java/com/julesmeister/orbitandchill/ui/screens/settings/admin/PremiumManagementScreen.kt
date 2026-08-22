@@ -1,8 +1,9 @@
 package com.julesmeister.orbitandchill.ui.screens.settings.admin
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -147,15 +148,23 @@ fun PremiumManagementScreen(
                         )
                     } else {
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(0.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(filteredUsers) { user ->
-                                UserPremiumItem(
-                                    user = user,
-                                    onGrantPremium = { viewModel.grantPremium(user.id) },
-                                    onRevokePremium = { viewModel.revokePremium(user.id) }
-                                )
+                            itemsIndexed(filteredUsers, key = { _, user -> user.id }) { index, user ->
+                                Column {
+                                    UserPremiumItem(
+                                        user = user,
+                                        onGrantPremium = { viewModel.grantPremium(user.id) },
+                                        onRevokePremium = { viewModel.revokePremium(user.id) },
+                                        shape = joinedListItemShape(index, filteredUsers.size)
+                                    )
+                                    if (index != filteredUsers.lastIndex) {
+                                        Box(Modifier.fillMaxWidth().background(Color.White)) {
+                                            OrbitListDivider()
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

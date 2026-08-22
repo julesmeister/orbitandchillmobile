@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
+import com.julesmeister.orbitandchill.ui.components.OrbitFab
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
@@ -110,7 +110,7 @@ fun Globe3DMapCard(
             )
         }
 
-        FloatingActionButton(
+        OrbitFab(
             onClick = {
                 onMapReadyForLocation { lat, lng ->
                     mapInstance?.animateCamera(
@@ -124,9 +124,7 @@ fun Globe3DMapCard(
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(16.dp),
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                .padding(16.dp)
         ) {
             Icon(
                 imageVector = Icons.Default.MyLocation,

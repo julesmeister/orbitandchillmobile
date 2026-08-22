@@ -26,6 +26,18 @@ import com.julesmeister.orbitandchill.viewmodel.AppConfigViewModel
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+/** Corner shape for an item in a visually joined list, per the settings-style grouped card look. */
+internal fun joinedListItemShape(index: Int, count: Int): RoundedCornerShape {
+    val outer = 20.dp
+    val inner = 4.dp
+    return when {
+        count <= 1 -> RoundedCornerShape(outer)
+        index == 0 -> RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner)
+        index == count - 1 -> RoundedCornerShape(topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = outer)
+        else -> RoundedCornerShape(inner)
+    }
+}
+
 @Composable
 internal fun AdminSearchField(
     query: String,
@@ -118,7 +130,8 @@ internal fun UserItem(
     user: User,
     onToggleStatus: () -> Unit,
     onRoleChange: (UserRole) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp)
 ) {
     val displayName = user.displayName.ifBlank { user.email }
     var showConfirmBan by remember { mutableStateOf(false) }
@@ -127,7 +140,8 @@ internal fun UserItem(
     var pendingRole by remember { mutableStateOf<UserRole?>(null) }
 
     OrbitListCard(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -140,12 +154,14 @@ internal fun UserItem(
                         text = displayName,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
+                        lineHeight = 18.sp,
                         color = OrbitOnSurface
                     )
                     if (user.email != displayName) {
                         Text(
                             text = user.email,
                             fontSize = 12.sp,
+                            lineHeight = 14.sp,
                             color = OrbitOnSurfaceVariant
                         )
                     }
@@ -274,7 +290,8 @@ internal fun UserItem(
 internal fun UserPremiumItem(
     user: User,
     onGrantPremium: () -> Unit,
-    onRevokePremium: () -> Unit
+    onRevokePremium: () -> Unit,
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(20.dp)
 ) {
     val formatter = remember { DateTimeFormatter.ofPattern("MMM dd, yyyy").withZone(ZoneId.systemDefault()) }
     val displayName = user.displayName.ifBlank { user.email }
@@ -282,7 +299,8 @@ internal fun UserPremiumItem(
     var showConfirmRevoke by remember { mutableStateOf(false) }
 
     OrbitListCard(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -295,12 +313,14 @@ internal fun UserPremiumItem(
                         text = displayName,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
+                        lineHeight = 18.sp,
                         color = OrbitOnSurface
                     )
                     if (user.email != displayName) {
                         Text(
                             text = user.email,
                             fontSize = 12.sp,
+                            lineHeight = 14.sp,
                             color = OrbitOnSurfaceVariant
                         )
                     }
@@ -308,6 +328,7 @@ internal fun UserPremiumItem(
                         Text(
                             text = "Expires: ${formatter.format(user.premiumExpiry)}",
                             fontSize = 12.sp,
+                            lineHeight = 14.sp,
                             color = Color(0xFFF59E0B),
                             fontWeight = FontWeight.Medium
                         )
@@ -315,6 +336,7 @@ internal fun UserPremiumItem(
                         Text(
                             text = "Lifetime Access",
                             fontSize = 12.sp,
+                            lineHeight = 14.sp,
                             color = Color(0xFFF59E0B),
                             fontWeight = FontWeight.Medium
                         )
@@ -322,6 +344,7 @@ internal fun UserPremiumItem(
                         Text(
                             text = "Free Tier",
                             fontSize = 12.sp,
+                            lineHeight = 14.sp,
                             color = OrbitOnSurfaceVariant
                         )
                     }

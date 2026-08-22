@@ -22,7 +22,6 @@ import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.MoonTransitService
 import com.julesmeister.orbitandchill.service.calculateElementalBalance
-import com.julesmeister.orbitandchill.service.getElementEmoji
 import java.time.format.DateTimeFormatter
 
 /**
@@ -51,7 +50,13 @@ fun PhoneChartHeader(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .chartHeaderSurface(
+                shape = PhoneHeaderShape,
+                patternStyle = DefaultChartHeaderHexagonStyle,
+            )
+            .padding(16.dp)
     ) {
         // Compact top row: Name and Sun Sign
         Row(
@@ -174,86 +179,7 @@ fun PhoneChartHeader(
         chartData?.let {
             val balance = remember(chartData) { calculateElementalBalance(chartData) }
             Spacer(modifier = Modifier.height(8.dp))
-
-            // Single compact row with dominant/lacking and counts
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Dominant and lacking in compact format
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Dominant
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Text(
-                            text = getElementEmoji(balance.dominant),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Text(
-                            text = balance.dominant,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-
-                    // Lacking (if any)
-                    balance.lacking?.let { lacking ->
-                        Text(
-                            text = "\u2022",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.5f)
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text(
-                                text = getElementEmoji(lacking),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Text(
-                                text = "lacks $lacking",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Normal,
-                                color = Color.White.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                }
-
-                // Element counts (compact)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "\uD83D\uDD25${balance.fire}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "\uD83C\uDF0D${balance.earth}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "\uD83D\uDCA8${balance.air}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    Text(
-                        text = "\uD83D\uDCA7${balance.water}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                }
-            }
+            CompactElementalBalanceSection(balance)
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * Helper function to determine if a color is dark
@@ -72,4 +73,15 @@ fun getVibrantColorForArcana(arcanaNumber: Int): Color {
         22 -> Color(0xFFFFAB00)  // Amber
         else -> Color(0xFF9C27B0)  // Default purple
     }
+}
+
+/**
+ * Very light card background tint derived from the arcana's vibrant color.
+ * Dark arcana colors are lifted first so their tint stays as pale as the bright ones.
+ */
+fun getCardTintForArcana(arcanaNumber: Int): Color {
+    val vibrant = getVibrantColorForArcana(arcanaNumber)
+    val luminance = (0.2126 * vibrant.red + 0.7152 * vibrant.green + 0.0722 * vibrant.blue)
+    val strength = if (luminance < 0.35f) 0.06f else 0.10f
+    return lerp(Color.White, vibrant, strength)
 }

@@ -65,13 +65,13 @@ fun SubscriptionPricingScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            OrbitFab(
                 onClick = {
                     editingRegion = null
                     showFormDialog = true
                 },
                 containerColor = OrbitPrimary,
-                shape = RoundedCornerShape(16.dp)
+                contentColor = Color.White
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add region", tint = Color.White)
             }

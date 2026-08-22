@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.screens.persons
 
+import android.content.res.Configuration
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * Shared alphabetical person list with sticky headers and fast scroller.
  * Used by PersonsScreen and ElectionalScreen's person selection.
- * On tablets (screen width >= 600dp), switches to a horizontally scrolling grid.
+ * On tablets in landscape (smallest width >= 600dp), switches to a horizontally scrolling grid.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -28,8 +29,12 @@ fun PersonsListView(
     onPersonAlarmClick: ((Person) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val isTablet = LocalConfiguration.current.screenWidthDp >= 600
-    if (isTablet) {
+    val configuration = LocalConfiguration.current
+    // smallestScreenWidthDp stays constant across rotation, unlike screenWidthDp, so phones in
+    // landscape are never mistaken for tablets.
+    val isTablet = configuration.smallestScreenWidthDp >= 600
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    if (isTablet && isLandscape) {
         PersonsGridView(
             persons = persons,
             onPersonClick = onPersonClick,

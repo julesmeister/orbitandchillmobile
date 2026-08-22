@@ -86,7 +86,7 @@ fun LegendSection(
                 Box(
                     modifier = Modifier
                         .size(12.dp)
-                        .background(Color(0xFFFFD700), CircleShape)
+                        .background(Color(0xFF9A6A16), CircleShape)
                 )
                 Text(
                     text = "★ Major Paran (planetary crossing)",

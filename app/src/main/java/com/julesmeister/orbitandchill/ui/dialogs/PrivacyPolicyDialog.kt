@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
+import com.julesmeister.orbitandchill.ui.components.OrbitDialogSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
 import com.julesmeister.orbitandchill.ui.components.OrbitOnSurfaceVariant
 
@@ -34,7 +35,7 @@ fun PrivacyPolicyDialog(
                 .fillMaxWidth(0.9f)
                 .fillMaxHeight(0.8f),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface
+            color = OrbitDialogSurface
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Header

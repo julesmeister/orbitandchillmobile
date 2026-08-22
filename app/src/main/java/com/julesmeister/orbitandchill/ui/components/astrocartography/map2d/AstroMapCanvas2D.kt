@@ -164,7 +164,7 @@ private fun DrawScope.drawBirthLocation(
     val birthY = ((90 - birthLat) / 180 * height).toFloat()
 
     drawCircle(
-        color = Color.Yellow,
+        color = Color(0xFFD8A83E),
         radius = 8f,
         center = Offset(birthX, birthY)
     )
@@ -305,7 +305,7 @@ private fun DrawScope.drawParans(
 
         // Draw star/cross shape for paran
         val color = when (paran.strength) {
-            ParanStrength.MAJOR -> Color(0xFFFFD700)  // Gold
+            ParanStrength.MAJOR -> Color(0xFFD8A83E)
             ParanStrength.MINOR -> Color(0xFFC0C0C0)  // Silver
         }
 

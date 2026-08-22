@@ -38,9 +38,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 // Shared dialog colors matching Lotel style
-val OrbitFormDialogBg = Color(0xFFFCFCFF)
-val OrbitFormFieldBg = Color(0xFFF0F1FA)
-val OrbitFormButtonBarBg = Color(0xFFF6F6FE)
+val OrbitFormDialogBg = OrbitDialogSurface
+val OrbitFormFieldBg = OrbitDialogFieldBg
+val OrbitFormButtonBarBg = OrbitDialogSurfaceElevated
 private val OrbitRedColor = Color(0xFFEF4444)
 
 /**

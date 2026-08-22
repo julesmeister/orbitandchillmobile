@@ -324,7 +324,7 @@ private fun DrawScope.drawCenterPoint(
 ) {
     // You are here marker
     drawCircle(
-        color = Color.Yellow,
+        color = Color(0xFFD8A83E),
         radius = 8f,
         center = Offset(centerX, centerY)
     )
