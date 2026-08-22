@@ -169,12 +169,22 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     }
 
     val onNavigateToPersons = remember {
-        { currentDestination = AppDestinations.PERSONS }
+        {
+            navController.navigate(AppRoutes.PERSONS) {
+                popUpTo(AppRoutes.CHART) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
     }
     val onPersonClick = remember {
         { person: com.julesmeister.orbitandchill.data.Person ->
             selectedPersonId = person.id
-            currentDestination = AppDestinations.CHART
+            navController.navigate(AppRoutes.CHART) {
+                popUpTo(AppRoutes.CHART) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
         }
     }
 
@@ -298,17 +308,17 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
             )
         }
     }
-}
 
 enum class AppDestinations(
     val label: String,
     val icon: ImageVector,
+    val route: String,
 ) {
-    CHART("Chart", Icons.Default.Home),
-    PERSONS("Persons", Icons.Default.Person),
-    MOON("Moon", Icons.Default.DarkMode),
-    SYNASTRY("Synastry", Icons.Default.Favorite),
-    TIME("Time", Icons.Default.AccessTime),
+    CHART("Chart", Icons.Default.Home, AppRoutes.CHART),
+    PERSONS("Persons", Icons.Default.Person, AppRoutes.PERSONS),
+    MOON("Moon", Icons.Default.DarkMode, AppRoutes.MOON),
+    SYNASTRY("Synastry", Icons.Default.Favorite, AppRoutes.SYNASTRY),
+    TIME("Time", Icons.Default.AccessTime, AppRoutes.TIME),
 }
 
 @Composable
