@@ -94,7 +94,7 @@ fun OrbitTonalBadge(text: String, icon: ImageVector, color: Color) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(color.copy(alpha = 0.10f))
+            .background(color.copy(alpha = OrbitAlphaSoft))
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -161,7 +161,7 @@ fun OrbitSegmentedSelector(
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(it, fontSize = 14.sp, color = Color.Transparent)
+                    Text(it, fontSize = 14.sp, color = OrbitTransparent)
                 }
             }
         }
@@ -188,7 +188,7 @@ fun OrbitSegmentedSelector(
                     .width(with(density) { itemPx.toDp() })
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(9.dp))
-                    .background(Color.White),
+                    .background(OrbitWhite),
             )
         }
 
@@ -225,7 +225,7 @@ fun OrbitSegmentedSelector(
 fun OrbitSectionLabel(
     icon: ImageVector,
     title: String,
-    color: Color = Color(0xFF6366F1),
+    color: Color = OrbitPrimaryLabel,
 ) {
     val alpha = remember { Animatable(0f) }
     LaunchedEffect(Unit) {

@@ -216,7 +216,7 @@ fun OrbitListDivider() {
         ) + fadeIn(tween(300)),
     ) {
         HorizontalDivider(
-            color = OrbitOutline.copy(alpha = 0.5f),
+            color = OrbitOutlineSoft,
             thickness = 0.5.dp,
             modifier = Modifier.padding(horizontal = 16.dp),
         )

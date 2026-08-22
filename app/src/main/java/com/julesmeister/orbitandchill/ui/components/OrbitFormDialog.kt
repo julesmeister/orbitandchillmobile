@@ -41,7 +41,6 @@ import androidx.compose.ui.window.DialogProperties
 val OrbitFormDialogBg = OrbitDialogSurface
 val OrbitFormFieldBg = OrbitDialogFieldBg
 val OrbitFormButtonBarBg = OrbitDialogSurfaceElevated
-private val OrbitRedColor = Color(0xFFEF4444)
 
 /**
  * Reusable form dialog matching Lotel's clean, rounded design.
@@ -82,7 +81,7 @@ fun OrbitFormDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(OrbitPrimaryContainer.copy(alpha = 0.35f))
+                            .background(OrbitDialogHeaderTint)
                             .padding(horizontal = 24.dp)
                             .padding(top = 24.dp, bottom = 20.dp),
                         horizontalAlignment = if (icon != null) Alignment.CenterHorizontally
@@ -93,7 +92,7 @@ fun OrbitFormDialog(
                                 modifier = Modifier
                                     .size(48.dp)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(Color.White.copy(alpha = 0.8f)),
+                                    .background(OrbitWhite80),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
@@ -147,7 +146,7 @@ fun OrbitFormDialog(
                             TextButton(onClick = onDelete) {
                                 Text(
                                     deleteLabel,
-                                    color = OrbitRedColor,
+                                    color = OrbitError,
                                     fontWeight = FontWeight.Medium,
                                 )
                             }
@@ -172,9 +171,9 @@ fun OrbitFormDialog(
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = OrbitPrimary,
-                                contentColor = Color.White,
-                                disabledContainerColor = OrbitPrimary.copy(alpha = 0.4f),
-                                disabledContentColor = Color.White.copy(alpha = 0.7f),
+                                contentColor = OrbitWhite,
+                                disabledContainerColor = OrbitPrimaryDisabled,
+                                disabledContentColor = OrbitWhite70,
                             ),
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                         ) {
@@ -182,13 +181,13 @@ fun OrbitFormDialog(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(16.dp),
                                     strokeWidth = 2.dp,
-                                    color = Color.White,
+                                    color = OrbitWhite,
                                 )
                             } else {
                                 Text(
                                     confirmLabel,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color.White,
+                                    color = OrbitWhite,
                                 )
                             }
                         }
@@ -199,7 +198,7 @@ fun OrbitFormDialog(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .background(OrbitFormDialogBg.copy(alpha = 0.6f)),
+                            .background(OrbitDialogScrim),
                     )
                 }
             }

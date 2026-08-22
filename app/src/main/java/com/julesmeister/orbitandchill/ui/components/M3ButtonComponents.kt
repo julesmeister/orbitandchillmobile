@@ -65,7 +65,7 @@ fun OrbitTonalActionButton(
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(cornerRadius))
-            .background(tint.copy(alpha = 0.12f))
+            .background(tint.copy(alpha = OrbitAlphaSubtle))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -83,7 +83,7 @@ fun OrbitIconBox(
     size: Dp = 40.dp,
     iconSize: Dp = 20.dp,
     cornerRadius: Dp = 12.dp,
-    bgAlpha: Float = 0.10f,
+    bgAlpha: Float = OrbitAlphaSoft,
     backgroundColor: Color? = null,
 ) {
     Box(

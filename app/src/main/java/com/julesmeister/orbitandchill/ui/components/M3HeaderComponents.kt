@@ -44,7 +44,7 @@ fun CardSectionHeader(
             modifier = Modifier
                 .size(24.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(color.copy(alpha = 0.12f)),
+                .background(color.copy(alpha = OrbitAlphaSubtle)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

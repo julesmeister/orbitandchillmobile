@@ -59,7 +59,7 @@ fun OrbitListCard(
                 this.translationY = translationY.value
             },
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = OrbitWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(vertical = 2.dp)) {
@@ -74,8 +74,8 @@ fun OrbitListCard(
 fun OrbitDashboardCard(
     modifier: Modifier = Modifier,
     label: String? = null,
-    labelColor: Color = Color(0xFF6366F1),
-    containerColor: Color = Color.White,
+    labelColor: Color = OrbitPrimaryLabel,
+    containerColor: Color = OrbitWhite,
     animationDelay: Int = 0,
     actions: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -131,7 +131,7 @@ fun OrbitDashboardCard(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp))
-                            .background(labelColor.copy(alpha = 0.12f))
+                            .background(labelColor.copy(alpha = OrbitAlphaSubtle))
                             .padding(horizontal = 14.dp, vertical = 6.dp),
                     ) {
                         Text(
@@ -188,7 +188,7 @@ fun HangingLabelCard(
                 .then(clickModifier)
                 .padding(horizontal = 16.dp)
                 .clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp))
-                .background(labelColor.copy(alpha = 0.12f))
+                .background(labelColor.copy(alpha = OrbitAlphaSubtle))
                 .padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
             Text(

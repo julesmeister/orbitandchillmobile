@@ -32,11 +32,11 @@ fun OrbitSwitch(
         modifier = modifier,
         enabled = enabled,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = Color.White,
+            checkedThumbColor = OrbitWhite,
             checkedTrackColor = OrbitPrimary,
             checkedBorderColor = OrbitPrimary,
-            uncheckedThumbColor = Color.White,
-            uncheckedTrackColor = OrbitOutline.copy(alpha = 0.5f),
+            uncheckedThumbColor = OrbitWhite,
+            uncheckedTrackColor = OrbitOutlineSoft,
             uncheckedBorderColor = OrbitOutline,
         )
     )

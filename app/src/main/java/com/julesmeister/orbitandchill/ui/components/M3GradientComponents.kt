@@ -134,7 +134,7 @@ fun GradientCard(
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent
+            containerColor = OrbitTransparent
         )
     ) {
         Box(
@@ -143,7 +143,7 @@ fun GradientCard(
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = OrbitAlphaMuted),
                             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
                         )
                     )
@@ -185,7 +185,7 @@ fun GradientHeaderCard(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = OrbitAlphaHelper)
                 )
                 Text(
                     text = title,

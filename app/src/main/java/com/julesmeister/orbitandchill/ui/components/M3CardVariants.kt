@@ -74,7 +74,7 @@ fun OrbitSectionedCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        colors = CardDefaults.cardColors(containerColor = OrbitTransparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(1.dp, OrbitCardBorder)
     ) {
@@ -99,7 +99,7 @@ fun OrbitSectionedCard(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(iconColor.copy(alpha = 0.12f)),
+                                    .background(iconColor.copy(alpha = OrbitAlphaSubtle)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(

@@ -61,7 +61,7 @@ fun FormDatePicker(
                 .then(
                     if (isError) Modifier.border(
                         1.5.dp,
-                        Color(0xFFEF4444),
+                        OrbitError,
                         RoundedCornerShape(14.dp)
                     )
                     else Modifier
@@ -75,7 +75,7 @@ fun FormDatePicker(
                 text = value?.format(formatter) ?: placeholder,
                 fontSize = 16.sp,
                 color = if (value != null) OrbitOnSurface
-                else OrbitOnSurfaceVariant.copy(alpha = 0.5f),
+                else OrbitOnSurfaceVariantMuted,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -93,14 +93,14 @@ fun FormDatePicker(
             Text(
                 text = errorText,
                 fontSize = 12.sp,
-                color = Color(0xFFEF4444),
+                color = OrbitError,
                 modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         } else if (helperText != null) {
             Text(
                 text = helperText,
                 fontSize = 12.sp,
-                color = OrbitOnSurfaceVariant.copy(alpha = 0.7f),
+                color = OrbitOnSurfaceVariantHelper,
                 modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         }

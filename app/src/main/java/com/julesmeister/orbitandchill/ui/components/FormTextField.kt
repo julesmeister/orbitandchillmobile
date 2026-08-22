@@ -50,9 +50,9 @@ fun FormTextField(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val borderColor by animateColorAsState(
         targetValue = when {
-            isError -> Color(0xFFEF4444)
-            isFocused -> Color(0xFF6366F1)
-            else -> Color.Transparent
+            isError -> OrbitError
+            isFocused -> OrbitPrimary
+            else -> OrbitTransparent
         },
         animationSpec = tween(200),
         label = "border",
@@ -87,7 +87,7 @@ fun FormTextField(
             keyboardActions = keyboardActions,
             visualTransformation = visualTransformation,
             interactionSource = interactionSource,
-            cursorBrush = SolidColor(Color(0xFF6366F1)),
+            cursorBrush = SolidColor(OrbitPrimary),
             decorationBox = { innerTextField ->
                 Box(
                     modifier = Modifier
@@ -109,7 +109,7 @@ fun FormTextField(
                                 Text(
                                     text = placeholder,
                                     fontSize = 16.sp,
-                                    color = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
+                                    color = OrbitOnSurfaceVariantMuted,
                                 )
                             }
                             innerTextField()
@@ -122,8 +122,8 @@ fun FormTextField(
                                 enabled = onIconClick != null,
                                 modifier = Modifier.size(24.dp),
                                 colors = IconButtonDefaults.iconButtonColors(
-                                    contentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
-                                    disabledContentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f)
+                                    contentColor = OrbitOnSurfaceVariantMuted,
+                                    disabledContentColor = OrbitOnSurfaceVariantMuted
                                 )
                             ) {
                                 Icon(
@@ -142,8 +142,8 @@ fun FormTextField(
                                 enabled = onTrailingIconClick != null,
                                 modifier = Modifier.size(24.dp),
                                 colors = IconButtonDefaults.iconButtonColors(
-                                    contentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f),
-                                    disabledContentColor = OrbitOnSurfaceVariant.copy(alpha = 0.5f)
+                                    contentColor = OrbitOnSurfaceVariantMuted,
+                                    disabledContentColor = OrbitOnSurfaceVariantMuted
                                 )
                             ) {
                                 Icon(
@@ -163,14 +163,14 @@ fun FormTextField(
             Text(
                 text = errorText,
                 fontSize = 12.sp,
-                color = Color(0xFFEF4444),
+                color = OrbitError,
                 modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         } else if (helperText != null) {
             Text(
                 text = helperText,
                 fontSize = 12.sp,
-                color = OrbitOnSurfaceVariant.copy(alpha = 0.7f),
+                color = OrbitOnSurfaceVariantHelper,
                 modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         }
