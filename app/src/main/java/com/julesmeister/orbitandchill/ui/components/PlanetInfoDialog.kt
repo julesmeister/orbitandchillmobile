@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import com.julesmeister.orbitandchill.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +30,8 @@ fun PlanetInfoDialog(
     planet: PlanetPosition,
     onDismiss: () -> Unit
 ) {
+    val closeLabel = stringResource(id = R.string.common_close)
+
     // Prepare display data
     val dialogData = preparePlanetDialogData(planet.name, planet.longitude)
     val planetInfo = dialogData.planetInfo
@@ -44,9 +48,9 @@ fun PlanetInfoDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 600.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(OrbitRadius24),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = OrbitWhite
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
@@ -68,8 +72,8 @@ fun PlanetInfoDialog(
                         .fillMaxWidth()
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
-                        .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(OrbitSpace20),
+                    verticalArrangement = Arrangement.spacedBy(OrbitSpace16)
                 ) {
                     // Planet description
                     PlanetDescriptionSection(
@@ -130,12 +134,12 @@ fun PlanetInfoDialog(
                     onClick = onDismiss,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .padding(horizontal = OrbitSpace20, vertical = OrbitSpace12)
                         .height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(OrbitRadius24),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = planetColors.last(),
-                        contentColor = Color.White
+                        contentColor = OrbitWhite
                     ),
                     elevation = ButtonDefaults.buttonElevation(
                         defaultElevation = 0.dp,
@@ -143,7 +147,7 @@ fun PlanetInfoDialog(
                     )
                 ) {
                     Text(
-                        "Close",
+                        closeLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -162,6 +166,8 @@ fun TransitPlanetInfoDialog(
     transit: com.julesmeister.orbitandchill.data.Transit,
     onDismiss: () -> Unit
 ) {
+    val closeLabel = stringResource(id = R.string.common_close)
+
     val planetInfo = getPlanetInfo(transit.planetName)
     val planetColors = getPlanetGradientColors(transit.planetName)
 
@@ -173,9 +179,9 @@ fun TransitPlanetInfoDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 500.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(OrbitRadius24),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = OrbitWhite
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
@@ -197,8 +203,8 @@ fun TransitPlanetInfoDialog(
                         .fillMaxWidth()
                         .weight(1f)
                         .verticalScroll(rememberScrollState())
-                        .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(OrbitSpace20),
+                    verticalArrangement = Arrangement.spacedBy(OrbitSpace16)
                 ) {
                     // Description
                     Text(
@@ -239,12 +245,12 @@ fun TransitPlanetInfoDialog(
                     onClick = onDismiss,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .padding(horizontal = OrbitSpace20, vertical = OrbitSpace12)
                         .height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(OrbitRadius24),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = planetColors.last(),
-                        contentColor = Color.White
+                        contentColor = OrbitWhite
                     ),
                     elevation = ButtonDefaults.buttonElevation(
                         defaultElevation = 0.dp,
@@ -252,7 +258,7 @@ fun TransitPlanetInfoDialog(
                     )
                 ) {
                     Text(
-                        "Close",
+                        closeLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )

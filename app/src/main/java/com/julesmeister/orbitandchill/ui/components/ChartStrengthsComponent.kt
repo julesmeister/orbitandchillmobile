@@ -47,17 +47,17 @@ private fun TabletBalanceLayout(
 ) {
     OrbitDashboardCard(
         label = "Chart Balance",
-        labelColor = Color(0xFF6366F1),
+        labelColor = OrbitPrimaryLabel,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = OrbitSpace20, vertical = OrbitSpace12),
+            verticalArrangement = Arrangement.spacedBy(OrbitSpace12)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace12)
             ) {
                 ScoreCard(
                     modifier = Modifier.weight(1f),
@@ -100,7 +100,7 @@ private fun TabletBalanceLayout(
             )
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace12)
             ) {
                 Text(
                     text = "\uD83D\uDCA1",
@@ -125,18 +125,18 @@ private fun PhoneBalanceLayout(
 ) {
     OrbitDashboardCard(
         label = "Chart Balance",
-        labelColor = Color(0xFF6366F1),
-        modifier = Modifier.padding(bottom = 12.dp),
+        labelColor = OrbitPrimaryLabel,
+        modifier = Modifier.padding(bottom = OrbitSpace12),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = OrbitSpace20, vertical = OrbitSpace12),
+            verticalArrangement = Arrangement.spacedBy(OrbitSpace8)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
             ) {
                 ScoreMiniCard(
                     modifier = Modifier.weight(1f),
@@ -190,7 +190,7 @@ private fun ScoreMiniCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(OrbitRadius12),
         color = backgroundColor,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
@@ -198,9 +198,9 @@ private fun ScoreMiniCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 10.dp),
+                .padding(vertical = OrbitSpace10),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(OrbitSpace2)
         ) {
             Text(
                 text = score,

@@ -41,14 +41,14 @@ fun BackToTopButton(
         SmallFloatingActionButton(
             onClick = onClick,
             modifier = Modifier
-                .padding(2.dp)
+                .padding(OrbitSpace2)
                 .shadow(
                     elevation = 2.dp,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(OrbitRadius12),
                     ambientColor = Color.Black.copy(alpha = 0.08f),
                     spotColor = Color.Black.copy(alpha = 0.08f),
                 ),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(OrbitRadius12),
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
             elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         ) {
@@ -56,7 +56,7 @@ fun BackToTopButton(
                 Icons.Default.ArrowUpward,
                 contentDescription = "Back to top",
                 tint = OrbitPrimary,
-                modifier = Modifier.padding(4.dp)
+                modifier = Modifier.padding(OrbitSpace4)
             )
         }
     }

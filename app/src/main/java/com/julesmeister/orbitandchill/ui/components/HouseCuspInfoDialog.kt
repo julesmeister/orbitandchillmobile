@@ -37,13 +37,13 @@ fun HouseCuspInfoDialog(
                     text = "${getOrdinalHouse(house.number)} House in ${house.sign.capitalizedFirst()}",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OrbitWhite
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace4))
                 Text(
                     text = getHouseArea(house.number),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White.copy(alpha = 0.9f)
+                    color = OrbitWhite.copy(alpha = 0.9f)
                 )
             }
             DialogCloseButton(onClick = onClose, tint = closeButtonTint)
@@ -73,7 +73,7 @@ fun HouseCuspInfoDialog(
                 straightEdgeOnLeft = true,
                 dialogVisible = visible
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace8)) {
                     Text(
                         text = "About the ${getOrdinalHouse(house.number)} House",
                         style = MaterialTheme.typography.titleMedium,
@@ -97,7 +97,7 @@ fun HouseCuspInfoDialog(
                 straightEdgeOnLeft = false,
                 dialogVisible = visible
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(OrbitSpace10)) {
                     Text(
                         text = "How to Activate This House",
                         style = MaterialTheme.typography.titleMedium,

@@ -25,8 +25,8 @@ fun AspectPatternsCard(patterns: List<AspectPattern>) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(12.dp),
+            .padding(horizontal = OrbitSpace16, vertical = OrbitSpace8),
+        shape = RoundedCornerShape(OrbitRadius12),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer
         ),
@@ -35,7 +35,7 @@ fun AspectPatternsCard(patterns: List<AspectPattern>) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(OrbitSpace16)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -49,21 +49,21 @@ fun AspectPatternsCard(patterns: List<AspectPattern>) {
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(OrbitRadius8),
                     color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.padding(start = OrbitSpace8)
                 ) {
                     Text(
                         text = "${patterns.size}",
-                        fontSize = 11.sp,
+                        fontSize = OrbitText11,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSecondary,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = OrbitSpace6, vertical = OrbitSpace2)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(OrbitSpace12))
 
             // Display each pattern
             patterns.forEach { pattern ->
@@ -71,7 +71,7 @@ fun AspectPatternsCard(patterns: List<AspectPattern>) {
                     pattern = pattern,
                     onClick = { selectedPattern = pattern }
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace8))
             }
         }
     }
@@ -96,7 +96,7 @@ fun AspectPatternRow(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(OrbitRadius8),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -105,7 +105,7 @@ fun AspectPatternRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(OrbitSpace12),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -113,7 +113,7 @@ fun AspectPatternRow(
                 // Pattern name with element/quality badge
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
                 ) {
                     Text(
                         text = pattern.name,
@@ -126,7 +126,7 @@ fun AspectPatternRow(
                     val badgeText = pattern.element ?: pattern.quality
                     if (badgeText != null) {
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
+                            shape = RoundedCornerShape(OrbitRadius4),
                             color = getBadgeColor(pattern),
                             modifier = Modifier
                         ) {
@@ -135,13 +135,13 @@ fun AspectPatternRow(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = OrbitSpace6, vertical = OrbitSpace2)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace4))
 
                 // Planets involved
                 Text(
@@ -207,7 +207,7 @@ fun AspectPatternDialog(
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
                 ) {
                     Text(
                         text = pattern.name,
@@ -219,27 +219,27 @@ fun AspectPatternDialog(
                     val badgeText = pattern.element ?: pattern.quality
                     if (badgeText != null) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Color.White.copy(alpha = 0.2f)
+                            shape = RoundedCornerShape(OrbitRadius6),
+                            color = OrbitWhite.copy(alpha = 0.2f)
                         ) {
                             Text(
                                 text = badgeText,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = OrbitWhite,
+                                modifier = Modifier.padding(horizontal = OrbitSpace8, vertical = OrbitSpace4)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(OrbitSpace4))
 
                 // Planets involved
                 Text(
                     text = pattern.planets.joinToString(" • "),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White.copy(alpha = 0.9f)
+                    color = OrbitWhite.copy(alpha = 0.9f)
                 )
 
                 // Apex planet for T-Square
@@ -248,7 +248,7 @@ fun AspectPatternDialog(
                         text = "Focal Point: ${pattern.apexPlanet}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = OrbitWhite.copy(alpha = 0.8f)
                     )
                 }
             }

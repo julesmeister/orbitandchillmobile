@@ -59,7 +59,7 @@ fun ChartHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(if (isTablet) 16.dp else 12.dp)
+            .padding(if (isTablet) OrbitSpace16 else OrbitSpace12)
     ) {
         if (person != null) {
             if (isTablet) {
@@ -98,7 +98,7 @@ private fun CurrentDayChartHeader(
                 shape = if (isTablet) TabletHeaderShape else PhoneHeaderShape,
                 patternStyle = DefaultChartHeaderHexagonStyle,
             )
-            .padding(if (isTablet) 20.dp else 16.dp)
+            .padding(if (isTablet) OrbitSpace20 else OrbitSpace16)
     ) {
         // Compact top row: Title and Sun Sign
         Row(
@@ -110,13 +110,13 @@ private fun CurrentDayChartHeader(
                 text = "Today's Chart",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = OrbitWhite
             )
 
             // Sun Sign and Moon Phase
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(OrbitSpace8)
             ) {
                 // Sun Sign
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,14 +124,14 @@ private fun CurrentDayChartHeader(
                         imageVector = Icons.Default.WbSunny,
                         contentDescription = null,
                         tint = AppColors.SunGold,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(OrbitIcon18)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(OrbitSpace4))
                     Text(
                         text = sunSign,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White
+                        color = OrbitWhite
                     )
                 }
                 // Moon Phase
@@ -140,45 +140,45 @@ private fun CurrentDayChartHeader(
                         text = currentMoonPhase.emoji,
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(OrbitSpace4))
                     Text(
                         text = currentMoonPhase.phaseName,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.White
+                        color = OrbitWhite
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(OrbitSpace8))
 
         // Date and time in one compact row
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(OrbitSpace8),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = date,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.9f)
+                color = OrbitWhite.copy(alpha = 0.9f)
             )
             Text(
                 text = "\u2022",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.5f)
+                color = OrbitWhite.copy(alpha = OrbitAlphaMuted)
             )
             Text(
                 text = time + " UTC",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.9f)
+                color = OrbitWhite.copy(alpha = 0.9f)
             )
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(OrbitSpace6))
 
         // Location with chart system switcher
         Row(
@@ -190,7 +190,7 @@ private fun CurrentDayChartHeader(
                 text = "Greenwich (UTC+0)",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Normal,
-                color = Color.White.copy(alpha = 0.7f)
+                color = OrbitWhite70
             )
 
             // Chart System Switcher
@@ -203,7 +203,7 @@ private fun CurrentDayChartHeader(
         // Elemental Balance (compact) - if chart data available
         chartData?.let {
             val balance = remember(chartData) { calculateElementalBalance(chartData) }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(OrbitSpace8))
             CompactElementalBalanceSection(balance)
         }
     }

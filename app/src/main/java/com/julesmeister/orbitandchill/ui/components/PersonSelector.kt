@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import com.julesmeister.orbitandchill.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -40,7 +42,7 @@ fun PersonSelector(
     modifier: Modifier = Modifier
 ) {
     if (persons.isNotEmpty()) {
-        Box(modifier = modifier.padding(end = 16.dp)) {
+        Box(modifier = modifier.padding(end = OrbitSpace16)) {
             FilledTonalButton(
                 onClick = { onExpandChange(true) },
                 modifier = Modifier.height(40.dp),
@@ -48,7 +50,7 @@ fun PersonSelector(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                contentPadding = PaddingValues(horizontal = OrbitSpace12, vertical = OrbitSpace8)
             ) {
                 PersonSelectorLabel(selectedPerson)
             }
@@ -69,23 +71,25 @@ fun PersonSelector(
  */
 @Composable
 fun PersonSelectorLabel(selectedPerson: Person?) {
+    val selectPerson = stringResource(id = R.string.common_select_person)
+
     Icon(
         imageVector = Icons.Default.Person,
         contentDescription = null,
-        modifier = Modifier.size(18.dp)
+        modifier = Modifier.size(OrbitIcon18)
     )
-    Spacer(modifier = Modifier.width(8.dp))
+    Spacer(modifier = Modifier.width(OrbitSpace8))
     Text(
-        text = selectedPerson?.name ?: "Select Person",
+        text = selectedPerson?.name ?: selectPerson,
         style = MaterialTheme.typography.labelLarge,
         maxLines = 1,
         fontWeight = FontWeight.Medium
     )
-    Spacer(modifier = Modifier.width(4.dp))
+    Spacer(modifier = Modifier.width(OrbitSpace4))
     Icon(
         imageVector = Icons.Default.ArrowDropDown,
         contentDescription = null,
-        modifier = Modifier.size(20.dp)
+        modifier = Modifier.size(OrbitIcon20)
     )
 }
 
@@ -106,12 +110,12 @@ fun PersonDropdownMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = { onExpandChange(false) },
-        offset = DpOffset(x = 0.dp, y = 4.dp),
+        offset = DpOffset(x = 0.dp, y = OrbitSpace4),
         modifier = Modifier
             .widthIn(min = 200.dp)
             .heightIn(max = maxDropdownHeight)
-            .background(color = DropdownBg, shape = RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp)
+            .background(color = DropdownBg, shape = RoundedCornerShape(OrbitRadius20)),
+        shape = RoundedCornerShape(OrbitRadius20)
     ) {
         persons.forEach { person ->
             val isSelected = selectedPerson?.id == person.id
@@ -139,13 +143,13 @@ fun PersonDropdownMenu(
                     textColor = if (isSelected) DropdownTextSelected else DropdownTextDefault
                 ),
                 modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .padding(horizontal = OrbitSpace8, vertical = OrbitSpace4)
+                    .clip(RoundedCornerShape(OrbitRadius14))
                     .background(
                         if (isSelected) DropdownSelectedBg.copy(alpha = 0.85f)
-                        else Color.Transparent
+                        else OrbitTransparent
                     ),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+                contentPadding = PaddingValues(horizontal = OrbitSpace16, vertical = OrbitSpace14)
             )
         }
     }

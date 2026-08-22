@@ -33,17 +33,17 @@ fun CompactInfoButton(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(OrbitRadius16))
             .clickable { onClick() }
-            .background(color.copy(alpha = 0.12f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .background(color.copy(alpha = OrbitAlphaSubtle))
+            .padding(horizontal = OrbitSpace10, vertical = OrbitSpace4),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(OrbitSpace4)
     ) {
         Icon(
             imageVector = Icons.Default.Info,
             contentDescription = null,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(OrbitIcon14),
             tint = color
         )
         Text(

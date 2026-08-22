@@ -89,7 +89,7 @@ fun DignityInfoDialog(
 
                 // Degree position with decan
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(OrbitSpace8),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -99,7 +99,7 @@ fun DignityInfoDialog(
                         fontWeight = FontWeight.Medium
                     )
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(OrbitRadius8),
                         color = closeButtonTint.copy(alpha = 0.2f)
                     ) {
                         Text(
@@ -107,7 +107,7 @@ fun DignityInfoDialog(
                             style = MaterialTheme.typography.labelSmall,
                             color = closeButtonTint,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = OrbitSpace6, vertical = OrbitSpace2)
                         )
                     }
                 }
@@ -119,7 +119,7 @@ fun DignityInfoDialog(
                         text = "${rulerInfo.symbol} • Ruled by ${rulerInfo.modernRuler ?: rulerInfo.traditionalRuler} • ${rulerInfo.element} • ${rulerInfo.modality}",
                         style = MaterialTheme.typography.bodySmall,
                         color = closeButtonTint.copy(alpha = 0.75f),
-                        fontSize = 11.sp
+                        fontSize = OrbitText11
                     )
                 }
 
