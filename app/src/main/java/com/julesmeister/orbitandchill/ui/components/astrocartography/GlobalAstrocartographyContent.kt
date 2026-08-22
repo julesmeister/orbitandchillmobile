@@ -11,6 +11,9 @@ import com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces.
 import com.julesmeister.orbitandchill.ui.components.astrocartography.filters.FilterSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.legend.LegendSection
 import com.julesmeister.orbitandchill.ui.components.astrocartography.map.Globe3DMapCard
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
 
 /**
  * Global Astrocartography Content - World map view with planetary lines
@@ -25,8 +28,11 @@ fun GlobalAstrocartographyContent(
     onLineTypeToggle: (AstroLineType) -> Unit,
     onShowParansToggle: () -> Unit,
     onMapTap: (Double, Double) -> Unit,
+    onCityClick: (WorldCity) -> Unit,
     onMapReadyForLocation: ((Double, Double) -> Unit) -> Unit
 ) {
+    var mapInstance by remember { mutableStateOf<MapLibreMap?>(null) }
+
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -34,7 +40,17 @@ fun GlobalAstrocartographyContent(
         BestPlacesSummaryCard(
             astroData = astroData,
             selectedPlanets = selectedPlanets,
-            onCityClick = { city -> }
+            selectedLineTypes = selectedLineTypes,
+            onCityClick = { city ->
+                mapInstance?.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                        LatLng(city.latitude, city.longitude),
+                        8.0
+                    ),
+                    1000
+                )
+                onCityClick(city)
+            }
         )
 
         // Filters
@@ -66,6 +82,7 @@ fun GlobalAstrocartographyContent(
                 modifier = Modifier.fillMaxWidth(),
                 showParans = showParans,
                 fullScreen = true,
+                onMapReady = { map -> mapInstance = map },
                 onMapReadyForLocation = onMapReadyForLocation
             )
         }

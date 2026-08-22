@@ -64,6 +64,10 @@ fun Globe3DView(
                             map.uiSettings.isScrollGesturesEnabled = true
                             map.uiSettings.isDoubleTapGesturesEnabled = true
                             map.uiSettings.isQuickZoomGesturesEnabled = true
+                            map.addOnMapClickListener { point ->
+                                onMapTap(point.latitude, point.longitude)
+                                true
+                            }
 
                             onMapReady(mapView)
                         }

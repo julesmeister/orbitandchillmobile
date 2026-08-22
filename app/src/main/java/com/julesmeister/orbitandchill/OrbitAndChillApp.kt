@@ -80,6 +80,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: AppRoutes.CHART
+    val initialRoute = startDestination ?: AppRoutes.CHART
     var selectedPersonId by rememberSaveable { mutableStateOf<String?>(null) }
     var showPremiumUrge by rememberSaveable { mutableStateOf(false) }
     var showUrgeSubscriptionDialog by rememberSaveable { mutableStateOf(false) }
@@ -168,6 +169,12 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
         }
     }
 
+    LaunchedEffect(startDestination) {
+        if (startDestination != null) {
+            onNavigationHandled()
+        }
+    }
+
     val onNavigateToPersons = remember {
         {
             navController.navigate(AppRoutes.PERSONS) {
@@ -185,13 +192,6 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                 launchSingleTop = true
                 restoreState = true
             }
-        }
-    }
-
-    LaunchedEffect(startDestination) {
-        if (startDestination == AppRoutes.PLANETARY_HOURS && currentRoute != AppRoutes.PLANETARY_HOURS) {
-            navController.navigate(AppRoutes.PLANETARY_HOURS)
-            onNavigationHandled()
         }
     }
 
@@ -215,7 +215,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
             }
         }
     ) {
-        NavHost(navController = navController, startDestination = AppRoutes.CHART) {
+        NavHost(navController = navController, startDestination = initialRoute) {
             composable(AppRoutes.CHART) {
                 ChartScreen(
                     onNavigateToPersons = onNavigateToPersons,

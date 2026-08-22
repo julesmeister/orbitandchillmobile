@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
+import com.julesmeister.orbitandchill.data.QimenGong
 import com.julesmeister.orbitandchill.data.QimenPosition
 import com.julesmeister.orbitandchill.service.qimen.QimenInterpretations
 import com.julesmeister.orbitandchill.ui.components.CompactInfoButton
@@ -189,37 +190,13 @@ private fun ProfessionalPalaceCell(
     showChinese: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val trigram = QimenInterpretations.Translations.getTrigram(
-        when (position) {
-            1 -> "坎"
-            2 -> "坤"
-            3 -> "震"
-            4 -> "巽"
-            5 -> "中"
-            6 -> "乾"
-            7 -> "兑"
-            8 -> "艮"
-            9 -> "离"
-            else -> "-"
-        },
-        showChinese
-    )
-
-    val direction = QimenInterpretations.Translations.getDirection(
-        when (position) {
-            1 -> "北"
-            2 -> "西南"
-            3 -> "东"
-            4 -> "东南"
-            5 -> "中"
-            6 -> "西北"
-            7 -> "西"
-            8 -> "东北"
-            9 -> "南"
-            else -> ""
-        },
-        showChinese
-    )
+    val gong = QimenGong.entries.firstOrNull { it.luoshuNumber == position }
+    val trigram = gong?.let {
+        QimenInterpretations.Translations.getTrigram(it.trigram, showChinese)
+    } ?: "-"
+    val direction = gong?.let {
+        QimenInterpretations.Translations.getDirection(it.directionChinese, showChinese)
+    } ?: "-"
 
     val starText = pan?.star?.let { QimenInterpretations.Translations.getStar(it, showChinese) } ?: "-"
 

@@ -88,18 +88,18 @@ object BaziCalculationService {
     }
 
     private fun getHourBranch(hour: Int): Branch = when (hour) {
-        in 23..24, in 0..1 -> Branch.ZI
-        in 1..3 -> Branch.CHOU
-        in 3..5 -> Branch.YIN
-        in 5..7 -> Branch.MAO
-        in 7..9 -> Branch.CHEN
-        in 9..11 -> Branch.SI
-        in 11..13 -> Branch.WU
-        in 13..15 -> Branch.WEI
-        in 15..17 -> Branch.SHEN
-        in 17..19 -> Branch.YOU
-        in 19..21 -> Branch.XU
-        in 21..23 -> Branch.HAI
+        hour >= 23 || hour < 1 -> Branch.ZI
+        hour < 3 -> Branch.CHOU
+        hour < 5 -> Branch.YIN
+        hour < 7 -> Branch.MAO
+        hour < 9 -> Branch.CHEN
+        hour < 11 -> Branch.SI
+        hour < 13 -> Branch.WU
+        hour < 15 -> Branch.WEI
+        hour < 17 -> Branch.SHEN
+        hour < 19 -> Branch.YOU
+        hour < 21 -> Branch.XU
+        hour < 23 -> Branch.HAI
         else -> Branch.ZI
     }
 

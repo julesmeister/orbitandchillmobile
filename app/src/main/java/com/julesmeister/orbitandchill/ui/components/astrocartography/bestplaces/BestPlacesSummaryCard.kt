@@ -28,6 +28,7 @@ import kotlinx.coroutines.withContext
 fun BestPlacesSummaryCard(
     astroData: AstrocartographyResultExtended,
     selectedPlanets: Set<String>,
+    selectedLineTypes: Set<AstroLineType>,
     onCityClick: (WorldCity) -> Unit = {}
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -35,11 +36,15 @@ fun BestPlacesSummaryCard(
     var isLoading by remember { mutableStateOf(true) }
     var isExpanded by remember { mutableStateOf(false) }
 
-    LaunchedEffect(astroData, selectedPlanets) {
+    LaunchedEffect(astroData, selectedPlanets, selectedLineTypes) {
         coroutineScope.launch {
             isLoading = true
             val result = withContext(Dispatchers.Default) {
-                BestPlacesCalculator.calculateBestPlaces(astroData, selectedPlanets)
+                BestPlacesCalculator.calculateBestPlaces(
+                    astroData,
+                    selectedPlanets,
+                    selectedLineTypes
+                )
             }
             bestPlaces = result
             isLoading = false

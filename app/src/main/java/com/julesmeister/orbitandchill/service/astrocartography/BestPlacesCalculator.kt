@@ -26,6 +26,7 @@ object BestPlacesCalculator {
     fun calculateBestPlaces(
         astroData: AstrocartographyResultExtended,
         selectedPlanets: Set<String>,
+        selectedLineTypes: Set<AstroLineType> = AstroLineType.values().toSet(),
         cities: List<WorldCity> = WorldCities.CITIES
     ): BestPlacesResult {
         val startTime = System.currentTimeMillis()
@@ -34,7 +35,12 @@ object BestPlacesCalculator {
         val filteredPlanets = astroData.planets.filter { it.planet in selectedPlanets }
         
         // Pre-process planetary lines into searchable structure
-        val lineIndex = LineSpatialIndex(filteredPlanets)
+        val lineIndex = LineSpatialIndex(
+            filteredPlanets,
+            astroData.birthLatitude,
+            astroData.birthLongitude,
+            selectedLineTypes
+        )
         
         // Calculate energy for all cities
         val cityEnergies = cities.map { city ->
@@ -175,20 +181,23 @@ object BestPlacesCalculator {
     /**
      * Spatial index for efficient line distance calculations
      */
-    private class LineSpatialIndex(planets: List<PlanetaryAstroData>) {
-        val birthLat: Double = planets.firstOrNull()?.let { 
-            it.mcLine?.coordinates?.firstOrNull()?.lat ?: 0.0
-        } ?: 0.0
-        val birthLng: Double = planets.firstOrNull()?.let {
-            it.mcLine?.coordinates?.firstOrNull()?.lng ?: 0.0
-        } ?: 0.0
+    private class LineSpatialIndex(
+        planets: List<PlanetaryAstroData>,
+        val birthLat: Double,
+        val birthLng: Double,
+        private val selectedLineTypes: Set<AstroLineType>
+    ) {
         
         val allLines: List<LineInfo> = planets.flatMap { planetData ->
             listOfNotNull(
-                planetData.mcLine?.let { LineInfo(planetData.planet, AstroLineType.MC, it) },
-                planetData.icLine?.let { LineInfo(planetData.planet, AstroLineType.IC, it) },
-                planetData.acLine?.let { LineInfo(planetData.planet, AstroLineType.AC, it) },
-                planetData.dcLine?.let { LineInfo(planetData.planet, AstroLineType.DC, it) }
+                planetData.mcLine?.takeIf { AstroLineType.MC in selectedLineTypes }
+                    ?.let { LineInfo(planetData.planet, AstroLineType.MC, it) },
+                planetData.icLine?.takeIf { AstroLineType.IC in selectedLineTypes }
+                    ?.let { LineInfo(planetData.planet, AstroLineType.IC, it) },
+                planetData.acLine?.takeIf { AstroLineType.AC in selectedLineTypes }
+                    ?.let { LineInfo(planetData.planet, AstroLineType.AC, it) },
+                planetData.dcLine?.takeIf { AstroLineType.DC in selectedLineTypes }
+                    ?.let { LineInfo(planetData.planet, AstroLineType.DC, it) }
             )
         }
         
@@ -228,26 +237,67 @@ object BestPlacesCalculator {
         pointLat: Double, pointLng: Double,
         segment: LineSegment
     ): Double {
-        val x = pointLng
-        val y = pointLat
-        val x1 = segment.lng1
-        val y1 = segment.lat1
-        val x2 = segment.lng2
-        val y2 = segment.lat2
-        
-        val dx = x2 - x1
-        val dy = y2 - y1
-        
-        if (dx == 0.0 && dy == 0.0) {
-            return approximateKmDistance(pointLat, pointLng, y1, x1)
+        val point = toUnitVector(pointLat, pointLng)
+        val start = toUnitVector(segment.lat1, segment.lng1)
+        val end = toUnitVector(segment.lat2, segment.lng2)
+        val segmentAngle = angleBetween(start, end)
+
+        if (segmentAngle < 1.0e-10) {
+            return calculateHaversineDistance(pointLat, pointLng, segment.lat1, segment.lng1)
         }
-        
-        val t = ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)
-        val clampedT = t.coerceIn(0.0, 1.0)
-        val closestX = x1 + clampedT * dx
-        val closestY = y1 + clampedT * dy
-        
-        return approximateKmDistance(pointLat, pointLng, closestY, closestX)
+
+        val normal = start.cross(end).normalized()
+        val projected = point - normal * point.dot(normal)
+        val projectedLength = projected.length()
+        if (projectedLength < 1.0e-10) {
+            return minOf(
+                calculateHaversineDistance(pointLat, pointLng, segment.lat1, segment.lng1),
+                calculateHaversineDistance(pointLat, pointLng, segment.lat2, segment.lng2)
+            )
+        }
+
+        val candidates = listOf(projected.normalized(), (projected * -1.0).normalized())
+        val onSegment = candidates.filter { candidate ->
+            val arcDistance = angleBetween(start, candidate) + angleBetween(candidate, end)
+            abs(arcDistance - segmentAngle) < 1.0e-7
+        }
+
+        return (onSegment + listOf(start, end))
+            .minOf { candidate ->
+                EARTH_RADIUS_KM * angleBetween(point, candidate)
+            }
+    }
+
+    private data class UnitVector(val x: Double, val y: Double, val z: Double) {
+        operator fun plus(other: UnitVector) = UnitVector(x + other.x, y + other.y, z + other.z)
+        operator fun minus(other: UnitVector) = UnitVector(x - other.x, y - other.y, z - other.z)
+        operator fun times(value: Double) = UnitVector(x * value, y * value, z * value)
+        fun dot(other: UnitVector): Double = x * other.x + y * other.y + z * other.z
+        fun cross(other: UnitVector) = UnitVector(
+            y * other.z - z * other.y,
+            z * other.x - x * other.z,
+            x * other.y - y * other.x
+        )
+        fun length(): Double = sqrt(dot(this))
+        fun normalized(): UnitVector {
+            val vectorLength = length()
+            return if (vectorLength < 1.0e-10) this else this * (1.0 / vectorLength)
+        }
+    }
+
+    private fun toUnitVector(lat: Double, lng: Double): UnitVector {
+        val latitude = Math.toRadians(lat)
+        val longitude = Math.toRadians(lng)
+        val cosLatitude = cos(latitude)
+        return UnitVector(
+            cosLatitude * cos(longitude),
+            cosLatitude * sin(longitude),
+            sin(latitude)
+        )
+    }
+
+    private fun angleBetween(first: UnitVector, second: UnitVector): Double {
+        return acos(first.dot(second).coerceIn(-1.0, 1.0))
     }
     
     private fun calculateHaversineDistance(
@@ -262,12 +312,6 @@ object BestPlacesCalculator {
                 sin(dLng / 2).pow(2)
         val c = 2 * atan2(sqrt(a), sqrt(1 - a))
         return R * c
-    }
-    
-    private fun approximateKmDistance(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
-        val latDiffKm = (lat2 - lat1) * 111.0
-        val lngDiffKm = (lng2 - lng1) * 111.0 * cos(Math.toRadians((lat1 + lat2) / 2))
-        return sqrt(latDiffKm.pow(2) + lngDiffKm.pow(2))
     }
     
     private fun getLineInterpretation(planet: String, lineType: AstroLineType): String {

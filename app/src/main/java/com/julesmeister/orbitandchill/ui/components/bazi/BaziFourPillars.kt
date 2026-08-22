@@ -44,7 +44,12 @@ fun BaziFourPillars(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            listOf("Year", "Month", "Day", "Hour").forEach { header ->
+            val headers = if (showChinese) {
+                listOf("年 Year", "月 Month", "日 Day", "时 Hour")
+            } else {
+                listOf("Year", "Month", "Day", "Hour")
+            }
+            headers.forEach { header ->
                 Text(
                     text = header,
                     style = MaterialTheme.typography.labelMedium,

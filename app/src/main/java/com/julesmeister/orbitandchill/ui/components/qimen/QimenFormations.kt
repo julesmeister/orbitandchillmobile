@@ -9,6 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -210,6 +214,7 @@ private fun WeeklyHeatmapTable(heatmap: WeekHeatmap, onCellClick: (LocalDateTime
                     val score = day.hourScores[h]
                     HeatmapCell(
                         score = score,
+                        contentDescription = "${day.dayLabel}, ${day.dateLabel}, ${heatmap.hoursOfDay[h]}, score ${(score * 100).toInt()} percent",
                         onCellClick = { onCellClick(day.dateTime.withHour(h)) },
                         modifier = Modifier.weight(1f).height(28.dp)
                     )
@@ -236,7 +241,12 @@ private fun WeeklyHeatmapTable(heatmap: WeekHeatmap, onCellClick: (LocalDateTime
 }
 
 @Composable
-private fun HeatmapCell(score: Float, onCellClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun HeatmapCell(
+    score: Float,
+    contentDescription: String,
+    onCellClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val color = when {
         score >= 0.8f -> MaterialTheme.colorScheme.primary
         score >= 0.6f -> MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
@@ -248,6 +258,10 @@ private fun HeatmapCell(score: Float, onCellClick: () -> Unit, modifier: Modifie
         modifier = modifier
             .clip(RoundedCornerShape(3.dp))
             .background(color)
+            .semantics {
+                this.contentDescription = contentDescription
+                role = Role.Button
+            }
             .clickable(onClick = onCellClick)
     )
 }

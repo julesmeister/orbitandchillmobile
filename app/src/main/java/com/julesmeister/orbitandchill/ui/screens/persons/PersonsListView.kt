@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.Person
 import kotlinx.coroutines.launch
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 /**
  * Shared alphabetical person list with sticky headers and fast scroller.
  * Used by PersonsScreen and ElectionalScreen's person selection.
+ * On tablets (screen width >= 600dp), switches to a horizontally scrolling grid.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -26,6 +28,19 @@ fun PersonsListView(
     onPersonAlarmClick: ((Person) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    val isTablet = LocalConfiguration.current.screenWidthDp >= 600
+    if (isTablet) {
+        PersonsGridView(
+            persons = persons,
+            onPersonClick = onPersonClick,
+            onPersonEdit = onPersonEdit,
+            onPersonDelete = onPersonDelete,
+            onPersonAlarmClick = onPersonAlarmClick,
+            modifier = modifier,
+        )
+        return
+    }
+
     val sortedPersons = remember(persons) { persons.sortedBy { it.name.lowercase() } }
     val groupedPersons = remember(sortedPersons) {
         sortedPersons.groupBy { it.name.first().uppercaseChar() }

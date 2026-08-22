@@ -28,6 +28,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
@@ -122,6 +123,11 @@ class HideableAppBarState {
     var offsetPx by mutableFloatStateOf(0f)
         internal set
 
+    internal fun updateHeight(height: Int) {
+        heightPx = height.toFloat()
+        offsetPx = offsetPx.coerceIn(-heightPx, 0f)
+    }
+
     val nestedScrollConnection = object : NestedScrollConnection {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
             if (heightPx <= 0f) return Offset.Zero
@@ -178,6 +184,7 @@ fun OrbitAppBarZone(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged(hideableState::updateHeight)
                         .shadow(elevation = 4.dp, shape = AppBarShape, clip = false)
                         .clip(AppBarShape)
                         .background(OrbitAppBarGradient),
@@ -187,7 +194,6 @@ fun OrbitAppBarZone(
             modifier = Modifier.clipToBounds(),
         ) { measurables, constraints ->
             val placeable = measurables.first().measure(constraints)
-            hideableState.heightPx = placeable.height.toFloat()
             val visibleHeight = (placeable.height + hideableState.offsetPx.roundToInt()).coerceAtLeast(0)
             layout(constraints.maxWidth, visibleHeight) {
                 placeable.place(0, hideableState.offsetPx.roundToInt())

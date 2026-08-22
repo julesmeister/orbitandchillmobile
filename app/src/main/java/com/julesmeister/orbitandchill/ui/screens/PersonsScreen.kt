@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -105,7 +104,7 @@ fun PersonsScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         OrbitScreenScaffold(
-            nestedScrollConnection = appBarState.nestedScrollConnection,
+            appBarState = appBarState,
             snackbarHostState = snackbarHostState,
             topBar = {
             com.julesmeister.orbitandchill.ui.screens.persons.PersonsTopAppBar(

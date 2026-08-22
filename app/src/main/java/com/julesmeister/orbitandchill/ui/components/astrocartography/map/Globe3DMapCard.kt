@@ -38,6 +38,7 @@ fun Globe3DMapCard(
     modifier: Modifier = Modifier,
     showParans: Boolean = true,
     fullScreen: Boolean = false,
+    onMapReady: (MapLibreMap) -> Unit = {},
     onMapReadyForLocation: ((Double, Double) -> Unit) -> Unit = {}
 ) {
     var mapView by remember { mutableStateOf<MapView?>(null) }
@@ -76,6 +77,7 @@ fun Globe3DMapCard(
                     }
                     mv.getMapAsync { map ->
                         mapInstance = map
+                        onMapReady(map)
                         map.getStyle { s ->
                             style = s
                             updatePlanetaryLines(

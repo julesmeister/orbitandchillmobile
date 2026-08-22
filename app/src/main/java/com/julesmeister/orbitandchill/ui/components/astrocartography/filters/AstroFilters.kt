@@ -133,9 +133,9 @@ fun PlanetFilterChips(
             FilterChip(
                 selected = false,
                 onClick = {
-                    // Select default set instead of clearing
                     val defaults = setOf("Sun", "Moon", "Venus", "Mars", "Jupiter", "Saturn")
-                    defaults.forEach { onPlanetToggle(it) }
+                    selectedPlanets.minus(defaults).forEach(onPlanetToggle)
+                    defaults.minus(selectedPlanets).forEach(onPlanetToggle)
                 },
                 modifier = Modifier.height(FilterSpacing.chipHeight),
                 label = { Text("Reset", style = MaterialTheme.typography.labelMedium) },

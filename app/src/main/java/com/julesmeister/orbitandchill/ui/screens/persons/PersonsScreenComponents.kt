@@ -31,13 +31,13 @@ import com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg
 import java.time.format.DateTimeFormatter
 
 // Hue palette for person initials — warm, vibrant pastels
-private val INITIAL_HUES = floatArrayOf(
+internal val INITIAL_HUES = floatArrayOf(
     0f, 25f, 45f, 70f, 120f, 160f, 195f, 220f, 260f, 290f, 320f, 345f,
     15f, 35f, 55f, 90f, 140f, 180f, 210f, 240f, 275f, 305f, 335f, 355f,
     10f, 50f
 )
 
-private fun letterColor(letter: Char): Pair<Color, Color> {
+internal fun letterColor(letter: Char): Pair<Color, Color> {
     val idx = (letter.uppercaseChar() - 'A').coerceIn(0, 25)
     val hue = INITIAL_HUES[idx]
     return Pair(

@@ -127,11 +127,12 @@ fun AstrocartographyContent(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
-    ) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                // NOTE: No verticalScroll here - parent ChartContentView handles scrolling
+        ) {
         // Header with gradient background (matching Bazi/Qimen pattern)
         androidx.compose.foundation.layout.Box(
             modifier = Modifier.padding(horizontal = 16.dp)
@@ -235,6 +236,9 @@ fun AstrocartographyContent(
                             onMapTap = { lat, lng ->
                                 clickedLocation = Pair(lat, lng)
                             },
+                            onCityClick = { city ->
+                                clickedLocation = Pair(city.latitude, city.longitude)
+                            },
                             onMapReadyForLocation = { zoomToLocation ->
                                 coroutineScope.launch {
                                     if (LocationHelper.hasLocationPermission(context)) {
@@ -278,6 +282,14 @@ fun AstrocartographyContent(
                 }
             }
         }
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp)
+        )
     }
 
     // Location Analysis Bottom Sheet
