@@ -85,6 +85,9 @@ android {
             )
             signingConfig = signingConfigs.getByName("release")
             buildConfigField("String", "GOOGLE_ANDROID_CLIENT_ID", "\"737486484036-94i75dh203grsht0auoqvgq4g8jom5tf.apps.googleusercontent.com\"")
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
     }
     compileOptions {
