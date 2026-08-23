@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.AppColors
@@ -63,28 +62,28 @@ fun TabletChartHeader(
                 text = "${person.name}'s Natal Chart",
                 style = if (isCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White.copy(alpha = 0.9f)
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
             )
 
             Text(
                 text = date,
                 style = if (isCompact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
 
             Text(
                 text = time,
                 style = if (isCompact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Medium,
-                color = Color.White.copy(alpha = 0.95f)
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.95f)
             )
 
             Text(
                 text = person.birthPlace,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
 
             Row(
@@ -94,7 +93,7 @@ fun TabletChartHeader(
                 Text(
                     text = "${String.format("%.2f", person.latitude)}\u00B0, ${String.format("%.2f", person.longitude)}\u00B0",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                 )
 
                 // Copy button
@@ -130,7 +129,7 @@ fun TabletChartHeader(
                     text = sunSign,
                     style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 
@@ -147,7 +146,7 @@ fun TabletChartHeader(
                     text = birthMoonPhase.phaseName,
                     style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
 
@@ -169,7 +168,7 @@ fun TabletChartHeader(
                             Text(
                                 text = "Dominant",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.6f)
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
                             )
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -183,7 +182,7 @@ fun TabletChartHeader(
                                     text = balance.dominant,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                         }
@@ -194,7 +193,7 @@ fun TabletChartHeader(
                                 Text(
                                     text = "Lacking",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.6f)
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
                                 )
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -208,7 +207,7 @@ fun TabletChartHeader(
                                         text = lacking,
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White.copy(alpha = 0.7f)
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                                     )
                                 }
                             }
@@ -255,7 +254,7 @@ internal fun ElementCount(emoji: String, count: Int) {
             text = count.toString(),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = Color.White.copy(alpha = 0.9f)
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
         )
     }
 }

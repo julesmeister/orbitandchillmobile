@@ -23,7 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import com.julesmeister.orbitandchill.ui.theme.OutfitFamily
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,9 +55,12 @@ fun PersonsTopAppBar(
                     else -> "$personCount saved"
                 }
                 Column {
-                    Text("Persons", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(subtitle, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), lineHeight = 16.sp)
+                    Text("Persons", fontFamily = OutfitFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Row(
+                        modifier = Modifier.offset(y = (-2).dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(subtitle, fontFamily = OutfitFamily, fontSize = 14.sp, color = Color.White.copy(alpha = 0.8f), lineHeight = 16.sp)
                         if (syncState is SyncState.Synced) {
                             Spacer(Modifier.width(4.dp))
                             Icon(

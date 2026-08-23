@@ -202,7 +202,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
             AppDestinations.entries.forEach { destination ->
                 item(
                     icon = { Icon(destination.icon, contentDescription = destination.label) },
-                    label = { Text(destination.label) },
+                    label = { Text(destination.label, fontFamily = com.julesmeister.orbitandchill.ui.theme.OutfitFamily) },
                     selected = destination.route == currentRoute,
                     onClick = {
                         navController.navigate(destination.route) {

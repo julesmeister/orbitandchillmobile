@@ -110,7 +110,7 @@ private fun CurrentDayChartHeader(
                 text = "Today's Chart",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = OrbitWhite
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
 
             // Sun Sign and Moon Phase
@@ -131,7 +131,7 @@ private fun CurrentDayChartHeader(
                         text = sunSign,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = OrbitWhite
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
                 // Moon Phase
@@ -145,7 +145,7 @@ private fun CurrentDayChartHeader(
                         text = currentMoonPhase.phaseName,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = OrbitWhite
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
             }
@@ -163,18 +163,18 @@ private fun CurrentDayChartHeader(
                 text = date,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = OrbitWhite.copy(alpha = 0.9f)
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
             )
             Text(
                 text = "\u2022",
                 style = MaterialTheme.typography.bodyMedium,
-                color = OrbitWhite.copy(alpha = OrbitAlphaMuted)
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = OrbitAlphaMuted)
             )
             Text(
                 text = time + " UTC",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = OrbitWhite.copy(alpha = 0.9f)
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
             )
         }
 
@@ -190,7 +190,7 @@ private fun CurrentDayChartHeader(
                 text = "Greenwich (UTC+0)",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Normal,
-                color = OrbitWhite70
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
             )
 
             // Chart System Switcher

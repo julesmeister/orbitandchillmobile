@@ -1,6 +1,5 @@
 package com.julesmeister.orbitandchill.ui.components
 
-import com.julesmeister.orbitandchill.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,9 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
+import com.julesmeister.orbitandchill.ui.theme.OutfitFamily
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -39,8 +39,6 @@ fun FormDatePicker(
     errorText: String? = null
 ) {
     var showDialog by remember { mutableStateOf(false) }
-    val okLabel = stringResource(id = R.string.common_ok)
-    val cancelLabel = stringResource(id = R.string.common_cancel)
     val formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy")
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = value?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
@@ -50,36 +48,37 @@ fun FormDatePicker(
         // Label
         Text(
             text = label,
-            fontSize = OrbitText14,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             color = OrbitOnSurfaceVariant,
         )
-        Spacer(modifier = Modifier.height(OrbitSpace6))
+        Spacer(modifier = Modifier.height(6.dp))
 
         // Clickable field with Lotel-style background
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(OrbitRadius14))
+                .clip(RoundedCornerShape(14.dp))
                 .background(OrbitFormFieldBg)
                 .then(
                     if (isError) Modifier.border(
                         1.5.dp,
-                        OrbitError,
-                        RoundedCornerShape(OrbitRadius14)
+                        Color(0xFFEF4444),
+                        RoundedCornerShape(14.dp)
                     )
                     else Modifier
                 )
                 .clickable { showDialog = true }
-                .padding(horizontal = OrbitSpace16, vertical = OrbitSpace14),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = value?.format(formatter) ?: placeholder,
-                fontSize = OrbitText16,
+                fontFamily = OutfitFamily,
+                fontSize = 16.sp,
                 color = if (value != null) OrbitOnSurface
-                else OrbitOnSurfaceVariantMuted,
+                else OrbitOnSurfaceVariant.copy(alpha = 0.5f),
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -87,7 +86,7 @@ fun FormDatePicker(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(OrbitIcon18),
+                modifier = Modifier.size(18.dp),
                 tint = OrbitOnSurfaceVariant,
             )
         }
@@ -96,16 +95,16 @@ fun FormDatePicker(
         if (isError && errorText != null) {
             Text(
                 text = errorText,
-                fontSize = OrbitText12,
-                color = OrbitError,
-                modifier = Modifier.padding(top = OrbitSpace6, start = OrbitSpace4),
+                fontSize = 12.sp,
+                color = Color(0xFFEF4444),
+                modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         } else if (helperText != null) {
             Text(
                 text = helperText,
-                fontSize = OrbitText12,
-                color = OrbitOnSurfaceVariantHelper,
-                modifier = Modifier.padding(top = OrbitSpace6, start = OrbitSpace4),
+                fontSize = 12.sp,
+                color = OrbitOnSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.padding(top = 6.dp, start = 4.dp),
             )
         }
     }
@@ -124,12 +123,12 @@ fun FormDatePicker(
                     }
                     showDialog = false
                 }) {
-                    Text(okLabel)
+                    Text("OK")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text(cancelLabel)
+                    Text("Cancel")
                 }
             }
         ) {

@@ -87,7 +87,7 @@ object BaziCalculationService {
         return Pair(HEAVENLY_STEMS[stemIndex], EARTHLY_BRANCHES[branchIndex])
     }
 
-    private fun getHourBranch(hour: Int): Branch = when (hour) {
+    private fun getHourBranch(hour: Int): Branch = when {
         hour >= 23 || hour < 1 -> Branch.ZI
         hour < 3 -> Branch.CHOU
         hour < 5 -> Branch.YIN
@@ -99,8 +99,7 @@ object BaziCalculationService {
         hour < 17 -> Branch.SHEN
         hour < 19 -> Branch.YOU
         hour < 21 -> Branch.XU
-        hour < 23 -> Branch.HAI
-        else -> Branch.ZI
+        else -> Branch.HAI
     }
 
     private fun getHourStem(dayStem: Stem, hourBranch: Branch): Stem {

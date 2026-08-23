@@ -36,9 +36,11 @@ val OrbitIcon16 = 16.dp
 val OrbitIcon18 = 18.dp
 val OrbitIcon20 = 20.dp
 val OrbitIcon24 = 24.dp
+val OrbitIcon32 = 32.dp
 val OrbitIcon36 = 36.dp
 val OrbitIcon44 = 44.dp
 val OrbitIcon48 = 48.dp
+val OrbitIcon80 = 80.dp
 
 val OrbitText11 = 11.sp
 val OrbitText9 = 9.sp

@@ -59,6 +59,7 @@ val OrbitOnSurfaceVariantHelper = OrbitOnSurfaceVariant.copy(alpha = OrbitAlphaH
 
 val OrbitWhite80 = OrbitWhite.copy(alpha = 0.8f)
 val OrbitWhite70 = OrbitWhite.copy(alpha = 0.7f)
+val OrbitWhite60 = OrbitWhite.copy(alpha = 0.6f)
 
 // ── Dialog Palette ────────────────────────────────────────────────────────
 // Dialogs use a cool near-white instead of the warm cream app surface

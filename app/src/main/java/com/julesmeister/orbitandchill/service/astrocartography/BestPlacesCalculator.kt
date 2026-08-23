@@ -15,9 +15,10 @@ import kotlin.math.*
  * - λ = decay constant (300km)
  */
 object BestPlacesCalculator {
-    
+
     private const val TAG = "BestPlacesCalc"
     private const val TOP_RESULTS_COUNT = 15
+    private const val EARTH_RADIUS_KM = 6371.0
     
     /**
      * Calculate best places based on selected planets only
@@ -263,7 +264,7 @@ object BestPlacesCalculator {
         }
 
         return (onSegment + listOf(start, end))
-            .minOf { candidate ->
+            .minOf { candidate: UnitVector ->
                 EARTH_RADIUS_KM * angleBetween(point, candidate)
             }
     }
