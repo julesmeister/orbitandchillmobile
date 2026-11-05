@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN PROFILE CARD
@@ -26,7 +26,7 @@ internal fun HumanDesignProfileCard(
     profileLine2: Int,
     interpretation: String
 ) {
-    val profileColor = Color(0xFFF59E0B) // Amber for profile
+    val profileColor = Color(0xFFB45309) // Amber for profile
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -102,7 +102,7 @@ private fun ProfileBreakdown(
             number = line2,
             type = "Unconscious",
             description = getLineTheme(line2, false),
-            accentColor = accentColor.copy(alpha = 0.7f),
+            accentColor = accentColor,
             modifier = Modifier.weight(1f)
         )
     }
@@ -119,7 +119,7 @@ private fun ProfileLineCard(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
-        color = OrbitCardBg
+        color = OrbitWhite
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -238,19 +238,19 @@ private fun getLifePhases(profile: String): List<LifePhase> = when (profile) {
             "0-30",
             "Trial & Error",
             "Experimentation, making mistakes, building wisdom through experience",
-            Color(0xFFFF7043)
+            Color(0xFFEA580C)
         ),
         LifePhase(
             "30-50",
             "Observation",
             "Stepping back, processing, becoming an observer of life",
-            Color(0xFF29B6F6)
+            Color(0xFF0288D1)
         ),
         LifePhase(
             "50+",
             "Role Model",
             "Living authentically as an example for others",
-            Color(0xFF66BB6A)
+            Color(0xFF2E7D32)
         )
     )
     "4/6" -> listOf(
@@ -258,19 +258,19 @@ private fun getLifePhases(profile: String): List<LifePhase> = when (profile) {
             "0-30",
             "Networking & Experimenting",
             "Building relationships, learning through trial and error",
-            Color(0xFFFF7043)
+            Color(0xFFEA580C)
         ),
         LifePhase(
             "30-50",
             "Aloofness & Observation",
             "Retreating to process, becoming more selective",
-            Color(0xFF29B6F6)
+            Color(0xFF0288D1)
         ),
         LifePhase(
             "50+",
             "The Opportunist Role Model",
             "Re-emerging as a trusted guide through your network",
-            Color(0xFF66BB6A)
+            Color(0xFF2E7D32)
         )
     )
     "6/2" -> listOf(
@@ -278,19 +278,19 @@ private fun getLifePhases(profile: String): List<LifePhase> = when (profile) {
             "0-30",
             "Chaos & Discovery",
             "Intense experimentation, others projecting on you",
-            Color(0xFFFF7043)
+            Color(0xFFEA580C)
         ),
         LifePhase(
             "30-50",
             "Hermit Mode",
             "Withdrawing to develop your natural gifts",
-            Color(0xFF29B6F6)
+            Color(0xFF0288D1)
         ),
         LifePhase(
             "50+",
             "The Natural Role Model",
             "Called out to share your wisdom",
-            Color(0xFF66BB6A)
+            Color(0xFF2E7D32)
         )
     )
     else -> emptyList()

@@ -12,7 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.ProfectionResult
 import com.julesmeister.orbitandchill.service.ProfectionYear
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ── 12-Year Timeline ───────────────────────────────────────────────────
 
@@ -21,7 +21,7 @@ internal fun TimelineCard(profection: ProfectionResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -60,7 +60,7 @@ internal fun TimelineCard(profection: ProfectionResult) {
 private fun TimelineCell(year: ProfectionYear, modifier: Modifier = Modifier) {
     val signColor = getSignColor(year.sign)
     val bgColor = if (year.isCurrent) signColor.copy(alpha = 0.15f)
-    else MaterialTheme.colorScheme.surfaceContainerHigh
+    else MaterialTheme.colorScheme.surfaceContainer
 
     Surface(
         modifier = modifier
@@ -95,7 +95,7 @@ private fun TimelineCell(year: ProfectionYear, modifier: Modifier = Modifier) {
                 text = "${year.house}H",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = if (year.isCurrent) signColor.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (year.isCurrent) signColor else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -108,7 +108,7 @@ internal fun InterpretationCard(profection: ProfectionResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(12.dp)
     ) {

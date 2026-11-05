@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.Authority
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN AUTHORITY CARD
@@ -99,7 +100,7 @@ private fun TimingSection(
         color = if (isEmotional) {
             Color(0xFFFF9800).copy(alpha = 0.08f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            OrbitWhite
         }
     ) {
         Row(
@@ -173,7 +174,7 @@ private fun KeyTip(authority: Authority, accentColor: Color) {
                     Text(
                         text = "★",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFF4CAF50)
+                        color = Color(0xFF2E7D32)
                     )
                 }
             }

@@ -160,20 +160,28 @@ object BaziAdvancedInterpretations {
         return "$timing. $partner"
     }
 
-    fun calculateLuckPillars(birthYear: Int, monthPillar: Pillar, dayPillar: Pillar): List<LuckPillar> {
+    /**
+     * Da Yun: each luck pillar steps one position through the stem/branch cycle,
+     * starting from the month pillar. Direction follows year-stem polarity
+     * (Yang year → forward, Yin year → backward); gender isn't stored, so it isn't factored in.
+     */
+    fun calculateLuckPillars(yearPillar: Pillar, monthPillar: Pillar, dayPillar: Pillar): List<LuckPillar> {
         val luckPillars = mutableListOf<LuckPillar>()
         val dayNumber = dayPillar.stem.number
         
         val firstLuckAge = if (dayNumber % 2 == 1) 6 else 9
+        val direction = if (yearPillar.stem.number % 2 == 1) 1 else -1
         
-        val stemCycle = listOf(dayPillar.stem, monthPillar.stem)
-        val branchCycle = Branch.entries
+        val stems = Stem.entries
+        val branches = Branch.entries
+        val monthStemIndex = stems.indexOf(monthPillar.stem)
+        val monthBranchIndex = branches.indexOf(monthPillar.branch)
         
         for (i in 0 until 8) {
             val currentAge = firstLuckAge + (i * 10)
-            val stem = stemCycle[i % 2]
-            val branchIndex = ((birthYear + currentAge - 1900) % 12 + 12) % 12
-            val branch = branchCycle.getOrElse(branchIndex) { Branch.ZI }
+            val step = (i + 1) * direction
+            val stem = stems[Math.floorMod(monthStemIndex + step, stems.size)]
+            val branch = branches[Math.floorMod(monthBranchIndex + step, branches.size)]
             val pillar = Pillar(stem, branch)
             
             val interpretation = when (i) {

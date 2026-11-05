@@ -28,7 +28,7 @@ internal fun EnhancedEclipseBirthCard(eclipse: EnhancedEclipseInfo) {
     if (!eclipse.isEclipseBirth && eclipse.eclipseType == "None") return
 
     val eclipseColor = when (eclipse.eclipseType) {
-        "Solar" -> Color(0xFFF59E0B)
+        "Solar" -> Color(0xFFB45309)
         "Lunar" -> Color(0xFF6366F1)
         else -> Color(0xFF8B5CF6)
     }

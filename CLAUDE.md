@@ -284,6 +284,17 @@ object AspectInterpretationService {
 - Real-world scenarios in separate modular files (e.g., MoonAspectScenarios.kt)
 - Planet-specific files for large datasets (dignity/, transit/)
 
+### Card Color & Contrast Standard
+
+Reference implementations: Solar Return tab (color variety) and Profections tab (contrast).
+
+- **Shared palettes**: `ui/components/OrbitAccentCards.kt` (`OrbitAccent`, `AccentSectionCard`, `TintedItem`, `TintedCircleText`, `TintedChip`) and `ui/components/OrbitReadablePalette.kt` (`OrbitPalette.sign()/planet()/element()`). Tab-level color helpers must delegate to `OrbitPalette` rather than define their own hex maps.
+- **Readable data colors**: sign/planet/element colors double as text and icon colors, so use deep ~600–800 shades. Never use pastels (e.g. `0xFFFDD835`, `0xFFBDBDBD`, `0xFF90CAF9`) for text. Use `color.copy(alpha = 0.06f–0.20f)` only for fills.
+- **Containers**: a tinted card gets `OrbitWhite` inner panels. A neutral card is `OrbitWhite`, with accent-tinted or `surfaceContainer` inner panels. Don't use the translucent `OrbitCardBg`; it goes muddy when stacked.
+- **No faded accent text** (`accent.copy(alpha = 0.7f)`): use the full accent or `onSurfaceVariant`.
+- **No off-theme M3 slots** (`secondary*`, `tertiary*`, `primaryContainer`); use an `OrbitAccent` tint fill with full-accent text.
+- **Variety**: give each section on a screen a different accent.
+
 ### 6. State Management with ViewModels
 
 ```kotlin

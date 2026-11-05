@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN CENTERS CARD
@@ -129,7 +130,7 @@ private fun CenterItem(
         color = if (isDefined) {
             centerColor.copy(alpha = 0.15f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            OrbitWhite
         }
     ) {
         Row(

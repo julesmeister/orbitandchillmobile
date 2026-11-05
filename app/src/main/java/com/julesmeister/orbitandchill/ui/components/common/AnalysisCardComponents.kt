@@ -401,7 +401,7 @@ fun HighlightedText(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
-        color = OrbitCardBg
+        color = color
     ) {
         Text(
             text = text,

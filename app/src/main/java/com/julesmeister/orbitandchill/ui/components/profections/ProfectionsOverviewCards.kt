@@ -16,7 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 import com.julesmeister.orbitandchill.service.ProfectionResult
 import java.time.format.DateTimeFormatter
 
@@ -110,7 +110,7 @@ internal fun CurrentYearCard(profection: ProfectionResult) {
             // House theme
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Text(
                     text = profection.houseTheme,
@@ -137,7 +137,7 @@ internal fun YearProgressCard(profection: ProfectionResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -158,7 +158,7 @@ internal fun YearProgressCard(profection: ProfectionResult) {
                     text = "${(profection.progress * 100).toInt()}%",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = getSignColor(profection.profectedSign)
                 )
             }
 
@@ -256,13 +256,13 @@ internal fun TimeLordCard(profection: ProfectionResult) {
                     )
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
+                        color = getPlanetColor(profection.modernTimeLord).copy(alpha = 0.15f)
                     ) {
                         Text(
                             text = profection.modernTimeLord,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = getPlanetColor(profection.modernTimeLord),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }

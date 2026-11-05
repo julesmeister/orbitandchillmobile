@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // TIMELINE CARDS
@@ -35,7 +35,7 @@ internal fun LifeChaptersTimeline(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -236,10 +236,10 @@ private fun ConnectedTimelineWithRulers(items: List<TimelineItem>) {
 
 private fun getRulerEventColor(condition: RulerCondition): Color {
     return when (condition) {
-        RulerCondition.VERY_STRONG -> Color(0xFF10B981) // Green
-        RulerCondition.STRONG -> Color(0xFF22C55E) // Light green
+        RulerCondition.VERY_STRONG -> Color(0xFF059669) // Green
+        RulerCondition.STRONG -> Color(0xFF16A34A) // Light green
         RulerCondition.MODERATE -> Color(0xFF6B7280) // Gray
-        RulerCondition.WEAK -> Color(0xFFF59E0B) // Orange
+        RulerCondition.WEAK -> Color(0xFFB45309) // Orange
         RulerCondition.AFFLICTED -> Color(0xFFEF4444) // Red
     }
 }
@@ -308,7 +308,7 @@ private fun TimelineChapterContent(
         ) {
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = OrbitCardBg
+                color = planetColor.copy(alpha = 0.08f)
             ) {
                 Column(
                     modifier = Modifier.padding(12.dp),
@@ -417,7 +417,7 @@ private fun TimelineRulerContent(
         Surface(
             modifier = Modifier.padding(top = 8.dp),
             shape = RoundedCornerShape(8.dp),
-            color = OrbitCardBg
+            color = conditionColor.copy(alpha = 0.08f)
         ) {
             Column(
                 modifier = Modifier.padding(12.dp),

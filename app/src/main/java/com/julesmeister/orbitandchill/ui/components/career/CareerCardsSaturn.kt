@@ -81,7 +81,7 @@ internal fun SaturnCareerCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Color(0xFFFF9800).copy(alpha = 0.08f)
+                color = Color(0xFFEA580C).copy(alpha = 0.08f)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -94,14 +94,14 @@ internal fun SaturnCareerCard(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                             contentDescription = null,
-                            tint = Color(0xFFFF9800),
+                            tint = Color(0xFFEA580C),
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Early Career Obstacle",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFFFF9800)
+                            color = Color(0xFFEA580C)
                         )
                     }
                     Text(

@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.CareerPathScore
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Full screen display of all career paths with detailed scoring.
@@ -113,7 +113,7 @@ private fun CareerPathExpandedCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -199,7 +199,7 @@ private fun CareerPathExpandedCard(
                 Text(
                     text = "Based on: ${prioritizedFactors.joinToString(", ")}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = MaterialTheme.typography.bodySmall.lineHeight
                 )
             }

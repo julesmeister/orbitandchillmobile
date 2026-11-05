@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.NatalInsightsService
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // PATTERN CARDS
@@ -72,7 +72,7 @@ internal fun StelliumsSection(stelliums: List<NatalInsightsService.Stellium>) {
             stelliums.forEach { stellium ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = OrbitCardBg
+                    color = OrbitWhite
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -109,7 +109,7 @@ internal fun CorePatternsSection(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -185,7 +185,7 @@ internal fun CorePatternsSection(
                             if (label != null) {
                                 val color = when {
                                     isWound -> Color(0xFFEF4444)
-                                    isHealing -> Color(0xFF22C55E)
+                                    isHealing -> Color(0xFF16A34A)
                                     isDaily -> Color(0xFF6366F1)
                                     else -> Color(0xFF8B5CF6)
                                 }
@@ -242,7 +242,7 @@ internal fun CorePatternsSection(
                         Text(text = node.fromPastLives, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                         OrbitTonalBadge(text = "Soul's Work", icon = Icons.Default.Psychology, color = Color(0xFFEC4899))
                         Text(text = node.soulWork, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                        OrbitTonalBadge(text = "The Gift", icon = Icons.Default.AutoAwesome, color = Color(0xFF22C55E))
+                        OrbitTonalBadge(text = "The Gift", icon = Icons.Default.AutoAwesome, color = Color(0xFF16A34A))
                         Text(text = node.theGift, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                         OrbitTonalBadge(text = "The Trap", icon = Icons.Default.WarningAmber, color = Color(0xFFEF4444))
                         Text(text = node.theTrap, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
@@ -283,7 +283,7 @@ internal fun ParentalPatternsSection(
                         Icon(
                             imageVector = Icons.Default.FamilyRestroom,
                             contentDescription = null,
-                            tint = Color(0xFFF59E0B),
+                            tint = Color(0xFFB45309),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -306,7 +306,7 @@ internal fun ParentalPatternsSection(
             wounds.forEach { wound ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = OrbitCardBg
+                    color = OrbitWhite
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -340,7 +340,7 @@ internal fun UnaspectedPlanetsSection(planets: List<String>) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {

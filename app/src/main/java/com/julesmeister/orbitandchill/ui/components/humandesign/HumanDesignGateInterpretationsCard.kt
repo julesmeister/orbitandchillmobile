@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.GateActivation
 import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GATE INTERPRETATIONS CARD
@@ -81,7 +81,7 @@ internal fun GateInterpretationsCard(
             // Summary
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),

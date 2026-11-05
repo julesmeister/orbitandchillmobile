@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SPECIAL CAREER CARDS - Final Batch 5
@@ -93,7 +93,7 @@ internal fun House11Card(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -116,7 +116,7 @@ internal fun House11Card(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -183,7 +183,7 @@ internal fun PartOfFortuneCareerCard(
     interpretation: String,
     fortuneArea: String
 ) {
-    val pofColor = Color(0xFFFFB300)
+    val pofColor = Color(0xFFB45309)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -266,7 +266,7 @@ internal fun PartOfFortuneCareerCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Text(
                     text = interpretation,
@@ -387,7 +387,7 @@ internal fun JupiterCareerCard(
             if (careerExpansionAreas.isNotEmpty()) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = OrbitCardBg
+                    color = OrbitWhite
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -424,7 +424,7 @@ internal fun JupiterCareerCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),

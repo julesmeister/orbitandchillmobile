@@ -109,7 +109,7 @@ internal fun HumanDesignTypeCard(
                 StrengthChallengesColumn(
                     title = "Strengths",
                     content = strengths,
-                    accentColor = Color(0xFF4CAF50),
+                    accentColor = Color(0xFF2E7D32),
                     modifier = Modifier.weight(1f)
                 )
                 StrengthChallengesColumn(

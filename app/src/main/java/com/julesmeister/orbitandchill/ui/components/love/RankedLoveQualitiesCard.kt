@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.love.LoveQualityScore
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.common.AnalysisChip
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Card displaying ranked love qualities with scores.
@@ -34,7 +34,7 @@ internal fun RankedLoveQualitiesCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -154,7 +154,7 @@ private fun FeaturedQualityItem(
                             fontWeight = FontWeight.Bold,
                             color = when (quality.importanceRank) {
                                 1 -> Color(0xFFB8860B)
-                                2 -> Color(0xFF808080)
+                                2 -> Color(0xFF64748B)
                                 3 -> Color(0xFF8B4513)
                                 else -> loveColor
                             }
@@ -195,7 +195,7 @@ private fun FeaturedQualityItem(
                     fontWeight = FontWeight.Bold,
                     color = when (quality.importanceRank) {
                         1 -> Color(0xFFB8860B)
-                        2 -> Color(0xFF808080)
+                        2 -> Color(0xFF64748B)
                         3 -> Color(0xFF8B4513)
                         else -> loveColor
                     }
@@ -232,7 +232,7 @@ private fun FeaturedQualityItem(
                 Text(
                     text = "Why: ${topFactors.joinToString(", ")}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -301,10 +301,10 @@ private fun CompactQualityItem(
 @Composable
 private fun getCategoryColor(category: String): Color {
     return when (category) {
-        "Emotional" -> Color(0xFFE91E63) // Pink
-        "Physical" -> Color(0xFFFF5722) // Orange/Red
-        "Intellectual" -> Color(0xFF2196F3) // Blue
-        "Communication" -> Color(0xFF9C27B0) // Purple
-        else -> Color(0xFF607D8B) // Blue grey
+        "Emotional" -> Color(0xFFD81B60) // Pink
+        "Physical" -> Color(0xFFE64A19) // Orange/Red
+        "Intellectual" -> Color(0xFF1E88E5) // Blue
+        "Communication" -> Color(0xFF8E24AA) // Purple
+        else -> Color(0xFF64748B) // Blue grey
     }
 }

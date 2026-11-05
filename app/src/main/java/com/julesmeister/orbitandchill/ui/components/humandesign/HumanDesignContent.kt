@@ -89,7 +89,7 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
         )
 
         // PROFILE SECTION
-        CategoryHeader("Profile", Color(0xFFF59E0B))
+        CategoryHeader("Profile", Color(0xFFB45309))
         HumanDesignProfileCard(
             profile = chart.profile,
             profileLine1 = chart.profileLine1,
@@ -172,7 +172,7 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                CategoryHeader("Profile", Color(0xFFF59E0B))
+                CategoryHeader("Profile", Color(0xFFB45309))
                 HumanDesignProfileCard(
                     profile = chart.profile,
                     profileLine1 = chart.profileLine1,

@@ -58,7 +58,7 @@ internal fun AdvancedFeaturesSection(chart: HumanDesignChart) {
         // Hanging Gates (if present)
         val hangingGates = calculateHangingGates(chart.allActivatedGates, chart.definedChannels)
         if (hangingGates.isNotEmpty()) {
-            CategoryHeader("Hanging Gates", Color(0xFFF59E0B))
+            CategoryHeader("Hanging Gates", Color(0xFFB45309))
             HangingGatesCard(hangingGates)
         }
 

@@ -12,7 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.ProfectionResult
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import androidx.compose.ui.graphics.Color
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 @Composable
 internal fun TimeLordPlacementCard(profection: ProfectionResult) {
@@ -57,7 +58,7 @@ internal fun TimeLordPlacementCard(profection: ProfectionResult) {
 
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Row(
                     modifier = Modifier
@@ -104,12 +105,12 @@ internal fun TimeLordPlacementCard(profection: ProfectionResult) {
             if (profection.timeLordCondition.isNotBlank()) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                    color = Color(0xFFF59E0B).copy(alpha = 0.12f)
                 ) {
                     Text(
                         profection.timeLordCondition,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        color = Color(0xFF92400E),
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }

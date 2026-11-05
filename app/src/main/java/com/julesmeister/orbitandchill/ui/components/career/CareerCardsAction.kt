@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CAREER ACTION CARDS - Batch 3
@@ -38,7 +38,7 @@ internal fun StrengthsAndChallengesCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -240,7 +240,7 @@ internal fun StelliumCard(
     careerImpact: Float,
     careers: List<String> = emptyList()
 ) {
-    val accentColor = Color(0xFFAB47BC)
+    val accentColor = Color(0xFF8E24AA)
 
     Card(
         modifier = Modifier.fillMaxWidth(),

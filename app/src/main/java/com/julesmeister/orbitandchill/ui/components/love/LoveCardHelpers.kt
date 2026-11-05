@@ -75,7 +75,7 @@ internal fun LoveDetailSection(
         Text(
             text = content.takeIf { it.isNotBlank() } ?: "Not specified for this chart",
             style = MaterialTheme.typography.bodyMedium,
-            color = if (content.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            color = if (content.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
         )
     }

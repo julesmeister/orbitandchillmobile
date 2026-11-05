@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.CareerResult
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // PODCAST-DERIVED CAREER CARDS
@@ -285,7 +285,7 @@ internal fun RecoveryCallingCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -375,7 +375,7 @@ internal fun RecoveryCallingCard(
             // Guidance section
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),

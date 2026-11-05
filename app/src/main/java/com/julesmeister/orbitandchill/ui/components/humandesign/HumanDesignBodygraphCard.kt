@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.GateActivation
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN BODYGRAPH CARD
@@ -102,8 +103,8 @@ internal fun HumanDesignBodygraphCard(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        selectedContainerColor = OrbitAccent.Indigo.copy(alpha = 0.12f),
+                        selectedLabelColor = OrbitAccent.Indigo
                     )
                 )
                 FilterChip(
@@ -121,8 +122,8 @@ internal fun HumanDesignBodygraphCard(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        selectedContainerColor = OrbitAccent.Teal.copy(alpha = 0.12f),
+                        selectedLabelColor = OrbitAccent.Teal
                     )
                 )
             }
@@ -159,7 +160,7 @@ private fun BodygraphLegend() {
             label = "Design (Unconscious)"
         )
         LegendItem(
-            color = MaterialTheme.colorScheme.secondary,
+            color = OrbitAccent.Teal,
             label = "Personality (Conscious)"
         )
         LegendItem(

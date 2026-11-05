@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.DefinedChannel
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN CHANNELS CARD
@@ -26,7 +26,7 @@ internal fun HumanDesignChannelsCard(
 ) {
     if (channels.isEmpty()) return
 
-    val channelsColor = Color(0xFF10B981) // Emerald for channels
+    val channelsColor = Color(0xFF059669) // Emerald for channels
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -58,7 +58,7 @@ internal fun HumanDesignChannelsCard(
             // Explanation
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Text(
                     text = "Channels connect two gates between centers, creating a fixed energy flow that operates consistently in your life.",
@@ -85,7 +85,7 @@ private fun ChannelItem(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = OrbitCardBg
+        color = OrbitWhite
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

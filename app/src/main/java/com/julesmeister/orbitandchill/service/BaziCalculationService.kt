@@ -154,7 +154,7 @@ object BaziCalculationService {
             BaziAdvancedInterpretations.getChallengingYears(birthYear, monthBranch),
             BaziInterpretations.getTalentsGifts(dayPillar, hourPillar),
             BaziInterpretations.getLifePurpose(dayMasterElement, season),
-            BaziAdvancedInterpretations.calculateLuckPillars(birthYear, monthPillar, dayPillar),
+            BaziAdvancedInterpretations.calculateLuckPillars(yearPillar, monthPillar, dayPillar),
             BaziAdvancedInterpretations.calculateHiddenStems(yearPillar, monthPillar, dayPillar, hourPillar),
             BaziAdvancedInterpretations.getYearlyForecast(birthYear, dayMasterElement),
             BaziAdvancedInterpretations.getCurrentMonthForecast(monthPillar, dayMasterElement),

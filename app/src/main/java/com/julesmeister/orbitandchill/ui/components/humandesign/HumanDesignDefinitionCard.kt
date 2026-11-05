@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN DEFINITION CARD
@@ -174,7 +174,7 @@ private fun DefinitionInsight(definition: String, accentColor: Color) {
 
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = OrbitCardBg
+        color = OrbitWhite
     ) {
         Row(
             modifier = Modifier.padding(14.dp),

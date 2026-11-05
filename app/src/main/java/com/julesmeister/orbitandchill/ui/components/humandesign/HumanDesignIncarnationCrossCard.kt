@@ -11,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
 import com.julesmeister.orbitandchill.service.humandesign.IncarnationCross
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // INCARNATION CROSS CARD
@@ -72,7 +72,7 @@ internal fun IncarnationCrossCard(cross: IncarnationCross) {
             // Explanation
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -119,7 +119,7 @@ internal fun IncarnationCrossCard(cross: IncarnationCross) {
                     text = "Design (Unconscious)",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF10B981)
+                    color = Color(0xFF059669)
                 )
                 GateMeaningRow(
                     label = "Sun",
@@ -146,11 +146,11 @@ private fun GateMeaningRow(
     isConscious: Boolean
 ) {
     val gateInfo = GateInterpretations.getGateInfo(gate)
-    val color = if (isConscious) Color(0xFFEC4899) else Color(0xFF10B981)
+    val color = if (isConscious) Color(0xFFEC4899) else Color(0xFF059669)
 
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = OrbitCardBg
+        color = OrbitWhite
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

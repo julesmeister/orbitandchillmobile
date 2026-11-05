@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.CareerConstants
 import com.julesmeister.orbitandchill.service.career.CareerResult
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 /**
  * Dynamically renders career cards based on calculated importance.
@@ -171,7 +172,7 @@ private fun CategoryHeader(category: FactorCategory) {
     val (title, color) = when (category) {
         FactorCategory.CRITICAL -> "CRITICAL FACTORS" to MaterialTheme.colorScheme.error
         FactorCategory.MAJOR -> "MAJOR FACTORS" to MaterialTheme.colorScheme.primary
-        FactorCategory.SUPPORTING -> "SUPPORTING FACTORS" to MaterialTheme.colorScheme.secondary
+        FactorCategory.SUPPORTING -> "SUPPORTING FACTORS" to OrbitAccent.Teal
         FactorCategory.CONTEXTUAL -> "CONTEXTUAL FACTORS" to MaterialTheme.colorScheme.outline
     }
 

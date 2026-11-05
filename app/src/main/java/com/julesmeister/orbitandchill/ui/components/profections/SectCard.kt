@@ -15,7 +15,7 @@ import com.julesmeister.orbitandchill.service.ProfectionResult
 @Composable
 internal fun SectCard(profection: ProfectionResult) {
     val isDay = profection.isDayChart
-    val accentColor = if (isDay) Color(0xFFFFB300) else Color(0xFF5C6BC0)
+    val accentColor = if (isDay) Color(0xFFB45309) else Color(0xFF3949AB)
     val icon = if (isDay) "☀" else "☾"
 
     Card(

@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
 
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // OVERVIEW CARDS
@@ -110,7 +110,7 @@ internal fun LifeStoryOverviewCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Text(
                     text = narrativeSummary,
@@ -131,7 +131,7 @@ internal fun ChartSectCard(
     mostChallengingPlanet: String,
     interpretation: String
 ) {
-    val sectColor = if (isDayChart) Color(0xFFF59E0B) else Color(0xFF6366F1)
+    val sectColor = if (isDayChart) Color(0xFFB45309) else Color(0xFF6366F1)
     val sectIcon = if (isDayChart) Icons.Default.WbSunny else Icons.Default.Nightlight
 
     Card(
@@ -191,7 +191,7 @@ internal fun ChartSectCard(
                 SectPlanetChip(
                     label = "Greatest Ally",
                     planet = mostPositivePlanet,
-                    color = Color(0xFF10B981),
+                    color = Color(0xFF059669),
                     modifier = Modifier.weight(1f)
                 )
                 SectPlanetChip(
@@ -210,7 +210,7 @@ internal fun EclipseBirthCard(
     eclipse: EnhancedEclipseInfo
 ) {
     val eclipseColor = when (eclipse.eclipseType) {
-        "Solar" -> Color(0xFFF59E0B)
+        "Solar" -> Color(0xFFB45309)
         "Lunar" -> Color(0xFF6366F1)
         else -> Color(0xFF8B5CF6)
     }

@@ -59,7 +59,7 @@ internal fun CompatibilityCard(
                     bestMatches.take(4).forEach { sign ->
                         LoveChip(
                             text = sign,
-                            color = Color(0xFF4CAF50),
+                            color = Color(0xFF2E7D32),
                             textColor = Color.White
                         )
                     }
@@ -79,7 +79,7 @@ internal fun CompatibilityCard(
                     challengingMatches.take(2).forEach { sign ->
                         LoveChip(
                             text = sign,
-                            color = Color(0xFFFF9800),
+                            color = Color(0xFFEA580C),
                             textColor = Color.White
                         )
                     }

@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.SaturnReturnStatus
 import com.julesmeister.orbitandchill.service.career.JupiterReturnStatus
 import com.julesmeister.orbitandchill.service.career.CareerTransitWindow
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // ADVANCED CAREER CARDS - Career Timing Layer
@@ -40,7 +41,7 @@ internal fun TimingLayerCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -83,7 +84,7 @@ internal fun TimingLayerCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = saturnColor.copy(alpha = 0.08f)
             ) {
                 Text(
                     text = timingSummary,
@@ -244,7 +245,7 @@ internal fun TimingLayerCard(
 
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                color = OrbitAccent.Indigo.copy(alpha = 0.12f)
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
@@ -254,7 +255,7 @@ internal fun TimingLayerCard(
                     Icon(
                         imageVector = Icons.Default.CalendarMonth,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = OrbitAccent.Indigo,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(

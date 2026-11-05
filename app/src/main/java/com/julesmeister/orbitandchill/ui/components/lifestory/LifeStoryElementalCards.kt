@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.NatalInsightsService
+import com.julesmeister.orbitandchill.ui.components.OrbitPalette
 
 // ═════════════════════════════════════════════════════════════════════════════
 // ELEMENTAL BALANCE CARD
@@ -48,7 +49,7 @@ internal fun ElementalBalanceSection(
                         Icon(
                             imageVector = Icons.Default.WaterDrop,
                             contentDescription = null,
-                            tint = Color(0xFF0EA5E9),
+                            tint = Color(0xFF0288D1),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -72,10 +73,10 @@ internal fun ElementalBalanceSection(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                ElementChip("Fire", elementBalance.fire, Color(0xFFEF4444))
-                ElementChip("Earth", elementBalance.earth, Color(0xFF10B981))
-                ElementChip("Air", elementBalance.air, Color(0xFF0EA5E9))
-                ElementChip("Water", elementBalance.water, Color(0xFF6366F1))
+                ElementChip("Fire", elementBalance.fire, OrbitPalette.element("Fire"))
+                ElementChip("Earth", elementBalance.earth, OrbitPalette.element("Earth"))
+                ElementChip("Air", elementBalance.air, OrbitPalette.element("Air"))
+                ElementChip("Water", elementBalance.water, OrbitPalette.element("Water"))
             }
 
             Text(

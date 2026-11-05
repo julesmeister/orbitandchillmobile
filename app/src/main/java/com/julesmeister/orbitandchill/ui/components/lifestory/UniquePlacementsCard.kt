@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Unique Placements Card
@@ -91,8 +91,8 @@ internal fun UniquePlacementsCard(uniquePlacements: UniquePlacementsAnalysis) {
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = when {
-                            uniquePlacements.rarityScore >= 75 -> Color(0xFF10B981)
-                            uniquePlacements.rarityScore >= 50 -> Color(0xFFF59E0B)
+                            uniquePlacements.rarityScore >= 75 -> Color(0xFF059669)
+                            uniquePlacements.rarityScore >= 50 -> Color(0xFFB45309)
                             else -> uniqueColor
                         },
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -109,7 +109,7 @@ internal fun UniquePlacementsCard(uniquePlacements: UniquePlacementsAnalysis) {
             // Summary
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Text(
                     text = uniquePlacements.summary,
@@ -149,7 +149,7 @@ private fun UniqueMarkerItem(marker: UniqueMarker, color: Color) {
 
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = OrbitCardBg
+        color = OrbitWhite
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

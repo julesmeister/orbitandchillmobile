@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // MOON CAREER CARD
@@ -80,7 +80,7 @@ internal fun MoonCareerCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -104,7 +104,7 @@ internal fun MoonCareerCard(
             if (burnoutRisks.isNotEmpty()) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFFEF5350).copy(alpha = 0.08f)
+                    color = Color(0xFFE53935).copy(alpha = 0.08f)
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -117,14 +117,14 @@ internal fun MoonCareerCard(
                             Icon(
                                 imageVector = Icons.Default.Warning,
                                 contentDescription = null,
-                                tint = Color(0xFFEF5350),
+                                tint = Color(0xFFE53935),
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = "Burnout Risk Factors",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFFEF5350)
+                                color = Color(0xFFE53935)
                             )
                         }
                         burnoutRisks.forEach { risk ->
@@ -140,7 +140,7 @@ internal fun MoonCareerCard(
 
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Color(0xFF66BB6A).copy(alpha = 0.08f)
+                color = Color(0xFF2E7D32).copy(alpha = 0.08f)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -153,14 +153,14 @@ internal fun MoonCareerCard(
                         Icon(
                             imageVector = Icons.Default.Spa,
                             contentDescription = null,
-                            tint = Color(0xFF66BB6A),
+                            tint = Color(0xFF2E7D32),
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Ideal Work Atmosphere",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF66BB6A)
+                            color = Color(0xFF2E7D32)
                         )
                     }
                     Text(

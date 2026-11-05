@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.ProfectionResult
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 @Composable
 internal fun LuckyCorrespondencesCard(profection: ProfectionResult) {
@@ -58,7 +59,7 @@ private fun CorrespondenceChip(label: String, value: String, chipColor: Color, m
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
-        color = chipColor.copy(alpha = 0.18f)
+        color = OrbitWhite
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -68,7 +69,7 @@ private fun CorrespondenceChip(label: String, value: String, chipColor: Color, m
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = chipColor
             )
             Text(
                 text = value,

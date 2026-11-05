@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.*
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Essential Dignities Card
@@ -34,7 +34,7 @@ internal fun EssentialDignitiesCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFF5F5F5)
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -78,7 +78,7 @@ internal fun EssentialDignitiesCard(
             }
 
             WavyDivider(
-                color = Color(0xFFE8E8E8), // Match container (0xFFF5F5F5) but darker
+                color = Color(0xFF8B5CF6).copy(alpha = 0.15f),
                 amplitude = 2.dp,
                 wavelength = 15.dp
             )
@@ -86,7 +86,7 @@ internal fun EssentialDignitiesCard(
             // Summary section
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = OrbitCardBg
+                color = Color(0xFF8B5CF6).copy(alpha = 0.08f)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -109,7 +109,7 @@ internal fun EssentialDignitiesCard(
                 DignityPlanetCard(
                     planet = planet,
                     title = "Most Dignified Planet",
-                    iconColor = Color(0xFF10B981),
+                    iconColor = Color(0xFF059669),
                     badgeColor = Color(0xFFD1FAE5)
                 )
             }
@@ -144,7 +144,7 @@ private fun DignityPlanetCard(
     badgeColor: Color
 ) {
     val scoreColor = when {
-        planet.totalScore >= 5 -> Color(0xFF10B981)
+        planet.totalScore >= 5 -> Color(0xFF059669)
         planet.totalScore >= 0 -> Color(0xFF6B7280)
         else -> Color(0xFFEF4444)
     }
@@ -232,7 +232,7 @@ private fun DignityPlanetCard(
 
 @Composable
 private fun DignityRow(dignity: DignityEntry, isPositive: Boolean) {
-    val color = if (isPositive) Color(0xFF10B981) else Color(0xFFEF4444)
+    val color = if (isPositive) Color(0xFF059669) else Color(0xFFEF4444)
     val sign = if (isPositive) "+" else ""
 
     Row(

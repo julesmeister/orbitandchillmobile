@@ -61,14 +61,14 @@ internal fun HouseRulerPredictionsCard(
 
                 Surface(
                     shape = CircleShape,
-                    color = Color(0xFFFFA000).copy(alpha = 0.15f),
+                    color = Color(0xFFB45309).copy(alpha = 0.15f),
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = null,
-                            tint = Color(0xFFFFA000),
+                            tint = Color(0xFFB45309),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -110,10 +110,10 @@ private fun PredictionSection(
     isLast: Boolean = false
 ) {
     val conditionColor = when (prediction.condition) {
-        RulerCondition.VERY_STRONG -> Color(0xFF10B981)
-        RulerCondition.STRONG -> Color(0xFF22C55E)
+        RulerCondition.VERY_STRONG -> Color(0xFF059669)
+        RulerCondition.STRONG -> Color(0xFF16A34A)
         RulerCondition.MODERATE -> Color(0xFF6B7280)
-        RulerCondition.WEAK -> Color(0xFFF59E0B)
+        RulerCondition.WEAK -> Color(0xFFB45309)
         RulerCondition.AFFLICTED -> Color(0xFFEF4444)
     }
 
@@ -238,17 +238,17 @@ private fun getHouseColor(houseNum: Int): Color {
     return when (houseNum) {
         1 -> Color(0xFFE53935) // Red - Self
         2 -> Color(0xFF43A047) // Green - Money
-        3 -> Color(0xFFFB8C00) // Orange - Communication
+        3 -> Color(0xFFEA580C) // Orange - Communication
         4 -> Color(0xFF7E57C2) // Purple - Home
-        5 -> Color(0xFFF06292) // Pink - Pleasure
-        6 -> Color(0xFF26A69A) // Teal - Health
+        5 -> Color(0xFFD81B60) // Pink - Pleasure
+        6 -> Color(0xFF00897B) // Teal - Health
         7 -> Color(0xFFAB47BC) // Violet - Partnership
-        8 -> Color(0xFF78909C) // Blue Grey - Death
+        8 -> Color(0xFF64748B) // Blue Grey - Death
         9 -> Color(0xFF5C6BC0) // Indigo - Travel
-        10 -> Color(0xFFFFB300) // Amber - Career
-        11 -> Color(0xFF42A5F5) // Blue - Friends
+        10 -> Color(0xFFB45309) // Amber - Career
+        11 -> Color(0xFF1E88E5) // Blue - Friends
         12 -> Color(0xFF546E7A) // Dark Blue - Hidden
-        else -> Color(0xFF9E9E9E)
+        else -> Color(0xFF64748B)
     }
 }
 

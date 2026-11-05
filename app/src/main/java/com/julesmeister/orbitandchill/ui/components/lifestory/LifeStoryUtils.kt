@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitPalette
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HELPER COMPONENTS
@@ -57,7 +59,7 @@ internal fun SectPlanetChip(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = color.copy(alpha = 0.8f)
+                color = color
             )
             Text(
                 text = planet,
@@ -99,19 +101,7 @@ internal fun ElementChip(label: String, count: Int, color: Color) {
 // COLOR HELPERS
 // ═════════════════════════════════════════════════════════════════════════════
 
-internal fun getElementColor(element: String): Color = when (element) {
-    "Fire" -> Color(0xFFEF4444)
-    "Earth" -> Color(0xFF10B981)
-    "Air" -> Color(0xFF0EA5E9)
-    "Water" -> Color(0xFF6366F1)
-    else -> Color(0xFF8B5CF6)
-}
+internal fun getElementColor(element: String): Color = OrbitPalette.element(element)
 
-internal fun getPlanetColor(planet: String): Color = when (planet) {
-    "Jupiter" -> Color(0xFFF59E0B)
-    "Saturn" -> Color(0xFF64748B)
-    "Uranus" -> Color(0xFF06B6D4)
-    "Nodes" -> Color(0xFF8B5CF6)
-    "Chiron" -> Color(0xFFEC4899)
-    else -> Color(0xFF6366F1)
-}
+internal fun getPlanetColor(planet: String): Color =
+    OrbitPalette.planet(planet).takeIf { it != OrbitPalette.Neutral } ?: OrbitAccent.Indigo

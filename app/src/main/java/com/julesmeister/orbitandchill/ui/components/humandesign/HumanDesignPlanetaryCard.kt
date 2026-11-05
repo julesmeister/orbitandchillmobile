@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.GateActivation
 import com.julesmeister.orbitandchill.service.humandesign.GateInterpretations
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN PLANETARY CARD
@@ -58,7 +58,7 @@ internal fun HumanDesignPlanetaryCard(
             // Explanation
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -116,7 +116,7 @@ private fun PlanetItem(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = OrbitCardBg
+        color = OrbitWhite
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -161,7 +161,7 @@ private fun PlanetItem(
                     type = "Conscious",
                     gate = personalityGate.gate,
                     isConscious = true,
-                    accentColor = Color(0xFF9CA3AF)
+                    accentColor = Color(0xFF64748B)
                 )
             }
             if (designGate != null) {
@@ -224,7 +224,7 @@ private fun GateInfo(
             Text(
                 text = gateInfo.advice,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = MaterialTheme.typography.bodySmall.lineHeight
             )
         }
@@ -262,7 +262,7 @@ private val PLANET_METADATA = mapOf(
     "mars" to PlanetMeta("Mars", "Your energy is highest when you're taking action on what matters to you. Move before you overthink.", Color(0xFFDC2626)),
     "jupiter" to PlanetMeta("Jupiter", "Growth comes easily when you follow opportunities that expand your horizons. Say yes to what feels expansive.", Color(0xFF2563EB)),
     "saturn" to PlanetMeta("Saturn", "Your greatest strengths come from mastering challenges. What feels difficult now becomes your expertise later.", Color(0xFF4B5563)),
-    "uranus" to PlanetMeta("Uranus", "You innovate when you break from tradition. Your unique perspective is valuable—don't conform just to fit in.", Color(0xFF0EA5E9)),
+    "uranus" to PlanetMeta("Uranus", "You innovate when you break from tradition. Your unique perspective is valuable—don't conform just to fit in.", Color(0xFF0097A7)),
     "neptune" to PlanetMeta("Neptune", "Your imagination and intuition guide you best. Trust your dreams and creative visions even when they don't make logical sense.", Color(0xFF8B5CF6)),
     "pluto" to PlanetMeta("Pluto", "Deep transformation happens when you face your fears. Your power emerges from letting go of what no longer serves you.", Color(0xFF991B1B))
 )

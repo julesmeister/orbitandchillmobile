@@ -11,7 +11,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.CareerResult
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Career factor importance ranking - determines visual priority
@@ -36,7 +37,7 @@ internal fun CareerImportanceRanker(careerResult: CareerResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -76,7 +77,7 @@ internal fun CareerImportanceRanker(careerResult: CareerResult) {
 
             // Supporting factors
             factors.filter { it.category == FactorCategory.SUPPORTING }.forEach { factor ->
-                ImportanceBar(factor, MaterialTheme.colorScheme.secondary)
+                ImportanceBar(factor, OrbitAccent.Teal)
             }
 
             // Contextual factors

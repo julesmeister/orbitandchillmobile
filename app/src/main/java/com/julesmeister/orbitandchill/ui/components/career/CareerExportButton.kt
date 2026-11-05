@@ -25,10 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 /**
  * Career Export Button - Self-contained button with export options
@@ -50,10 +50,10 @@ fun CareerExportButton(
                 .width(44.dp),
             colors = IconButtonDefaults.iconButtonColors(
                 containerColor = if (enabled)
-                    MaterialTheme.colorScheme.primaryContainer
+                    OrbitAccent.Indigo.copy(alpha = 0.12f)
                 else
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    OrbitAccent.Indigo.copy(alpha = 0.06f),
+                contentColor = OrbitAccent.Indigo
             ),
             enabled = enabled
         ) {
@@ -79,7 +79,7 @@ fun CareerExportButton(
                     Text(
                         text = "Export Career to PDF",
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFFE6E1E5)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 onClick = {
@@ -87,7 +87,7 @@ fun CareerExportButton(
                     onExportPdf()
                 },
                 colors = MenuDefaults.itemColors(
-                    textColor = Color(0xFFE6E1E5)
+                    textColor = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier
                     .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -101,7 +101,7 @@ fun CareerExportButton(
                     Text(
                         text = "Export Career as Image",
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFFE6E1E5)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 onClick = {
@@ -109,7 +109,7 @@ fun CareerExportButton(
                     onExportImage()
                 },
                 colors = MenuDefaults.itemColors(
-                    textColor = Color(0xFFE6E1E5)
+                    textColor = MaterialTheme.colorScheme.onSurface
                 ),
                 modifier = Modifier
                     .padding(horizontal = 8.dp, vertical = 4.dp)

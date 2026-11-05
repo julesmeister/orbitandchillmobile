@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.love.House5DeepAnalysis
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // DEEP 5TH HOUSE ANALYSIS CARD
@@ -91,14 +91,14 @@ internal fun House5DeepAnalysisCard(
                             Icon(
                                 imageVector = Icons.Default.ChildCare,
                                 contentDescription = null,
-                                tint = Color(0xFF689F38),
+                                tint = Color(0xFF2E7D32),
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = "Children & Fertility Indicator",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF689F38)
+                                color = Color(0xFF2E7D32)
                             )
                         }
                         Text(
@@ -255,14 +255,14 @@ internal fun House5DeepAnalysisCard(
                         Icon(
                             imageVector = Icons.Default.Star,
                             contentDescription = null,
-                            tint = Color(0xFFFF8F00),
+                            tint = Color(0xFFB45309),
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = "Good Fortune Areas",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFFFF8F00)
+                            color = Color(0xFFB45309)
                         )
                     }
                     Text(
@@ -284,7 +284,7 @@ internal fun House5DeepAnalysisCard(
             // Venus Joy Manifestations
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),

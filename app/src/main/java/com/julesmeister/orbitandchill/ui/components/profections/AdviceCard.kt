@@ -52,7 +52,7 @@ internal fun AdviceCard(profection: ProfectionResult) {
                     text = profection.adviceFooter,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    color = accentColor.copy(alpha = 0.8f),
+                    color = accentColor,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }

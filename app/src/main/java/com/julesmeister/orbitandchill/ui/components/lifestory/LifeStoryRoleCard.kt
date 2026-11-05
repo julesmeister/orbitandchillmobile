@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.lifestory.LifeRoleSynthesis
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Life Story Role Card - Shows the synthesized "avatar" narrative
@@ -110,14 +110,14 @@ internal fun LifeRoleCard(lifeRole: LifeRoleSynthesis.LifeRole) {
                             Icon(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = null,
-                                tint = Color(0xFF10B981),
+                                tint = Color(0xFF059669),
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = "Your Gift",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF10B981)
+                                color = Color(0xFF059669)
                             )
                         }
                         Text(
@@ -145,14 +145,14 @@ internal fun LifeRoleCard(lifeRole: LifeRoleSynthesis.LifeRole) {
                             Icon(
                                 imageVector = Icons.Default.FitnessCenter,
                                 contentDescription = null,
-                                tint = Color(0xFFF59E0B),
+                                tint = Color(0xFFB45309),
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = "Your Challenge",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFF59E0B)
+                                color = Color(0xFFB45309)
                             )
                         }
                         Text(
@@ -183,7 +183,7 @@ internal fun LifeRoleCard(lifeRole: LifeRoleSynthesis.LifeRole) {
             // Narrative Arc
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -218,7 +218,7 @@ private fun ThemeChips(themes: List<String>) {
         themes.forEach { theme ->
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = OrbitCardBg
+                color = OrbitWhite
             ) {
                 Text(
                     text = theme,

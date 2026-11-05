@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SHARED CAREER CARD COMPONENTS
@@ -66,7 +67,7 @@ internal fun HouseRow(
     isHighlighted: Boolean = false
 ) {
     val signColor = getSignColor(sign)
-    val bgColor = if (isHighlighted) signColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerLow
+    val bgColor = if (isHighlighted) signColor.copy(alpha = 0.15f) else OrbitWhite
 
     Surface(
         shape = RoundedCornerShape(10.dp),

@@ -18,7 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.career.CareerPathScore
 import com.julesmeister.orbitandchill.service.career.CareerElementalProfile
 import com.julesmeister.orbitandchill.service.career.WorkEnvironmentScore
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CAREER PROFILE CARDS - Batch 2
@@ -38,7 +39,7 @@ internal fun CareerPathsCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -89,6 +90,10 @@ internal fun CareerPathsCard(
                 FilledTonalButton(
                     onClick = onViewAllClick,
                     modifier = Modifier.height(36.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = OrbitAccent.Indigo.copy(alpha = 0.12f),
+                        contentColor = OrbitAccent.Indigo
+                    ),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                 ) {
                     Text(
@@ -151,7 +156,7 @@ internal fun ElementalBalanceCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -223,7 +228,7 @@ internal fun ElementalBalanceCard(
 internal fun WorkEnvironmentCard(
     environment: WorkEnvironmentScore
 ) {
-    val accentColor = MaterialTheme.colorScheme.secondary
+    val accentColor = OrbitAccent.Teal
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -274,7 +279,7 @@ internal fun WorkEnvironmentCard(
                 score = environment.leadershipPotential,
                 lowLabel = "Supportive",
                 highLabel = "Leading",
-                color = Color(0xFFFF9800)
+                color = Color(0xFFEA580C)
             )
 
             EnvironmentDimensionCard(
@@ -282,7 +287,7 @@ internal fun WorkEnvironmentCard(
                 score = environment.teamworkOrientation,
                 lowLabel = "Independent",
                 highLabel = "Collaborative",
-                color = Color(0xFF29B6F6)
+                color = Color(0xFF0288D1)
             )
 
             EnvironmentDimensionCard(
@@ -298,7 +303,7 @@ internal fun WorkEnvironmentCard(
                 score = environment.structurePreference,
                 lowLabel = "Flexible",
                 highLabel = "Organized",
-                color = Color(0xFF66BB6A)
+                color = Color(0xFF2E7D32)
             )
 
             EnvironmentDimensionCard(
@@ -306,7 +311,7 @@ internal fun WorkEnvironmentCard(
                 score = environment.creativityNeed,
                 lowLabel = "Procedural",
                 highLabel = "Innovative",
-                color = Color(0xFFEC407A)
+                color = Color(0xFFD81B60)
             )
 
             EnvironmentDimensionCard(
@@ -314,7 +319,7 @@ internal fun WorkEnvironmentCard(
                 score = environment.socialInteraction,
                 lowLabel = "Reserved",
                 highLabel = "Engaged",
-                color = Color(0xFFAB47BC)
+                color = Color(0xFF8E24AA)
             )
         }
     }
@@ -330,9 +335,9 @@ internal fun WorkStyleCard(
     idealRoles: List<String>
 ) {
     val accentColor = when (primaryStyle) {
-        "Initiator" -> Color(0xFFEF5350)
-        "Builder" -> Color(0xFF66BB6A)
-        "Thinker" -> Color(0xFF29B6F6)
+        "Initiator" -> Color(0xFFE53935)
+        "Builder" -> Color(0xFF2E7D32)
+        "Thinker" -> Color(0xFF0288D1)
         "Nurturer" -> Color(0xFF7E57C2)
         else -> MaterialTheme.colorScheme.primary
     }

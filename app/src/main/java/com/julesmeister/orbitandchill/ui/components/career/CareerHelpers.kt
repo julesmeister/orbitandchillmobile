@@ -14,47 +14,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitPalette
 
 // ── Reused Helpers from Profections ───────────────────────────────────
 
-internal fun getSignColor(sign: String): Color = when (sign) {
-    "Aries" -> Color(0xFFEF5350)
-    "Taurus" -> Color(0xFF66BB6A)
-    "Gemini" -> Color(0xFFFDD835)
-    "Cancer" -> Color(0xFF90CAF9)
-    "Leo" -> Color(0xFFFF9800)
-    "Virgo" -> Color(0xFF8D6E63)
-    "Libra" -> Color(0xFFEC407A)
-    "Scorpio" -> Color(0xFF7E57C2)
-    "Sagittarius" -> Color(0xFFAB47BC)
-    "Capricorn" -> Color(0xFF546E7A)
-    "Aquarius" -> Color(0xFF29B6F6)
-    "Pisces" -> Color(0xFF26A69A)
-    else -> Color(0xFF90A4AE)
-}
+internal fun getSignColor(sign: String): Color = OrbitPalette.sign(sign)
 
-internal fun getPlanetColor(planet: String): Color = when (planet) {
-    "Sun" -> Color(0xFFFDD835)
-    "Moon" -> Color(0xFFBDBDBD)
-    "Mercury" -> Color(0xFF4FC3F7)
-    "Venus" -> Color(0xFFFF80AB)
-    "Mars" -> Color(0xFFEF5350)
-    "Jupiter" -> Color(0xFFBA68C8)
-    "Saturn" -> Color(0xFF90A4AE)
-    "Uranus" -> Color(0xFF4DD0E1)
-    "Neptune" -> Color(0xFF7E57C2)
-    "Pluto" -> Color(0xFFAB47BC)
-    else -> Color(0xFF90A4AE)
-}
+internal fun getPlanetColor(planet: String): Color = OrbitPalette.planet(planet)
 
-internal fun getElementColor(element: String): Color = when (element) {
-    "Fire" -> Color(0xFFEF5350)
-    "Earth" -> Color(0xFF66BB6A)
-    "Air" -> Color(0xFF29B6F6)
-    "Water" -> Color(0xFF7E57C2)
-    else -> Color(0xFF90A4AE)
-}
+internal fun getElementColor(element: String): Color = OrbitPalette.element(element)
 
 internal fun ordinalSuffix(n: Int): String = when {
     n % 100 in 11..13 -> "th"
@@ -153,7 +121,7 @@ internal fun CareerPathCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = accentColor.copy(alpha = 0.08f)
         ),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -241,7 +209,7 @@ internal fun CareerPathCard(
                 Text(
                     text = "Based on: ${prioritizedFactors.joinToString(", ")}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = MaterialTheme.typography.labelSmall.lineHeight
                 )
             }
@@ -346,7 +314,7 @@ internal fun ElementBalanceBar(
                     text = element.first().toString(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = if (isDominant) color else color.copy(alpha = 0.7f)
+                    color = color
                 )
             }
         }

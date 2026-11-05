@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.CircuitryAnalysis
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CIRCUITRY CARD
@@ -84,7 +84,7 @@ internal fun CircuitryCard(circuitry: CircuitryAnalysis) {
                 theme = circuitry.tribalCircuit.theme,
                 description = circuitry.tribalCircuit.description,
                 channels = circuitry.tribalCircuit.channels,
-                color = Color(0xFFF59E0B),
+                color = Color(0xFFB45309),
                 hasChannels = circuitry.tribalCircuit.channels.isNotEmpty()
             )
             
@@ -94,7 +94,7 @@ internal fun CircuitryCard(circuitry: CircuitryAnalysis) {
                 theme = circuitry.collectiveCircuit.theme,
                 description = circuitry.collectiveCircuit.description,
                 channels = circuitry.collectiveCircuit.channels,
-                color = Color(0xFF10B981),
+                color = Color(0xFF059669),
                 hasChannels = circuitry.collectiveCircuit.channels.isNotEmpty()
             )
         }
@@ -112,7 +112,7 @@ private fun CircuitSection(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = OrbitCardBg
+        color = OrbitWhite
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

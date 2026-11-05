@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.service.humandesign.GateActivation
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 /**
  * Planet tables flanking the bodygraph — Design (red) on left, Personality on right.
@@ -65,7 +66,7 @@ fun BodygraphWithPlanetTables(
             PlanetColumn(
                 title = "Personality",
                 gates = personalityGates,
-                accentColor = MaterialTheme.colorScheme.secondary,
+                accentColor = OrbitAccent.Teal,
                 modifier = Modifier.weight(0.18f)
             )
         }

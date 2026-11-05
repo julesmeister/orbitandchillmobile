@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.ProfectionResult
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 @Composable
 internal fun PastPatternCard(profection: ProfectionResult) {
@@ -66,7 +66,7 @@ internal fun PastPatternCard(profection: ProfectionResult) {
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = OrbitCardBg
+                    color = OrbitWhite
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),

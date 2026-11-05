@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.common.*
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Love Overview Card
@@ -79,7 +79,7 @@ internal fun LoveOverviewCard(
 
             HighlightedText(
                 text = summary.takeIf { it.isNotBlank() } ?: "Your love profile is being calculated based on your chart positions.",
-                color = OrbitCardBg
+                color = OrbitWhite
             )
         }
     }

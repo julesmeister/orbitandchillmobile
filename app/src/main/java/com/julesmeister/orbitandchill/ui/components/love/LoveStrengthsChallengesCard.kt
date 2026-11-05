@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.ui.components.common.*
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 /**
  * Strengths & Challenges Card
@@ -32,7 +32,7 @@ internal fun LoveStrengthsChallengesCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = OrbitCardBg
+            containerColor = OrbitWhite
         ),
         shape = RoundedCornerShape(14.dp)
     ) {
@@ -63,11 +63,11 @@ internal fun LoveStrengthsChallengesCard(
                     Text(
                         text = "Strengths",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFF4CAF50),
+                        color = Color(0xFF2E7D32),
                         fontWeight = FontWeight.Medium
                     )
                     strengths.forEach { strength ->
-                        LoveBulletItem(text = strength, color = Color(0xFF4CAF50))
+                        LoveBulletItem(text = strength, color = Color(0xFF2E7D32))
                     }
                 }
             }
@@ -77,11 +77,11 @@ internal fun LoveStrengthsChallengesCard(
                     Text(
                         text = "Watch For",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFFFF9800),
+                        color = Color(0xFFEA580C),
                         fontWeight = FontWeight.Medium
                     )
                     challenges.forEach { challenge ->
-                        LoveBulletItem(text = challenge, color = Color(0xFFFF9800))
+                        LoveBulletItem(text = challenge, color = Color(0xFFEA580C))
                     }
                 }
             }
@@ -90,7 +90,7 @@ internal fun LoveStrengthsChallengesCard(
                 Text(
                     text = "Pattern analysis not available for this chart configuration.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

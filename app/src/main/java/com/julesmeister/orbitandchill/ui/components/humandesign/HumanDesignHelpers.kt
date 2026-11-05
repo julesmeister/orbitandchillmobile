@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignType
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN UI HELPERS
@@ -35,7 +36,7 @@ internal fun ImportanceBadge(importance: ImportanceLevel) {
     val (text, color) = when (importance) {
         ImportanceLevel.CRITICAL -> "Critical" to MaterialTheme.colorScheme.error
         ImportanceLevel.MAJOR -> "Major" to MaterialTheme.colorScheme.primary
-        ImportanceLevel.SUPPORTING -> "Supporting" to MaterialTheme.colorScheme.secondary
+        ImportanceLevel.SUPPORTING -> "Supporting" to OrbitAccent.Teal
     }
 
     Surface(
@@ -193,11 +194,11 @@ internal fun Subsection(
  * Get color for Human Design Type
  */
 internal fun getTypeColor(type: HumanDesignType): Color = when (type) {
-    HumanDesignType.MANIFESTOR -> Color(0xFF8B5CF6)
-    HumanDesignType.GENERATOR -> Color(0xFF10B981)
-    HumanDesignType.MANIFESTING_GENERATOR -> Color(0xFFF59E0B)
-    HumanDesignType.PROJECTOR -> Color(0xFFEC4899)
-    HumanDesignType.REFLECTOR -> Color(0xFF0EA5E9)
+    HumanDesignType.MANIFESTOR -> Color(0xFF7C3AED)
+    HumanDesignType.GENERATOR -> Color(0xFF059669)
+    HumanDesignType.MANIFESTING_GENERATOR -> Color(0xFFD97706)
+    HumanDesignType.PROJECTOR -> Color(0xFFDB2777)
+    HumanDesignType.REFLECTOR -> Color(0xFF0284C7)
 }
 
 /**
@@ -215,14 +216,14 @@ internal fun getTypeSymbol(type: HumanDesignType): String = when (type) {
  * Get color for Center
  */
 internal fun getCenterColor(centerName: String): Color = when (centerName) {
-    "Head" -> Color(0xFFB39DDB)
-    "Ajna" -> Color(0xFF64B5F6)
-    "Throat" -> Color(0xFF4DD0E1)
-    "G Center" -> Color(0xFFFFF176)
-    "Heart" -> Color(0xFFFF8A65)
-    "Sacral" -> Color(0xFFFFB74D)
-    "Spleen" -> Color(0xFF81C784)
-    "Solar Plexus" -> Color(0xFFFFB2FF)
-    "Root" -> Color(0xFFFF7043)
-    else -> Color(0xFF90A4AE)
+    "Head" -> Color(0xFF7E57C2)
+    "Ajna" -> Color(0xFF1E88E5)
+    "Throat" -> Color(0xFF0097A7)
+    "G Center" -> Color(0xFFB45309)
+    "Heart" -> Color(0xFFE64A19)
+    "Sacral" -> Color(0xFFEF6C00)
+    "Spleen" -> Color(0xFF388E3C)
+    "Solar Plexus" -> Color(0xFFC2185B)
+    "Root" -> Color(0xFFD84315)
+    else -> Color(0xFF607D8B)
 }

@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.service.humandesign.HangingGate
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HANGING GATES CARD
@@ -22,7 +22,7 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFF59E0B).copy(alpha = 0.08f)
+            containerColor = Color(0xFFB45309).copy(alpha = 0.08f)
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -53,26 +53,26 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                 // Connection symbol
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFFF59E0B).copy(alpha = 0.2f),
+                    color = Color(0xFFB45309).copy(alpha = 0.2f),
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = "🔗",
                             style = MaterialTheme.typography.headlineMedium,
-                            color = Color(0xFFF59E0B)
+                            color = Color(0xFFB45309)
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = Color(0xFFF59E0B).copy(alpha = 0.15f))
+            HorizontalDivider(color = Color(0xFFB45309).copy(alpha = 0.15f))
 
             if (hangingGates.isEmpty()) {
                 // No hanging gates
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = OrbitCardBg
+                    color = OrbitWhite
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -98,7 +98,7 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = OrbitCardBg
+                    color = OrbitWhite
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -123,7 +123,7 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
-                        HorizontalDivider(color = Color(0xFFF59E0B).copy(alpha = 0.1f))
+                        HorizontalDivider(color = Color(0xFFB45309).copy(alpha = 0.1f))
 
                         Text(
                             text = "What this means for you:",
