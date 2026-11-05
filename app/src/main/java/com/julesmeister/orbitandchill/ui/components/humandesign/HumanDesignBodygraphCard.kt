@@ -1,149 +1,117 @@
 package com.julesmeister.orbitandchill.ui.components.humandesign
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Accessibility
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.service.humandesign.GateActivation
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
-import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HUMAN DESIGN BODYGRAPH CARD
-// Card wrapper for the bodygraph visualization with toggle controls
+// Flat bodygraph panel with borderless view tabs (Full / Design / Personality)
 // ═════════════════════════════════════════════════════════════════════════════
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HumanDesignBodygraphCard(
-    chart: HumanDesignChart,
-    showDesignDefault: Boolean = true,
-    showPersonalityDefault: Boolean = true,
-    showBodygraphDefault: Boolean = true,
-    onToggleDesign: (Boolean) -> Unit = {},
-    onTogglePersonality: (Boolean) -> Unit = {},
-    onToggleBodygraph: (Boolean) -> Unit = {}
-) {
-    var showDesign by remember { mutableStateOf(showDesignDefault) }
-    var showPersonality by remember { mutableStateOf(showPersonalityDefault) }
-    var showBodygraph by remember { mutableStateOf(showBodygraphDefault) }
-
+internal fun HumanDesignBodygraphCard(chart: HumanDesignChart) {
+    var view by rememberSaveable { mutableStateOf(BodygraphView.FULL) }
+    val state = remember(chart, view) { buildBodygraphState(chart, view) }
     val bodygraphColor = Color(0xFF64748B)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-            // Header
-            CardHeader(
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Visibility,
-                        contentDescription = null,
-                        tint = bodygraphColor,
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                title = "Your Bodygraph",
-                subtitle = "Rave Mandala visualization of your design",
-                importance = null,
-                accentColor = bodygraphColor
-            )
+        CardHeader(
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Visibility,
+                    contentDescription = null,
+                    tint = bodygraphColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            },
+            title = "Your Bodygraph",
+            subtitle = "Rave Mandala visualization of your design",
+            importance = null,
+            accentColor = bodygraphColor
+        )
 
-            // Toggle chips
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        BodygraphViewTabs(selected = view, onSelect = { view = it })
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(BODYGRAPH_PANEL_COLOR)
+                .padding(vertical = 12.dp, horizontal = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            BodygraphWithPlanetTables(
+                designGates = chart.designGates,
+                personalityGates = chart.personalityGates,
+                showDesign = view != BodygraphView.PERSONALITY,
+                showPersonality = view != BodygraphView.DESIGN
             ) {
-                FilterChip(
-                    selected = showDesign,
-                    onClick = {
-                        showDesign = !showDesign
-                        onToggleDesign(showDesign)
-                    },
-                    label = { Text("Design", fontSize = MaterialTheme.typography.labelSmall.fontSize) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize)
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                )
-                FilterChip(
-                    selected = showBodygraph,
-                    onClick = {
-                        showBodygraph = !showBodygraph
-                        onToggleBodygraph(showBodygraph)
-                    },
-                    label = { Text("Bodygraph", fontSize = MaterialTheme.typography.labelSmall.fontSize) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Accessibility,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize)
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = OrbitAccent.Indigo.copy(alpha = 0.12f),
-                        selectedLabelColor = OrbitAccent.Indigo
-                    )
-                )
-                FilterChip(
-                    selected = showPersonality,
-                    onClick = {
-                        showPersonality = !showPersonality
-                        onTogglePersonality(showPersonality)
-                    },
-                    label = { Text("Personality", fontSize = MaterialTheme.typography.labelSmall.fontSize) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Face,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize)
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = OrbitAccent.Teal.copy(alpha = 0.12f),
-                        selectedLabelColor = OrbitAccent.Teal
-                    )
-                )
-            }
-
-            // Bodygraph visualization
-            if (showBodygraph || showDesign || showPersonality) {
-                BodygraphWithPlanetTables(
-                    designGates = chart.designGates,
-                    personalityGates = chart.personalityGates,
-                    showDesign = showDesign,
-                    showPersonality = showPersonality
-                ) {
-                    if (showBodygraph) {
-                        BodygraphCanvas(chart = chart)
-                    }
+                Crossfade(targetState = view, label = "bodygraphView") { v ->
+                    BodygraphCanvas(chart = chart, view = v)
                 }
             }
 
-            // Quick legend
-            BodygraphLegend()
+            BodygraphStats(state)
+        }
+
+        BodygraphLegend()
+    }
+}
+
+@Composable
+private fun BodygraphStats(state: BodygraphState) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        StatTile("${state.definedCenters.size}/9", "Centers", Modifier.weight(1f))
+        StatTile("${state.definedChannels.size}", "Channels", Modifier.weight(1f))
+        StatTile("${state.gateKinds.size}", "Gates", Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White)
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = PERSONALITY_GATE_COLOR
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -155,32 +123,29 @@ private fun BodygraphLegend() {
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        LegendItem(SolidColor(DESIGN_GATE_COLOR), "Design (Unconscious)")
+        LegendItem(SolidColor(PERSONALITY_GATE_COLOR), "Personality (Conscious)")
         LegendItem(
-            color = MaterialTheme.colorScheme.error,
-            label = "Design (Unconscious)"
-        )
-        LegendItem(
-            color = OrbitAccent.Teal,
-            label = "Personality (Conscious)"
-        )
-        LegendItem(
-            color = MaterialTheme.colorScheme.primary,
-            label = "Defined Channel"
+            Brush.horizontalGradient(
+                0.5f to DESIGN_GATE_COLOR, 0.5f to PERSONALITY_GATE_COLOR
+            ),
+            "Both"
         )
     }
 }
 
 @Composable
-private fun LegendItem(color: Color, label: String) {
+private fun LegendItem(brush: Brush, label: String) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(
-            shape = CircleShape,
-            color = color,
-            modifier = Modifier.size(10.dp)
-        ) {}
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(brush)
+        )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,

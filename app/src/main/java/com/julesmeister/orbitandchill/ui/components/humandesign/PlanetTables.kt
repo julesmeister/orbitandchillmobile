@@ -3,11 +3,11 @@ package com.julesmeister.orbitandchill.ui.components.humandesign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -15,7 +15,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.julesmeister.orbitandchill.service.humandesign.GateActivation
-import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 
 /**
  * Planet tables flanking the bodygraph — Design (red) on left, Personality on right.
@@ -44,32 +43,31 @@ fun BodygraphWithPlanetTables(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: Design planet table (red)
-        if (showDesign) {
-            PlanetColumn(
-                title = "Design",
-                gates = designGates,
-                accentColor = MaterialTheme.colorScheme.error,
-                modifier = Modifier.weight(0.18f)
-            )
-        }
+        // Both tables always render so the layout doesn't jump between tabs;
+        // the inactive side simply fades back.
+        PlanetColumn(
+            title = "Design",
+            gates = designGates,
+            accentColor = DESIGN_GATE_COLOR,
+            modifier = Modifier
+                .weight(0.19f)
+                .alpha(if (showDesign) 1f else 0.3f)
+        )
 
-        // Center: Bodygraph
-        Box(modifier = Modifier.weight(if (showDesign || showPersonality) 0.64f else 1f)) {
+        Box(modifier = Modifier.weight(0.62f)) {
             bodygraphContent()
         }
 
-        // Right: Personality planet table
-        if (showPersonality) {
-            PlanetColumn(
-                title = "Personality",
-                gates = personalityGates,
-                accentColor = OrbitAccent.Teal,
-                modifier = Modifier.weight(0.18f)
-            )
-        }
+        PlanetColumn(
+            title = "Personality",
+            gates = personalityGates,
+            accentColor = PERSONALITY_GATE_COLOR,
+            modifier = Modifier
+                .weight(0.19f)
+                .alpha(if (showPersonality) 1f else 0.3f)
+        )
     }
 }
 
@@ -81,32 +79,22 @@ private fun PlanetColumn(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        // Title
         Text(
             text = title,
-            style = MaterialTheme.typography.labelSmall,
             color = accentColor,
             fontWeight = FontWeight.Bold,
-            fontSize = 9.sp
+            fontSize = 9.sp,
+            maxLines = 1
         )
-        // Accent line
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.8f)
-                .height(1.5.dp)
-                .padding(vertical = 0.5.dp)
-                .background(accentColor)
-        )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(1.dp))
 
-        // Planet rows
         val gatesByPlanet = gates.associateBy { it.planet }
         PLANET_ORDER.forEach { planet ->
-            val activation = gatesByPlanet[planet]
-            PlanetRow(planet, activation, accentColor)
+            PlanetRow(planet, gatesByPlanet[planet], accentColor)
         }
     }
 }
@@ -119,30 +107,30 @@ private fun PlanetRow(
 ) {
     val symbol = PLANET_SYMBOLS[planet] ?: "?"
     val gateText = if (activation != null) "${activation.gate}.${activation.line}" else "—"
+    val active = activation != null
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 1.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(
-                if (activation != null) Color(0xFF3A3A48) else Color(0xFF2E2E3A)
-            )
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 2.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (active) accentColor.copy(alpha = 0.10f) else Color.White)
+            .padding(horizontal = 6.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = symbol,
             fontSize = 10.sp,
-            color = Color.White
+            color = if (active) accentColor else GATE_INACTIVE_TEXT
         )
         Text(
             text = gateText,
             fontSize = 9.sp,
-            fontWeight = if (activation != null) FontWeight.Bold else FontWeight.Normal,
-            color = if (activation != null) Color.White else Color(0xFF707080),
-            textAlign = TextAlign.End
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+            color = if (active) accentColor else GATE_INACTIVE_TEXT,
+            textAlign = TextAlign.End,
+            maxLines = 1
         )
     }
 }

@@ -112,29 +112,30 @@ val CENTER_GATE_POSITIONS: Map<Center, List<GatePosition>> = mapOf(
     Center.ROOT to ROOT_GATES
 )
 
-// ── Colors — myBodyGraph.com original palette ────────────────────────────
+// ── Colors — flat light palette (traditional HD hues, modern shades) ─────
 
-val UNDEFINED_CENTER_COLOR = Color(0xFF1B191A)      // very dark, nearly invisible
 val DEFINED_CENTER_COLORS = mapOf(
-    Center.HEAD         to Color(0xFFFBF7AD),  // pale yellow
-    Center.AJNA         to Color(0xFF669A8D),  // muted teal
-    Center.THROAT       to Color(0xFF57423E),  // dark brown
-    Center.G            to Color(0xFFFBF7AD),  // pale yellow
-    Center.HEART        to Color(0xFFD04A49),  // red
-    Center.SPLEEN       to Color(0xFF57423E),  // dark brown
-    Center.SOLAR_PLEXUS to Color(0xFF57423E),  // dark brown
-    Center.SACRAL       to Color(0xFFD04A49),  // red
-    Center.ROOT         to Color(0xFF57423E)   // dark brown
+    Center.HEAD         to Color(0xFFFBBF24),  // amber
+    Center.AJNA         to Color(0xFF10B981),  // emerald
+    Center.THROAT       to Color(0xFF92643C),  // earth brown
+    Center.G            to Color(0xFFFBBF24),  // amber
+    Center.HEART        to Color(0xFFEF4444),  // red
+    Center.SPLEEN       to Color(0xFF92643C),
+    Center.SOLAR_PLEXUS to Color(0xFF92643C),
+    Center.SACRAL       to Color(0xFFEF4444),
+    Center.ROOT         to Color(0xFF92643C)
 )
 
-val FIGURE_COLOR = Color(0xFF3B3B3D)                // body silhouette fill
-val DESIGN_GATE_COLOR = Color(0xFFD14B49)           // red for design/unconscious
-val PERSONALITY_GATE_COLOR = Color.White             // white for personality in dark theme
-val BOTH_GATE_COLOR_BASE = Color.White               // base for both activated
-val BOTH_GATE_STRIPE = Color(0xFFD14B49)             // stripe overlay for design part
+/** Centers light enough to need dark gate numbers on top */
+val LIGHT_CENTERS = setOf(Center.HEAD, Center.G)
 
-val CHANNEL_UNDEFINED_COLOR = Color(0xFF1D1D1D)
-val CHANNEL_DEFINED_COLOR = Color.White
+val UNDEFINED_CENTER_COLOR = Color.White
+val FIGURE_COLOR = Color(0xFFE8EDF4)                 // soft slate silhouette
+val BODYGRAPH_PANEL_COLOR = Color(0xFFF6F8FB)        // flat panel behind the figure
+val DESIGN_GATE_COLOR = Color(0xFFE11D48)            // rose — design / unconscious
+val PERSONALITY_GATE_COLOR = Color(0xFF1E293B)       // ink — personality / conscious
+val CHANNEL_INACTIVE_COLOR = Color.White
+val GATE_INACTIVE_TEXT = Color(0xFF94A3B8)
 
 // ── SVG viewport constants ────────────────────────────────────────────────
 
