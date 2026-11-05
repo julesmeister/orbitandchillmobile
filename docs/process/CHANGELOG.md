@@ -6,6 +6,22 @@
 
 ---
 
+## Build Toolchain Upgrade (JDK 25)
+
+- **Gradle 9.8.2** (wrapper + checksum-verified distribution), **AGP 9.5.0**, **Kotlin 2.4.21**, **KSP 2.3.13** (KSP2), **Room 2.8.5**. Builds now run on JDK 25 (Android Studio's bundled JBR 25).
+- **Built-in Kotlin**: Removed the `org.jetbrains.kotlin.android` plugin and `android.kotlinOptions {}` (AGP 9 compiles Kotlin itself; `jvmTarget` follows `compileOptions.targetCompatibility` = 11).
+- Removed the JDK 21 `org.gradle.java.home` pin from `gradle.properties`.
+- KSP and Room are now declared via the version catalog.
+
+## Human Design Accuracy Fixes
+
+- **Gate wheel anchor**: Rave Mandala now starts with Gate 41 at 2° Aquarius (302°). The previous Gate 25 / 0° Aries anchor put roughly 31% of gates and most lines wrong.
+- **Of-date ecliptic**: HD positions now use the true ecliptic of date (`rotationEqjEct`), not J2000, which matches Swiss Ephemeris and HD reference charts.
+- **True node**: North/South Node use the osculating (true) node for both Personality and Design.
+- **Design time**: Solved precisely at an 88° solar arc. HD is always computed from the birth instant, independent of the Draconic/Vedic chart switcher.
+- **Authority**: Ego and Self-Projected authority now check for any Heart/G → Throat path, not just the direct channel.
+- New `HumanDesignEphemeris.kt` (replaces `DesignDateCalculator.kt`). Tests in `HumanDesignCalculationServiceTest` (Ra Uru Hu reference chart).
+
 ## June 3, 2026
 
 ### Turso-Backed Admin Config & Global Settings

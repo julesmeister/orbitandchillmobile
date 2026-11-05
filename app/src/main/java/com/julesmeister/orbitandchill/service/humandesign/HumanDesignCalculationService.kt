@@ -1,13 +1,13 @@
 package com.julesmeister.orbitandchill.service.humandesign
 
-import com.julesmeister.orbitandchill.constants.PLANETS
-import com.julesmeister.orbitandchill.data.NatalChartData
 import com.julesmeister.orbitandchill.data.Person
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.Center
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.CHANNELS
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.DEGREES_PER_GATE
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.DEGREES_PER_LINE
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.GATE_SEQUENCE
+import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.GATE_WHEEL_START
+import io.github.cosinekitty.astronomy.Time
 import kotlin.math.floor
 
 /**
@@ -15,14 +15,19 @@ import kotlin.math.floor
  *
  * Computes the full Human Design chart from birth data:
  * - Personality (conscious): planetary positions at birth
- * - Design (unconscious): positions when Sun was 88° behind natal Sun
+ * - Design (unconscious): positions when Sun was 88° of arc before natal Sun
  * - Type, Authority, Profile, defined Centers & Channels
  */
 object HumanDesignCalculationService {
 
-    fun calculateChart(person: Person, natalChart: NatalChartData): HumanDesignChart {
-        val personalityGates = getHdActivations(natalChart, isDesign = false)
-        val designGates = DesignDateCalculator.calculateDesignGates(person, natalChart, ::longitudeToGateLine)
+    fun calculateChart(person: Person): HumanDesignChart =
+        calculateChart(HumanDesignEphemeris.birthTimeUtc(person))
+
+    fun calculateChart(birthUtc: Time): HumanDesignChart {
+        val personalityGates = HumanDesignEphemeris.activationsAt(birthUtc, isDesign = false)
+        val designGates = HumanDesignEphemeris.activationsAt(
+            HumanDesignEphemeris.designTime(birthUtc), isDesign = true
+        )
 
         val allGates = (personalityGates + designGates).map { it.gate }.toSet()
         val definedChannels = findDefinedChannels(personalityGates + designGates)
@@ -49,44 +54,13 @@ object HumanDesignCalculationService {
         )
     }
 
-    // ── Build all 13 HD activations from chart data ──────────────────────
-
-    private fun getHdActivations(chart: NatalChartData, isDesign: Boolean): List<GateActivation> {
-        val activations = mutableListOf<GateActivation>()
-
-        chart.planets.filter { it.name in PLANETS }.forEach { planet ->
-            val (gate, line) = longitudeToGateLine(planet.longitude)
-            activations.add(GateActivation(gate, line, planet.name, isDesign))
-        }
-
-        // Earth = Sun + 180°
-        val sun = chart.planets.find { it.name == "sun" }
-        if (sun != null) {
-            val earthLon = (sun.longitude + 180.0) % 360.0
-            val (gate, line) = longitudeToGateLine(earthLon)
-            activations.add(GateActivation(gate, line, "earth", isDesign))
-        }
-
-        // North Node
-        val nn = chart.planets.find { it.name.lowercase().replace(" ", "") == "northnode" }
-        if (nn != null) {
-            val (gate, line) = longitudeToGateLine(nn.longitude)
-            activations.add(GateActivation(gate, line, "northnode", isDesign))
-            val snLon = (nn.longitude + 180.0) % 360.0
-            val (sGate, sLine) = longitudeToGateLine(snLon)
-            activations.add(GateActivation(sGate, sLine, "southnode", isDesign))
-        }
-
-        return activations
-    }
-
     // ── Gate / Line from longitude ───────────────────────────────────────
 
     fun longitudeToGateLine(longitude: Double): Pair<Int, Int> {
-        val normalised = ((longitude % 360.0) + 360.0) % 360.0
-        val gateIndex = floor(normalised / DEGREES_PER_GATE).toInt().coerceIn(0, 63)
+        val offset = HumanDesignEphemeris.normalize(longitude - GATE_WHEEL_START)
+        val gateIndex = floor(offset / DEGREES_PER_GATE).toInt().coerceIn(0, 63)
         val gate = GATE_SEQUENCE[gateIndex]
-        val offsetInGate = normalised - gateIndex * DEGREES_PER_GATE
+        val offsetInGate = offset - gateIndex * DEGREES_PER_GATE
         val line = (floor(offsetInGate / DEGREES_PER_LINE).toInt() + 1).coerceIn(1, 6)
         return gate to line
     }
@@ -120,21 +94,23 @@ object HumanDesignCalculationService {
         }
     }
 
-    private fun hasMotorToThroatConnection(channels: List<DefinedChannel>): Boolean {
+    private fun hasMotorToThroatConnection(channels: List<DefinedChannel>): Boolean =
+        centersConnectedTo(Center.THROAT, channels).any { it != Center.THROAT && it.isMotor }
+
+    /** All centers reachable from [start] through defined channels (including [start]). */
+    private fun centersConnectedTo(start: Center, channels: List<DefinedChannel>): Set<Center> {
         val adj = mutableMapOf<Center, MutableSet<Center>>()
         channels.forEach { dc ->
             adj.getOrPut(dc.channel.center1) { mutableSetOf() }.add(dc.channel.center2)
             adj.getOrPut(dc.channel.center2) { mutableSetOf() }.add(dc.channel.center1)
         }
-        val visited = mutableSetOf(Center.THROAT)
+        val visited = mutableSetOf(start)
         val queue = ArrayDeque<Center>()
-        queue.add(Center.THROAT)
+        queue.add(start)
         while (queue.isNotEmpty()) {
-            val c = queue.removeFirst()
-            if (c != Center.THROAT && c.isMotor) return true
-            adj[c]?.forEach { n -> if (n !in visited) { visited.add(n); queue.add(n) } }
+            adj[queue.removeFirst()]?.forEach { n -> if (visited.add(n)) queue.add(n) }
         }
-        return false
+        return visited
     }
 
     // ── Authority ────────────────────────────────────────────────────────
@@ -146,17 +122,11 @@ object HumanDesignCalculationService {
         if (Center.SOLAR_PLEXUS in definedCenters) return Authority.EMOTIONAL
         if (Center.SACRAL in definedCenters) return Authority.SACRAL
         if (Center.SPLEEN in definedCenters) return Authority.SPLENIC
-        val heartToThroat = definedChannels.any {
-            (it.channel.center1 == Center.HEART && it.channel.center2 == Center.THROAT) ||
-            (it.channel.center1 == Center.THROAT && it.channel.center2 == Center.HEART)
+        val throatConnected = centersConnectedTo(Center.THROAT, definedChannels)
+        if (Center.HEART in definedCenters) {
+            return if (Center.HEART in throatConnected) Authority.EGO_MANIFESTED else Authority.EGO_PROJECTED
         }
-        if (Center.HEART in definedCenters && heartToThroat) return Authority.EGO_MANIFESTED
-        if (Center.HEART in definedCenters) return Authority.EGO_PROJECTED
-        val gToThroat = definedChannels.any {
-            (it.channel.center1 == Center.G && it.channel.center2 == Center.THROAT) ||
-            (it.channel.center1 == Center.THROAT && it.channel.center2 == Center.G)
-        }
-        if (gToThroat) return Authority.SELF_PROJECTED
+        if (Center.G in definedCenters && Center.G in throatConnected) return Authority.SELF_PROJECTED
         return Authority.MENTAL
     }
 

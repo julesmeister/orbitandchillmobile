@@ -222,7 +222,7 @@ orbitandchillmobile/
 #### Build Configuration
 - [x] **build.gradle.kts** - Dependencies
   - Astronomy Engine (v2.1.19) via JitPack
-  - Room Database (2.6.1) with KSP
+  - Room Database (2.8.5) with KSP
   - Material Icons Extended
   - ViewModel Compose
 

@@ -16,7 +16,14 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.ui.text.font.FontWeight
+import com.julesmeister.orbitandchill.ui.components.OrbitNavBarContainer
+import com.julesmeister.orbitandchill.ui.components.OrbitNavIndicator
+import com.julesmeister.orbitandchill.ui.components.OrbitNavSelected
+import com.julesmeister.orbitandchill.ui.components.OrbitNavUnselected
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -195,15 +202,37 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
         }
     }
 
+    val navItemColors = NavigationSuiteDefaults.itemColors(
+        navigationBarItemColors = NavigationBarItemDefaults.colors(
+            selectedIconColor = OrbitNavSelected,
+            selectedTextColor = OrbitNavSelected,
+            indicatorColor = OrbitNavIndicator,
+            unselectedIconColor = OrbitNavUnselected,
+            unselectedTextColor = OrbitNavUnselected,
+        )
+    )
+
     NavigationSuiteScaffold(
         layoutType = NavigationSuiteType.NavigationBar,
-        containerColor = Color(0xFFFFFBF5),
+        containerColor = com.julesmeister.orbitandchill.ui.theme.OrbitSurface,
+        navigationSuiteColors = NavigationSuiteDefaults.colors(
+            navigationBarContainerColor = OrbitNavBarContainer,
+            navigationBarContentColor = OrbitNavUnselected,
+        ),
         navigationSuiteItems = {
             AppDestinations.entries.forEach { destination ->
+                val selected = destination.route == currentRoute
                 item(
                     icon = { Icon(destination.icon, contentDescription = destination.label) },
-                    label = { Text(destination.label, fontFamily = com.julesmeister.orbitandchill.ui.theme.OutfitFamily) },
-                    selected = destination.route == currentRoute,
+                    label = {
+                        Text(
+                            destination.label,
+                            fontFamily = com.julesmeister.orbitandchill.ui.theme.OutfitFamily,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        )
+                    },
+                    colors = navItemColors,
+                    selected = selected,
                     onClick = {
                         navController.navigate(destination.route) {
                             popUpTo(AppRoutes.CHART) { saveState = true }

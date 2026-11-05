@@ -24,7 +24,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "orbit_and_chill_database"
                 )
-                .fallbackToDestructiveMigration() // Recreate database on schema changes (for development)
+                .fallbackToDestructiveMigration(dropAllTables = false) // Recreate database on schema changes (for development)
                 .build()
                 INSTANCE = instance
                 instance

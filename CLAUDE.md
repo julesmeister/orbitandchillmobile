@@ -54,7 +54,7 @@ The `release.ps1` script updates `versionName` in `build.gradle.kts`, builds the
 ### Tech Stack
 - **Language**: Kotlin
 - **UI**: Jetpack Compose with Material 3 Design System
-- **Database**: Room (v2.6.1) with KSP compiler
+- **Database**: Room (v2.8.5) with KSP compiler
 - **Astronomy Engine**: Cosinekitty Astronomy v2.1.19 (JitPack)
 - **Architecture**: MVVM with StateFlow
 - **Build**: Gradle with Kotlin DSL (.kts)

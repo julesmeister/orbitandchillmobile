@@ -44,8 +44,8 @@ Orbit & Chill is a powerful, professional-grade astrology and metaphysics applic
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Android Studio Ladybug or newer.
-- JDK 17.
+- Android Studio 2026.2 or newer (AGP 9.5 support).
+- JDK 25 (Android Studio's bundled JetBrains Runtime 25 works out of the box).
 
 ### Configuration
 1. Clone the repository.

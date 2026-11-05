@@ -157,8 +157,8 @@ fun TabContentForAdvancedIndex(
 
         10 -> {
             if (person != null) {
-                val hdChart = remember(chartData, person.id) {
-                    com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService.calculateChart(person, chartData)
+                val hdChart = remember(person.birthDateTime, person.timezone) {
+                    com.julesmeister.orbitandchill.service.humandesign.HumanDesignCalculationService.calculateChart(person)
                 }
                 Box(modifier = Modifier.fillMaxWidth()) {
                     com.julesmeister.orbitandchill.ui.components.humandesign.HumanDesignContent(hdChart)

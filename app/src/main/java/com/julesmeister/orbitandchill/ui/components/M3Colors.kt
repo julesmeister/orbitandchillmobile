@@ -61,6 +61,16 @@ val OrbitWhite80 = OrbitWhite.copy(alpha = 0.8f)
 val OrbitWhite70 = OrbitWhite.copy(alpha = 0.7f)
 val OrbitWhite60 = OrbitWhite.copy(alpha = 0.6f)
 
+// ── Bottom Navigation Palette ─────────────────────────────────────────────
+// Derived from OrbitAppBarGradient (#7E5FE8 → #5E44B0) so the bottom nav echoes
+// the top bar instead of falling back to M3 defaults (teal secondaryContainer
+// indicator on a cool-gray surfaceContainer).
+
+val OrbitNavBarContainer = Color(0xFFFDFCFF)
+val OrbitNavIndicator = Color(0xFFEDE7FD)
+val OrbitNavSelected = Color(0xFF5E44B0)
+val OrbitNavUnselected = OrbitOnSurfaceVariant
+
 // ── Dialog Palette ────────────────────────────────────────────────────────
 // Dialogs use a cool near-white instead of the warm cream app surface
 // (OrbitSurface #FFFBF5), which reads as yellow against dialog scrims.
