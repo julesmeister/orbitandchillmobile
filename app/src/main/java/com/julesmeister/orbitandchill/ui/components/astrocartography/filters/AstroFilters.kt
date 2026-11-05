@@ -1,5 +1,9 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.filters
 
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite70
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -147,7 +151,7 @@ fun PlanetFilterChips(
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    containerColor = OrbitWhite70,
                     labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 border = null
@@ -200,8 +204,8 @@ fun FilterSection(
 
     HangingLabelCard(
         label = "Filters",
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.primary,
+        containerColor = OrbitWhite,
+        labelColor = OrbitAccent.Violet,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

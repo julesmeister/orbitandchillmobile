@@ -1,5 +1,12 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.localspace
 
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimaryStrong
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaItemFillActive
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaItemFill
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimarySoftBg
+import com.julesmeister.orbitandchill.ui.components.OrbitDialogSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -39,7 +46,7 @@ fun LocalSpaceDirectionSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = OrbitDialogSurface
     ) {
         Column(
             modifier = Modifier
@@ -60,7 +67,7 @@ fun LocalSpaceDirectionSheet(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .background(OrbitPrimarySoftBg)
                             .padding(8.dp)
                     ) {
                         Icon(
@@ -118,7 +125,7 @@ fun LocalSpaceDirectionSheet(
 private fun SummaryCard(summary: String) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+            containerColor = OrbitAccent.Indigo.copy(alpha = OrbitAlphaItemFill)
         ),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -129,13 +136,13 @@ private fun SummaryCard(summary: String) {
             Text(
                 text = "Direction Analysis",
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = OrbitPrimaryStrong,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 text = summary,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = OrbitPrimaryStrong
             )
         }
     }
@@ -165,9 +172,9 @@ private fun LineProximityCard(prox: LocalSpaceProximity) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = when (prox.influenceLevel) {
-                LocalInfluenceLevel.EXACT -> MaterialTheme.colorScheme.tertiaryContainer
-                LocalInfluenceLevel.STRONG -> MaterialTheme.colorScheme.secondaryContainer
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                LocalInfluenceLevel.EXACT -> OrbitAccent.Violet.copy(alpha = OrbitAlphaItemFillActive)
+                LocalInfluenceLevel.STRONG -> OrbitAccent.Indigo.copy(alpha = OrbitAlphaItemFill)
+                else -> OrbitWhite
             }
         ),
         modifier = Modifier.fillMaxWidth()
@@ -233,8 +240,8 @@ private fun LineProximityCard(prox: LocalSpaceProximity) {
 @Composable
 private fun InfluenceBadge(level: LocalInfluenceLevel) {
     val (text, color) = when (level) {
-        LocalInfluenceLevel.EXACT -> "Exact" to MaterialTheme.colorScheme.tertiary
-        LocalInfluenceLevel.STRONG -> "Strong" to MaterialTheme.colorScheme.secondary
+        LocalInfluenceLevel.EXACT -> "Exact" to OrbitAccent.Violet
+        LocalInfluenceLevel.STRONG -> "Strong" to OrbitAccent.Indigo
         LocalInfluenceLevel.MODERATE -> "Moderate" to MaterialTheme.colorScheme.primary
         LocalInfluenceLevel.WEAK -> "Weak" to MaterialTheme.colorScheme.outline
     }

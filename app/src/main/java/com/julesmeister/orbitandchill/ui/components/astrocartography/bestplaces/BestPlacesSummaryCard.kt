@@ -1,5 +1,9 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces
 
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimarySoftBg
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimary
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -61,8 +65,8 @@ fun BestPlacesSummaryCard(
 
     HangingLabelCard(
         label = "Best Places",
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = Color(0xFF6366F1),
+        containerColor = OrbitWhite,
+        labelColor = OrbitPrimary,
         modifier = Modifier
             .padding(horizontal = 16.dp)
             .graphicsLayer {
@@ -94,7 +98,7 @@ fun BestPlacesSummaryCard(
                         onClick = { isExpanded = !isExpanded },
                         modifier = Modifier.size(32.dp),
                         colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)
+                            containerColor = OrbitPrimarySoftBg
                         )
                     ) {
                         Icon(

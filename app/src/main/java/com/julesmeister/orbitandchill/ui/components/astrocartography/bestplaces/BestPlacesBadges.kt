@@ -1,5 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.bestplaces
 
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaSubtle
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimarySoftBg
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -107,7 +109,7 @@ internal fun RankBadge(rank: Int) {
         1 -> Color(0xFFD8A83E)
         2 -> Color(0xFFC0C0C0) // Silver
         3 -> Color(0xFFCD7F32) // Bronze
-        else -> MaterialTheme.colorScheme.surfaceVariant
+        else -> OrbitPrimarySoftBg
     }
     
     val textColor = when (rank) {
@@ -210,7 +212,7 @@ internal fun EnergyBar(
             repeat(10) { index ->
                 Surface(
                     shape = RoundedCornerShape(2.dp),
-                    color = if (index < filledSegments) energyLevel.color else MaterialTheme.colorScheme.surfaceVariant,
+                    color = if (index < filledSegments) energyLevel.color else energyLevel.color.copy(alpha = OrbitAlphaSubtle),
                     modifier = Modifier
                         .width(if (isCompact) 5.dp else 6.dp)
                         .height(if (isCompact) 8.dp else 10.dp)

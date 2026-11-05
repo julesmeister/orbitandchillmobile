@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
 import com.julesmeister.orbitandchill.service.qimen.QimenInterpretations
 import com.julesmeister.orbitandchill.service.qimen.QimenPalacePersonalizationService
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
 import com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard
 import com.julesmeister.orbitandchill.ui.components.common.InfoGuideCard
@@ -115,15 +116,15 @@ private fun ChartSignatureCard(
         title = "Your Chart Signature",
         description = signature.overallTheme
     ) {
-        InfoSection(icon = Icons.Default.Star, title = "Your Life Theme", color = MaterialTheme.colorScheme.primary) {
+        InfoSection(icon = Icons.Default.Star, title = "Your Life Theme", color = OrbitAccent.Indigo) {
             Text(text = signature.overallTheme, style = MaterialTheme.typography.bodyMedium)
         }
 
-        InfoSection(icon = Icons.Default.AutoAwesome, title = "Key Strength", color = Color(0xFF22C55E)) {
+        InfoSection(icon = Icons.Default.AutoAwesome, title = "Key Strength", color = OrbitAccent.Positive) {
             Text(text = signature.keyStrength, style = MaterialTheme.typography.bodyMedium)
         }
 
-        InfoSection(icon = Icons.Default.Warning, title = "Blind Spot", color = Color(0xFFEF4444)) {
+        InfoSection(icon = Icons.Default.Warning, title = "Blind Spot", color = OrbitAccent.Negative) {
             Text(text = signature.blindSpot, style = MaterialTheme.typography.bodyMedium)
         }
 
@@ -141,7 +142,7 @@ private fun ChartSignatureCard(
                     text = signature.dominantElement,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = OrbitAccent.Indigo
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -154,7 +155,7 @@ private fun ChartSignatureCard(
                     text = "${if (qimenChart.isYangDun) "Yang" else "Yin"} Dun, Ju ${qimenChart.juNumber}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = OrbitAccent.Indigo
                 )
             }
         }
@@ -169,7 +170,7 @@ private fun ChartSignatureCard(
             text = signature.lifeAdvice,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary
+            color = OrbitAccent.Indigo
         )
     }
 }
@@ -203,47 +204,47 @@ private fun PersonalizedPalaceCard(
     val earthStemText = QimenInterpretations.Translations.getStem(reading.earthStem, showChinese)
 
     val favorabilityLabel = if (reading.isFavorable) "Favorable" else "Challenging"
-    val favorabilityColor = if (reading.isFavorable) Color(0xFF22C55E) else Color(0xFFEF4444)
+    val favorabilityColor = if (reading.isFavorable) OrbitAccent.Positive else OrbitAccent.Negative
 
     InfoDetailCard(
         title = "Palace ${reading.position}: ${reading.palaceName} ($directionText)",
         subtitle = "${reading.lifeDomain} • Score: ${String.format("%.1f", reading.palaceScore)}/10 • $favorabilityLabel",
-        titleColor = if (reading.isFavorable) MaterialTheme.colorScheme.primary else favorabilityColor,
+        titleColor = favorabilityColor,
         positionLabel = "${reading.position}",
         headerBadges = {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                OrbitTonalBadge(text = starText, icon = Icons.Default.AutoAwesome, color = MaterialTheme.colorScheme.primary)
-                OrbitTonalBadge(text = doorText, icon = Icons.AutoMirrored.Filled.TrendingUp, color = MaterialTheme.colorScheme.secondary)
-                OrbitTonalBadge(text = godText, icon = Icons.Default.Psychology, color = MaterialTheme.colorScheme.tertiary)
-                OrbitTonalBadge(text = "$heavenStemText / $earthStemText", icon = Icons.Default.Star, color = MaterialTheme.colorScheme.error)
+                OrbitTonalBadge(text = starText, icon = Icons.Default.AutoAwesome, color = OrbitAccent.Indigo)
+                OrbitTonalBadge(text = doorText, icon = Icons.AutoMirrored.Filled.TrendingUp, color = OrbitAccent.Teal)
+                OrbitTonalBadge(text = godText, icon = Icons.Default.Psychology, color = OrbitAccent.Violet)
+                OrbitTonalBadge(text = "$heavenStemText / $earthStemText", icon = Icons.Default.Star, color = OrbitAccent.Amber)
             }
         },
         sections = {
-            InfoSection(icon = Icons.Default.Psychology, title = "Your Energy Configuration", color = MaterialTheme.colorScheme.primary) {
+            InfoSection(icon = Icons.Default.Psychology, title = "Your Energy Configuration", color = OrbitAccent.Indigo) {
                 Text(text = reading.energySummary, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.AutoMirrored.Filled.TrendingUp, title = "How This Shows Up in Your Life", color = MaterialTheme.colorScheme.primary) {
+            InfoSection(icon = Icons.AutoMirrored.Filled.TrendingUp, title = "How This Shows Up in Your Life", color = OrbitAccent.Sky) {
                 Text(text = reading.realLifeImpact, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.CheckCircle, title = "What to Do About It", color = Color(0xFF22C55E)) {
+            InfoSection(icon = Icons.Default.CheckCircle, title = "What to Do About It", color = OrbitAccent.Positive) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     reading.actionableAdvice.forEach { advice ->
                         Text(text = "• $advice", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
-            InfoSection(icon = Icons.Default.Warning, title = "Watch Out For", color = Color(0xFFEF4444)) {
+            InfoSection(icon = Icons.Default.Warning, title = "Watch Out For", color = OrbitAccent.Negative) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     reading.cautionAreas.forEach { caution ->
                         Text(text = "• $caution", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
-            InfoSection(icon = Icons.Default.AutoAwesome, title = "Best Timing", color = Color(0xFF6366F1)) {
-                Text(text = reading.timingGuidance, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+            InfoSection(icon = Icons.Default.AutoAwesome, title = "Best Timing", color = OrbitAccent.Violet) {
+                Text(text = reading.timingGuidance, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             }
         }
     )
@@ -252,6 +253,7 @@ private fun PersonalizedPalaceCard(
 @Composable
 private fun HowToReadCard() {
     InfoGuideCard(
+        accent = OrbitAccent.Sky,
         title = "How to Use This Reading",
         bulletPoints = listOf(
             "Your Chart Signature at the top synthesizes your entire chart into one theme",

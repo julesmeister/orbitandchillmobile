@@ -22,43 +22,35 @@ import com.julesmeister.orbitandchill.data.QimenChart
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.transit.CompactTimeNavigatorSlider
 import com.julesmeister.orbitandchill.ui.components.transit.TimeSpan
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.AccentSectionCard
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaItemFill
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.TintedChip
+import com.julesmeister.orbitandchill.ui.components.TintedCircleText
+import com.julesmeister.orbitandchill.ui.components.TintedItem
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Composable
 fun GeJuFormationsCard(qimenChart: QimenChart) {
     val formations = calculateGeJuFormations(qimenChart)
-    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(text = "格局 Ge Ju Formations", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (formations.isEmpty()) {
-                Text(text = "No special formations detected in current chart.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                formations.forEach { (name, description, isFavorable) ->
-                    Surface(
-                        color = if (isFavorable) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(8.dp)
+    AccentSectionCard(label = "格局 Ge Ju Formations", accent = OrbitAccent.Amber) {
+        if (formations.isEmpty()) {
+            Text(text = "No special formations detected in current chart.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            formations.forEach { (name, description, isFavorable) ->
+                val tint = if (isFavorable) OrbitAccent.Positive else OrbitAccent.Negative
+                TintedItem(tint = tint) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = if (isFavorable) "✓" else "⚠",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (isFavorable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                            )
-                            Column {
-                                Text(text = name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                                Text(text = description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
+                        TintedCircleText(text = if (isFavorable) "✓" else "!", tint = tint)
+                        Text(text = name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        TintedChip(text = if (isFavorable) "FAVORABLE" else "CAUTION", tint = tint)
                     }
+                    Text(text = description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -73,12 +65,13 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
     val weekHeatmap = remember(selectedDateTime, qimenChart, timezone) {
         generateWeeklyHeatmap(selectedDateTime, qimenChart, timezone)
     }
-    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(text = "时机 Timing Analysis", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    val qualityColor = when (timing.quality) {
+        "Excellent" -> OrbitAccent.Positive
+        "Good" -> OrbitAccent.Amber
+        "Poor" -> OrbitAccent.Negative
+        else -> MaterialTheme.colorScheme.outline
+    }
+    AccentSectionCard(label = "时机 Timing Analysis", accent = OrbitAccent.Violet, spacing = 12.dp) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -88,7 +81,7 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
                 timeSpans.forEach { span ->
                     val isSelected = span == selectedTimeSpan
                     Surface(
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                        color = if (isSelected) OrbitAccent.Violet else OrbitAccent.Violet.copy(alpha = OrbitAlphaItemFill),
                         shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.weight(1f).clickable { selectedTimeSpan = span }
                     ) {
@@ -96,7 +89,7 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
                             text = span.label,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isSelected) OrbitWhite else OrbitAccent.Violet,
                             modifier = Modifier.padding(vertical = 6.dp),
                             textAlign = TextAlign.Center
                         )
@@ -116,61 +109,37 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
                 selectedTimeSpan = selectedTimeSpan,
                 showDateLabel = false
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(text = "Energy Window", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(
-                        text = timing.window,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = when (timing.quality) {
-                            "Excellent" -> MaterialTheme.colorScheme.primary
-                            "Good" -> MaterialTheme.colorScheme.tertiary
-                            "Poor" -> MaterialTheme.colorScheme.error
-                            else -> MaterialTheme.colorScheme.onSurface
-                        }
-                    )
-                }
-                Surface(
-                    color = when (timing.quality) {
-                        "Excellent" -> MaterialTheme.colorScheme.primaryContainer
-                        "Good" -> MaterialTheme.colorScheme.tertiaryContainer
-                        "Poor" -> MaterialTheme.colorScheme.errorContainer
-                        else -> MaterialTheme.colorScheme.surfaceVariant
-                    },
-                    shape = RoundedCornerShape(8.dp)
+            TintedItem(tint = qualityColor) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = timing.quality,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        color = when (timing.quality) {
-                            "Excellent" -> MaterialTheme.colorScheme.onPrimaryContainer
-                            "Good" -> MaterialTheme.colorScheme.onTertiaryContainer
-                            "Poor" -> MaterialTheme.colorScheme.onErrorContainer
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "Energy Window", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            text = timing.window,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = qualityColor
+                        )
+                    }
+                    TintedChip(text = timing.quality.uppercase(), tint = qualityColor)
                 }
+                Text(text = timing.advice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(text = timing.advice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
             Text(text = "Best Activities", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            timing.bestActivities.forEach { activity ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
-                    Text(text = activity, style = MaterialTheme.typography.bodySmall)
+            TintedItem(tint = OrbitAccent.Emerald, spacing = 4.dp) {
+                timing.bestActivities.forEach { activity ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(OrbitAccent.Emerald))
+                        Text(text = activity, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
-            WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
+            WavyDivider(color = OrbitAccent.Violet.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
             Text(text = "Weekly Energy Heatmap", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             WeeklyHeatmapTable(weekHeatmap, onCellClick = { selectedDateTime = it })
-        }
     }
 }
 

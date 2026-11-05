@@ -1,5 +1,9 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.legend
 
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitInsightLifeDirection
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,8 +43,8 @@ fun LegendSection(
 ) {
     HangingLabelCard(
         label = "Legend",
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.primary,
+        containerColor = OrbitWhite,
+        labelColor = OrbitAccent.Sky,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -76,7 +80,7 @@ fun LegendSection(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 LegendItem("MC/IC", "Career/Home", MaterialTheme.colorScheme.primary)
-                LegendItem("AC/DC", "Identity/Relations", MaterialTheme.colorScheme.secondary)
+                LegendItem("AC/DC", "Identity/Relations", OrbitInsightLifeDirection)
             }
 
             Row(

@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 import com.julesmeister.orbitandchill.ui.components.OrbitBadgeRow
 import androidx.compose.material.icons.filled.Star
 
@@ -144,6 +145,7 @@ private fun DirectionBadge(text: String, color: Color) {
 @Composable
 private fun WhatIsQimenCard() {
     com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard(
+        titleColor = OrbitAccent.Indigo,
         title = "What Is Qimen Dunjia?",
         subtitle = "奇门遁甲 - Ancient Chinese Strategic Divination",
         positionLabel = "QMDJ",
@@ -161,7 +163,7 @@ private fun WhatIsQimenCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.Psychology,
                 title = "Origins",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Indigo
             ) {
                 Text(
                     text = "Qimen Dunjia was developed over 3,000 years ago during the Yellow Emperor's reign. Legend says the Mysterious Lady of the Nine Heavens (九天玄女) transmitted this system to help defeat the rebel Chi You. It was used by famous strategists like Zhuge Liang and Liu Bowen for military planning and statecraft.",
@@ -171,7 +173,7 @@ private fun WhatIsQimenCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.GridOn,
                 title = "The Nine Palace Grid",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Sky
             ) {
                 Text(
                     text = "Qimen uses a 3×3 magic square (洛书 Luoshu) where each palace represents a direction, element, and life area. Four layers of energy rotate through these palaces: Nine Stars (天盘 Heaven Plate), Eight Doors (人盘 Human Plate), Eight Deities (神盘 Spirit Plate), and the fixed Earth Plate (地盘).",
@@ -181,13 +183,12 @@ private fun WhatIsQimenCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.AutoAwesome,
                 title = "Modern Applications",
-                color = Color(0xFF6366F1)
+                color = OrbitAccent.Violet
             ) {
                 Text(
                     text = "Today Qimen is used for business strategy, investment timing, relationship compatibility, career decisions, and personal growth. The chart shows which directions and times are most favorable for specific activities.",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
@@ -197,6 +198,7 @@ private fun WhatIsQimenCard() {
 @Composable
 private fun YangYinDunCard() {
     com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard(
+        titleColor = OrbitAccent.Sky,
         title = "阳遁 / 阴遁 - Yang Dun & Yin Dun",
         subtitle = "The Two Cosmic Modes",
         positionLabel = "Dun",
@@ -249,6 +251,7 @@ private fun YangYinDunCard() {
 @Composable
 private fun JuNumberCard() {
     com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard(
+        titleColor = OrbitAccent.Emerald,
         title = "局数 - Ju Number (1-9)",
         subtitle = "The Energy Configuration Index",
         positionLabel = "Ju",
@@ -266,7 +269,7 @@ private fun JuNumberCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.Psychology,
                 title = "What Is Ju?",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Emerald
             ) {
                 Text(
                     text = "The Ju number (局) determines which of the 1,080 possible Qimen configurations is active. It's calculated from your birth date's solar term (节气) and the 三元 (Three Cycles) system. Each Ju number creates a unique arrangement of stars, doors, and deities across the nine palaces.",
@@ -276,7 +279,7 @@ private fun JuNumberCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.AutoMirrored.Filled.TrendingUp,
                 title = "How It's Calculated",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Teal
             ) {
                 Text(
                     text = "Each solar term has 3 Ju numbers assigned (上元/中元/下元 - Upper/Middle/Lower Cycle). The day's Ganzhi (干支) determines which cycle applies. For example, 冬至 (Winter Solstice) has Ju 1, 7, 4 — if your day falls in 上元, the chart is 阳遁1局.",
@@ -286,13 +289,12 @@ private fun JuNumberCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.AutoAwesome,
                 title = "Your Ju Number",
-                color = Color(0xFF6366F1)
+                color = OrbitAccent.Violet
             ) {
                 Text(
                     text = "Your birth Ju number reveals your core energetic blueprint. Different Ju numbers emphasize different life areas — some favor wealth (生门), others career (开门), relationships (六合), or spiritual growth (天心). Check which door and star are strongest in your chart.",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
@@ -302,6 +304,7 @@ private fun JuNumberCard() {
 @Composable
 private fun SolarTermsCard() {
     com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard(
+        titleColor = OrbitAccent.Teal,
         title = "节气 - Solar Terms",
         subtitle = "24 Seasonal Energy Shifts",
         positionLabel = "JQ",
@@ -319,7 +322,7 @@ private fun SolarTermsCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.Explore,
                 title = "What Are Solar Terms?",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Teal
             ) {
                 Text(
                     text = "The 24 solar terms (节气) divide the year based on the sun's position, not calendar months. Each term marks a shift in cosmic energy. Qimen uses these precise astronomical moments — calculated to the minute — to determine which energy pattern governs your chart.",
@@ -329,7 +332,7 @@ private fun SolarTermsCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.AutoMirrored.Filled.TrendingUp,
                 title = "The 12 Yang Terms vs 12 Yin Terms",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Sky
             ) {
                 Text(
                     text = "Yang Dun terms: 冬至→小寒→大寒→立春→雨水→惊蛰→春分→清明→谷雨→立夏→小满→芒种\nYin Dun terms: 夏至→小暑→大暑→立秋→处暑→白露→秋分→寒露→霜降→立冬→小雪→大雪",
@@ -339,13 +342,12 @@ private fun SolarTermsCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.AutoAwesome,
                 title = "Your Birth Season",
-                color = Color(0xFF6366F1)
+                color = OrbitAccent.Violet
             ) {
                 Text(
                     text = "The solar term at your birth sets the foundation of your chart's energy. Spring births (立春-谷雨) carry growth energy, summer births (立夏-大暑) carry peak expression, autumn births (立秋-霜降) carry harvest energy, and winter births (立冬-大寒) carry storage and planning energy.",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
@@ -355,6 +357,7 @@ private fun SolarTermsCard() {
 @Composable
 private fun SanYuanCard() {
     com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard(
+        titleColor = OrbitAccent.Amber,
         title = "三元 - Three Cycles",
         subtitle = "Upper, Middle & Lower Yuan",
         positionLabel = "SY",
@@ -374,7 +377,7 @@ private fun SanYuanCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.Psychology,
                 title = "What Is San Yuan?",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Amber
             ) {
                 Text(
                     text = "The 60-day Ganzhi cycle is divided into three 20-day periods called 三元 (San Yuan). Each solar term has 3 different Ju numbers — one for each Yuan. Your birth day's Ganzhi determines which Yuan applies, selecting the correct Ju number from the solar term's set.",
@@ -384,7 +387,7 @@ private fun SanYuanCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.AutoMirrored.Filled.TrendingUp,
                 title = "How to Determine Your Yuan",
-                color = MaterialTheme.colorScheme.primary
+                color = OrbitAccent.Orange
             ) {
                 Text(
                     text = "上元 (Upper): Days starting with 甲子, 甲午, 己卯, 己酉 and their following days\n中元 (Middle): Days starting with 甲寅, 甲申, 己巳, 己亥 and their following days\n下元 (Lower): Days starting with 甲辰, 甲戌, 己丑, 己未 and their following days",
@@ -394,13 +397,12 @@ private fun SanYuanCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.AutoAwesome,
                 title = "Your Cycle",
-                color = Color(0xFF6366F1)
+                color = OrbitAccent.Violet
             ) {
                 Text(
                     text = "Your San Yuan reveals which phase of the cosmic cycle you were born into. Upper Cycle births tend toward beginnings and initiative, Middle Cycle births toward development and refinement, and Lower Cycle births toward completion and transformation.",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
@@ -410,6 +412,7 @@ private fun SanYuanCard() {
 @Composable
 private fun ZhiFuZhiShiCard() {
     com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard(
+        titleColor = OrbitAccent.Orange,
         title = "值符 & 值使 - Chief Star & Chief Door",
         subtitle = "The Commanders of Your Chart",
         positionLabel = "ZF",
@@ -448,13 +451,12 @@ private fun ZhiFuZhiShiCard() {
             com.julesmeister.orbitandchill.ui.components.common.InfoSection(
                 icon = Icons.Default.AutoAwesome,
                 title = "Your Commanders",
-                color = Color(0xFF6366F1)
+                color = OrbitAccent.Violet
             ) {
                 Text(
                     text = "Your Chief Star and Chief Door are the most important elements in your chart. They reveal your natural leadership style, decision-making approach, and the type of energy you project. Favorable Chief combinations (like 天辅 + 杜门) indicate scholarly, strategic energy, while others (like 天心 + 开门) indicate healing, opening energy.",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Medium
                 )
             }
         }
@@ -464,6 +466,7 @@ private fun ZhiFuZhiShiCard() {
 @Composable
 private fun HowToReadMainPalaceCard() {
     com.julesmeister.orbitandchill.ui.components.common.InfoGuideCard(
+        accent = OrbitAccent.Violet,
         title = "How to Read Your Main Palace",
         bulletPoints = listOf(
             "阳遁/阴遁 tells you whether your chart energy flows forward (expanding) or backward (contracting)",

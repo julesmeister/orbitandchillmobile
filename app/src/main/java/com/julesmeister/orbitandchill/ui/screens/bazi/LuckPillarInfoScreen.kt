@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.LuckPillar
 import com.julesmeister.orbitandchill.service.bazi.LuckPillarInterpretations
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 import com.julesmeister.orbitandchill.ui.components.OrbitBadgeRow
 import com.julesmeister.orbitandchill.ui.components.OrbitTonalBadge
 import com.julesmeister.orbitandchill.ui.components.common.InfoDetailCard
@@ -122,18 +123,18 @@ private fun LuckPillarDetailCard(
         titleColor = pillarColor,
         positionLabel = "$index",
         sections = {
-            InfoSection(icon = Icons.Default.Psychology, title = "What This Decade Feels Like", color = MaterialTheme.colorScheme.primary) {
+            InfoSection(icon = Icons.Default.Psychology, title = "What This Decade Feels Like", color = OrbitAccent.Indigo) {
                 Text(text = interpretation.stemMeaning, style = MaterialTheme.typography.bodyMedium)
                 Text(text = interpretation.branchMeaning, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.CheckCircle, title = "What Comes Naturally", color = Color(0xFF22C55E)) {
+            InfoSection(icon = Icons.Default.CheckCircle, title = "What Comes Naturally", color = OrbitAccent.Positive) {
                 Text(text = interpretation.strengths, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.Warning, title = "Watch Out For", color = Color(0xFFEF4444)) {
+            InfoSection(icon = Icons.Default.Warning, title = "Watch Out For", color = OrbitAccent.Negative) {
                 Text(text = interpretation.challenges, style = MaterialTheme.typography.bodyMedium)
             }
-            InfoSection(icon = Icons.Default.AutoAwesome, title = "How to Play This Decade", color = Color(0xFF6366F1)) {
-                Text(text = interpretation.advice, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            InfoSection(icon = Icons.Default.AutoAwesome, title = "How to Play This Decade", color = OrbitAccent.Violet) {
+                Text(text = interpretation.advice, style = MaterialTheme.typography.bodyMedium)
             }
         }
     )
@@ -142,6 +143,7 @@ private fun LuckPillarDetailCard(
 @Composable
 private fun GuideCard() {
     InfoGuideCard(
+        accent = OrbitAccent.Amber,
         title = "How Luck Pillars Work",
         icon = Icons.AutoMirrored.Filled.TrendingUp,
         bulletPoints = listOf(

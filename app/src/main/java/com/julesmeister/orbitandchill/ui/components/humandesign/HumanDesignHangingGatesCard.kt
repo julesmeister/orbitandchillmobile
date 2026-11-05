@@ -33,10 +33,10 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
             // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Connection Points",
                         style = MaterialTheme.typography.titleLarge,

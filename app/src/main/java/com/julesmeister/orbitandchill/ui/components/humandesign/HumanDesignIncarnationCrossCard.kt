@@ -34,10 +34,10 @@ internal fun IncarnationCrossCard(cross: IncarnationCross) {
             // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Life Theme Gates",
                         style = MaterialTheme.typography.titleLarge,

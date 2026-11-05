@@ -2,41 +2,45 @@ package com.julesmeister.orbitandchill.ui.components.bazi
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BaziChart
 import com.julesmeister.orbitandchill.service.bazi.BaziInterpretations
-import com.julesmeister.orbitandchill.ui.components.WavyDivider
-import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
+import com.julesmeister.orbitandchill.ui.components.AccentSectionCard
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.TintedChip
+import com.julesmeister.orbitandchill.ui.components.TintedCircleText
+import com.julesmeister.orbitandchill.ui.components.TintedItem
 
 @Composable
 fun BaziPillarInterpretations(baziChart: BaziChart) {
     val pillars = listOf("Year" to baziChart.yearPillar, "Month" to baziChart.monthPillar, "Day" to baziChart.dayPillar, "Hour" to baziChart.hourPillar)
-    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(text = "Pillar Meanings", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            pillars.forEach { (name, pillar) ->
-                val meaning = when (name) { "Year" -> "Ancestral legacy, father, early childhood" "Month" -> "Parents, family, upbringing" "Day" -> "You (Day Master), career, spouse" "Hour" -> "Children, later life, public face" else -> "" }
-                Column {
-                    Text(text = name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = pillar.branchElement.color)
-                    Text(text = "${pillar.stem.chinese} ${pillar.branch.chinese} — $meaning", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    AccentSectionCard(label = "Pillar Meanings", accent = OrbitAccent.Indigo) {
+        pillars.forEach { (name, pillar) ->
+            val meaning = when (name) { "Year" -> "Ancestral legacy, father, early childhood" "Month" -> "Parents, family, upbringing" "Day" -> "You (Day Master), career, spouse" "Hour" -> "Children, later life, public face" else -> "" }
+            val tint = pillar.branchElement.color
+            TintedItem(tint = tint) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TintedCircleText(text = pillar.stem.chinese, tint = tint)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "$name Pillar", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Text(text = meaning, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TintedChip(text = "${pillar.stem.chinese}${pillar.branch.chinese}", tint = tint)
                 }
             }
         }
@@ -45,65 +49,46 @@ fun BaziPillarInterpretations(baziChart: BaziChart) {
 
 @Composable
 fun BaziCharacterTraits(baziChart: BaziChart) {
-    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(text = "Character Traits", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(text = "Year", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Text(text = BaziInterpretations.getCharacterTraits(baziChart.yearPillar, baziChart.monthPillar, baziChart.dayPillar, baziChart.hourPillar).substringBefore(". Hour"), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(text = "Hour", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
-                    Text(text = BaziInterpretations.getCharacterTraits(baziChart.yearPillar, baziChart.monthPillar, baziChart.dayPillar, baziChart.hourPillar).substringAfter("expression: "), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            WavyDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), amplitude = 2.dp, wavelength = 15.dp)
-            Text(text = "Talents", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            val talents = BaziInterpretations.getTalentsGifts(baziChart.dayPillar, baziChart.hourPillar)
-            Text(text = talents.substringAfter("Day Pillar (core): ").substringBefore(". Hour"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            Text(text = talents.substringAfter("Hour Pillar (hidden): "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+    val traits = BaziInterpretations.getCharacterTraits(baziChart.yearPillar, baziChart.monthPillar, baziChart.dayPillar, baziChart.hourPillar)
+    val talents = BaziInterpretations.getTalentsGifts(baziChart.dayPillar, baziChart.hourPillar)
+    AccentSectionCard(label = "Character Traits", accent = OrbitAccent.Pink) {
+        LabeledTint(label = "Year", tint = OrbitAccent.Indigo, text = traits.substringBefore(". Hour"))
+        LabeledTint(label = "Hour", tint = OrbitAccent.Violet, text = traits.substringAfter("expression: "))
+        Text(text = "Talents", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LabeledTint(label = "Core", tint = OrbitAccent.Pink, text = talents.substringAfter("Day Pillar (core): ").substringBefore(". Hour"))
+        LabeledTint(label = "Hidden", tint = OrbitAccent.Teal, text = talents.substringAfter("Hour Pillar (hidden): "))
+    }
+}
+
+@Composable
+private fun LabeledTint(label: String, tint: Color, text: String) {
+    TintedItem(tint = tint) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TintedChip(text = label.uppercase(), tint = tint)
+            Text(text = text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
         }
     }
 }
 
 @Composable
 fun BaziActionableAdvice(baziChart: BaziChart) {
-    val summary = baziChart.summary
-    val advice = summary.actionableAdvice
-    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(text = "Your Path Forward", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(8.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(text = "DO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-                    Text(text = advice.strength, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            Surface(color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(text = "AVOID", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error, modifier = Modifier.background(MaterialTheme.colorScheme.error.copy(alpha = 0.2f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-                    Text(text = advice.avoidItems.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Surface(color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(8.dp)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(text = "GROW", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-                    Text(text = advice.develop, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
+    val advice = baziChart.summary.actionableAdvice
+    AccentSectionCard(label = "Your Path Forward", accent = OrbitAccent.Orange) {
+        LabeledTint(label = "Do", tint = OrbitAccent.Positive, text = advice.strength)
+        LabeledTint(label = "Avoid", tint = OrbitAccent.Negative, text = advice.avoidItems.joinToString(", "))
+        LabeledTint(label = "Grow", tint = OrbitAccent.Amber, text = advice.develop)
     }
 }
 
 @Composable
 fun BaziLifeStage(baziChart: BaziChart, currentAge: Int) {
-    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = "Life Stage Guidance", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(text = BaziInterpretations.getLifeStageGuidance(currentAge, baziChart.dayMasterElement), style = MaterialTheme.typography.bodyMedium)
+    AccentSectionCard(label = "Life Stage Guidance", accent = OrbitAccent.Amber) {
+        TintedItem(tint = OrbitAccent.Amber) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TintedCircleText(text = "$currentAge", tint = OrbitAccent.Amber)
+                Text(text = "Age $currentAge", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            }
+            Text(text = BaziInterpretations.getLifeStageGuidance(currentAge, baziChart.dayMasterElement), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -111,37 +96,35 @@ fun BaziLifeStage(baziChart: BaziChart, currentAge: Int) {
 @Composable
 fun BaziElementAnalysis(baziChart: BaziChart) {
     val summary = baziChart.summary
-    Card(colors = CardDefaults.cardColors(containerColor = OrbitCardBg)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(text = "Element Analysis", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(text = "Season: ${summary.season}", style = MaterialTheme.typography.bodyMedium)
-            Row(modifier = Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                summary.elementBalance.forEach { (element, count) ->
-                    val weight = (count * 20).coerceIn(5, 100)
-                    androidx.compose.foundation.layout.Box(modifier = Modifier.weight(weight.toFloat()).fillMaxWidth().height(24.dp).clip(RoundedCornerShape(4.dp)).background(element.color))
-                }
+    AccentSectionCard(label = "Element Analysis", accent = OrbitAccent.Emerald, spacing = 12.dp) {
+        Text(text = "Season: ${summary.season}", style = MaterialTheme.typography.bodyMedium)
+        Row(modifier = Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            summary.elementBalance.forEach { (element, count) ->
+                val weight = (count * 20).coerceIn(5, 100)
+                Box(modifier = Modifier.weight(weight.toFloat()).fillMaxWidth().height(24.dp).clip(RoundedCornerShape(4.dp)).background(element.color))
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                summary.elementBalance.forEach { (element, count) ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(text = element.chinese, style = MaterialTheme.typography.labelMedium, color = element.color, fontWeight = FontWeight.Bold)
-                        Text(text = "$count", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-            if (summary.dominantElement != null && summary.weakElement != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(text = "Strongest", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(text = "${summary.dominantElement.chinese} ${summary.dominantElement.name}", style = MaterialTheme.typography.bodyMedium, color = summary.dominantElement.color, fontWeight = FontWeight.Medium)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(text = "Weakest", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(text = "${summary.weakElement.chinese} ${summary.weakElement.name}", style = MaterialTheme.typography.bodyMedium, color = summary.weakElement.color, fontWeight = FontWeight.Medium)
-                    }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            summary.elementBalance.forEach { (element, count) ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = element.chinese, style = MaterialTheme.typography.labelMedium, color = element.color, fontWeight = FontWeight.Bold)
+                    Text(text = "$count", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+        if (summary.dominantElement != null && summary.weakElement != null) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ElementExtreme(label = "Strongest", text = "${summary.dominantElement.chinese} ${summary.dominantElement.name}", tint = summary.dominantElement.color, modifier = Modifier.weight(1f))
+                ElementExtreme(label = "Weakest", text = "${summary.weakElement.chinese} ${summary.weakElement.name}", tint = summary.weakElement.color, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ElementExtreme(label: String, text: String, tint: Color, modifier: Modifier) {
+    TintedItem(tint = tint, modifier = modifier, spacing = 2.dp) {
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = tint, fontWeight = FontWeight.SemiBold)
     }
 }

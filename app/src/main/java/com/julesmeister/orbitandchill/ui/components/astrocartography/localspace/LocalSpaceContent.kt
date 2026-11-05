@@ -1,5 +1,10 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.localspace
 
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite70
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimarySoftBg
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import android.Manifest
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -155,7 +160,7 @@ fun LocalSpaceContent(
                 .fillMaxWidth()
                 .height(400.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            colors = CardDefaults.cardColors(containerColor = OrbitWhite),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             LocalSpaceMapView(
@@ -272,9 +277,9 @@ private fun HeaderSection(
                 onClick = onToggleLocation,
                 colors = IconButtonDefaults.iconButtonColors(
                     containerColor = if (useCurrentLocation) 
-                        MaterialTheme.colorScheme.primaryContainer 
+                        OrbitPrimarySoftBg
                     else 
-                        MaterialTheme.colorScheme.surfaceContainerHigh
+                        OrbitWhite70
                 )
             ) {
                 Icon(
@@ -294,8 +299,8 @@ private fun HeaderSection(
 private fun InfoCard() {
     HangingLabelCard(
         label = "How It Works",
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.primary,
+        containerColor = OrbitWhite,
+        labelColor = OrbitAccent.Sky,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -340,8 +345,8 @@ private fun InfoCard() {
 private fun CenterInfoCard(centerInfo: LocalSpaceCenterInfo) {
     HangingLabelCard(
         label = "Key Positions",
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.primary,
+        containerColor = OrbitWhite,
+        labelColor = OrbitAccent.Violet,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -429,8 +434,8 @@ private fun QuickDirectionsCard(
     
     HangingLabelCard(
         label = "Primary Directions",
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.primary,
+        containerColor = OrbitWhite,
+        labelColor = OrbitAccent.Pink,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

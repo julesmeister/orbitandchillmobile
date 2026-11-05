@@ -1,5 +1,10 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.analysis
 
+import com.julesmeister.orbitandchill.ui.components.OrbitOnSurface
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimaryStrong
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaItemFill
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitDialogSurface
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -56,7 +61,7 @@ fun LocationAnalysisSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = OrbitDialogSurface
     ) {
         Column(
             modifier = Modifier
@@ -123,7 +128,7 @@ fun LocationAnalysisSheet(
 private fun AnalysisSummaryCard(summary: String) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+            containerColor = OrbitAccent.Indigo.copy(alpha = OrbitAlphaItemFill)
         ),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -134,13 +139,13 @@ private fun AnalysisSummaryCard(summary: String) {
             Text(
                 text = "Summary",
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = OrbitPrimaryStrong,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
                 text = summary,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = OrbitPrimaryStrong
             )
         }
     }
@@ -161,7 +166,7 @@ private fun ParansSection(parans: List<ParanProximity>) {
             val paran = paranProx.paran
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    containerColor = OrbitAccent.Amber.copy(alpha = OrbitAlphaItemFill)
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -193,20 +198,20 @@ private fun ParansSection(parans: List<ParanProximity>) {
                         Text(
                             text = "${paranProx.distanceMiles.toInt()} mi",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            color = OrbitOnSurface
                         )
                     }
 
                     Text(
                         text = ParanInterpretations.getCrossingTypeName(paran.crossingType),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary
+                        color = OrbitAccent.Amber
                     )
 
                     Text(
                         text = paran.combinedEnergy,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = OrbitOnSurface
                     )
                 }
             }

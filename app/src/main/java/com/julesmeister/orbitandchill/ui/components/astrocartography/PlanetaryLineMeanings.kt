@@ -1,5 +1,10 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography
 
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaItemFill
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite70
+import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -24,8 +29,8 @@ import com.julesmeister.orbitandchill.ui.components.WavyDivider
 fun PlanetaryLineMeaningsSection() {
     HangingLabelCard(
         label = "Line Meanings",
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.primary,
+        containerColor = OrbitWhite,
+        labelColor = OrbitAccent.Pink,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -39,24 +44,20 @@ fun PlanetaryLineMeaningsSection() {
             )
 
             LineTypeMeaningCard(
-                "MC (Career Line)",
-                "Places where your career and public reputation shine. You'll feel professionally energized, recognized for achievements, and opportunities for advancement flow naturally",
-                MaterialTheme.colorScheme.primaryContainer
+                "MC (Career Line)", OrbitAccent.Indigo,
+                "Places where your career and public reputation shine. You'll feel professionally energized, recognized for achievements, and opportunities for advancement flow naturally"
             )
             LineTypeMeaningCard(
-                "IC (Home Line)",
-                "Places where you feel deeply grounded and secure. Great for family life, building roots, and finding emotional peace. You'll retreat here to recharge",
-                MaterialTheme.colorScheme.tertiaryContainer
+                "IC (Home Line)", OrbitAccent.Emerald,
+                "Places where you feel deeply grounded and secure. Great for family life, building roots, and finding emotional peace. You'll retreat here to recharge"
             )
             LineTypeMeaningCard(
-                "AC (Self Line)",
-                "Places where you feel most like your authentic self. Your personality shines, confidence flows, and you naturally attract attention and respect",
-                MaterialTheme.colorScheme.secondaryContainer
+                "AC (Self Line)", OrbitAccent.Amber,
+                "Places where you feel most like your authentic self. Your personality shines, confidence flows, and you naturally attract attention and respect"
             )
             LineTypeMeaningCard(
-                "DC (Relationship Line)",
-                "Places where you connect deeply with others. Partnerships thrive, relationships feel meaningful, and you'll find your people",
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                "DC (Relationship Line)", OrbitAccent.Pink,
+                "Places where you connect deeply with others. Partnerships thrive, relationships feel meaningful, and you'll find your people"
             )
 
             WavyDivider(
@@ -88,12 +89,12 @@ fun PlanetaryLineMeaningsSection() {
 @Composable
 private fun LineTypeMeaningCard(
     title: String,
-    description: String,
-    backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+    tint: Color,
+    description: String
 ) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = backgroundColor,
+        shape = RoundedCornerShape(12.dp),
+        color = tint.copy(alpha = OrbitAlphaItemFill),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -104,7 +105,7 @@ private fun LineTypeMeaningCard(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
+                color = tint
             )
             Text(
                 text = description,

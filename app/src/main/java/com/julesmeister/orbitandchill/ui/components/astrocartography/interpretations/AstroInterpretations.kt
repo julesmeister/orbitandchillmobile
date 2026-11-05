@@ -1,5 +1,8 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.interpretations
 
+import com.julesmeister.orbitandchill.ui.components.OrbitPrimaryStrong
+import com.julesmeister.orbitandchill.ui.components.OrbitAlphaItemFill
+import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -120,14 +123,14 @@ private fun InterpretationCard(interpretation: LineInterpretation) {
 
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                    containerColor = OrbitAccent.Indigo.copy(alpha = OrbitAlphaItemFill)
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = interpretation.recommendation,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = OrbitPrimaryStrong,
                     modifier = Modifier.padding(8.dp)
                 )
             }

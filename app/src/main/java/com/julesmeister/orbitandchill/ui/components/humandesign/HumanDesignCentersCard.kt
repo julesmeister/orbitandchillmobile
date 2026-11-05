@@ -151,6 +151,7 @@ private fun CenterItem(
                 ) {
                     Text(
                         text = center.displayName,
+                        modifier = Modifier.weight(1f, fill = false),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface

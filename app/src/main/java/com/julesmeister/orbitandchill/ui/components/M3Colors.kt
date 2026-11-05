@@ -66,14 +66,13 @@ val OrbitWhite60 = OrbitWhite.copy(alpha = 0.6f)
 // the top bar instead of falling back to M3 defaults (teal secondaryContainer
 // indicator on a cool-gray surfaceContainer).
 
-val OrbitNavBarContainer = Color(0xFFFDFCFF)
+val OrbitNavBarContainer = Color(0xFFFFFFFF)
 val OrbitNavIndicator = Color(0xFFEDE7FD)
 val OrbitNavSelected = Color(0xFF5E44B0)
 val OrbitNavUnselected = OrbitOnSurfaceVariant
 
 // ── Dialog Palette ────────────────────────────────────────────────────────
-// Dialogs use a cool near-white instead of the warm cream app surface
-// (OrbitSurface #FFFBF5), which reads as yellow against dialog scrims.
+// Dialogs use a near-white slightly brighter than the slate app surface (OrbitSurface #F8FAFC).
 
 val OrbitDialogSurface = Color(0xFFFCFCFF)
 val OrbitDialogSurfaceElevated = Color(0xFFF6F6FE)

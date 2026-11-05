@@ -34,10 +34,10 @@ internal fun HumanDesignHeatmapCard(activatedGates: Set<Int>) {
             // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Gate Activation Heatmap",
                         style = MaterialTheme.typography.titleLarge,

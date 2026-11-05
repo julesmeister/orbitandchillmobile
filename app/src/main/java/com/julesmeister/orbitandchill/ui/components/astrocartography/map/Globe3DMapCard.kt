@@ -1,5 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.astrocartography.map
 
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite80
 import android.view.MotionEvent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -51,7 +53,7 @@ fun Globe3DMapCard(
             .fillMaxWidth()
             .height(if (fullScreen) 500.dp else 350.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        colors = CardDefaults.cardColors(containerColor = OrbitWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
     ) {
@@ -103,7 +105,7 @@ fun Globe3DMapCard(
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier
                     .background(
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+                        OrbitWhite80,
                         RoundedCornerShape(8.dp)
                     )
                     .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -137,7 +139,7 @@ fun Globe3DMapCard(
                 .align(Alignment.BottomStart)
                 .padding(start = 16.dp, bottom = 16.dp, end = 80.dp)
                 .background(
-                    MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+                    OrbitWhite80,
                     RoundedCornerShape(8.dp)
                 )
                 .padding(horizontal = 12.dp, vertical = 6.dp)
