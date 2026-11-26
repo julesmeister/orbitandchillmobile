@@ -9,6 +9,9 @@ import com.julesmeister.orbitandchill.data.repository.UserRepositoryLocal
 import com.julesmeister.orbitandchill.data.repository.UserRepositoryTurso
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import com.julesmeister.orbitandchill.auth.UserSession
+import com.julesmeister.orbitandchill.OrbitAndChillApplication
+import com.julesmeister.orbitandchill.util.UserPreferences
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -50,6 +53,29 @@ class UserManagementViewModel : ViewModel() {
     val actionSuccess: SharedFlow<PremiumActionEvent?> = _actionSuccess.asSharedFlow()
 
     init {
+        // Restore current user from UserSession if repository doesn't have one
+        // (UserRepositoryTurso's _sharedCurrentUser is runtime-only and resets on app restart)
+        val ctx = OrbitAndChillApplication.appContext
+        if (ctx != null && _currentUser.value == null && UserSession.isSignedIn(ctx)) {
+            val userId = UserSession.getUserId(ctx) ?: ""
+            val email = UserSession.getEmail(ctx) ?: ""
+            val displayName = UserSession.getDisplayName(ctx) ?: email
+            val photoUrl = UserSession.getPhotoUrl(ctx)
+            val isAdmin = email.equals("orbitandchill@gmail.com", ignoreCase = true)
+            _currentUser.value = User(
+                id = userId,
+                email = email,
+                displayName = displayName,
+                photoUrl = photoUrl,
+                role = if (isAdmin) UserRole.SUPER_ADMIN else UserRole.USER,
+                isPremium = isAdmin || UserPreferences.isSubscriptionActive(ctx),
+                premiumExpiry = null,
+                createdAt = Instant.now(),
+                lastLoginAt = Instant.now(),
+                isActive = true
+            )
+        }
+
         viewModelScope.launch {
             userRepository.getCurrentUser().collect { user ->
                 _currentUser.value = user
