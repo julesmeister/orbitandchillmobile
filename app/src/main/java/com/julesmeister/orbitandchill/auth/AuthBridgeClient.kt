@@ -64,6 +64,15 @@ class AuthBridgeClient(private val baseUrl: String = AppConfig.BACKEND_BASE_URL)
     }
 }
 
+/** Turns a network/server failure into something a user can act on. */
+fun Throwable.toFriendlyAuthMessage(): String = when (this) {
+    is java.net.UnknownHostException -> "no internet connection"
+    is java.net.SocketTimeoutException -> "the server took too long to respond"
+    is java.net.ConnectException -> "the server couldn't be reached"
+    is javax.net.ssl.SSLException -> "a secure connection couldn't be made"
+    else -> message?.takeIf { it.isNotBlank() } ?: "an unknown error occurred"
+}
+
 data class AuthResponse(
     val success: Boolean = false,
     val token: String? = null,

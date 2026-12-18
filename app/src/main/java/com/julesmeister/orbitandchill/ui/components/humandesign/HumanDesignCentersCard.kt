@@ -50,7 +50,7 @@ internal fun HumanDesignCentersCard(
                     )
                 },
                 title = "Energy Centers",
-                subtitle = "How your energy flows and processes",
+                subtitle = "The 9 areas of your energy, and which ones stay steady",
                 importance = ImportanceLevel.SUPPORTING,
                 accentColor = centersColor
             )
@@ -59,7 +59,7 @@ internal fun HumanDesignCentersCard(
             if (definedCenters.isNotEmpty()) {
                 CenterSection(
                     title = "Defined Centers — Consistent Energy",
-                    subtitle = "You always have access to this energy, regardless of who's around",
+                    subtitle = "Steady parts of you that stay the same no matter who you're with",
                     centers = definedCenters,
                     isDefined = true,
                     getCenterInterpretation = getCenterInterpretation,
@@ -70,8 +70,8 @@ internal fun HumanDesignCentersCard(
             // Undefined Centers section
             if (undefinedCenters.isNotEmpty()) {
                 CenterSection(
-                    title = "Open Centers — Wisdom Potential",
-                    subtitle = "You amplify and sample this energy from others — a source of wisdom",
+                    title = "Open Centers — Where You Pick Up Others' Energy",
+                    subtitle = "Open parts of you that pick up and magnify other people's energy",
                     centers = undefinedCenters,
                     isDefined = false,
                     getCenterInterpretation = getCenterInterpretation,

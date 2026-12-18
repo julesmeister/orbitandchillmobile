@@ -56,7 +56,7 @@ internal fun HumanDesignBodygraphCard(chart: HumanDesignChart) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .background(BODYGRAPH_PANEL_COLOR)
+                .background(BODYGRAPH_PANEL_BRUSH)
                 .padding(vertical = 12.dp, horizontal = 6.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -64,7 +64,8 @@ internal fun HumanDesignBodygraphCard(chart: HumanDesignChart) {
                 designGates = chart.designGates,
                 personalityGates = chart.personalityGates,
                 showDesign = view != BodygraphView.PERSONALITY,
-                showPersonality = view != BodygraphView.DESIGN
+                showPersonality = view != BodygraphView.DESIGN,
+                showTables = view != BodygraphView.LARGE
             ) {
                 Crossfade(targetState = view, label = "bodygraphView") { v ->
                     BodygraphCanvas(chart = chart, view = v)

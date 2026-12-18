@@ -50,7 +50,7 @@ internal fun HumanDesignChannelsCard(
                     )
                 },
                 title = "Defined Channels",
-                subtitle = "${channels.size} conscious energy circuits always active in you",
+                subtitle = "${channels.size} built-in traits that are always part of you",
                 importance = ImportanceLevel.SUPPORTING,
                 accentColor = channelsColor
             )
@@ -61,7 +61,7 @@ internal fun HumanDesignChannelsCard(
                 color = OrbitWhite
             ) {
                 Text(
-                    text = "Channels connect two gates between centers, creating a fixed energy flow that operates consistently in your life.",
+                    text = "A channel is a link between two centers. Each one is a trait or talent that's always switched on in you, so people will usually recognize it in you whatever mood you're in.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(12.dp)

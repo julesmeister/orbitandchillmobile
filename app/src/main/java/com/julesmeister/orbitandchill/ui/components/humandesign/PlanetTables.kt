@@ -39,8 +39,14 @@ fun BodygraphWithPlanetTables(
     personalityGates: List<GateActivation>,
     showDesign: Boolean,
     showPersonality: Boolean,
+    showTables: Boolean = true,
     bodygraphContent: @Composable () -> Unit
 ) {
+    if (!showTables) {
+        // Chart-only: give the bodygraph the full width.
+        Box(modifier = Modifier.fillMaxWidth()) { bodygraphContent() }
+        return
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically

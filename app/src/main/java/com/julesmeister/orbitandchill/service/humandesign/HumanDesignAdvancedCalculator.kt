@@ -178,7 +178,7 @@ private fun getIncarnationCrossTheme(sunGate: Int, designSunGate: Int): String {
 }
 
 private fun getLifePurpose(pSun: Int, pEarth: Int, dSun: Int, dEarth: Int): String {
-    return "Your life purpose blends the energies of gates $pSun, $pEarth, $dSun, and $dEarth. " +
-            "This creates a unique theme for your journey, guiding you toward specific opportunities " +
-            "and relationships that align with your authentic self."
+    return "Your life theme combines gates $pSun, $pEarth, $dSun and $dEarth. " +
+            "Together they describe the kind of role you tend to grow into over your life, " +
+            "and the situations and people you keep finding yourself drawn toward."
 }

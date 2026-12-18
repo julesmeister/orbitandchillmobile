@@ -10,14 +10,47 @@ data class GocharaResult(
     val description: String
 )
 
+/**
+ * Gochara: how a moving planet's position, counted from your birth Moon sign, colours a period.
+ * Natures follow the classical tables; texts are plain-language summaries.
+ */
 object VedicGocharaData {
+
+    /** The life area each house counted from the Moon is linked to. */
+    val HOUSE_AREAS = mapOf(
+        1 to "you, your body and mood",
+        2 to "money, food and family",
+        3 to "courage, siblings and short trips",
+        4 to "home, mother and peace of mind",
+        5 to "children, creativity and the mind",
+        6 to "health, work and rivals",
+        7 to "partners and travel",
+        8 to "sudden events and health",
+        9 to "luck, elders and beliefs",
+        10 to "career and reputation",
+        11 to "income, gains and friends",
+        12 to "spending, rest and letting go"
+    )
+
+    /** Roughly how long each planet stays in one sign. */
+    val STAY = mapOf(
+        "Sun" to "about a month",
+        "Moon" to "about 2½ days",
+        "Mars" to "about 6 weeks",
+        "Mercury" to "about 3–4 weeks",
+        "Jupiter" to "about a year",
+        "Venus" to "about a month",
+        "Saturn" to "about 2½ years",
+        "Rahu" to "about 1½ years",
+        "Ketu" to "about 1½ years"
+    )
 
     fun getGocharaNature(planet: PlanetName, houseFromMoon: Int): GocharaResult {
         val pair = GOCHARA[planet.name]?.get(houseFromMoon)
         return if (pair != null) {
             GocharaResult(planet, houseFromMoon, pair.first, pair.second)
         } else {
-            GocharaResult(planet, houseFromMoon, VedicEventNature.Neutral, "No data")
+            GocharaResult(planet, houseFromMoon, VedicEventNature.Neutral, "")
         }
     }
 
@@ -27,132 +60,135 @@ object VedicGocharaData {
         }
     }
 
+    private val G = VedicEventNature.Good
+    private val B = VedicEventNature.Bad
+
     private val GOCHARA = mapOf(
         "Sun" to mapOf(
-            1 to (VedicEventNature.Bad to "When the Sun traverses through the Rasi occupied by the Moon, the person suffers from loss of wealth, loss of prestige, sickness and will have many obstacles and aimless travels. Financial loss, discomfort, chest pain and aimless journey."),
-            2 to (VedicEventNature.Bad to "When he transits in the 2nd house, there will be loss of wealth, he will suffer deceit, he will have full of financial worries. Increase of expenditure, eye trouble, deceit and unhappiness."),
-            3 to (VedicEventNature.Good to "In the 3rd house there will be advent of money, happiness, relief from diseases, recognition from superiors, honours and courage. Increase of emoluments, freedom from sickness and destruction of enemies."),
-            4 to (VedicEventNature.Bad to "In the 4th house, there will be diseases, constant attacks from opponents, no peace of mind, pressure from creditors, and sorrow and misery. Quarrels with wife, unhappiness in conjugal life and the general ailments."),
-            5 to (VedicEventNature.Bad to "The Sun transiting the 5th will cause mental agitation, ill-health, embarrassment and accidents. Increase of enemies and physical indisposition."),
-            6 to (VedicEventNature.Good to "The Sun in the 6th gives rise to release from sorrows, worries and troubles, destruction of enemies and peace of mind. Success over enemies, joy and good health."),
-            7 to (VedicEventNature.Bad to "The Sun transiting the 7th, produces wearisome travelling, colic and anal troubles, humiliation and sickness. Wearisome travelling, chest pain and stomach troubles."),
-            8 to (VedicEventNature.Bad to "In the 8th, Sun's progress gives rise to quarrels with friends, diseases, high blood pressure, royal and official displeasure. Misunderstandings with or separation from wife."),
-            9 to (VedicEventNature.Bad to "The Sun's transit in the 9th house will cause to the native danger, humiliation, dependency, disappointment and separation. Accidents, stomach trouble, mental worry and opposition."),
-            10 to (VedicEventNature.Good to "One will accomplish his desire and plans, and success will attend on all kinds of undertakings when the Sun is in the 10th. Success in endeavors, honour and realisation of ambition."),
-            11 to (VedicEventNature.Good to "In the 11th, the passage of the Sun will confer on a person honour, health, wealth and success. Great success, respect, freedom from disease and prosperity."),
-            12 to (VedicEventNature.Bad to "When the Sun passes through the 12th house, there will be sorrow, creation of a situation which causes loss to everything, quarrels and ill-health.")
+            1 to (B to "Low energy, money going out and tiring, aimless travel. You may feel less respected than usual."),
+            2 to (B to "Spending rises and money feels tight. Eye strain and feeling misled by someone are traditional themes."),
+            3 to (G to "Money comes in, health improves and courage is high. Recognition from superiors, and rivals back off."),
+            4 to (B to "Little peace at home, pressure from rivals or creditors, and friction with a partner, along with general aches and low mood."),
+            5 to (B to "A restless, agitated mind, minor health dips and awkward moments. Rivals may multiply."),
+            6 to (G to "Worries lift, rivals are beaten, and health and peace of mind return."),
+            7 to (B to "Tiring travel, stomach or digestive trouble and feeling slighted."),
+            8 to (B to "Friction with friends or a partner, health strain and displeasure from officials."),
+            9 to (B to "Setbacks, disappointment and feeling dependent on others, with some stomach trouble and opposition."),
+            10 to (G to "Plans succeed and ambitions are realised. Recognition and success at work."),
+            11 to (G to "Respect, good health, money and success across the board."),
+            12 to (B to "Expenses, losses, quarrels and low health, with a sense of things slipping away.")
         ),
         "Moon" to mapOf(
-            1 to (VedicEventNature.Good to "When the Moon transits the sign occupied by her at the time of birth of a person, the native will get excellent food, bed and clothes. Good food, comforts and clothes."),
-            2 to (VedicEventNature.Bad to "When the Moon passes through the 2nd house, loss of respect and of money and obstacles in the way of success are to be predicted. Loss of respect, money and increase of obstacles."),
-            3 to (VedicEventNature.Good to "In the 3rd house, the native gets clothes, pleasure from wife and finance. Domestic happiness and access to money."),
-            4 to (VedicEventNature.Bad to "In the 4th, he becomes mentally uneasy. Loss of trust in others and lack of peace of mind."),
-            5 to (VedicEventNature.Bad to "In the 5th, suffers from humility, ill-health, pain of mind and other obstacles. Indisposition, grief and disappointment."),
-            6 to (VedicEventNature.Good to "In the 6th, enjoys wealth, health, comfort, redemption from enemies. Happiness, success over enemies and good health."),
-            7 to (VedicEventNature.Good to "7th house, conveyances, good food and financial equilibrium. Respect from others and sudden influx of unexpected resources."),
-            8 to (VedicEventNature.Bad to "The Moon transiting the 8th produces misery, ill-health and fear from unexpected sources. Apprehension, uneasiness and worry."),
-            9 to (VedicEventNature.Bad to "In the 9th from herself, pain of mind, chest pain, fatigue of body and the like are caused. Mental pain, stomach trouble and incarceration."),
-            10 to (VedicEventNature.Good to "When the Moon passes through the 10th house, success will attend in every sphere of activity. Success, authority and position, realisation of ambition."),
-            11 to (VedicEventNature.Good to "In the 11th house, the person will enjoy prosperity, will get wealth and new friends. Prosperity, new friends and good income."),
-            12 to (VedicEventNature.Bad to "When the Moon transits through the 12th sign. He suffers from accidents and injuries. Injuries due to fall from vehicles and increased expenditure.")
+            1 to (G to "Comfort, good food and feeling cared for."),
+            2 to (B to "Money and respect dip and small obstacles pile up."),
+            3 to (G to "Home life is pleasant and money is within reach."),
+            4 to (B to "Unease and trouble trusting others. Peace of mind is hard to find."),
+            5 to (B to "Disappointment, low mood and minor health dips."),
+            6 to (G to "Good health, success over rivals and general happiness."),
+            7 to (G to "Respect from others, comfort and unexpected resources arriving."),
+            8 to (B to "Worry, unease and fear of the unexpected."),
+            9 to (B to "Mental strain, tiredness and stomach trouble."),
+            10 to (G to "Success, authority and progress toward your ambitions."),
+            11 to (G to "Prosperity, new friends and good income."),
+            12 to (B to "Higher spending and a higher chance of falls or minor accidents.")
         ),
         "Mars" to mapOf(
-            1 to (VedicEventNature.Bad to "Loss of money, quarrels with relatives, enmity with friends. Bodily ailments and mental distress."),
-            2 to (VedicEventNature.Bad to "Diseases, loss of wealth, mental worry and troubles through enemies. Expenditure on undesirable things."),
-            3 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success over enemies, honour and favours from superiors."),
-            4 to (VedicEventNature.Bad to "Quarrels, fear from enemies and rulers, loss of wealth and distress. Displeasure of superiors."),
-            5 to (VedicEventNature.Bad to "Loss of wealth, mental anxiety, sickness of children, and enmity. Troubles through sons."),
-            6 to (VedicEventNature.Good to "Good health, victory over enemies, acquisition of wealth and happiness. Freedom from diseases."),
-            7 to (VedicEventNature.Bad to "Disputes with wife, misunderstandings, loss of money and eye troubles."),
-            8 to (VedicEventNature.Bad to "Danger from fire, theft or weapons, diseases, loss of wealth. Fear of death."),
-            9 to (VedicEventNature.Bad to "Quarrels with elders, lack of mental peace, obstacles and physical troubles."),
-            10 to (VedicEventNature.Good to "Success, honour, prosperity, and happiness. Good results in professional matters."),
-            11 to (VedicEventNature.Good to "Acquisition of wealth, happiness, honour, and success over enemies."),
-            12 to (VedicEventNature.Bad to "Loss of wealth, many obstacles, quarrels and physical troubles. Increased expenditure.")
+            1 to (B to "Arguments with relatives and friends, money loss, aches and mental strain."),
+            2 to (B to "Money goes on unwanted things, with health dips and trouble from rivals."),
+            3 to (G to "Money, happiness, wins over rivals and favour from superiors."),
+            4 to (B to "Quarrels, pressure from rivals or authorities, and losses. Superiors may be displeased."),
+            5 to (B to "Money worries, anxiety and concern over children's health."),
+            6 to (G to "Good health, wins over rivals, money and happiness."),
+            7 to (B to "Disputes and misunderstandings with a partner, money loss and eye strain."),
+            8 to (B to "A tense time with a higher risk of accidents, theft or fire, plus illness and losses."),
+            9 to (B to "Friction with elders, little peace of mind, obstacles and aches."),
+            10 to (G to "Success, recognition and good results at work."),
+            11 to (G to "Money, happiness, recognition and wins over rivals."),
+            12 to (B to "Higher spending, obstacles, quarrels and aches.")
         ),
         "Mercury" to mapOf(
-            1 to (VedicEventNature.Bad to "Mental anxiety, quarrels, loss of money, and fear from enemies."),
-            2 to (VedicEventNature.Bad to "Loss of wealth, disrespect, obstacles and mental worry. Financial instability."),
-            3 to (VedicEventNature.Good to "Acquisition of wealth, new friends, happiness, and success in undertakings."),
-            4 to (VedicEventNature.Bad to "Mental anxiety, loss of wealth, sickness, and quarrels with relatives."),
-            5 to (VedicEventNature.Bad to "Mental worry, sickness to children, loss of wealth, and fear from enemies."),
-            6 to (VedicEventNature.Good to "Success, honour, good health, victory over enemies, acquisition of wealth."),
-            7 to (VedicEventNature.Bad to "Disputes, mental anxiety, diseases, and expenditure on undesirable things."),
-            8 to (VedicEventNature.Good to "Gains, happiness, success in undertakings, honour, and good health."),
-            9 to (VedicEventNature.Bad to "Mental worry, obstacles, delay in undertakings, quarrels with elders."),
-            10 to (VedicEventNature.Good to "Success, honour, prosperity, good income, and happiness."),
-            11 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success, and prosperity."),
-            12 to (VedicEventNature.Bad to "Loss of wealth, obstacles, humiliation, and many troubles.")
+            1 to (B to "Anxiety, arguments and money loss, with worry about rivals."),
+            2 to (B to "Money feels unstable, with obstacles and worry."),
+            3 to (G to "Money, new friends, happiness and success in what you start."),
+            4 to (B to "Anxiety, money loss, minor illness and friction with relatives."),
+            5 to (B to "Worry, concern over children's health and money loss."),
+            6 to (G to "Success, recognition, good health and wins over rivals."),
+            7 to (B to "Disputes, anxiety, minor illness and wasted spending."),
+            8 to (G to "Gains, happiness, success, recognition and good health."),
+            9 to (B to "Delays, obstacles, worry and friction with elders."),
+            10 to (G to "Success, recognition, good income and happiness."),
+            11 to (G to "Money, happiness, success and prosperity."),
+            12 to (B to "Money loss, obstacles and embarrassment.")
         ),
         "Jupiter" to mapOf(
-            1 to (VedicEventNature.Bad to "Loss of money, mental worry, obstacles and possible change of residence."),
-            2 to (VedicEventNature.Good to "Acquisition of wealth, good food, happiness, and success in undertakings."),
-            3 to (VedicEventNature.Bad to "Disgrace, loss of wealth, mental worry and possible change of residence."),
-            4 to (VedicEventNature.Bad to "Diseases, mental anxiety, obstacles, and quarrels with friends."),
-            5 to (VedicEventNature.Good to "Acquisition of wealth and knowledge, happiness, birth of children, honour."),
-            6 to (VedicEventNature.Bad to "Loss of wealth, obstacles, diseases, and humiliation. Enemies prosper."),
-            7 to (VedicEventNature.Bad to "Misunderstandings with wife, loss of money, obstacles and diseases."),
-            8 to (VedicEventNature.Bad to "Fear from enemies and rulers, diseases, possible change of residence."),
-            9 to (VedicEventNature.Good to "Religious inclination, honour, prosperity, happiness and good health."),
-            10 to (VedicEventNature.Bad to "Loss of wealth and position, mental worry, obstacles in undertakings."),
-            11 to (VedicEventNature.Good to "Acquisition of wealth, honour, happiness, success and good health."),
-            12 to (VedicEventNature.Bad to "Mental worry, obstacles, diseases, loss of wealth and fear from enemies.")
+            1 to (B to "Money worries, obstacles and a possible change of home."),
+            2 to (G to "Money, good food, happiness and success in what you start."),
+            3 to (B to "Loss of face, money worries and a possible change of home."),
+            4 to (B to "Health dips, anxiety, obstacles and friction with friends."),
+            5 to (G to "Money and knowledge grow, with happiness, recognition and the possible birth of a child."),
+            6 to (B to "Money loss, obstacles, health dips and rivals doing well."),
+            7 to (B to "Misunderstandings with a partner, money loss and obstacles."),
+            8 to (B to "Pressure from rivals or authorities, health dips and a possible change of home."),
+            9 to (G to "Faith, recognition, prosperity, happiness and good health."),
+            10 to (B to "Loss of money or position, worry and obstacles at work."),
+            11 to (G to "Money, recognition, happiness, success and good health."),
+            12 to (B to "Worry, obstacles, health dips and money loss.")
         ),
         "Venus" to mapOf(
-            1 to (VedicEventNature.Bad to "Mental worry, diseases, loss of money and obstacles."),
-            2 to (VedicEventNature.Good to "Acquisition of wealth, happiness, good food and domestic comforts."),
-            3 to (VedicEventNature.Good to "Happiness, success, acquisition of wealth, new clothes and ornaments."),
-            4 to (VedicEventNature.Good to "Domestic happiness, acquisition of conveyances, good food, respect and honour."),
-            5 to (VedicEventNature.Good to "Acquisition of knowledge, prosperity, happiness through children, honour."),
-            6 to (VedicEventNature.Bad to "Diseases, mental anxiety, obstacles, loss of wealth, fear from enemies."),
-            7 to (VedicEventNature.Good to "Happiness, good food, success, honour and acquisition of conveyances."),
-            8 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success in undertakings and good health."),
-            9 to (VedicEventNature.Good to "Happiness, prosperity, acquisition of wealth, honour and religious inclinations."),
-            10 to (VedicEventNature.Bad to "Loss of wealth, humiliation, obstacles and fear from enemies."),
-            11 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success, honour and prosperity."),
-            12 to (VedicEventNature.Good to "Acquisition of new friends, money, perfumes and clothes, domestic happiness.")
+            1 to (B to "Worry, minor illness, money loss and obstacles."),
+            2 to (G to "Money, happiness, good food and comfort at home."),
+            3 to (G to "Happiness, success, money and new clothes or jewellery."),
+            4 to (G to "A happy home, a new vehicle, good food and respect."),
+            5 to (G to "Learning, prosperity, joy through children and recognition."),
+            6 to (B to "Health dips, anxiety, obstacles and money loss."),
+            7 to (G to "Happiness, good food, success, recognition and a possible new vehicle."),
+            8 to (G to "Money, happiness, success and good health."),
+            9 to (G to "Happiness, prosperity, money, recognition and spiritual interest."),
+            10 to (B to "Money loss, embarrassment, obstacles and rivals."),
+            11 to (G to "Money, happiness, success, recognition and prosperity."),
+            12 to (G to "New friends, money, nice things and a happy home.")
         ),
         "Saturn" to mapOf(
-            1 to (VedicEventNature.Bad to "Diseases, loss of wealth, mental anxiety, obstacles and humiliation."),
-            2 to (VedicEventNature.Bad to "Loss of wealth and position, mental worry, sickness, fear from enemies."),
-            3 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success, honour and good servants."),
-            4 to (VedicEventNature.Bad to "Quarrels, diseases, loss of wealth, mental anxiety, fear from enemies."),
-            5 to (VedicEventNature.Bad to "Loss of wealth, mental worry, sickness to children, fear from enemies."),
-            6 to (VedicEventNature.Good to "Good health, success over enemies, acquisition of wealth and happiness."),
-            7 to (VedicEventNature.Bad to "Misunderstandings with wife, diseases, loss of money, obstacles."),
-            8 to (VedicEventNature.Bad to "Fear of death, diseases, loss of wealth, possible imprisonment."),
-            9 to (VedicEventNature.Bad to "Loss of wealth and position, quarrels, mental anxiety, many obstacles."),
-            10 to (VedicEventNature.Bad to "Loss of wealth and position, mental worry, fear from enemies and rulers."),
-            11 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success, honour and prosperity."),
-            12 to (VedicEventNature.Bad to "Loss of wealth, many obstacles, diseases, quarrels and humiliation.")
+            1 to (B to "Health dips, money loss, anxiety, obstacles and embarrassment. This is the middle of Sade Sati, Saturn's well-known 7½-year heavy stretch."),
+            2 to (B to "Loss of money or position, worry, illness and rivals. Traditionally the last part of Sade Sati."),
+            3 to (G to "Money, happiness, success, recognition and reliable help."),
+            4 to (B to "Quarrels, health dips, money loss and anxiety. Known as a smaller heavy patch (Ardhashtama Shani)."),
+            5 to (B to "Money loss, worry and concern over children's health."),
+            6 to (G to "Good health, wins over rivals, money and happiness."),
+            7 to (B to "Misunderstandings with a partner, health dips, money loss and obstacles."),
+            8 to (B to "A heavy time (Ashtama Shani): illness, losses and a feeling of being trapped."),
+            9 to (B to "Loss of money or position, quarrels, anxiety and many obstacles."),
+            10 to (B to "Loss of money or position, worry and pressure from rivals or authorities."),
+            11 to (G to "Money, happiness, success, recognition and prosperity."),
+            12 to (B to "Money loss, obstacles, illness, quarrels and embarrassment. Traditionally the start of Sade Sati.")
         ),
         "Rahu" to mapOf(
-            1 to (VedicEventNature.Bad to "Loss of wealth, mental anxiety, quarrels, fear from enemies and diseases."),
-            2 to (VedicEventNature.Bad to "Loss of wealth, obstacles, mental worry, fear from enemies."),
-            3 to (VedicEventNature.Bad to "Quarrels with brothers, loss of wealth, mental anxiety, obstacles."),
-            4 to (VedicEventNature.Bad to "Domestic unhappiness, loss of wealth, diseases and mental anxiety."),
-            5 to (VedicEventNature.Bad to "Loss of wealth, mental worry, sickness to children, fear from enemies."),
-            6 to (VedicEventNature.Good to "Good health, success over enemies, acquisition of wealth and happiness."),
-            7 to (VedicEventNature.Bad to "Misunderstandings with wife, loss of wealth, diseases, obstacles."),
-            8 to (VedicEventNature.Bad to "Fear of death, diseases, loss of wealth, humiliation and obstacles."),
-            9 to (VedicEventNature.Bad to "Loss of wealth, obstacles, mental anxiety, quarrels with superiors."),
-            10 to (VedicEventNature.Bad to "Loss of position, mental worry, obstacles, humiliation."),
-            11 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success, honour and prosperity."),
-            12 to (VedicEventNature.Bad to "Loss of wealth, many obstacles, diseases, fear from enemies.")
+            1 to (B to "Money loss, anxiety, quarrels, rivals and health dips."),
+            2 to (B to "Money loss, obstacles, worry and rivals."),
+            3 to (B to "Friction with siblings, money loss, anxiety and obstacles."),
+            4 to (B to "Unhappiness at home, money loss, health dips and anxiety."),
+            5 to (B to "Money loss, worry, concern over children's health and rivals."),
+            6 to (G to "Good health, wins over rivals, money and happiness."),
+            7 to (B to "Misunderstandings with a partner, money loss, health dips and obstacles."),
+            8 to (B to "A fearful time with illness, losses, embarrassment and obstacles."),
+            9 to (B to "Money loss, obstacles, anxiety and friction with superiors."),
+            10 to (B to "Loss of position, worry, obstacles and embarrassment."),
+            11 to (G to "Money, happiness, success, recognition and prosperity."),
+            12 to (B to "Money loss, many obstacles, health dips and rivals.")
         ),
         "Ketu" to mapOf(
-            1 to (VedicEventNature.Bad to "Diseases, loss of wealth, mental anxiety, fear from poison and weapons."),
-            2 to (VedicEventNature.Bad to "Loss of wealth, mental worry, fear from enemies, eye troubles."),
-            3 to (VedicEventNature.Bad to "Quarrels with brothers, loss of wealth, mental anxiety, fear from enemies."),
-            4 to (VedicEventNature.Bad to "Domestic unhappiness, loss of wealth, diseases, fear from enemies."),
-            5 to (VedicEventNature.Bad to "Loss of wealth, mental worry, sickness to children, obstacles."),
-            6 to (VedicEventNature.Good to "Good health, success over enemies, acquisition of wealth and happiness."),
-            7 to (VedicEventNature.Bad to "Fear from enemies, loss of wealth, diseases, mental anxiety."),
-            8 to (VedicEventNature.Bad to "Fear of death, diseases, loss of wealth, many obstacles."),
-            9 to (VedicEventNature.Bad to "Quarrels with superiors, loss of position, mental worry, obstacles."),
-            10 to (VedicEventNature.Bad to "Loss of position, mental worry, fear from enemies and obstacles."),
-            11 to (VedicEventNature.Good to "Acquisition of wealth, happiness, success, honour and prosperity."),
-            12 to (VedicEventNature.Bad to "Loss of wealth, many obstacles, diseases, fear from enemies.")
+            1 to (B to "Health dips, money loss, anxiety and a sense of danger."),
+            2 to (B to "Money loss, worry, rivals and eye strain."),
+            3 to (B to "Friction with siblings, money loss, anxiety and rivals."),
+            4 to (B to "Unhappiness at home, money loss, health dips and rivals."),
+            5 to (B to "Money loss, worry, concern over children's health and obstacles."),
+            6 to (G to "Good health, wins over rivals, money and happiness."),
+            7 to (B to "Rivals, money loss, health dips and anxiety."),
+            8 to (B to "A fearful time with illness, losses and many obstacles."),
+            9 to (B to "Friction with superiors, loss of position, worry and obstacles."),
+            10 to (B to "Loss of position, worry, rivals and obstacles."),
+            11 to (G to "Money, happiness, success, recognition and prosperity."),
+            12 to (B to "Money loss, many obstacles, health dips and rivals.")
         )
     )
 }

@@ -44,7 +44,7 @@ internal fun CircuitryCard(circuitry: CircuitryAnalysis) {
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Energy Flow Patterns",
+                        text = "What your built-in traits are mostly about",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -1,13 +1,19 @@
 package com.julesmeister.orbitandchill.ui.components.transit
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 import java.time.LocalDateTime
 
 /**
@@ -18,7 +24,8 @@ import java.time.LocalDateTime
 internal fun TimeSpanButtons(
     selectedTimeSpan: TimeSpan,
     onTimeSpanChange: (TimeSpan) -> Unit,
-    isCompact: Boolean
+    isCompact: Boolean,
+    accent: Color
 ) {
     val buttonHeight = if (isCompact) 26.dp else 32.dp
     val hPad = if (isCompact) 6.dp else 12.dp
@@ -31,16 +38,13 @@ internal fun TimeSpanButtons(
             onClick = { onTimeSpanChange(span) },
             contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
             colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = if (selectedTimeSpan == span)
-                    MaterialTheme.colorScheme.primary
-                else
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                contentColor = if (selectedTimeSpan == span)
-                    MaterialTheme.colorScheme.onPrimary
-                else
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                containerColor = if (selectedTimeSpan == span) accent else OrbitWhite,
+                contentColor = if (selectedTimeSpan == span) Color.White else accent
             ),
-            modifier = Modifier.height(buttonHeight),
+            border = if (selectedTimeSpan == span) null else BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
+            modifier = Modifier
+                .height(buttonHeight)
+                .semantics { selected = selectedTimeSpan == span },
             shape = RoundedCornerShape(cornerSize)
         ) {
             Text(
@@ -59,6 +63,7 @@ internal fun TimeSpanButtons(
 @Composable
 internal fun NowButton(
     onDateTimeChange: (LocalDateTime) -> Unit,
+    accent: Color,
     isCompact: Boolean = false
 ) {
     val buttonHeight = if (isCompact) 26.dp else 32.dp
@@ -70,9 +75,10 @@ internal fun NowButton(
         onClick = { onDateTimeChange(LocalDateTime.now()) },
         contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+            containerColor = OrbitWhite,
+            contentColor = accent
         ),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
         modifier = Modifier.height(buttonHeight),
         shape = RoundedCornerShape(if (isCompact) 6.dp else 8.dp)
     ) {
@@ -93,10 +99,16 @@ internal fun SolarReturnButtons(
     birthDateTime: LocalDateTime,
     selectedDateTime: LocalDateTime,
     onDateTimeChange: (LocalDateTime) -> Unit,
+    accent: Color,
     isCompact: Boolean = false,
     fillWidth: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val solarColors = ButtonDefaults.filledTonalButtonColors(
+        containerColor = accent.copy(alpha = 0.14f).compositeOver(Color.White),
+        contentColor = accent
+    )
+    val solarBorder = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
     val closestBirthday = remember(selectedDateTime, birthDateTime) {
         getClosestBirthday(birthDateTime, selectedDateTime)
     }
@@ -118,10 +130,8 @@ internal fun SolarReturnButtons(
         FilledTonalButton(
             onClick = { onDateTimeChange(closestBirthday.minusYears(1)) },
             contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            ),
+            colors = solarColors,
+            border = solarBorder,
             modifier = Modifier.height(buttonHeight),
             shape = RoundedCornerShape(
                 topStart = outerCorner, bottomStart = outerCorner,
@@ -135,10 +145,8 @@ internal fun SolarReturnButtons(
         FilledTonalButton(
             onClick = { onDateTimeChange(closestBirthday) },
             contentPadding = PaddingValues(horizontal = centerHPad, vertical = vPad),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            ),
+            colors = solarColors,
+            border = solarBorder,
             modifier = Modifier.height(buttonHeight).then(if (fillWidth) Modifier.weight(1f) else Modifier),
             shape = RoundedCornerShape(innerCorner)
         ) {
@@ -153,10 +161,8 @@ internal fun SolarReturnButtons(
         FilledTonalButton(
             onClick = { onDateTimeChange(closestBirthday.plusYears(1)) },
             contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            ),
+            colors = solarColors,
+            border = solarBorder,
             modifier = Modifier.height(buttonHeight),
             shape = RoundedCornerShape(
                 topStart = innerCorner, bottomStart = innerCorner,

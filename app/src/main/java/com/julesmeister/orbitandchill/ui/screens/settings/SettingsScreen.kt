@@ -32,6 +32,7 @@ fun SettingsScreen(
     isGoogleSignedIn: Boolean = false,
     isSigningIn: Boolean = false,
     signInMessage: String? = null,
+    signInMessageIsError: Boolean = false,
     onSignInMessageShown: () -> Unit = {},
     googleDisplayName: String = "",
     googleEmail: String = ""
@@ -51,16 +52,33 @@ fun SettingsScreen(
 
     val adminMode = isGoogleSignedIn && googleEmail.equals(ADMIN_EMAIL, ignoreCase = true)
 
+    // Errors stay until dismissed (they explain what to do next); confirmations fade quickly.
+    var currentMessageIsError by remember { mutableStateOf(false) }
     LaunchedEffect(signInMessage) {
         signInMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
+            currentMessageIsError = signInMessageIsError
+            snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = if (signInMessageIsError) "Dismiss" else null,
+                withDismissAction = false,
+                duration = if (signInMessageIsError) SnackbarDuration.Indefinite else SnackbarDuration.Short
+            )
             onSignInMessageShown()
         }
     }
 
     Scaffold(
         containerColor = OrbitSurfaceBg,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = if (currentMessageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = if (currentMessageIsError) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.inverseOnSurface,
+                    actionColor = if (currentMessageIsError) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.inversePrimary
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {

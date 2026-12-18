@@ -97,6 +97,8 @@ private fun DrawScope.drawAllGates(
         val c = toCanvas(Offset(gp.x, gp.y))
         val kind = state.kindOf(gp.gate)
 
+        // White ring keeps a rose gate readable on a red/pink center.
+        if (kind != GateActivationKind.NONE) drawCircle(Color.White, radius + 4f * scale, c)
         when (kind) {
             GateActivationKind.DESIGN -> drawCircle(DESIGN_GATE_COLOR, radius, c)
             GateActivationKind.PERSONALITY -> drawCircle(PERSONALITY_GATE_COLOR, radius, c)
@@ -127,7 +129,6 @@ private fun inactiveGateText(gate: Int, state: BodygraphState): Color {
     val center = HumanDesignConstants.GATE_TO_CENTER[gate]
     return when {
         center == null || center !in state.definedCenters -> GATE_INACTIVE_TEXT
-        center in LIGHT_CENTERS -> PERSONALITY_GATE_COLOR
-        else -> Color.White
+        else -> centerTextColor(center)
     }
 }

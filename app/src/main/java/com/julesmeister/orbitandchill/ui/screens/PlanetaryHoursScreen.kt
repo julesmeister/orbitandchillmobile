@@ -176,7 +176,7 @@ private fun PlanetaryHoursContent(
         item {
             OrbitDashboardCard(
                 label = "Rulers",
-                labelColor = Color(0xFFF59E0B),
+                labelColor = Color(0xFFB45309),
                 animationDelay = 80,
             ) {
                 Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -189,7 +189,7 @@ private fun PlanetaryHoursContent(
         item {
             OrbitDashboardCard(
                 label = "Day Hours",
-                labelColor = Color(0xFF0EA5E9),
+                labelColor = Color(0xFF0369A1),
                 animationDelay = 160,
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
@@ -207,7 +207,7 @@ private fun PlanetaryHoursContent(
         item {
             OrbitDashboardCard(
                 label = "Night Hours",
-                labelColor = Color(0xFF8B5CF6),
+                labelColor = Color(0xFF6D28D9),
                 animationDelay = 240,
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {

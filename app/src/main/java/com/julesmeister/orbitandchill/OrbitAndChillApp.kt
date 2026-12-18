@@ -46,6 +46,7 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.auth.AuthBridgeClient
 import com.julesmeister.orbitandchill.auth.GoogleSignInResult
+import com.julesmeister.orbitandchill.auth.toFriendlyAuthMessage
 import com.julesmeister.orbitandchill.auth.UserSession
 import com.julesmeister.orbitandchill.auth.toAuthInfo
 import com.julesmeister.orbitandchill.data.repository.UserRepositoryTurso
@@ -84,6 +85,11 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     var googleEmail by rememberSaveable { mutableStateOf(UserSession.getEmail(context) ?: "") }
     var isSigningIn by remember { mutableStateOf(false) }
     var signInMessage by remember { mutableStateOf<String?>(null) }
+    var signInMessageIsError by remember { mutableStateOf(false) }
+    fun showSignInMessage(text: String, isError: Boolean) {
+        signInMessageIsError = isError
+        signInMessage = text
+    }
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: AppRoutes.CHART
@@ -107,19 +113,37 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            coroutineScope.launch {
-                val signInResult = googleSignInHelper.handleSignInResult(result.data!!)
-                if (signInResult is GoogleSignInResult.Success) {
+        // Google reports failures (wrong signing key, no Play Services...) as RESULT_CANCELED
+        // with the error inside the intent, so always inspect the result.
+        if (result.data == null && result.resultCode != Activity.RESULT_OK) {
+            isSigningIn = false
+            showSignInMessage("Sign-in didn't finish. If you didn't cancel it, check your connection and Google Play Services, then try again.", isError = true)
+            return@rememberLauncherForActivityResult
+        }
+        coroutineScope.launch {
+            when (val signInResult = googleSignInHelper.handleSignInResult(result.data)) {
+                is GoogleSignInResult.Cancelled -> {
+                    isSigningIn = false
+                    showSignInMessage("Sign-in cancelled.", isError = false)
+                }
+                is GoogleSignInResult.Error -> {
+                    isSigningIn = false
+                    showSignInMessage(signInResult.message, isError = true)
+                }
+                is GoogleSignInResult.Success -> {
                     val authInfo = signInResult.account.toAuthInfo()
-                    val authResponse = authBridgeClient.authenticateWithGoogle(authInfo.idToken)
-                    authResponse.onSuccess { response ->
+                    if (authInfo.idToken.isBlank()) {
+                        isSigningIn = false
+                        showSignInMessage("Google didn't return a sign-in token, so your account can't be verified. Please try again.", isError = true)
+                        return@launch
+                    }
+                    authBridgeClient.authenticateWithGoogle(authInfo.idToken).onSuccess { response ->
                         UserSession.saveSession(context, response)
                         isGoogleSignedIn = true
                         googleDisplayName = response.user?.username ?: authInfo.displayName
                         googleEmail = response.user?.email ?: authInfo.email
                         isSigningIn = false
-                        signInMessage = "Account synced with server!"
+                        showSignInMessage("Signed in as ${googleEmail.ifBlank { googleDisplayName }}. Your charts will sync to the cloud.", isError = false)
                         coroutineScope.launch {
                             UserRepositoryTurso(TursoHttpClient()).signInWithGoogle(
                                 authInfo.idToken, authInfo.email, authInfo.displayName, authInfo.photoUrl
@@ -130,22 +154,19 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                         googleDisplayName = authInfo.displayName
                         googleEmail = authInfo.email
                         isSigningIn = false
-                        signInMessage = "Signed in locally (server unavailable)"
+                        showSignInMessage(
+                            "Signed in on this device only: ${error.toFriendlyAuthMessage()}. " +
+                                "Cloud sync is off, so your people and charts aren't backed up yet. Sign in again once you're online.",
+                            isError = true
+                        )
                         coroutineScope.launch {
                             UserRepositoryTurso(TursoHttpClient()).signInWithGoogle(
                                 authInfo.idToken, authInfo.email, authInfo.displayName, authInfo.photoUrl
                             )
                         }
                     }
-                } else if (signInResult is GoogleSignInResult.Error) {
-                    isSigningIn = false
-                    signInMessage = "Sign in failed: ${signInResult.message}"
-                } else {
-                    isSigningIn = false
                 }
             }
-        } else {
-            isSigningIn = false
         }
     }
 
@@ -157,7 +178,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                 signInMessage = null
                 googleSignInLauncher.launch(intent)
             } else {
-                signInMessage = "Google Sign-In is not available"
+                showSignInMessage("Google Sign-In isn't available on this device. Check that Google Play Services is installed and up to date.", isError = true)
             }
         }
     }
@@ -165,12 +186,17 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
     val onGoogleSignOut = remember {
         {
             coroutineScope.launch {
-                googleSignInHelper.signOut()
+                val googleResult = googleSignInHelper.signOut()
                 UserSession.clearSession(context)
                 UserRepositoryTurso(TursoHttpClient()).signOut()
                 isGoogleSignedIn = false
                 googleDisplayName = ""
                 googleEmail = ""
+                if (googleResult.isSuccess) {
+                    showSignInMessage("Signed out.", isError = false)
+                } else {
+                    showSignInMessage("Signed out of Orbit & Chill, but Google couldn't be reached to finish. You may stay signed in on your Google account.", isError = true)
+                }
             }
             Unit
         }
@@ -285,6 +311,7 @@ fun OrbitAndChillApp(startDestination: String? = null, onNavigationHandled: () -
                     isGoogleSignedIn = isGoogleSignedIn,
                     isSigningIn = isSigningIn,
                     signInMessage = signInMessage,
+                    signInMessageIsError = signInMessageIsError,
                     onSignInMessageShown = { signInMessage = null },
                     googleDisplayName = googleDisplayName,
                     googleEmail = googleEmail

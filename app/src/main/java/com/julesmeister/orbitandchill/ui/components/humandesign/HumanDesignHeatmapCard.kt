@@ -129,7 +129,7 @@ internal fun HumanDesignHeatmapCard(activatedGates: Set<Int>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Each square represents one of the 64 Human Design gates. Darker squares are gates activated in your chart. This gives you a quick visual of where your energy is concentrated.",
+                        text = "Each square is one of the 64 gates (traits). The darker squares are the ones you have. Where they cluster shows the themes that come up most for you.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )

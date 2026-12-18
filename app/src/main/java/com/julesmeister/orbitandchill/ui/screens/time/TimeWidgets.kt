@@ -85,7 +85,7 @@ private fun CurrentHourPreview(hoursData: PlanetaryHoursData) {
     val nextHour = hoursData.nextHour
 
     if (currentHour != null) {
-        val hourColor = parseWidgetColor(currentHour.color)
+        val hourColor = OrbitPalette.planet(currentHour.planet)
 
         Box(
             modifier = Modifier
@@ -175,14 +175,6 @@ private fun CurrentHourPreview(hoursData: PlanetaryHoursData) {
                 }
             }
         }
-    }
-}
-
-private fun parseWidgetColor(colorString: String): Color {
-    return try {
-        Color(android.graphics.Color.parseColor(colorString))
-    } catch (_: Exception) {
-        Color.Gray
     }
 }
 
