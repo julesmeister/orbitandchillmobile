@@ -127,7 +127,7 @@ private fun inactiveGateText(gate: Int, state: BodygraphState): Color {
     val center = HumanDesignConstants.GATE_TO_CENTER[gate]
     return when {
         center == null || center !in state.definedCenters -> GATE_INACTIVE_TEXT
-        center in LIGHT_CENTERS -> PERSONALITY_GATE_COLOR.copy(alpha = 0.55f)
-        else -> Color.White.copy(alpha = 0.8f)
+        center in LIGHT_CENTERS -> PERSONALITY_GATE_COLOR
+        else -> Color.White
     }
 }

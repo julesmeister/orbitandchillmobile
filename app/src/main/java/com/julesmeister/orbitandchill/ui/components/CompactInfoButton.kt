@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -33,8 +35,9 @@ fun CompactInfoButton(
 ) {
     Row(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(OrbitRadius16))
-            .clickable { onClick() }
+            .clickable(role = Role.Button, onClick = onClick)
             .background(color.copy(alpha = OrbitAlphaSubtle))
             .padding(horizontal = OrbitSpace10, vertical = OrbitSpace4),
         verticalAlignment = Alignment.CenterVertically,

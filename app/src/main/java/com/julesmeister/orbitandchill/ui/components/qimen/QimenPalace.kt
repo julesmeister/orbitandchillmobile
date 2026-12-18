@@ -1,9 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.qimen
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -12,8 +9,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.QimenChart
-import com.julesmeister.orbitandchill.data.QimenGong
-import com.julesmeister.orbitandchill.data.QimenPosition
 import com.julesmeister.orbitandchill.service.qimen.QimenInterpretations
 import com.julesmeister.orbitandchill.ui.components.CompactInfoButton
 import com.julesmeister.orbitandchill.ui.components.GradientBox
@@ -152,119 +147,11 @@ fun NinePalacesChart(
                 }
             }
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    ProfessionalPalaceCell(4, qimenChart.pan.find { it.position == 4 }, showChinese, Modifier.weight(1f))
-                    ProfessionalPalaceCell(9, qimenChart.pan.find { it.position == 9 }, showChinese, Modifier.weight(1f))
-                    ProfessionalPalaceCell(2, qimenChart.pan.find { it.position == 2 }, showChinese, Modifier.weight(1f))
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    ProfessionalPalaceCell(3, qimenChart.pan.find { it.position == 3 }, showChinese, Modifier.weight(1f))
-                    ProfessionalPalaceCell(5, qimenChart.pan.find { it.position == 5 }, showChinese, Modifier.weight(1f))
-                    ProfessionalPalaceCell(7, qimenChart.pan.find { it.position == 7 }, showChinese, Modifier.weight(1f))
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    ProfessionalPalaceCell(8, qimenChart.pan.find { it.position == 8 }, showChinese, Modifier.weight(1f))
-                    ProfessionalPalaceCell(1, qimenChart.pan.find { it.position == 1 }, showChinese, Modifier.weight(1f))
-                    ProfessionalPalaceCell(6, qimenChart.pan.find { it.position == 6 }, showChinese, Modifier.weight(1f))
-                }
-            }
+            QimenNinePalaceBoard(
+                qimenChart = qimenChart,
+                showChinese = showChinese,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
 
-@Composable
-private fun ProfessionalPalaceCell(
-    position: Int,
-    pan: QimenPosition?,
-    showChinese: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val gong = QimenGong.entries.firstOrNull { it.luoshuNumber == position }
-    val trigram = gong?.let {
-        QimenInterpretations.Translations.getTrigram(it.trigram, showChinese)
-    } ?: "-"
-    val direction = gong?.let {
-        QimenInterpretations.Translations.getDirection(it.directionChinese, showChinese)
-    } ?: "-"
-
-    val starText = pan?.star?.let { QimenInterpretations.Translations.getStar(it, showChinese) } ?: "-"
-
-    Column(
-        modifier = modifier
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
-            .padding(4.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "$position",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = trigram,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(2.dp)
-        ) {
-            Column {
-                Text(
-                    text = starText,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = pan?.god?.let { QimenInterpretations.Translations.getGod(it, showChinese) } ?: "-",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-
-        Text(
-            text = pan?.door?.let { QimenInterpretations.Translations.getDoor(it, showChinese) } ?: "-",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.tertiary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        Spacer(modifier = Modifier.height(2.dp))
-
-        Text(
-            text = direction,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.End),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}

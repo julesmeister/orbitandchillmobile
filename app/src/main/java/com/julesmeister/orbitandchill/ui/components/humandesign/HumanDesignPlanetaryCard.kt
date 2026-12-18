@@ -256,7 +256,7 @@ private val PLANET_METADATA = mapOf(
     "earth" to PlanetMeta("Earth", "You feel grounded when working with practical, tangible results. Your purpose is realized through real-world actions.", Color(0xFF059669)),
     "northnode" to PlanetMeta("North Node", "Your growth happens when you step into new directions. Trust the pull toward unfamiliar territory.", Color(0xFF7C3AED)),
     "southnode" to PlanetMeta("South Node", "You have natural talents from past patterns. Use these skills, but don't stay in your comfort zone.", Color(0xFF6D28D9)),
-    "moon" to PlanetMeta("Moon", "Your emotional needs guide you. You thrive when environments honor what makes you feel safe and nurtured.", Color(0xFF6366F1)),
+    "moon" to PlanetMeta("Moon", "Your emotional needs guide you. You thrive when environments honor what makes you feel safe and nurtured.", Color(0xFF4F46E5)),
     "mercury" to PlanetMeta("Mercury", "You communicate best when you share what you genuinely understand. Your ideas flow naturally when you're curious.", Color(0xFF0891B2)),
     "venus" to PlanetMeta("Venus", "You're drawn to relationships and experiences that align with your values. Love what you do, and you'll do it well.", Color(0xFFDB2777)),
     "mars" to PlanetMeta("Mars", "Your energy is highest when you're taking action on what matters to you. Move before you overthink.", Color(0xFFDC2626)),

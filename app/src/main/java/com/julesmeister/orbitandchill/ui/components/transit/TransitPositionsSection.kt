@@ -36,7 +36,7 @@ fun TransitPositionsSection(
 
     OrbitDashboardCard(
         label = "Positions",
-        labelColor = Color(0xFF6366F1),
+        labelColor = Color(0xFF4F46E5),
         animationDelay = 0,
         actions = {
             OrbitTonalActionButton(
@@ -46,7 +46,8 @@ fun TransitPositionsSection(
                     showPositions = !showPositions
                     sharedPrefs.edit().putBoolean("show_planetary_positions", showPositions).apply()
                 },
-                tint = Color(0xFF6366F1),
+                tint = Color(0xFF4F46E5),
+                contentDescription = if (showPositions) "Hide positions" else "Show positions",
             )
         },
     ) {

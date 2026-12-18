@@ -131,7 +131,7 @@ internal fun ChartSectCard(
     mostChallengingPlanet: String,
     interpretation: String
 ) {
-    val sectColor = if (isDayChart) Color(0xFFB45309) else Color(0xFF6366F1)
+    val sectColor = if (isDayChart) Color(0xFFB45309) else Color(0xFF4F46E5)
     val sectIcon = if (isDayChart) Icons.Default.WbSunny else Icons.Default.Nightlight
 
     Card(
@@ -211,7 +211,7 @@ internal fun EclipseBirthCard(
 ) {
     val eclipseColor = when (eclipse.eclipseType) {
         "Solar" -> Color(0xFFB45309)
-        "Lunar" -> Color(0xFF6366F1)
+        "Lunar" -> Color(0xFF4F46E5)
         else -> Color(0xFF8B5CF6)
     }
 

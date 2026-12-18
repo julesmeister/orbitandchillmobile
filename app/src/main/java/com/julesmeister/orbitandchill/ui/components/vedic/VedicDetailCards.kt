@@ -36,7 +36,7 @@ fun FocusedSummaryCard(
     HangingLabelCard(
         label = "Summary",
         containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
-        labelColor = Color(0xFF6366F1)
+        labelColor = Color(0xFF4F46E5)
     ) {
         Text(focusedDate.format(dateFmt), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
         if (focusedDasa != null) {

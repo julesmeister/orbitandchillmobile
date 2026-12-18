@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.qimen
 
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -83,7 +84,7 @@ fun TimingAnalysisCard(qimenChart: QimenChart, timezone: String) {
                     Surface(
                         color = if (isSelected) OrbitAccent.Violet else OrbitAccent.Violet.copy(alpha = OrbitAlphaItemFill),
                         shape = RoundedCornerShape(6.dp),
-                        modifier = Modifier.weight(1f).clickable { selectedTimeSpan = span }
+                        modifier = Modifier.weight(1f).selectable(selected = isSelected, role = Role.RadioButton, onClick = { selectedTimeSpan = span })
                     ) {
                         Text(
                             text = span.label,

@@ -26,7 +26,7 @@ internal fun HumanDesignCentersCard(
     undefinedCenters: Set<HumanDesignConstants.Center>,
     getCenterInterpretation: (HumanDesignConstants.Center) -> Pair<String, String>
 ) {
-    val centersColor = Color(0xFF6366F1) // Indigo for centers
+    val centersColor = Color(0xFF4F46E5) // Indigo for centers
 
     Card(
         modifier = Modifier.fillMaxWidth(),

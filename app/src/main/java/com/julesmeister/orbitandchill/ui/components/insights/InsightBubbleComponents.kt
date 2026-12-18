@@ -27,7 +27,7 @@ fun InsightsHeader(personName: String, onClose: () -> Unit) {
             .background(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFF6366F1).copy(alpha = 0.95f),
+                        Color(0xFF4F46E5).copy(alpha = 0.95f),
                         Color(0xFF8B5CF6).copy(alpha = 0.85f)
                     )
                 ),

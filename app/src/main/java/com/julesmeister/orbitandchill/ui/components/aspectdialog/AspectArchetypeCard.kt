@@ -286,7 +286,7 @@ private fun getCategoryColor(category: ArchetypeCategory): Color {
         ArchetypeCategory.HEALING -> Color(0xFF10B981) // Green
         ArchetypeCategory.CHALLENGING -> Color(0xFFF59E0B) // Amber
         ArchetypeCategory.SPIRITUAL -> Color(0xFF8B5CF6) // Purple
-        ArchetypeCategory.TECHNICAL -> Color(0xFF6366F1) // Indigo
+        ArchetypeCategory.TECHNICAL -> Color(0xFF4F46E5) // Indigo
         ArchetypeCategory.SOCIAL -> Color(0xFF14B8A6) // Teal
         ArchetypeCategory.ATHLETIC -> Color(0xFFDC2626) // Dark Red
         ArchetypeCategory.BUSINESS -> Color(0xFF059669) // Emerald

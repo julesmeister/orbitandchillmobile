@@ -23,7 +23,7 @@ import com.julesmeister.orbitandchill.ui.components.profections.ordinalSuffix
 internal fun PlanetsInHousesCard(result: SolarReturnResult) {
     SectionCardWithBadge(
         label = "Planets in SR Houses",
-        labelColor = Color(0xFF6366F1)
+        labelColor = Color(0xFF4F46E5)
     ) {
         result.planetsInHouses.forEach { planet ->
             val planetColor = getPlanetColor(planet.planet)

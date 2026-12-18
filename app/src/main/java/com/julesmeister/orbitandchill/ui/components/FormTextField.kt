@@ -38,8 +38,10 @@ fun FormTextField(
     helperText: String? = null,
     icon: ImageVector? = null,
     onIconClick: (() -> Unit)? = null,
+    iconContentDescription: String? = null,
     trailingIcon: ImageVector? = null,
     onTrailingIconClick: (() -> Unit)? = null,
+    trailingIconContentDescription: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
@@ -131,7 +133,7 @@ fun FormTextField(
                             ) {
                                 Icon(
                                     imageVector = icon,
-                                    contentDescription = null,
+                                    contentDescription = iconContentDescription,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -151,7 +153,7 @@ fun FormTextField(
                             ) {
                                 Icon(
                                     imageVector = trailingIcon,
-                                    contentDescription = null,
+                                    contentDescription = trailingIconContentDescription,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }

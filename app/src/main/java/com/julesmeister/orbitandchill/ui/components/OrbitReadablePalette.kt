@@ -1,6 +1,8 @@
 package com.julesmeister.orbitandchill.ui.components
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Readable data colors (signs, planets, elements) shared by every chart tab.
@@ -34,20 +36,31 @@ object OrbitPalette {
         else -> Neutral
     }
 
-    fun planet(planet: String): Color = when (planet.trim().replaceFirstChar { it.uppercase() }) {
-        "Sun" -> Color(0xFFB45309)
-        "Moon" -> Color(0xFF64748B)
-        "Mercury" -> Color(0xFF0288D1)
-        "Venus" -> Color(0xFFD81B60)
-        "Mars" -> Color(0xFFE53935)
-        "Jupiter" -> Color(0xFF8E24AA)
-        "Saturn" -> Color(0xFF546E7A)
-        "Uranus" -> Color(0xFF0097A7)
-        "Neptune" -> Color(0xFF5E35B1)
-        "Pluto" -> Color(0xFF6A1B9A)
-        "Chiron" -> Color(0xFFC2185B)
-        "Nodes", "North Node", "South Node", "True Node" -> Color(0xFF7C3AED)
-        "Lilith" -> Color(0xFF4A148C)
+    /** Accepts "North Node", "northnode", "Part of Fortune", "PartOfFortune", etc. */
+    fun planet(planet: String): Color = when (planet.lowercase().filter { it.isLetter() }) {
+        "sun" -> Color(0xFFB45309)
+        "moon" -> Color(0xFF64748B)
+        "mercury" -> Color(0xFF0288D1)
+        "venus" -> Color(0xFFD81B60)
+        "mars" -> Color(0xFFE53935)
+        "jupiter" -> Color(0xFF8E24AA)
+        "saturn" -> Color(0xFF546E7A)
+        "uranus" -> Color(0xFF0097A7)
+        "neptune" -> Color(0xFF5E35B1)
+        "pluto" -> Color(0xFF6A1B9A)
+        "chiron" -> Color(0xFFC2185B)
+        "nodes", "northnode", "southnode", "truenode", "meannode" -> Color(0xFF7C3AED)
+        "lilith", "blackmoonlilith" -> Color(0xFF4A148C)
+        "partoffortune", "fortune" -> Color(0xFFA16207)
+        "vertex" -> Color(0xFFAD1457)
+        else -> Neutral
+    }
+
+    /** Modalities, deep enough for text: Cardinal 5.2:1, Fixed 5.5:1, Mutable 4.9:1 on white. */
+    fun quality(quality: String): Color = when (quality.trim().replaceFirstChar { it.uppercase() }) {
+        "Cardinal" -> Color(0xFFC2410C)
+        "Fixed" -> Color(0xFF0F766E)
+        "Mutable", "Mutual" -> Color(0xFFA16207)
         else -> Neutral
     }
 
@@ -60,4 +73,24 @@ object OrbitPalette {
     }
 
     val Neutral = Color(0xFF607D8B)
+}
+
+/**
+ * Deepens an accent until it reads as text/icon on a light surface (white or an accent tint of <= ~20%).
+ * Accents like cyan, amber, green, gold and pink are ~1.4–3:1 on white; the raw colour stays for fills
+ * and borders while text/icons use this. Colours that already pass are returned unchanged.
+ */
+fun Color.readableOnLight(minContrast: Float = 4.5f, background: Color = Color.White): Color {
+    fun contrast(a: Color, b: Color): Float {
+        val la = a.luminance(); val lb = b.luminance()
+        return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+    }
+    val base = this.copy(alpha = 1f)
+    var t = 0f
+    var out = base
+    while (contrast(out, background) < minContrast && t < 1f) {
+        t += 0.05f
+        out = lerp(base, Color.Black, t)
+    }
+    return out
 }

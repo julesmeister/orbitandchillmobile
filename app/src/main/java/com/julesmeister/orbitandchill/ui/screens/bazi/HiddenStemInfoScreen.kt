@@ -113,7 +113,7 @@ private fun IntroCard() {
         description = overview.description
     ) {
         OrbitBadgeRow {
-            OrbitTonalBadge(text = "Latent Talents", icon = Icons.Default.AutoAwesome, color = Color(0xFF6366F1))
+            OrbitTonalBadge(text = "Latent Talents", icon = Icons.Default.AutoAwesome, color = Color(0xFF4F46E5))
             OrbitTonalBadge(text = "Hidden Drives", icon = Icons.Default.Psychology, color = Color(0xFF8B5CF6))
             OrbitTonalBadge(text = "Untapped Potential", icon = Icons.Default.Grass, color = Color(0xFF22C55E))
         }

@@ -1,5 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.chartheader
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -43,7 +45,7 @@ fun ChartSystemSwitcher(
                         if (isSelected) onContainer.copy(alpha = 0.30f)
                         else Color.Transparent
                     )
-                    .clickable { onSystemChanged(system) }
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSystemChanged(system) })
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
                 Text(

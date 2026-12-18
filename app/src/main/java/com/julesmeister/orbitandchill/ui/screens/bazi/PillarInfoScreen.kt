@@ -127,7 +127,7 @@ private fun IntroCard() {
         description = "Your Four Pillars are YOUR specific blueprint. Unlike generic astrology, this tells you EXACTLY how these energies operate in YOUR life."
     ) {
         OrbitBadgeRow {
-            OrbitTonalBadge(text = "Stem = Hidden Energy", icon = Icons.Default.AutoAwesome, color = Color(0xFF6366F1))
+            OrbitTonalBadge(text = "Stem = Hidden Energy", icon = Icons.Default.AutoAwesome, color = Color(0xFF4F46E5))
             OrbitTonalBadge(text = "Branch = Expressed Energy", icon = Icons.Default.Star, color = Color(0xFFEC4899))
             OrbitTonalBadge(text = "Element = Fundamental Nature", icon = Icons.Default.Grass, color = Color(0xFF22C55E))
         }
@@ -158,7 +158,7 @@ private fun PillarDetailCard(
                 OrbitTonalBadge(
                     text = interpretation.timeframe,
                     icon = Icons.AutoMirrored.Filled.TrendingUp,
-                    color = Color(0xFF6366F1)
+                    color = Color(0xFF4F46E5)
                 )
             }
         },

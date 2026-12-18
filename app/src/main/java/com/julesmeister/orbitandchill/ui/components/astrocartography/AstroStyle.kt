@@ -80,10 +80,10 @@ object AstroStyle {
 
     fun influenceColor(level: InfluenceLevel): Color = when (level) {
         InfluenceLevel.DIRECT -> Color(0xFF2E7D32)
-        InfluenceLevel.STRONG -> Color(0xFF558B2F)
+        InfluenceLevel.STRONG -> Color(0xFF4D7C0F)
         InfluenceLevel.MODERATE -> Color(0xFFB45309)
-        InfluenceLevel.WEAK -> Color(0xFFEA580C)
-        InfluenceLevel.DISTANT -> OrbitPalette.Neutral
+        InfluenceLevel.WEAK -> Color(0xFFC2410C)
+        InfluenceLevel.DISTANT -> Color(0xFF546E7A)
     }
 
     fun influenceLabel(level: InfluenceLevel): String = when (level) {

@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,10 +36,11 @@ fun OrbitInfoButton(
 ) {
     Box(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .size(size)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
-            .clickable { onClick() },
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -60,16 +63,18 @@ fun OrbitTonalActionButton(
     size: Dp = OrbitIcon36,
     iconSize: Dp = OrbitIcon18,
     cornerRadius: Dp = OrbitRadius10,
+    contentDescription: String? = null,
 ) {
     Box(
         modifier = modifier
+            .minimumInteractiveComponentSize()
             .size(size)
             .clip(RoundedCornerShape(cornerRadius))
             .background(tint.copy(alpha = OrbitAlphaSubtle))
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize), tint = tint)
+        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize), tint = tint)
     }
 }
 

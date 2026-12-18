@@ -51,14 +51,14 @@ fun CardSectionHeader(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(OrbitIcon14),
-                tint = color
+                tint = color.readableOnLight()
             )
         }
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = color
+            color = color.readableOnLight()
         )
     }
 }

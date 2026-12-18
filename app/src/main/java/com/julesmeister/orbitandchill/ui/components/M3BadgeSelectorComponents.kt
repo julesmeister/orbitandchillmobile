@@ -1,5 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -98,13 +100,13 @@ fun OrbitTonalBadge(text: String, icon: ImageVector, color: Color) {
             .padding(horizontal = OrbitSpace8, vertical = OrbitSpace3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, modifier = Modifier.size(OrbitIcon13), tint = color)
+        Icon(icon, null, modifier = Modifier.size(OrbitIcon13), tint = color.readableOnLight())
         Spacer(modifier = Modifier.width(OrbitSpace4))
         Text(
             text,
             fontSize = OrbitText11,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            color = color.readableOnLight(),
             maxLines = 1,
         )
     }
@@ -204,7 +206,7 @@ fun OrbitSegmentedSelector(
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(OrbitRadius9))
-                        .clickable { onSelect(option) },
+                        .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) }),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -244,7 +246,7 @@ fun OrbitSectionLabel(
             title,
             fontSize = OrbitText14,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            color = color.readableOnLight(),
             letterSpacing = 0.5.sp,
         )
     }

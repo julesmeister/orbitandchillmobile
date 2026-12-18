@@ -41,7 +41,7 @@ fun SynastryAspectInfoDialog(
                 Text(
                     text = "$person1Name ↔ $person2Name",
                     style = MaterialTheme.typography.titleMedium,
-                    color = aspectColors.second.copy(alpha = 0.8f)
+                    color = aspectColors.second
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 // Aspect description

@@ -83,7 +83,7 @@ fun AnglePointInfoDialog(
                             text = "Sign Interpretation",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = angleColor.copy(alpha = 0.7f)
+                            color = angleColor
                         )
                         Text(
                             text = interpretation.interpretation,
@@ -107,7 +107,7 @@ fun AnglePointInfoDialog(
                             text = "House ${point.house} Interpretation",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = angleColor.copy(alpha = 0.7f)
+                            color = angleColor
                         )
                         Text(
                             text = houseInterpretation,

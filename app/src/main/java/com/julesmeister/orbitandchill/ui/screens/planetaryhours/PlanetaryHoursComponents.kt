@@ -48,9 +48,10 @@ fun LocationAndDateCard(
         OrbitTonalActionButton(
             icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
             onClick = onPreviousDay,
-            tint = Color(0xFF6366F1),
+            tint = Color(0xFF4F46E5),
             size = 36.dp,
             iconSize = 20.dp,
+            contentDescription = "Previous day",
         )
 
         // Location and date info (center, takes available space)
@@ -64,7 +65,7 @@ fun LocationAndDateCard(
         ) {
             OrbitIconBox(
                 icon = Icons.Default.Place,
-                tint = Color(0xFF6366F1),
+                tint = Color(0xFF4F46E5),
                 size = 40.dp,
                 iconSize = 20.dp,
             )
@@ -89,9 +90,10 @@ fun LocationAndDateCard(
         OrbitTonalActionButton(
             icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             onClick = onNextDay,
-            tint = Color(0xFF6366F1),
+            tint = Color(0xFF4F46E5),
             size = 36.dp,
             iconSize = 20.dp,
+            contentDescription = "Next day",
         )
     }
 
@@ -107,7 +109,7 @@ fun LocationAndDateCard(
             Surface(
                 onClick = onResetToToday,
                 shape = RoundedCornerShape(8.dp),
-                color = Color(0xFF6366F1).copy(alpha = 0.12f),
+                color = Color(0xFF4F46E5).copy(alpha = 0.12f),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -118,13 +120,13 @@ fun LocationAndDateCard(
                         Icons.Default.Today,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = Color(0xFF6366F1),
+                        tint = Color(0xFF4F46E5),
                     )
                     Text(
                         "Go to Today",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF6366F1),
+                        color = Color(0xFF4F46E5),
                     )
                 }
             }

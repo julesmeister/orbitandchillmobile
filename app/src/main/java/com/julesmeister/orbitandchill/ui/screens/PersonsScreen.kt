@@ -84,14 +84,14 @@ fun PersonsScreen(
             is SyncState.Success -> {
                 isRefreshing = false
                 snackbarHostState.showSnackbar(
-                    "✨ Cloud sync complete! ${state.syncedCount} items updated.",
+                    "Cloud sync complete. ${state.syncedCount} items updated.",
                     duration = SnackbarDuration.Short
                 )
             }
             is SyncState.Error -> {
                 isRefreshing = false
                 snackbarHostState.showSnackbar(
-                    "❌ Sync failed: ${state.message}",
+                    "Sync failed: ${state.message}",
                     duration = SnackbarDuration.Long
                 )
             }
@@ -179,7 +179,7 @@ fun PersonsScreen(
                 // Show success message
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
-                        message = "✨ ${person.name} added successfully",
+                        message = "${person.name} added successfully",
                         duration = SnackbarDuration.Short
                     )
                 }
@@ -197,7 +197,7 @@ fun PersonsScreen(
                 // Show success message
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
-                        message = "✨ ${updatedPerson.name} updated successfully",
+                        message = "${updatedPerson.name} updated successfully",
                         duration = SnackbarDuration.Short
                     )
                 }
@@ -217,7 +217,7 @@ fun PersonsScreen(
                 // Show success message
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
-                        message = "🗑️ ${deletedPerson.name} deleted",
+                        message = "${deletedPerson.name} deleted",
                         duration = SnackbarDuration.Short
                     )
                 }

@@ -74,7 +74,7 @@ fun MoonScreen(viewModel: MoonTransitViewModel = viewModel()) {
                     selected = selectedTab,
                     onSelect = { selectedTab = it },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    accentColor = Color(0xFF6366F1),
+                    accentColor = Color(0xFF4F46E5),
                 )
                 Spacer(Modifier.height(8.dp))
             }

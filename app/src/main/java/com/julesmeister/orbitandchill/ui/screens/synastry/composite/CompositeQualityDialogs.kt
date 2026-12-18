@@ -82,7 +82,7 @@ fun CompositePlanetQualityDialog(
                         text = "💜 In the Relationship",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = compositeColor.copy(alpha = 0.7f)
+                        color = compositeColor
                     )
                     Text(
                         text = signInterpretation,
@@ -105,7 +105,7 @@ fun CompositePlanetQualityDialog(
                         text = "🏠 Life Area Focus",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = compositeColor.copy(alpha = 0.7f)
+                        color = compositeColor
                     )
                     Text(
                         text = houseInterpretation,
@@ -176,7 +176,7 @@ fun CompositeHouseCuspDialog(
                         text = "🌟 Relationship Focus",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = houseColor.copy(alpha = 0.7f)
+                        color = houseColor
                     )
                     Text(
                         text = interpretation,
@@ -268,7 +268,7 @@ fun CompositeAnglePointDialog(
                         text = interpretationTitle,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = angleColor.copy(alpha = 0.7f)
+                        color = angleColor
                     )
                     Text(
                         text = interpretation,

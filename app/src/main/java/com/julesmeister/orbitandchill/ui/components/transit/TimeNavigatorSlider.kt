@@ -80,7 +80,7 @@ fun TimeNavigatorSlider(
                     text = text,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Normal,
-                    color = accentColor.copy(alpha = 0.7f)
+                    color = accentColor
                 )
             }
         }
@@ -145,7 +145,7 @@ fun TimeNavigatorSlider(
         Text(
             text = minDate.format(java.time.format.DateTimeFormatter.ofPattern(rangePattern)),
             style = MaterialTheme.typography.labelSmall,
-            color = accentColor.copy(alpha = 0.7f)
+            color = accentColor
         )
         Text(
             text = "Selected",
@@ -156,7 +156,7 @@ fun TimeNavigatorSlider(
         Text(
             text = maxDate.format(java.time.format.DateTimeFormatter.ofPattern(rangePattern)),
             style = MaterialTheme.typography.labelSmall,
-            color = accentColor.copy(alpha = 0.7f)
+            color = accentColor
         )
     }
 }
@@ -262,12 +262,12 @@ fun CompactTimeNavigatorSlider(
         Text(
             text = minDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd")),
             style = MaterialTheme.typography.labelSmall,
-            color = accentColor.copy(alpha = 0.6f)
+            color = accentColor
         )
         Text(
             text = maxDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd")),
             style = MaterialTheme.typography.labelSmall,
-            color = accentColor.copy(alpha = 0.6f)
+            color = accentColor
         )
     }
 }

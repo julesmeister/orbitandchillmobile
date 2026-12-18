@@ -186,7 +186,7 @@ internal fun CorePatternsSection(
                                 val color = when {
                                     isWound -> Color(0xFFEF4444)
                                     isHealing -> Color(0xFF16A34A)
-                                    isDaily -> Color(0xFF6366F1)
+                                    isDaily -> Color(0xFF4F46E5)
                                     else -> Color(0xFF8B5CF6)
                                 }
                                 val icon = when {
@@ -216,7 +216,7 @@ internal fun CorePatternsSection(
             nodePurpose?.let { node ->
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFF6366F1).copy(alpha = 0.08f)
+                    color = Color(0xFF4F46E5).copy(alpha = 0.08f)
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -226,7 +226,7 @@ internal fun CorePatternsSection(
                             text = "Soul's Purpose (North Node)",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF6366F1)
+                            color = Color(0xFF4F46E5)
                         )
                         Text(
                             text = "North Node in ${node.northNodeSign.replaceFirstChar { it.uppercase() }}, House ${node.northNodeHouse}",
@@ -246,7 +246,7 @@ internal fun CorePatternsSection(
                         Text(text = node.theGift, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                         OrbitTonalBadge(text = "The Trap", icon = Icons.Default.WarningAmber, color = Color(0xFFEF4444))
                         Text(text = node.theTrap, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                        OrbitTonalBadge(text = "Your Path", icon = Icons.AutoMirrored.Filled.TrendingUp, color = Color(0xFF6366F1))
+                        OrbitTonalBadge(text = "Your Path", icon = Icons.AutoMirrored.Filled.TrendingUp, color = Color(0xFF4F46E5))
                         Text(text = node.yourPath, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }

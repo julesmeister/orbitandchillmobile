@@ -56,7 +56,7 @@ fun ElectionalResults(
         // Header card with label
         OrbitDashboardCard(
             label = goal.displayName,
-            labelColor = Color(0xFF6366F1),
+            labelColor = Color(0xFF4F46E5),
             animationDelay = 0,
         ) {
             Row(
@@ -85,7 +85,7 @@ fun ElectionalResults(
                 }
                 OrbitIconBox(
                     icon = Icons.Default.CalendarMonth,
-                    tint = Color(0xFF6366F1),
+                    tint = Color(0xFF4F46E5),
                     size = 44.dp,
                     iconSize = 22.dp,
                     modifier = Modifier
@@ -126,7 +126,7 @@ fun ElectionalResults(
                 Text(
                     text = "+${windows.size - 10} more in calendar view",
                     fontSize = 12.sp,
-                    color = Color(0xFF6366F1),
+                    color = Color(0xFF4F46E5),
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
             }
@@ -166,7 +166,7 @@ private fun WindowRow(
         val palette = listOf(
             Color(0xFF8B5CF6), Color(0xFF10B981), Color(0xFF3B82F6),
             Color(0xFFF59E0B), Color(0xFFEC4899), Color(0xFF06B6D4),
-            Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF0EA5E9),
+            Color(0xFF7C3AED), Color(0xFF4F46E5), Color(0xFF0EA5E9),
             Color(0xFF059669),
         )
         palette[(rank - 1) % palette.size]

@@ -17,6 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,7 +44,7 @@ internal fun letterColor(letter: Char): Pair<Color, Color> {
     val idx = (letter.uppercaseChar() - 'A').coerceIn(0, 25)
     val hue = INITIAL_HUES[idx]
     return Pair(
-        Color.hsv(hue, 0.65f, 0.55f), // text color (deeper)
+        Color.hsv(hue, 0.75f, 0.40f), // text color (deep; >= 4.5:1 on the pastel bg for every hue)
         Color.hsv(hue, 0.20f, 0.95f)  // background (light pastel)
     )
 }
@@ -131,6 +135,13 @@ fun SwipeablePersonItem(
 
     SwipeToDismissBox(
         state = dismissState,
+        // Swipe is not reachable with TalkBack/switch access, so expose the same actions semantically.
+        modifier = Modifier.semantics {
+            customActions = listOf(
+                CustomAccessibilityAction("Edit ${person.name}") { onEdit(); true },
+                CustomAccessibilityAction("Delete ${person.name}") { onDelete(); true },
+            )
+        },
         backgroundContent = {
             val color = when (dismissState.dismissDirection) {
                 SwipeToDismissBoxValue.StartToEnd -> Color(0xFFE0E7FF) // indigo container
@@ -162,7 +173,7 @@ fun SwipeablePersonItem(
                     contentDescription = null,
                     modifier = Modifier.size(28.dp),
                     tint = when (dismissState.dismissDirection) {
-                        SwipeToDismissBoxValue.StartToEnd -> Color(0xFF6366F1)
+                        SwipeToDismissBoxValue.StartToEnd -> Color(0xFF4F46E5)
                         SwipeToDismissBoxValue.EndToStart -> Color(0xFFEF4444)
                         SwipeToDismissBoxValue.Settled -> Color.Transparent
                     }
@@ -212,7 +223,7 @@ fun PersonItemContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Notifications,
-                        contentDescription = "Set birthday alarm",
+                        contentDescription = "Set birthday alarm for ${person.name}",
                         modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -232,7 +243,8 @@ fun AlphabetHeader(letter: Char) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp),
+            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .semantics { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

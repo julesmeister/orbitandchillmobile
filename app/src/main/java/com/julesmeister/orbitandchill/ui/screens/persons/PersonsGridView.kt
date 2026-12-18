@@ -36,6 +36,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -150,6 +153,7 @@ private fun SectionHeaderColumn(letter: Char, count: Int) {
         modifier = Modifier
             .width(64.dp)
             .fillMaxHeight()
+            .semantics(mergeDescendants = true) { heading() }
             .background(
                 brush = Brush.verticalGradient(listOf(bg, bg.copy(alpha = 0.55f))),
                 shape = RoundedCornerShape(20.dp),
@@ -277,7 +281,7 @@ private fun PersonGridCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.Notifications,
-                    contentDescription = "Set birthday alarm",
+                    contentDescription = "Set birthday alarm for ${person.name}",
                     modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -296,7 +300,7 @@ private fun HorizontalAlphabetScroller(
     modifier: Modifier = Modifier,
 ) {
     val allLetters = remember { ('A'..'Z').toList() }
-    val accentColor = Color(0xFF6366F1)
+    val accentColor = Color(0xFF4F46E5) // indigo-600: 6.3:1 on white
     var isDragging by remember { mutableStateOf(false) }
     var selectedLetter by remember { mutableStateOf<Char?>(null) }
 
@@ -328,6 +332,8 @@ private fun HorizontalAlphabetScroller(
                 .fillMaxWidth()
                 .background(Color(0x05000000), RoundedCornerShape(18.dp))
                 .padding(horizontal = 8.dp, vertical = 6.dp)
+                // Touch-only index; TalkBack users navigate by the letter headings instead.
+                .clearAndSetSemantics {}
                 .pointerInput(availableLetters) {
                     detectHorizontalDragGestures(
                         onDragStart = { offset ->
@@ -361,29 +367,37 @@ private fun HorizontalAlphabetScroller(
                 val isAvailable = letter in availableLetters
                 val isSelected = letter == selectedLetter && isDragging
 
+                // Slot is the full-height tap area; the circle is only the visual.
                 Box(
                     modifier = Modifier
-                        .size(if (isSelected) 26.dp else 20.dp)
+                        .weight(1f)
+                        .height(40.dp)
                         .clickable(enabled = isAvailable) {
                             selectedLetter = letter
                             onLetterSelected(letter)
-                        }
-                        .background(
-                            color = if (isSelected) accentColor else Color.Transparent,
-                            shape = CircleShape,
-                        ),
+                        },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = letter.toString(),
-                        fontSize = if (isSelected) 12.sp else 9.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = when {
-                            isSelected -> Color.White
-                            isAvailable -> accentColor.copy(alpha = 0.75f)
-                            else -> Color(0x30000000)
-                        },
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(if (isSelected) 28.dp else 22.dp)
+                            .background(
+                                color = if (isSelected) accentColor else Color.Transparent,
+                                shape = CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = letter.toString(),
+                            fontSize = if (isSelected) 13.sp else 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = when {
+                                isSelected -> Color.White
+                                isAvailable -> accentColor
+                                else -> Color(0x30000000) // disabled: exempt from contrast
+                            },
+                        )
+                    }
                 }
             }
         }

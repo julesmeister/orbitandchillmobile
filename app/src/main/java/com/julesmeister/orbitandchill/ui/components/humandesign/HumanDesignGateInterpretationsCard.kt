@@ -32,7 +32,7 @@ internal fun GateInterpretationsCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF6366F1).copy(alpha = 0.08f)
+            containerColor = Color(0xFF4F46E5).copy(alpha = 0.08f)
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -63,20 +63,20 @@ internal fun GateInterpretationsCard(
                 // Gift symbol
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF6366F1).copy(alpha = 0.2f),
+                    color = Color(0xFF4F46E5).copy(alpha = 0.2f),
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = "✨",
                             style = MaterialTheme.typography.headlineMedium,
-                            color = Color(0xFF6366F1)
+                            color = Color(0xFF4F46E5)
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = Color(0xFF6366F1).copy(alpha = 0.15f))
+            HorizontalDivider(color = Color(0xFF4F46E5).copy(alpha = 0.15f))
 
             // Summary
             Surface(
@@ -94,7 +94,7 @@ internal fun GateInterpretationsCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    HorizontalDivider(color = Color(0xFF6366F1).copy(alpha = 0.1f))
+                    HorizontalDivider(color = Color(0xFF4F46E5).copy(alpha = 0.1f))
 
                     Text(
                         text = "Your key gifts:",
@@ -110,7 +110,7 @@ internal fun GateInterpretationsCard(
                             Text(
                                 text = "•",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFF6366F1)
+                                color = Color(0xFF4F46E5)
                             )
                             Text(
                                 text = name,
@@ -128,7 +128,7 @@ internal fun GateInterpretationsCard(
                         )
                     }
 
-                    HorizontalDivider(color = Color(0xFF6366F1).copy(alpha = 0.1f))
+                    HorizontalDivider(color = Color(0xFF4F46E5).copy(alpha = 0.1f))
 
                     Text(
                         text = "What this means:",

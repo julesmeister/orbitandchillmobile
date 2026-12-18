@@ -111,7 +111,7 @@ private fun PhoneLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpre
         }
 
         // CENTERS SECTION
-        CategoryHeader("Energy Centers", Color(0xFF6366F1))
+        CategoryHeader("Energy Centers", Color(0xFF4F46E5))
         HumanDesignCentersCard(
             definedCenters = chart.definedCenters,
             undefinedCenters = chart.undefinedCenters,
@@ -221,7 +221,7 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                CategoryHeader("Energy Centers", Color(0xFF6366F1))
+                CategoryHeader("Energy Centers", Color(0xFF4F46E5))
                 HumanDesignCentersCard(
                     definedCenters = chart.definedCenters,
                     undefinedCenters = chart.undefinedCenters,

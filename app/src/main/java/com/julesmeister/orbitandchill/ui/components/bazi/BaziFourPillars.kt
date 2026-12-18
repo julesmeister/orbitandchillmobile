@@ -84,44 +84,45 @@ private fun BaziPillarCell(
     showChinese: Boolean,
     modifier: Modifier = Modifier
 ) {
+    // Gradient stops are all >= 4.5:1 against white text (day master = brighter stops, still AA).
     val (bgGradient, textColor) = when (pillar.stemElement) {
         Element.WOOD -> {
             val gradient = if (isDayMaster) {
-                listOf(Color(0xFF059669), Color(0xFF10B981))
+                listOf(Color(0xFF047857), Color(0xFF15803D))
             } else {
-                listOf(Color(0xFF065F46), Color(0xFF047857))
+                listOf(Color(0xFF064E3B), Color(0xFF065F46))
             }
             gradient to Color.White
         }
         Element.FIRE -> {
             val gradient = if (isDayMaster) {
-                listOf(Color(0xFFDC2626), Color(0xFFF97316))
+                listOf(Color(0xFFB91C1C), Color(0xFFC2410C))
             } else {
-                listOf(Color(0xFFB91C1C), Color(0xFFEA580C))
+                listOf(Color(0xFF991B1B), Color(0xFF9A3412))
             }
             gradient to Color.White
         }
         Element.EARTH -> {
             val gradient = if (isDayMaster) {
-                listOf(Color(0xFFD97706), Color(0xFFCA8A04))
+                listOf(Color(0xFFA16207), Color(0xFFB45309))
             } else {
-                listOf(Color(0xFF92400E), Color(0xFFA16207))
+                listOf(Color(0xFF78350F), Color(0xFF854D0E))
             }
             gradient to Color.White
         }
         Element.METAL -> {
             val gradient = if (isDayMaster) {
-                listOf(Color(0xFF64748B), Color(0xFF94A3B8))
-            } else {
                 listOf(Color(0xFF475569), Color(0xFF64748B))
+            } else {
+                listOf(Color(0xFF334155), Color(0xFF475569))
             }
             gradient to Color.White
         }
         Element.WATER -> {
             val gradient = if (isDayMaster) {
-                listOf(Color(0xFF0284C7), Color(0xFF0EA5E9))
+                listOf(Color(0xFF0369A1), Color(0xFF0E7490))
             } else {
-                listOf(Color(0xFF0369A1), Color(0xFF0284C7))
+                listOf(Color(0xFF075985), Color(0xFF0C4A6E))
             }
             gradient to Color.White
         }
@@ -160,7 +161,7 @@ private fun BaziPillarCell(
         Text(
             text = elementText,
             style = MaterialTheme.typography.labelMedium,
-            color = textColor.copy(alpha = 0.75f)
+            color = textColor.copy(alpha = 0.92f)
         )
         if (isDayMaster) {
             Spacer(modifier = Modifier.height(4.dp))

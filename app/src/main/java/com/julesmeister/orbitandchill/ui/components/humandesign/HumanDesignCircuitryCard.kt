@@ -74,7 +74,7 @@ internal fun CircuitryCard(circuitry: CircuitryAnalysis) {
                 theme = circuitry.individualCircuit.theme,
                 description = circuitry.individualCircuit.description,
                 channels = circuitry.individualCircuit.channels,
-                color = Color(0xFF6366F1),
+                color = Color(0xFF4F46E5),
                 hasChannels = circuitry.individualCircuit.channels.isNotEmpty()
             )
             

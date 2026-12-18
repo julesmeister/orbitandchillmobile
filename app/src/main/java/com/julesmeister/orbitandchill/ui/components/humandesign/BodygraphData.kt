@@ -119,15 +119,15 @@ val DEFINED_CENTER_COLORS = mapOf(
     Center.AJNA         to Color(0xFF10B981),  // emerald
     Center.THROAT       to Color(0xFF92643C),  // earth brown
     Center.G            to Color(0xFFFBBF24),  // amber
-    Center.HEART        to Color(0xFFEF4444),  // red
+    Center.HEART        to Color(0xFFDC2626),  // red (white gate numbers: 4.8:1)
     Center.SPLEEN       to Color(0xFF92643C),
     Center.SOLAR_PLEXUS to Color(0xFF92643C),
-    Center.SACRAL       to Color(0xFFEF4444),
+    Center.SACRAL       to Color(0xFFDC2626),
     Center.ROOT         to Color(0xFF92643C)
 )
 
-/** Centers light enough to need dark gate numbers on top */
-val LIGHT_CENTERS = setOf(Center.HEAD, Center.G)
+/** Centers light enough to need dark gate numbers on top (emerald Ajna is ~2.5:1 with white) */
+val LIGHT_CENTERS = setOf(Center.HEAD, Center.AJNA, Center.G)
 
 val UNDEFINED_CENTER_COLOR = Color.White
 val FIGURE_COLOR = Color(0xFFE8EDF4)                 // soft slate silhouette
@@ -135,7 +135,7 @@ val BODYGRAPH_PANEL_COLOR = Color(0xFFF6F8FB)        // flat panel behind the fi
 val DESIGN_GATE_COLOR = Color(0xFFE11D48)            // rose — design / unconscious
 val PERSONALITY_GATE_COLOR = Color(0xFF1E293B)       // ink — personality / conscious
 val CHANNEL_INACTIVE_COLOR = Color.White
-val GATE_INACTIVE_TEXT = Color(0xFF94A3B8)
+val GATE_INACTIVE_TEXT = Color(0xFF64748B)   // slate-500: 4.5:1+ on white / panel (was 2.4:1)
 
 // ── SVG viewport constants ────────────────────────────────────────────────
 
