@@ -20,14 +20,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 import com.julesmeister.orbitandchill.ui.components.OrbitSurfaceBg
 
 /** Accent used for each bodygraph view tab. */
 fun BodygraphView.accent(): Color = when (this) {
-    BodygraphView.FULL -> OrbitAccent.Indigo
+    BodygraphView.FULL -> Color(0xFF0F766E)       // teal-700
     BodygraphView.DESIGN -> DESIGN_GATE_COLOR
     BodygraphView.PERSONALITY -> PERSONALITY_GATE_COLOR
+    BodygraphView.LARGE -> Color(0xFFB45309)      // amber-700
 }
 
 /** Flat, borderless segmented tabs: a soft track with a solid pill for the selection. */
@@ -65,7 +65,7 @@ fun BodygraphViewTabs(
             ) {
                 Text(
                     text = view.label,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                     color = text,
                     maxLines = 1

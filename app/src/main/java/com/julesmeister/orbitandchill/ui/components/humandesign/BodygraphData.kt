@@ -1,6 +1,8 @@
 package com.julesmeister.orbitandchill.ui.components.humandesign
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.Center
 
 /**
@@ -114,26 +116,35 @@ val CENTER_GATE_POSITIONS: Map<Center, List<GatePosition>> = mapOf(
 
 // ── Colors — flat light palette (traditional HD hues, modern shades) ─────
 
+/** One distinct hue per center, running head-to-root like a spectrum. */
 val DEFINED_CENTER_COLORS = mapOf(
-    Center.HEAD         to Color(0xFFFBBF24),  // amber
+    Center.HEAD         to Color(0xFFF59E0B),  // amber
     Center.AJNA         to Color(0xFF10B981),  // emerald
-    Center.THROAT       to Color(0xFF92643C),  // earth brown
-    Center.G            to Color(0xFFFBBF24),  // amber
-    Center.HEART        to Color(0xFFDC2626),  // red (white gate numbers: 4.8:1)
-    Center.SPLEEN       to Color(0xFF92643C),
-    Center.SOLAR_PLEXUS to Color(0xFF92643C),
-    Center.SACRAL       to Color(0xFFDC2626),
-    Center.ROOT         to Color(0xFF92643C)
+    Center.THROAT       to Color(0xFF1D4ED8),  // blue
+    Center.G            to Color(0xFF7C3AED),  // violet
+    Center.HEART        to Color(0xFFDC2626),  // red
+    Center.SPLEEN       to Color(0xFF0F766E),  // teal
+    Center.SOLAR_PLEXUS to Color(0xFFA21CAF),  // fuchsia
+    Center.SACRAL       to Color(0xFFF97316),  // orange
+    Center.ROOT         to Color(0xFFDB2777)   // pink
 )
 
-/** Centers light enough to need dark gate numbers on top (emerald Ajna is ~2.5:1 with white) */
-val LIGHT_CENTERS = setOf(Center.HEAD, Center.AJNA, Center.G)
+private val CENTER_TEXT_DARK = Color(0xFF1E293B)
+
+/** Gate-number color that stays readable (4.5:1+) on top of a defined center's fill. */
+fun centerTextColor(center: Center): Color {
+    val fill = DEFINED_CENTER_COLORS[center] ?: return CENTER_TEXT_DARK
+    return if (1.05f / (fill.luminance() + 0.05f) >= 4.5f) Color.White else CENTER_TEXT_DARK
+}
 
 val UNDEFINED_CENTER_COLOR = Color.White
-val FIGURE_COLOR = Color(0xFFE8EDF4)                 // soft slate silhouette
-val BODYGRAPH_PANEL_COLOR = Color(0xFFF6F8FB)        // flat panel behind the figure
+val FIGURE_COLOR = Color(0xFFDDE3F8)                 // soft periwinkle silhouette
+val BODYGRAPH_PANEL_COLOR = Color(0xFFF1F3FF)        // fallback panel tint
+val BODYGRAPH_PANEL_BRUSH = Brush.verticalGradient(
+    listOf(Color(0xFFEEF2FF), Color(0xFFFDF2F8))    // indigo mist → rose blush
+)
 val DESIGN_GATE_COLOR = Color(0xFFE11D48)            // rose — design / unconscious
-val PERSONALITY_GATE_COLOR = Color(0xFF1E293B)       // ink — personality / conscious
+val PERSONALITY_GATE_COLOR = Color(0xFF3730A3)       // deep indigo — personality / conscious
 val CHANNEL_INACTIVE_COLOR = Color.White
 val GATE_INACTIVE_TEXT = Color(0xFF64748B)   // slate-500: 4.5:1+ on white / panel (was 2.4:1)
 

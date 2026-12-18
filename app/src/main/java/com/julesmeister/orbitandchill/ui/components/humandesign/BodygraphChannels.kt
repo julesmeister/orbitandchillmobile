@@ -3,6 +3,7 @@ package com.julesmeister.orbitandchill.ui.components.humandesign
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -11,12 +12,17 @@ import com.julesmeister.orbitandchill.service.humandesign.HumanDesignChart
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants
 import com.julesmeister.orbitandchill.service.humandesign.HumanDesignConstants.Center
 import kotlin.math.hypot
+import kotlin.math.min
 
-/** Which activation layers the bodygraph shows. */
+/**
+ * Which activation layers the bodygraph shows.
+ * [LARGE] shows the same activations as [FULL] but hides the planet tables so the chart fills the width.
+ */
 enum class BodygraphView(val label: String) {
-    FULL("Full Chart"),
+    FULL("Full"),
     DESIGN("Design"),
-    PERSONALITY("Personality")
+    PERSONALITY("Personality"),
+    LARGE("Large")
 }
 
 /** How a single gate is activated within the current view. */
@@ -64,8 +70,52 @@ private val CHANNEL_WAYPOINTS: Map<Pair<Int, Int>, List<Offset>> = mapOf(
 
 private fun channelKey(a: Int, b: Int) = minOf(a, b) to maxOf(a, b)
 
+/** Gentle S-curve: bows one way near the start and the other way near the end. */
+private fun sCurve(from: Offset, to: Offset, scale: Float, direction: Float): Path {
+    val dx = to.x - from.x
+    val dy = to.y - from.y
+    val length = hypot(dx, dy)
+    val path = Path().apply { moveTo(from.x, from.y) }
+    if (length < 1f) return path
+    val bow = min(length * 0.10f, 46f * scale) * direction
+    val nx = -dy / length
+    val ny = dx / length
+    path.cubicTo(
+        from.x + dx * 0.30f + nx * bow, from.y + dy * 0.30f + ny * bow,
+        from.x + dx * 0.70f - nx * bow, from.y + dy * 0.70f - ny * bow,
+        to.x, to.y
+    )
+    return path
+}
+
+/** Polyline with every interior corner rounded by a quadratic curve. */
+private fun roundedPolyline(points: List<Offset>, radius: Float): Path {
+    val path = Path().apply { moveTo(points.first().x, points.first().y) }
+    for (i in 1 until points.size - 1) {
+        val prev = points[i - 1]
+        val corner = points[i]
+        val next = points[i + 1]
+        val before = towards(corner, prev, radius)
+        val after = towards(corner, next, radius)
+        path.lineTo(before.x, before.y)
+        path.quadraticTo(corner.x, corner.y, after.x, after.y)
+    }
+    path.lineTo(points.last().x, points.last().y)
+    return path
+}
+
+/** The point [distance] away from [origin] on the way to [target] (clamped to half the gap). */
+private fun towards(origin: Offset, target: Offset, distance: Float): Offset {
+    val dx = target.x - origin.x
+    val dy = target.y - origin.y
+    val length = hypot(dx, dy)
+    if (length < 1f) return origin
+    val d = min(distance, length / 2f)
+    return Offset(origin.x + dx / length * d, origin.y + dy / length * d)
+}
+
 /**
- * Draws every channel as a flat tube split at its half-length: each half takes the
+ * Draws every channel as a curved flat tube split at its half-length: each half takes the
  * color of the gate it leaves from. Inactive halves stay white on the silhouette.
  */
 fun DrawScope.drawChannels(
@@ -85,7 +135,16 @@ fun DrawScope.drawChannels(
             .let { if (channel.gate1 == key.first) it else it.reversed() }
 
         val points = (listOf(Offset(p1.x, p1.y)) + waypoints + Offset(p2.x, p2.y)).map(toCanvas)
-        val (half1, half2) = splitPolylineAtMidpoint(points)
+        val full = if (points.size > 2) {
+            roundedPolyline(points, radius = 90f * scale)
+        } else {
+            sCurve(points[0], points[1], scale, direction = if ((key.first + key.second) % 2 == 0) 1f else -1f)
+        }
+
+        val measure = PathMeasure().apply { setPath(full, false) }
+        val half = measure.length / 2f
+        val half1 = Path().also { measure.getSegment(0f, half, it, true) }
+        val half2 = Path().also { measure.getSegment(half, measure.length, it, true) }
 
         listOf(half1 to state.kindOf(channel.gate1), half2 to state.kindOf(channel.gate2))
             .forEach { (path, kind) ->
@@ -111,33 +170,4 @@ fun DrawScope.drawChannels(
             GateActivationKind.NONE -> Unit
         }
     }
-}
-
-/** Splits a polyline into two paths of equal length. */
-private fun splitPolylineAtMidpoint(points: List<Offset>): Pair<Path, Path> {
-    val lengths = points.zipWithNext { a, b -> hypot(b.x - a.x, b.y - a.y) }
-    var remaining = lengths.sum() / 2f
-
-    val first = Path().apply { moveTo(points[0].x, points[0].y) }
-    val second = Path()
-    var splitDone = false
-
-    for (i in lengths.indices) {
-        val a = points[i]
-        val b = points[i + 1]
-        if (!splitDone && remaining <= lengths[i]) {
-            val t = if (lengths[i] == 0f) 0f else remaining / lengths[i]
-            val mid = Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
-            first.lineTo(mid.x, mid.y)
-            second.moveTo(mid.x, mid.y)
-            second.lineTo(b.x, b.y)
-            splitDone = true
-        } else if (!splitDone) {
-            first.lineTo(b.x, b.y)
-            remaining -= lengths[i]
-        } else {
-            second.lineTo(b.x, b.y)
-        }
-    }
-    return first to second
 }
