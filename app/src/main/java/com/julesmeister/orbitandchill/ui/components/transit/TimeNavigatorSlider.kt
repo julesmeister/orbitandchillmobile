@@ -70,7 +70,7 @@ fun TimeNavigatorSlider(
             text = displayDateTime.format(dateFormatter),
             style = if (isTablet) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary
+            color = accentColor
         )
 
         secondaryText?.let { getSecondary ->
@@ -102,9 +102,9 @@ fun TimeNavigatorSlider(
                         .fillMaxHeight()
                         .background(
                             color = if (i == markerCount / 2) {
-                                MaterialTheme.colorScheme.primary
+                                accentColor
                             } else {
-                                accentColor.copy(alpha = 0.3f)
+                                accentColor.copy(alpha = 0.5f)
                             }
                         )
                 )
@@ -129,9 +129,9 @@ fun TimeNavigatorSlider(
                 .fillMaxWidth()
                 .padding(top = if (isTablet) 8.dp else 4.dp),
             colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = accentColor.copy(alpha = 0.2f)
+                thumbColor = accentColor,
+                activeTrackColor = accentColor,
+                inactiveTrackColor = accentColor.copy(alpha = 0.35f)
             )
         )
     }
@@ -151,7 +151,7 @@ fun TimeNavigatorSlider(
             text = "Selected",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = accentColor
         )
         Text(
             text = maxDate.format(java.time.format.DateTimeFormatter.ofPattern(rangePattern)),
@@ -226,7 +226,7 @@ fun CompactTimeNavigatorSlider(
                         .width(1.dp)
                         .fillMaxHeight()
                         .background(
-                            color = if (i == 4) accentColor else accentColor.copy(alpha = 0.2f)
+                            color = if (i == 4) accentColor else accentColor.copy(alpha = 0.4f)
                         )
                 )
             }
@@ -250,7 +250,7 @@ fun CompactTimeNavigatorSlider(
             colors = SliderDefaults.colors(
                 thumbColor = accentColor,
                 activeTrackColor = accentColor,
-                inactiveTrackColor = accentColor.copy(alpha = 0.15f)
+                inactiveTrackColor = accentColor.copy(alpha = 0.3f)
             )
         )
     }

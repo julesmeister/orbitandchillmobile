@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -25,7 +26,7 @@ import com.julesmeister.orbitandchill.ui.components.transit.TimeSpanButtons
 import com.julesmeister.orbitandchill.ui.utils.ScreenSpacing
 import java.time.LocalDateTime
 
-private val BirthPurple = Color(0xFF6A1B9A)
+internal val BirthPurple = Color(0xFF6A1B9A)
 
 /**
  * Birth time navigator for temporarily adjusting the natal chart date/time.
@@ -76,7 +77,9 @@ fun NatalTimeNavigator(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.clickable { expanded = !expanded },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clickable(role = Role.Button) { expanded = !expanded },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -97,7 +100,7 @@ fun NatalTimeNavigator(
                             text = formatBirthTimeOffset(selectedDateTime, originalBirthDateTime),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
-                            color = BirthPurple.copy(alpha = 0.7f)
+                            color = BirthPurple
                         )
                     }
                 }
@@ -107,7 +110,7 @@ fun NatalTimeNavigator(
                         horizontalArrangement = Arrangement.spacedBy(if (isTablet) 4.dp else 3.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        NowButton(onDateTimeChange = onDateTimeChange, isCompact = isCompact)
+                        NowButton(onDateTimeChange = onDateTimeChange, accent = BirthPurple, isCompact = isCompact)
                         SaveButton(onSave = onSave, isAtOriginal = isAtOriginal, isCompact = isCompact)
                         ResetButton(onReset = onReset, isAtOriginal = isAtOriginal, isCompact = isCompact)
                     }
@@ -132,7 +135,7 @@ fun NatalTimeNavigator(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = false)
+                            TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = false, accent = BirthPurple)
                         }
                     } else {
                         FlowRow(
@@ -140,7 +143,7 @@ fun NatalTimeNavigator(
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = true)
+                            TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = true, accent = BirthPurple)
                         }
                     }
 

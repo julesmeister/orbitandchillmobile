@@ -79,15 +79,16 @@ fun TransitTimeSlider(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = false)
+                        TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = false, accent = TransitBlue)
                         Spacer(modifier = Modifier.width(8.dp))
-                        NowButton(onDateTimeChange)
+                        NowButton(onDateTimeChange, accent = TransitBlue)
                         if (birthDateTime != null) {
                             Spacer(modifier = Modifier.width(4.dp))
                             SolarReturnButtons(
                                 birthDateTime = birthDateTime,
                                 selectedDateTime = selectedDateTime,
-                                onDateTimeChange = onDateTimeChange
+                                onDateTimeChange = onDateTimeChange,
+                                accent = TransitBlue
                             )
                         }
                     }
@@ -111,7 +112,7 @@ fun TransitTimeSlider(
                             color = TransitBlue
                         )
 
-                        NowButton(onDateTimeChange, isCompact = true)
+                        NowButton(onDateTimeChange, accent = TransitBlue, isCompact = true)
                     }
 
                     // Row 2: Solar Return nav (own row, full width)
@@ -120,6 +121,7 @@ fun TransitTimeSlider(
                             birthDateTime = birthDateTime,
                             selectedDateTime = selectedDateTime,
                             onDateTimeChange = onDateTimeChange,
+                            accent = TransitBlue,
                             isCompact = true,
                             fillWidth = true,
                             modifier = Modifier.fillMaxWidth()
@@ -132,7 +134,7 @@ fun TransitTimeSlider(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = true)
+                        TimeSpanButtons(selectedTimeSpan, onTimeSpanChange, isCompact = true, accent = TransitBlue)
                     }
                 }
             }

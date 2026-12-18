@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components.chart
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 import java.time.Duration
 import java.time.LocalDateTime
 import kotlin.math.abs
@@ -32,7 +34,7 @@ internal fun SaveButton(
         enabled = !isAtOriginal,
         contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = Color(0xFF6A1B9A).copy(alpha = 0.8f),
+            containerColor = BirthPurple,
             contentColor = Color.White
         ),
         modifier = Modifier.height(buttonHeight),
@@ -61,9 +63,10 @@ internal fun ResetButton(
         enabled = !isAtOriginal,
         contentPadding = PaddingValues(horizontal = hPad, vertical = vPad),
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+            containerColor = OrbitWhite,
+            contentColor = BirthPurple
         ),
+        border = if (isAtOriginal) null else BorderStroke(1.dp, BirthPurple.copy(alpha = 0.45f)),
         modifier = Modifier.height(buttonHeight),
         shape = RoundedCornerShape(if (isCompact) 6.dp else 8.dp)
     ) {
