@@ -160,7 +160,7 @@ fun CurrentHourCard(data: PlanetaryHoursData) {
     val nextHour = data.nextHour
 
     if (currentHour != null) {
-        val hourColor = parseColor(currentHour.color)
+        val hourColor = planetHourColor(currentHour.planet)
 
         Box(
             modifier = Modifier
@@ -275,7 +275,7 @@ fun SunInfoCard(data: PlanetaryHoursData) {
             ) {
                 OrbitIconBox(
                     icon = Icons.Default.WbTwilight,
-                    tint = Color(0xFFF59E0B),
+                    tint = Color(0xFFB45309),
                     size = 36.dp,
                     iconSize = 18.dp,
                 )
@@ -337,7 +337,7 @@ fun DayRulerAndCurrentHourCard(data: PlanetaryHoursData) {
             label = "Current Hour",
             name = data.currentHour?.planet ?: "None",
             symbol = data.currentHour?.symbol ?: "—",
-            colorStr = data.currentHour?.color ?: "#808080",
+            planet = data.currentHour?.planet ?: "",
             modifier = Modifier.weight(1f),
         )
         // Day Ruler
@@ -346,7 +346,7 @@ fun DayRulerAndCurrentHourCard(data: PlanetaryHoursData) {
             label = "Day Ruler",
             name = data.dayRuler,
             symbol = dayRulerData?.symbol ?: "—",
-            colorStr = dayRulerData?.color ?: "#808080",
+            planet = data.dayRuler,
             modifier = Modifier.weight(1f),
         )
     }
@@ -357,10 +357,10 @@ private fun PlanetSquircleColumn(
     label: String,
     name: String,
     symbol: String,
-    colorStr: String,
+    planet: String,
     modifier: Modifier = Modifier,
 ) {
-    val color = parseColor(colorStr)
+    val color = planetHourColor(planet)
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
@@ -395,14 +395,14 @@ fun PlanetaryHourRow(
     hour: PlanetaryHour,
     onSetAlarm: (PlanetaryHour) -> Unit = {},
 ) {
-    val hourColor = parseColor(hour.color)
+    val hourColor = planetHourColor(hour.planet)
     var showAlarmDialog by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (hour.isCurrent) Modifier.background(hourColor.copy(alpha = 0.06f))
+                if (hour.isCurrent) Modifier.background(hourColor.copy(alpha = OrbitAlphaItemFillActive))
                 else Modifier
             )
             .clickable { showAlarmDialog = true }
@@ -443,12 +443,16 @@ fun PlanetaryHourRow(
             }
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(
-                "Hour ${hour.hour}",
-                fontSize = 11.sp,
-                lineHeight = OrbitLineHeight11,
-                color = OrbitOnSurfaceVariant,
-            )
+            if (hour.isCurrent) {
+                TintedChip("Now", hourColor)
+            } else {
+                Text(
+                    "Hour ${hour.hour}",
+                    fontSize = 11.sp,
+                    lineHeight = OrbitLineHeight11,
+                    color = OrbitOnSurfaceVariant,
+                )
+            }
             Text(
                 hour.timeRange,
                 fontSize = 13.sp,
@@ -556,21 +560,20 @@ private fun SetAlarmDialog(
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 internal val PLANETARY_DATA_MAP = mapOf(
-    "Sun" to PlanetDisplayInfo("☉", "#FFD700"),
-    "Moon" to PlanetDisplayInfo("☽", "#C0C0C0"),
-    "Mars" to PlanetDisplayInfo("♂", "#FF4500"),
-    "Mercury" to PlanetDisplayInfo("☿", "#00CED1"),
-    "Jupiter" to PlanetDisplayInfo("♃", "#FF8C00"),
-    "Venus" to PlanetDisplayInfo("♀", "#FF69B4"),
-    "Saturn" to PlanetDisplayInfo("♄", "#8B4513")
+    "Sun" to PlanetDisplayInfo("☉"),
+    "Moon" to PlanetDisplayInfo("☽"),
+    "Mars" to PlanetDisplayInfo("♂"),
+    "Mercury" to PlanetDisplayInfo("☿"),
+    "Jupiter" to PlanetDisplayInfo("♃"),
+    "Venus" to PlanetDisplayInfo("♀"),
+    "Saturn" to PlanetDisplayInfo("♄")
 )
 
-internal data class PlanetDisplayInfo(val symbol: String, val color: String)
+internal data class PlanetDisplayInfo(val symbol: String)
 
-internal fun parseColor(colorString: String): Color {
-    return try {
-        Color(android.graphics.Color.parseColor(colorString))
-    } catch (_: Exception) {
-        Color.Gray
-    }
-}
+/**
+ * Readable planet color for text, symbols and tints. The service's hex colors
+ * (gold, silver, cyan…) are too light to read on white, so the screen uses the
+ * shared palette instead.
+ */
+internal fun planetHourColor(planet: String): Color = OrbitPalette.planet(planet)
