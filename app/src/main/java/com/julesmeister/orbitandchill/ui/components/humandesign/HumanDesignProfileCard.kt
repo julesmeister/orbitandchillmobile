@@ -277,7 +277,7 @@ private fun getLifePhases(profile: String): List<LifePhase> = when (profile) {
         LifePhase(
             "0-30",
             "Chaos & Discovery",
-            "Intense experimentation, others projecting on you",
+            "Lots of trial and error, and people expecting things of you",
             Color(0xFFEA580C)
         ),
         LifePhase(

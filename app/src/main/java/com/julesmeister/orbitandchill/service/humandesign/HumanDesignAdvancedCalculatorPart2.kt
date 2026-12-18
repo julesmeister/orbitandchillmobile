@@ -81,26 +81,26 @@ fun calculateCircuitry(definedChannels: List<DefinedChannel>): CircuitryAnalysis
         individualCircuit = CircuitInfo(
             circuitType = CircuitType.INDIVIDUAL,
             channels = individualChannels,
-            theme = if (individualChannels.isNotEmpty()) "Personal empowerment" else "Not defined",
+            theme = if (individualChannels.isNotEmpty()) "Doing things your own way" else "Not defined",
             description = if (individualChannels.isNotEmpty()) 
-                "You have strong individual circuitry - you march to your own beat and are here for self-discovery and personal empowerment."
-            else "No individual circuitry defined"
+                "Some of your built-in traits are about individuality. You tend to do things your own way, and you often bring something new or unusual that others need time to understand."
+            else "None of your built-in traits fall in this group."
         ),
         tribalCircuit = CircuitInfo(
             circuitType = CircuitType.TRIBAL,
             channels = tribalChannels,
-            theme = if (tribalChannels.isNotEmpty()) "Community and support" else "Not defined",
+            theme = if (tribalChannels.isNotEmpty()) "Family, loyalty and support" else "Not defined",
             description = if (tribalChannels.isNotEmpty())
-                "You have strong tribal circuitry - you value close relationships, family, and material prosperity."
-            else "No tribal circuitry defined"
+                "Some of your built-in traits are about looking after your people. Family, close friends, loyalty, fair deals and making sure everyone has enough matter a lot to you."
+            else "None of your built-in traits fall in this group."
         ),
         collectiveCircuit = CircuitInfo(
             circuitType = CircuitType.COLLECTIVE,
             channels = collectiveChannels,
-            theme = if (collectiveChannels.isNotEmpty()) "Sharing knowledge" else "Not defined",
+            theme = if (collectiveChannels.isNotEmpty()) "Sharing with the wider world" else "Not defined",
             description = if (collectiveChannels.isNotEmpty())
-                "You have strong collective circuitry - you're here to share knowledge and experiences for the betterment of society."
-            else "No collective circuitry defined"
+                "Some of your built-in traits are about sharing with people beyond your own circle: ideas, experiences, patterns and lessons that help society as a whole."
+            else "None of your built-in traits fall in this group."
         )
     )
 }
@@ -156,10 +156,10 @@ fun calculateHangingGates(
 }
 
 private fun getHangingGateMeaning(gate: Int): String {
-    return "Gate $gate is activated but not fully connected in a channel. " +
-            "This represents potential energy that can be activated by others."
+    return "Gate $gate is half of a channel. The trait shows up only now and then on its own, " +
+            "and more fully when you're with someone who has the other half."
 }
 
 private fun getHangingGateAttraction(gate: Int): String {
-    return "You naturally attract people who have the complementary gate to complete this channel."
+    return "People who have the matching gate can make this trait feel stronger and more natural while you're together."
 }

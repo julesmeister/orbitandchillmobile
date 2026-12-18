@@ -164,12 +164,12 @@ private fun CentersVisualization(
 @Composable
 private fun DefinitionInsight(definition: String, accentColor: Color) {
     val (title, tip) = when (definition) {
-        "Single Definition" -> "Consistent Energy Flow" to "You process experiences quickly within yourself. Trust your natural flow."
-        "Split Definition" -> "Bridging Connections" to "Seek people who naturally bridge your two defined areas. Relationships complete you."
-        "Triple Split Definition" -> "Time to Integrate" to "You need time and multiple connections to bring all parts together. Don't rush."
-        "Quadruple Split Definition" -> "Complex Processing" to "Major decisions require patience. Each area of you weighs in separately."
-        "No Definition" -> "Pure Mirror" to "You are extraordinarily sensitive. Your environment and the people around you shape everything."
-        else -> "Definition" to "Your defined centers shape your consistent energy patterns."
+        "Single Definition" -> "Consistent Energy Flow" to "You tend to work things out on your own, fairly quickly."
+        "Split Definition" -> "Bridging Connections" to "Some people make you feel more whole and clear-headed because they link your two sides."
+        "Triple Split Definition" -> "Time to Integrate" to "It can take time, and a few different people, before you feel settled on something."
+        "Quadruple Split Definition" -> "Complex Processing" to "Different sides of you may want different things, so big choices take time."
+        "No Definition" -> "Pure Mirror" to "You're very sensitive. The people and places around you shape how you feel."
+        else -> "Definition" to "The centers you have defined are the parts of you that stay steady."
     }
 
     Surface(

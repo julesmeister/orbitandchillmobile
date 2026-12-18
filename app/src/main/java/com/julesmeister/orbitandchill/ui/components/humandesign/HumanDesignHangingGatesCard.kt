@@ -44,7 +44,7 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Where you attract specific people",
+                        text = "Traits that switch on around certain people",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -79,13 +79,13 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Your energy is complete",
+                            text = "No half-channels",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "All your gates are connected in full channels",
+                            text = "Every gate you have is part of a complete channel",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -132,19 +132,19 @@ internal fun HangingGatesCard(hangingGates: List<HangingGate>) {
                         )
 
                         Text(
-                            text = "Think of these as incomplete circuits in your energy. You have one side of a connection, and you naturally attract people who have the complementary gate to complete it.",
+                            text = "Each of these gates is half of a channel (a built-in trait). You have one half; the other half is missing from your chart. On your own, the trait shows up only now and then.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Text(
-                            text = "When you meet someone who completes one of these connections, you'll likely feel an instant recognition or chemistry. These relationships often feel 'meant to be' because they activate dormant energy in you.",
+                            text = "When you're around someone who has the other half, the full trait switches on while you're together. That's often why certain people make you feel more confident, creative or energized, or why you feel a quick sense of chemistry with them.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Text(
-                            text = "What to do: Pay attention to who you feel naturally drawn to. These connections often point to important relationships—romantic, friendship, or professional—that help you access parts of yourself you can't activate alone.",
+                            text = "These pairings can happen in any relationship: partners, friends, coworkers or family. They help explain why you feel noticeably different with some people than with others.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )

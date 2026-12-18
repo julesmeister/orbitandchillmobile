@@ -137,7 +137,7 @@ internal fun GateInterpretationsCard(
                     )
 
                     Text(
-                        text = "Each gate represents a unique gift or talent. These are the areas where you naturally excel and can make your biggest impact when you follow your design.",
+                        text = "Each gate is a particular trait or talent you were born with. These are themes that show up in your life again and again, often as things you're naturally good at.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )

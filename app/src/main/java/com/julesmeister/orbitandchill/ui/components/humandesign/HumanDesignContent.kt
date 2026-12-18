@@ -243,20 +243,20 @@ private fun TabletLayout(chart: HumanDesignChart, typeInterp: HumanDesignInterpr
 // ── Helper Functions ─────────────────────────────────────────────────────
 
 private fun getAuthorityTiming(authority: com.julesmeister.orbitandchill.service.humandesign.Authority): String = when (authority) {
-    com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL -> "Wait for emotional clarity — neither highs nor lows"
-    com.julesmeister.orbitandchill.service.humandesign.Authority.SACRAL -> "Listen for gut response: uh-huh (yes) or uh-uh (no)"
-    com.julesmeister.orbitandchill.service.humandesign.Authority.SPLENIC -> "Trust that first instinctive hit — it speaks once"
-    com.julesmeister.orbitandchill.service.humandesign.Authority.EGO_MANIFESTED -> "Listen to what you spontaneously commit to"
-    com.julesmeister.orbitandchill.service.humandesign.Authority.EGO_PROJECTED -> "Let others recognize your value first"
-    com.julesmeister.orbitandchill.service.humandesign.Authority.SELF_PROJECTED -> "Talk through decisions with trusted others"
-    com.julesmeister.orbitandchill.service.humandesign.Authority.MENTAL -> "Discuss with others — your clarity comes from environment"
-    com.julesmeister.orbitandchill.service.humandesign.Authority.LUNAR -> "Wait 28 days — one full lunar cycle"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.EMOTIONAL -> "Clarity comes after the emotional wave settles"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.SACRAL -> "Your gut answers first, with a yes or no feeling"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.SPLENIC -> "A quick hunch in the moment, and it only comes once"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.EGO_MANIFESTED -> "What you spontaneously say you'll do"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.EGO_PROJECTED -> "What your heart keeps coming back to"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.SELF_PROJECTED -> "Hearing yourself talk it through"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.MENTAL -> "Conversations and the right surroundings"
+    com.julesmeister.orbitandchill.service.humandesign.Authority.LUNAR -> "About a month, one Moon cycle"
 }
 
 private fun getDefinitionInterpretation(def: String): String = when (def) {
-    "Single Definition" -> "All your defined centers are connected in one continuous flow. You process information and energy quickly within yourself."
-    "Split Definition" -> "Your defined centers form two separate groups. You naturally seek out people who bridge the gap between your two areas of definition."
-    "Triple Split Definition" -> "Your definition forms three separate areas. You need time and multiple connections to bring all parts of yourself together."
-    "Quadruple Split Definition" -> "Your four areas of definition make you complex. Major decisions require patience as each part of you weighs in separately."
-    else -> "With no definition, you are a pure mirror of your environment. Every center is open, making you extraordinarily sensitive."
+    "Single Definition" -> "All your consistent parts are linked together, so you tend to work things out on your own and reach conclusions fairly quickly."
+    "Split Definition" -> "Your consistent parts form two separate groups that don't directly connect. Certain people make you feel more \"whole\" or clear-headed, because they link those two parts for you. You may notice you think more clearly around them."
+    "Triple Split Definition" -> "Your consistent parts form three separate groups. It can take you a while to feel settled on something, and being around different people and places helps all the parts of you catch up."
+    "Quadruple Split Definition" -> "Your consistent parts form four separate groups. Different sides of you may want different things, so big decisions can take time while each side has its say."
+    else -> "None of your centers are fixed, so you take on the energy of the people and places around you. You're extremely sensitive to your surroundings."
 }

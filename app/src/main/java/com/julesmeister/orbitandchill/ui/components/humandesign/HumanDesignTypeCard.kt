@@ -93,7 +93,7 @@ internal fun HumanDesignTypeCard(
                     }
                 }
                 Text(
-                    text = "Aura: $auraDescription",
+                    text = "How you come across: $auraDescription",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -181,9 +181,9 @@ private fun StrengthChallengesColumn(
  * Get aura description based on Type
  */
 internal fun getAuraDescription(type: HumanDesignType): String = when (type) {
-    HumanDesignType.MANIFESTOR -> "Closed and repelling — gives independence but can intimidate"
-    HumanDesignType.GENERATOR -> "Open and enveloping — draws life and opportunities to you"
-    HumanDesignType.MANIFESTING_GENERATOR -> "Open with initiating spark — attracts and initiates"
-    HumanDesignType.PROJECTOR -> "Focused and absorbing — penetrates deeply into others"
-    HumanDesignType.REFLECTOR -> "Sampling and resistant — mirrors the environment back"
+    HumanDesignType.MANIFESTOR -> "Self-contained. People feel your strong presence, and some find it intimidating"
+    HumanDesignType.GENERATOR -> "Warm and welcoming. People and opportunities tend to come to you"
+    HumanDesignType.MANIFESTING_GENERATOR -> "Warm and fast-moving. People are drawn in, and things start happening around you"
+    HumanDesignType.PROJECTOR -> "Focused. People often feel truly seen by you, one-on-one"
+    HumanDesignType.REFLECTOR -> "Light and open. You take on the mood of a place and reflect it back"
 }

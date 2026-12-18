@@ -146,14 +146,14 @@ private fun TimingSection(
 @Composable
 private fun KeyTip(authority: Authority, accentColor: Color) {
     val tip = when (authority) {
-        Authority.EMOTIONAL -> "Never decide in the highs or lows. Sleep on big decisions."
-        Authority.SACRAL -> "Listen for the gut response — uh-huh (yes) or uh-uh (no)."
-        Authority.SPLENIC -> "Trust that first instinctive hit — it speaks once."
-        Authority.EGO_MANIFESTED -> "Listen to what you spontaneously say you'll do."
-        Authority.EGO_PROJECTED -> "Let others recognize your value before committing."
-        Authority.SELF_PROJECTED -> "Talk through decisions to hear your own truth."
-        Authority.MENTAL -> "Discuss with others — your clarity comes from environment."
-        Authority.LUNAR -> "Wait 28 days — one full lunar cycle — for major decisions."
+        Authority.EMOTIONAL -> "Your clearest answers come once your feelings settle, often after a night's sleep."
+        Authority.SACRAL -> "Your gut reacts first: a pull toward something, or a sinking \"nope.\""
+        Authority.SPLENIC -> "Quick, quiet hunches in the moment that don't repeat themselves."
+        Authority.EGO_MANIFESTED -> "What you really want slips out in what you spontaneously say you'll do."
+        Authority.EGO_PROJECTED -> "Your heart keeps returning to what's truly worth your effort."
+        Authority.SELF_PROJECTED -> "You hear your own answer when you talk a decision through out loud."
+        Authority.MENTAL -> "Clarity comes from conversations and from being in the right place."
+        Authority.LUNAR -> "Big decisions become clear over about a month, as your view shifts day by day."
     }
 
     Surface(

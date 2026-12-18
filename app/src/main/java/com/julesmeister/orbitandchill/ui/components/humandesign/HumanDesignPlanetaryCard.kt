@@ -71,8 +71,8 @@ internal fun HumanDesignPlanetaryCard(
                         color = planetaryColor
                     )
                     Text(
-                        text = "Conscious (Personality) gates come from your birth moment — traits you recognize in yourself. " +
-                               "Unconscious (Design) gates come from ~88 days before birth — what others see in you.",
+                        text = "Personality gates come from the moment you were born. They're traits you'll probably recognize in yourself. " +
+                               "Design gates come from about 3 months before birth. They're traits other people often see in you that you may not notice yourself.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = MaterialTheme.typography.bodySmall.lineHeight
@@ -252,17 +252,17 @@ private data class PlanetMeta(
 )
 
 private val PLANET_METADATA = mapOf(
-    "sun" to PlanetMeta("Sun", "Your life purpose shines when you express yourself authentically. You're most energized when following what truly lights you up.", Color(0xFFD97706)),
-    "earth" to PlanetMeta("Earth", "You feel grounded when working with practical, tangible results. Your purpose is realized through real-world actions.", Color(0xFF059669)),
-    "northnode" to PlanetMeta("North Node", "Your growth happens when you step into new directions. Trust the pull toward unfamiliar territory.", Color(0xFF7C3AED)),
-    "southnode" to PlanetMeta("South Node", "You have natural talents from past patterns. Use these skills, but don't stay in your comfort zone.", Color(0xFF6D28D9)),
-    "moon" to PlanetMeta("Moon", "Your emotional needs guide you. You thrive when environments honor what makes you feel safe and nurtured.", Color(0xFF4F46E5)),
-    "mercury" to PlanetMeta("Mercury", "You communicate best when you share what you genuinely understand. Your ideas flow naturally when you're curious.", Color(0xFF0891B2)),
-    "venus" to PlanetMeta("Venus", "You're drawn to relationships and experiences that align with your values. Love what you do, and you'll do it well.", Color(0xFFDB2777)),
-    "mars" to PlanetMeta("Mars", "Your energy is highest when you're taking action on what matters to you. Move before you overthink.", Color(0xFFDC2626)),
-    "jupiter" to PlanetMeta("Jupiter", "Growth comes easily when you follow opportunities that expand your horizons. Say yes to what feels expansive.", Color(0xFF2563EB)),
-    "saturn" to PlanetMeta("Saturn", "Your greatest strengths come from mastering challenges. What feels difficult now becomes your expertise later.", Color(0xFF4B5563)),
-    "uranus" to PlanetMeta("Uranus", "You innovate when you break from tradition. Your unique perspective is valuable—don't conform just to fit in.", Color(0xFF0097A7)),
-    "neptune" to PlanetMeta("Neptune", "Your imagination and intuition guide you best. Trust your dreams and creative visions even when they don't make logical sense.", Color(0xFF8B5CF6)),
-    "pluto" to PlanetMeta("Pluto", "Deep transformation happens when you face your fears. Your power emerges from letting go of what no longer serves you.", Color(0xFF991B1B))
+    "sun" to PlanetMeta("Sun", "Your main theme, the trait that's most \"you.\" It shows up most clearly when you're doing what genuinely excites you.", Color(0xFFD97706)),
+    "earth" to PlanetMeta("Earth", "What keeps you grounded and steady. It balances your Sun and shows up in practical, everyday life.", Color(0xFF059669)),
+    "northnode" to PlanetMeta("North Node", "The direction your life tends to grow toward, especially later on. It often feels new and a bit unfamiliar.", Color(0xFF7C3AED)),
+    "southnode" to PlanetMeta("South Node", "Familiar, comfortable skills that come easily to you, especially earlier in life.", Color(0xFF6D28D9)),
+    "moon" to PlanetMeta("Moon", "What drives you and makes you feel safe. It shows in what you reach for when you need comfort.", Color(0xFF4F46E5)),
+    "mercury" to PlanetMeta("Mercury", "How you think and talk. It shows in the topics you love explaining and the way you get ideas across.", Color(0xFF0891B2)),
+    "venus" to PlanetMeta("Venus", "What you value and find beautiful. It shows in the people, things and experiences you're drawn to.", Color(0xFFDB2777)),
+    "mars" to PlanetMeta("Mars", "Where you have the most growing up to do. It can feel awkward or immature at first and improves with experience.", Color(0xFFDC2626)),
+    "jupiter" to PlanetMeta("Jupiter", "Where luck and growth tend to come to you, and where things open up when you play fair.", Color(0xFF2563EB)),
+    "saturn" to PlanetMeta("Saturn", "Where life tests you and asks for discipline. Hard at first, it often becomes a real strength over time.", Color(0xFF4B5563)),
+    "uranus" to PlanetMeta("Uranus", "Where you're unusual or ahead of your time. It shows up as the part of you that doesn't quite fit the norm.", Color(0xFF0097A7)),
+    "neptune" to PlanetMeta("Neptune", "Where things feel dreamy or unclear. It can be a source of imagination, and also of confusion.", Color(0xFF8B5CF6)),
+    "pluto" to PlanetMeta("Pluto", "Where you go through deep, lasting change over your life, often by letting go of old patterns.", Color(0xFF991B1B))
 )

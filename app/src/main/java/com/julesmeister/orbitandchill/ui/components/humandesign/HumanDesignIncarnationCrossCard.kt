@@ -84,7 +84,7 @@ internal fun IncarnationCrossCard(cross: IncarnationCross) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "These 4 gates form the foundation of your life theme. The Personality gates (Sun/Earth) are what you consciously recognize in yourself. The Design gates (Sun/Earth) are what others see in you and your unconscious patterns.",
+                        text = "These 4 gates add up to the big theme of your life, the kind of role you tend to grow into. The two Personality gates are parts of that theme you'll recognize in yourself. The two Design gates are parts others often notice in you before you do.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )

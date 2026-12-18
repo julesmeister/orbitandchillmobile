@@ -31,32 +31,32 @@ data class Variables(
 )
 
 enum class Digestion(val displayName: String, val description: String) {
-    ALT("Alternating", "Vary your diet and routine regularly"),
-    C("Consecutive", "Eat at regular intervals, consistent routine"),
-    N("Nervous System", "Light, frequent meals; avoid heavy foods"),
-    S("Stomach", "Three meals a day; avoid snacking"),
-    P("Pore", "Absorb through skin; focus on environment"),
-    T("Throat", "Focus on taste and texture; mindful eating"),
-    L("Lower Intestine", "Slow digestion; warm, cooked foods"),
-    R("Right Eye", "Visual processing; eat when you see food"),
-    LEFT("Left Eye", "Visual processing; eat when you see food"),
-    UP("Upper Intestine", "Quick digestion; varied diet"),
-    DOWN("Down Intestine", "Slow digestion; simple foods"),
-    J("Jaw", "Chew thoroughly; focus on texture"),
-    K("Kidney", "Hydration-focused; clear fluids")
+    ALT("Alternating", "Your body tends to feel best with variety in meals and routine"),
+    C("Consecutive", "Your body tends to feel best with regular, predictable mealtimes"),
+    N("Nervous System", "You tend to feel better with light, frequent meals than big heavy ones"),
+    S("Stomach", "You tend to feel better with a few proper meals than constant snacking"),
+    P("Pore", "Your surroundings while you eat affect you as much as the food"),
+    T("Throat", "Taste and texture matter a lot to how food sits with you"),
+    L("Lower Intestine", "Warm, cooked food tends to agree with you"),
+    R("Right Eye", "How food looks affects your appetite"),
+    LEFT("Left Eye", "How food looks affects your appetite"),
+    UP("Upper Intestine", "You tend to digest quickly and enjoy a varied diet"),
+    DOWN("Down Intestine", "Simple foods tend to agree with you"),
+    J("Jaw", "Texture and taking your time while eating matter to you"),
+    K("Kidney", "Staying hydrated makes a noticeable difference for you")
 }
 
 enum class Environment(val displayName: String, val description: String) {
-    CAVES("Caves", "Quiet, enclosed spaces; minimal stimulation"),
-    KITCHENS("Kitchens", "Warm, nurturing environments; homey feel"),
-    MOUNTAINS("Mountains", "High places; clear views, fresh air"),
-    VALLEYS("Valleys", "Low places; protected, grounded spaces"),
-    SHORES("Shores", "Water edges; transitional spaces"),
-    CITIES("Cities", "Urban environments; social connectivity"),
-    MARKETS("Markets", "Busy, social places; interaction-focused"),
-    ISOLATION("Isolation", "Solitary spaces; minimal contact"),
-    LEFT("Left", "Structured environments; clear boundaries"),
-    RIGHT("Right", "Flexible environments; open spaces")
+    CAVES("Caves", "You feel safest in quiet, cozy spaces with your back covered"),
+    KITCHENS("Kitchens", "You feel at home in warm, busy places where people gather and create"),
+    MOUNTAINS("Mountains", "You feel good up high, with a wide view of what's around you"),
+    VALLEYS("Valleys", "You feel settled in sheltered, grounded places"),
+    SHORES("Shores", "You feel good near edges: water, the edge of town, places between two worlds"),
+    CITIES("Cities", "You come alive around lots of people and activity"),
+    MARKETS("Markets", "You do well in busy places full of exchange and conversation"),
+    ISOLATION("Isolation", "You do well with plenty of time and space to yourself"),
+    LEFT("Left", "You feel comfortable where things are organized and clear"),
+    RIGHT("Right", "You feel comfortable where things are loose and open")
 }
 
 enum class Perspective(val displayName: String, val description: String) {
