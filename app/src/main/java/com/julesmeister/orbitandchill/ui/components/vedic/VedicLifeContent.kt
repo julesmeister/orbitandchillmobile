@@ -2,25 +2,17 @@
 
 package com.julesmeister.orbitandchill.ui.components.vedic
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.*
+import com.julesmeister.orbitandchill.ui.components.AccentSectionCard
 import com.julesmeister.orbitandchill.util.preferences.AstroPreferences
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
@@ -123,80 +115,56 @@ fun VedicLifeContent(
     val visibleL3 = dasaPeriods.filter { it.level == 3 && periodInWindow(it) }
     val visibleL4 = dasaPeriods.filter { it.level == 4 && periodInWindow(it) }
 
-    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
-    val goodColor = Color(0xFF66BB6A); val neutralColor = Color(0xFFFFA726); val badColor = Color(0xFFEF5350)
-    val chipColor = Color(0xFF5C6BC0); val ringColor = Color(0xFF7E57C2)
+    val maxOffset = (totalSpanYears - visibleSpan).coerceAtLeast(0.0)
+    fun moveTo(offset: Double) { timeOffsetYears = offset.coerceIn(0.0, maxOffset) }
+    val selectedZoomLabel = VEDIC_ZOOM_PRESETS.firstOrNull { (_, years) ->
+        if (years == 0.0) zoomScale < 1.05f else abs(visibleSpan - years) < 0.05 * years
+    }?.first
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Vedic Life Predictor", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 8.dp, start = 4.dp))
-
-        val rangeStartDate = birthTime.plusDays((visibleStart * 365.25).toLong())
-        val rangeEndDate = birthTime.plusDays((visibleEnd * 365.25).toLong())
-        val dateFmt = DateTimeFormatter.ofPattern("MMM yyyy")
-        val focusFmt = DateTimeFormatter.ofPattern("dd MMMM yyyy")
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { timeOffsetYears = (timeOffsetYears - visibleSpan * 0.1).coerceAtLeast(0.0) }) {
-                    Icon(Icons.Default.ChevronLeft, "Back", tint = onSurfaceColor.copy(alpha = 0.5f))
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("${rangeStartDate.format(dateFmt)} \u2014 ${rangeEndDate.format(dateFmt)}",
-                        style = MaterialTheme.typography.labelMedium, color = onSurfaceColor.copy(alpha = 0.6f))
-                    Text(focusFmt.format(focusedDate), style = MaterialTheme.typography.labelSmall, color = onSurfaceColor.copy(alpha = 0.4f))
-                }
-                IconButton(onClick = { timeOffsetYears = (timeOffsetYears + visibleSpan * 0.1).coerceAtMost((totalSpanYears - visibleSpan).coerceAtLeast(0.0)) }) {
-                    Icon(Icons.Default.ChevronRight, "Forward", tint = onSurfaceColor.copy(alpha = 0.5f))
-                }
-            }
-        }
-
-        VedicWheelCanvas(
-            visibleL1 = visibleL1, visibleL2 = visibleL2, visibleL3 = visibleL3, visibleL4 = visibleL4,
-            selectedLevel = selectedLevel, visibleSpan = visibleSpan, visibleStart = visibleStart,
-            totalSpanYears = totalSpanYears, timeOffsetYears = timeOffsetYears, zoomScale = zoomScale,
-            muhurthaRange = muhurthaRange, birthTime = birthTime,
-            surfaceColor = MaterialTheme.colorScheme.surface, onSurfaceColor = onSurfaceColor,
-            primaryColor = MaterialTheme.colorScheme.primary,
-            goodColor = goodColor, neutralColor = neutralColor, badColor = badColor,
-            onTapToCenter = { newOffset -> timeOffsetYears = newOffset.coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0)) },
-            onDrag = { delta -> timeOffsetYears = (timeOffsetYears - delta).coerceIn(0.0, (totalSpanYears - visibleSpan).coerceAtLeast(0.0)) },
-            onZoom = { factor -> zoomScale = (zoomScale * factor).coerceIn(1f, 130f) }
-        )
-
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("1yr" to 120.0, "2yr" to 60.0, "3yr" to 40.0, "5yr" to 24.0, "10yr" to 12.0, "20yr" to 6.0, "40yr" to 3.0, "All" to 1.0).forEach { (l, z) ->
-                val sel = abs(zoomScale - z.toFloat()) < 0.05f || (l == "All" && zoomScale < 1.1f)
-                val newSpan = totalSpanYears / z
-                FilterChip(selected = sel, onClick = {
-                    zoomScale = z.toFloat()
+        Spacer(Modifier.height(4.dp))
+        AccentSectionCard(label = "Vedic Life Predictor", accent = VedicStyle.Focus) {
+            VedicTimelineHeader(
+                focusedDate = focusedDate,
+                rangeStart = birthTime.plusDays((visibleStart * 365.25).toLong()),
+                rangeEnd = birthTime.plusDays((visibleEnd * 365.25).toLong()),
+                onEarlier = { moveTo(visibleStart - visibleSpan * 0.25) },
+                onToday = { moveTo(nowYearsFromBirth - visibleSpan / 2) },
+                onLater = { moveTo(visibleStart + visibleSpan * 0.25) }
+            )
+            VedicTimeline(
+                lanes = listOf(visibleL1, visibleL2, visibleL3, visibleL4).take(selectedLevel.coerceIn(1, 4)),
+                dayQuality = muhurthaRange,
+                birthTime = birthTime,
+                visibleStart = visibleStart,
+                visibleSpan = visibleSpan,
+                focusedDate = focusedDate,
+                onPan = { delta -> moveTo(timeOffsetYears.coerceIn(0.0, maxOffset) - delta) },
+                onZoom = { factor -> zoomScale = (zoomScale * factor).coerceIn(1f, 130f) },
+                onFocusYears = { y -> moveTo(y - visibleSpan / 2) }
+            )
+            VedicZoomAndDetailPickers(
+                selectedZoomLabel = selectedZoomLabel,
+                onZoom = { years ->
+                    val scale = if (years <= 0.0) 1f else (totalSpanYears / years).toFloat().coerceIn(1f, 130f)
+                    zoomScale = scale
+                    val newSpan = totalSpanYears / scale
                     timeOffsetYears = (nowYearsFromBirth - newSpan / 2).coerceIn(0.0, (totalSpanYears - newSpan).coerceAtLeast(0.0))
-                }, modifier = Modifier.height(28.dp),
-                    label = { Text(l, style = MaterialTheme.typography.labelMedium) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = chipColor.copy(alpha = 0.3f), selectedLabelColor = MaterialTheme.colorScheme.onSurface, containerColor = Color.Transparent, labelColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                    border = if (sel) FilterChipDefaults.filterChipBorder(true, true) else null)
-            }
+                },
+                selectedLevel = selectedLevel,
+                onLevel = { selectedLevel = it }
+            )
+            VedicTimelineLegend()
         }
 
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Dasa" to 1, "Bhukti" to 2, "Antaram" to 3, "Sukshma" to 4).forEach { (l, lv) ->
-                FilterChip(selected = selectedLevel == lv, onClick = { selectedLevel = lv }, modifier = Modifier.height(28.dp),
-                    label = { Text(l, style = MaterialTheme.typography.labelMedium) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = ringColor.copy(alpha = 0.3f), selectedLabelColor = MaterialTheme.colorScheme.onSurface, containerColor = Color.Transparent, labelColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                    border = if (selectedLevel == lv) FilterChipDefaults.filterChipBorder(true, true) else null)
-            }
-        }
-
-        FocusedSummaryCard(dasaPeriods, prediction.currentActiveDasa, focusedDate, visibleL1)
-
-        DasaPeriodDetailCard(dasaPeriods, focusedDate)
-        NakshatraCompactCard(prediction.birthNakshatra, prediction.moonSiderealLongitude, prediction.ayanamsa, prediction.currentActiveDasa)
-        if (focusGochara.isNotEmpty()) GocharaCompactCard(focusGochara)
-        if (focusMuhurtha != null) MuhurthaCompactCard(focusMuhurtha)
-        if (prediction.ashtakavargaScores.isNotEmpty()) AshtakavargaDetailCard(prediction.ashtakavargaScores)
+        FocusedPeriodsCard(dasaPeriods, focusedDate)
+        DayQualityCard(focusMuhurtha)
+        if (focusGochara.isNotEmpty()) GocharaCard(focusGochara)
+        BirthStarCard(prediction.birthNakshatra, prediction.moonSiderealLongitude, prediction.ayanamsa)
+        if (prediction.ashtakavargaScores.isNotEmpty()) StrengthScoresCard(prediction.ashtakavargaScores)
         Spacer(modifier = Modifier.height(32.dp))
     }
 }
