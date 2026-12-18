@@ -37,20 +37,32 @@ class GoogleSignInHelper(
             GoogleSignInResult.Success(account)
         } catch (e: ApiException) {
             val code = e.statusCode
-            val detail = when (code) {
-                CommonStatusCodes.DEVELOPER_ERROR -> " (Check SHA-1 fingerprint in Google Cloud Console matches your Play Store app signing key)"
-                CommonStatusCodes.NETWORK_ERROR -> " (Network error - check internet connection)"
-                CommonStatusCodes.INTERNAL_ERROR -> " (Internal Google Play Services error)"
-                com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes.SIGN_IN_CANCELLED -> " (Sign in cancelled)"
-                else -> ""
+            if (code == com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes.SIGN_IN_CANCELLED) {
+                return GoogleSignInResult.Cancelled
             }
-            GoogleSignInResult.Error("Sign in failed (code $code): ${e.message}$detail", e, code)
+            GoogleSignInResult.Error(friendlyMessage(code), e, code)
         } catch (e: Exception) {
             GoogleSignInResult.Error("Unexpected error: ${e.message}", e)
         }
     }
 
-    fun getLastSignedInAccount(): com.google.android.gms.auth.api.signin.GoogleSignInAccount? {
+    /** Plain-language explanation of a Google Sign-In status code, with the code kept for support. */
+    private fun friendlyMessage(code: Int): String = when (code) {
+        CommonStatusCodes.NETWORK_ERROR ->
+            "No internet connection. Check your network and try again."
+        CommonStatusCodes.DEVELOPER_ERROR ->
+            "Google Sign-In isn't set up for this version of the app (error 10). " +
+                "Installs from the Play Store work; test builds need their signing key registered."
+        CommonStatusCodes.INTERNAL_ERROR, CommonStatusCodes.ERROR ->
+            "Google Play Services had a problem (error $code). Update Google Play Services and try again."
+        CommonStatusCodes.API_NOT_CONNECTED ->
+            "Google Play Services is missing or out of date (error $code)."
+        CommonStatusCodes.TIMEOUT ->
+            "Google took too long to respond. Try again."
+        else -> "Google sign-in failed (error $code). Please try again."
+    }
+
+    fun getLastSignedInAccount():com.google.android.gms.auth.api.signin.GoogleSignInAccount? {
         return com.google.android.gms.auth.api.signin.GoogleSignIn.getLastSignedInAccount(context)
     }
 
