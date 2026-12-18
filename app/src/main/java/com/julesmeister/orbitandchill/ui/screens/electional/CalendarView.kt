@@ -86,7 +86,7 @@ fun CalendarView(
         // Header card
         OrbitDashboardCard(
             label = goal.displayName,
-            labelColor = Color(0xFF6366F1),
+            labelColor = Color(0xFF4F46E5),
             animationDelay = 0,
         ) {
             Row(
@@ -112,7 +112,7 @@ fun CalendarView(
                 }
                 OrbitIconBox(
                     icon = Icons.AutoMirrored.Filled.List,
-                    tint = Color(0xFF6366F1),
+                    tint = Color(0xFF4F46E5),
                     size = 44.dp,
                     iconSize = 22.dp,
                     modifier = Modifier.clickable(onClick = onBackToResults),
@@ -143,7 +143,7 @@ fun CalendarView(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Previous",
-                            tint = Color(0xFF6366F1),
+                            tint = Color(0xFF4F46E5),
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -160,7 +160,7 @@ fun CalendarView(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = "Next",
-                            tint = Color(0xFF6366F1),
+                            tint = Color(0xFF4F46E5),
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -365,7 +365,7 @@ private fun DayDetailsCard(
                         color = OrbitOnSurface,
                     )
                     TextButton(onClick = onDismiss) {
-                        Text("Close", fontSize = 13.sp, color = Color(0xFF6366F1))
+                        Text("Close", fontSize = 13.sp, color = Color(0xFF4F46E5))
                     }
                 }
 

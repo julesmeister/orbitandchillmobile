@@ -29,6 +29,7 @@ fun ElectionalWidget(
                     icon = Icons.AutoMirrored.Filled.ArrowForward,
                     onClick = onGoToElectional,
                     tint = accentColor,
+                    contentDescription = "Open electional planner",
                 )
             }
         } else null,

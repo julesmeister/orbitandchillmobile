@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.service.AstrocartographyService
 import com.julesmeister.orbitandchill.service.astrocartography.AstrocartographyCalculator
+import com.julesmeister.orbitandchill.ui.components.astrocartography.AstroStyle
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
 import com.julesmeister.orbitandchill.ui.components.OrbitCardBg
 import java.text.DecimalFormat
@@ -334,13 +335,8 @@ private fun LineProximityCard(line: LineProximityResult) {
                 Spacer(modifier = Modifier.weight(1f))
 
                 // Distance chip
-                val chipColor = when (line.influenceLevel) {
-                    InfluenceLevel.DIRECT -> Color(0xFF4CAF50)
-                    InfluenceLevel.STRONG -> Color(0xFF8BC34A)
-                    InfluenceLevel.MODERATE -> Color(0xFFFFC107)
-                    InfluenceLevel.WEAK -> Color(0xFFFF9800)
-                    InfluenceLevel.DISTANT -> Color(0xFF9E9E9E)
-                }
+                // Shared deep influence shades (text on a tint must stay readable).
+                val chipColor = AstroStyle.influenceColor(line.influenceLevel)
 
                 Box(
                     modifier = Modifier

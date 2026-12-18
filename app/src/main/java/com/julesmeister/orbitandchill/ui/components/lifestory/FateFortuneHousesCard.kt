@@ -27,7 +27,7 @@ import com.julesmeister.orbitandchill.ui.components.OrbitWhite
 @Composable
 internal fun FateFortuneHousesCard(fateFortune: FateFortuneAnalysis) {
     val fortuneColor = Color(0xFF059669)
-    val fateColor = Color(0xFF6366F1)
+    val fateColor = Color(0xFF4F46E5)
 
     Card(
         modifier = Modifier.fillMaxWidth(),

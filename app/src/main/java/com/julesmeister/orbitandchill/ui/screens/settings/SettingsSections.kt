@@ -179,7 +179,7 @@ internal fun AdminPanelSection(
         }
         OrbitListCard {
             OrbitListRow(
-                icon = { AdminRowIcon(Icons.Default.People, Color(0xFF6366F1)) },
+                icon = { AdminRowIcon(Icons.Default.People, Color(0xFF4F46E5)) },
                 label = "User Management",
                 description = "Search, ban, and change roles",
                 onClick = onUserManagementClick

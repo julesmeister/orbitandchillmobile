@@ -175,7 +175,7 @@ private fun TransitPlanetRow(
             Text(
                 text = "in ${it.replaceFirstChar { c -> c.uppercase() }}",
                 style = MaterialTheme.typography.bodySmall,
-                color = color.copy(alpha = 0.8f)
+                color = color
             )
         }
         house?.let {
@@ -183,7 +183,7 @@ private fun TransitPlanetRow(
                 text = "H$it",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
-                color = color.copy(alpha = 0.6f)
+                color = color
             )
         }
     }

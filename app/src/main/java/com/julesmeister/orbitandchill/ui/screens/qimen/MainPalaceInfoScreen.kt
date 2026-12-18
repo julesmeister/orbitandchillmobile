@@ -2,6 +2,7 @@
 
 package com.julesmeister.orbitandchill.ui.screens.qimen
 
+import com.julesmeister.orbitandchill.ui.components.readableOnLight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,7 +138,7 @@ private fun DirectionBadge(text: String, color: Color) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
-            color = color
+            color = color.readableOnLight()
         )
     }
 }
@@ -155,7 +156,7 @@ private fun WhatIsQimenCard() {
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 OrbitBadgeRow {
-                    DirectionBadge("3000+ years old", Color(0xFF6366F1))
+                    DirectionBadge("3000+ years old", Color(0xFF4F46E5))
                 }
             }
         },

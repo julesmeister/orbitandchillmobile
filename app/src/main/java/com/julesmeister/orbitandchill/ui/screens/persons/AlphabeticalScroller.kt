@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -67,7 +68,7 @@ fun AlphabeticalFastScroller(
     var isDragging by remember { mutableStateOf(false) }
     var selectedLetter by remember { mutableStateOf<Char?>(null) }
 
-    val accentColor = Color(0xFF6366F1) // Indigo accent matching the app
+    val accentColor = Color(0xFF4F46E5) // Indigo-600 accent (6.3:1 on white)
 
     Box(
         modifier = modifier.fillMaxHeight()
@@ -117,13 +118,15 @@ fun AlphabeticalFastScroller(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
-                .width(28.dp)
+                .width(32.dp)
                 .padding(vertical = 40.dp, horizontal = 2.dp)
                 .background(
                     color = Color(0x03000000), // Near-transparent bg
                     shape = RoundedCornerShape(14.dp),
                 )
                 .padding(vertical = 8.dp)
+                // Touch-only index; TalkBack users navigate by the letter headings instead.
+                .clearAndSetSemantics {}
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { offset ->
@@ -179,7 +182,7 @@ fun AlphabeticalFastScroller(
                 Column(
                     modifier = Modifier.fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceEvenly,
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     allLetters.forEach { letter ->
                         val isAvailable = letter in availableLetters
@@ -188,70 +191,83 @@ fun AlphabeticalFastScroller(
                         val interactionSource = remember(letter) { MutableInteractionSource() }
 
                         if (isAvailable) {
+                            // Slot fills the full rail width and an equal share of its height,
+                            // so the tap area is as large as the layout allows; the circle is visual only.
                             Box(
                                 modifier = Modifier
-                                    .size(
-                                        when {
-                                            isSelected -> 22.dp
-                                            isCurrent -> 16.dp
-                                            else -> 14.dp
-                                        }
-                                    )
-                                    .clip(CircleShape)
+                                    .weight(1f)
+                                    .fillMaxWidth()
                                     .clickable(
                                         onClick = { onLetterSelected(letter) },
                                         interactionSource = interactionSource,
                                         indication = androidx.compose.material3.ripple(),
-                                    )
-                                    .background(
-                                        color = when {
-                                            isSelected -> accentColor
-                                            isCurrent -> accentColor.copy(alpha = 0.12f)
-                                            else -> Color.Transparent
-                                        },
-                                        shape = CircleShape,
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(
-                                    text = letter.toString(),
-                                    fontSize = when {
-                                        isSelected -> 10.sp
-                                        isCurrent -> 8.sp
-                                        else -> 7.sp
-                                    },
-                                    fontWeight = when {
-                                        isSelected -> FontWeight.Bold
-                                        isCurrent -> FontWeight.SemiBold
-                                        else -> FontWeight.Normal
-                                    },
-                                    color = when {
-                                        isSelected -> Color.White
-                                        isCurrent -> accentColor
-                                        else -> Color(0x40000000)
-                                    },
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        lineHeight = when {
-                                            isSelected -> 10.sp
-                                            isCurrent -> 8.sp
-                                            else -> 7.sp
-                                        },
-                                        platformStyle = PlatformTextStyle(
-                                            includeFontPadding = false,
+                                Box(
+                                    modifier = Modifier
+                                        .size(
+                                            when {
+                                                isSelected -> 24.dp
+                                                isCurrent -> 20.dp
+                                                else -> 18.dp
+                                            }
+                                        )
+                                        .background(
+                                            color = when {
+                                                isSelected -> accentColor
+                                                isCurrent -> accentColor.copy(alpha = 0.12f)
+                                                else -> Color.Transparent
+                                            },
+                                            shape = CircleShape,
                                         ),
-                                    ),
-                                )
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = letter.toString(),
+                                        fontSize = when {
+                                            isSelected -> 12.sp
+                                            isCurrent -> 11.sp
+                                            else -> 10.sp
+                                        },
+                                        fontWeight = when {
+                                            isSelected -> FontWeight.Bold
+                                            isCurrent -> FontWeight.SemiBold
+                                            else -> FontWeight.Medium
+                                        },
+                                        color = when {
+                                            isSelected -> Color.White
+                                            isCurrent -> accentColor
+                                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            lineHeight = when {
+                                                isSelected -> 12.sp
+                                                isCurrent -> 11.sp
+                                                else -> 10.sp
+                                            },
+                                            platformStyle = PlatformTextStyle(
+                                                includeFontPadding = false,
+                                            ),
+                                        ),
+                                    )
+                                }
                             }
                         } else {
                             // Unavailable — barely-there dot
                             Box(
-                                modifier = Modifier
-                                    .size(3.dp)
-                                    .background(
-                                        color = Color(0x0D000000),
-                                        shape = CircleShape,
-                                    )
-                            )
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(3.dp)
+                                        .background(
+                                            color = Color(0x0D000000),
+                                            shape = CircleShape,
+                                        )
+                                )
+                            }
                         }
                     }
                 }

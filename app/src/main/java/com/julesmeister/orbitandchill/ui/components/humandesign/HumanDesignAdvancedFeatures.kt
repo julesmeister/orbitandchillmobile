@@ -63,7 +63,7 @@ internal fun AdvancedFeaturesSection(chart: HumanDesignChart) {
         }
 
         // Gate Interpretations
-        CategoryHeader("Gate Meanings", Color(0xFF6366F1))
+        CategoryHeader("Gate Meanings", Color(0xFF4F46E5))
         GateInterpretationsCard(chart.personalityGates, chart.designGates)
 
         Spacer(modifier = Modifier.height(8.dp))

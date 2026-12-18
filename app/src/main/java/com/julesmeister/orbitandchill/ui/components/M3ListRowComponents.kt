@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -163,7 +164,9 @@ fun OrbitListRowInitial(
                         scaleY = initialScale.value
                     }
                     .clip(RoundedCornerShape(OrbitRadius14))
-                    .background(initialBg),
+                    .background(initialBg)
+                    // The initial duplicates the label, so keep it out of the screen-reader announcement.
+                    .clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

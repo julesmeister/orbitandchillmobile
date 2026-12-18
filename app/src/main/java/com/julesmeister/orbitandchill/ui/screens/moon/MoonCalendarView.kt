@@ -30,7 +30,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val TodayBorder = Color(0xFF6366F1)
+private val TodayBorder = Color(0xFF4F46E5)
 private val VocBg = Color(0xFFFEF3C7)
 private val VocBorder = Color(0xFFF59E0B)
 

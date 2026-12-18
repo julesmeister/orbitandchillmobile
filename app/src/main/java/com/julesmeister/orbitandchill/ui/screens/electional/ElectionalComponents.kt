@@ -72,7 +72,7 @@ fun ElectionalGoalSelection(
         // Person header — dashboard card with "PERSON" label
         OrbitDashboardCard(
             label = "Person",
-            labelColor = Color(0xFF6366F1),
+            labelColor = Color(0xFF4F46E5),
             animationDelay = 0,
         ) {
             Row(
@@ -83,7 +83,7 @@ fun ElectionalGoalSelection(
             ) {
                 OrbitIconBox(
                     icon = Icons.Default.Person,
-                    tint = Color(0xFF6366F1),
+                    tint = Color(0xFF4F46E5),
                     size = 44.dp,
                     iconSize = 22.dp,
                 )
@@ -178,7 +178,7 @@ fun ElectionalGoalSelection(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    val accentColor = Color(0xFF6366F1)
+                    val accentColor = Color(0xFF4F46E5)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -194,7 +194,7 @@ fun ElectionalGoalSelection(
                                         if (isSelected) accentColor
                                         else accentColor.copy(alpha = 0.08f)
                                     )
-                                    .clickable { onTimeRangeSelected(range) }
+                                    .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onTimeRangeSelected(range) })
                                     .padding(horizontal = 16.dp, vertical = 10.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -215,7 +215,7 @@ fun ElectionalGoalSelection(
                             .height(48.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF6366F1),
+                            containerColor = Color(0xFF4F46E5),
                         ),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                     ) {
@@ -271,7 +271,7 @@ private fun GoalChip(
             ElectionGoalType.TRAVEL -> Color(0xFF06B6D4)
             ElectionGoalType.CREATIVE_WORK -> Color(0xFFF59E0B)
             ElectionGoalType.SOCIAL_EVENT -> Color(0xFFF97316)
-            ElectionGoalType.STUDY_EXAM -> Color(0xFF6366F1)
+            ElectionGoalType.STUDY_EXAM -> Color(0xFF4F46E5)
             ElectionGoalType.FINANCIAL -> Color(0xFF059669)
             ElectionGoalType.COMMUNICATION -> Color(0xFF0EA5E9)
         }

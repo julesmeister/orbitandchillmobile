@@ -1,5 +1,7 @@
 package com.julesmeister.orbitandchill.ui.components.chart
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -64,10 +66,13 @@ fun ChartTabSelector(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .background(bgColor)
-                    .clickable(
+                    .selectable(
+                        selected = selected,
+                        onClick = { onTabSelected(index) },
+                        role = Role.Tab,
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
-                    ) { onTabSelected(index) }
+                    )
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
                 Text(

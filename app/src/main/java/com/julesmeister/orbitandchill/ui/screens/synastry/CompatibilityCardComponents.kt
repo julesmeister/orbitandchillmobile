@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
+import com.julesmeister.orbitandchill.ui.components.readableOnLight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -125,6 +126,9 @@ fun CompatibilityScoreCard(
     details: String,
     color: Color
 ) {
+    // Accents like cyan/orange/green are ~2:1 on white, so text uses a deepened shade (>= 4.5:1);
+    // the raw accent stays for the tinted fills.
+    val textColor = color.readableOnLight()
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -152,7 +156,7 @@ fun CompatibilityScoreCard(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = color
+                        color = textColor
                     )
                     Text(
                         text = description,
@@ -163,7 +167,7 @@ fun CompatibilityScoreCard(
                     text = "$score%",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = color
+                    color = textColor
                 )
             }
 

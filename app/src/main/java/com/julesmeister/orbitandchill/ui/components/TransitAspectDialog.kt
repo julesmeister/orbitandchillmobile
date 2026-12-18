@@ -101,7 +101,7 @@ fun RowScope.TransitAspectDialogHeader(
             Text(
                 text = "Exact: ${exactDate.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"))}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = aspectColors.second.copy(alpha = 0.8f)
+                color = aspectColors.second
             )
         }
     }

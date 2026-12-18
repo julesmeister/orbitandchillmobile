@@ -39,6 +39,7 @@ fun PlanetaryHoursWidget(
                 icon = Icons.AutoMirrored.Filled.ArrowForward,
                 onClick = onViewMore,
                 tint = Color(0xFF4338CA),
+                contentDescription = "View all planetary hours",
             )
         },
     ) {

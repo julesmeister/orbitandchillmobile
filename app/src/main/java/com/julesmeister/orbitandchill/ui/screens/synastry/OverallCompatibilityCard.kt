@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
+import com.julesmeister.orbitandchill.ui.components.readableOnLight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -135,7 +136,7 @@ fun OverallCompatibilityCard(
                                 text = getCompatibilityLabel(overallScore),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = scoreColor,
+                                color = scoreColor.readableOnLight(),
                                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
                             )
                         }
@@ -184,7 +185,7 @@ fun OverallCompatibilityCard(
                             text = getCompatibilityLabel(overallScore),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = scoreColor,
+                            color = scoreColor.readableOnLight(),
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                         )
                     }
@@ -236,7 +237,7 @@ fun ScoreCircleDisplay(
                 text = "$score",
                 style = MaterialTheme.typography.displayLarge,
                 fontWeight = FontWeight.ExtraBold,
-                color = scoreColor,
+                color = scoreColor.readableOnLight(),
                 fontSize = fontSize,
                 lineHeight = fontSize
             )
@@ -244,7 +245,7 @@ fun ScoreCircleDisplay(
                 text = "%",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = scoreColor.copy(alpha = 0.7f),
+                color = scoreColor.readableOnLight(),
                 modifier = Modifier.offset(y = (-6).dp)
             )
         }

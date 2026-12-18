@@ -1,5 +1,8 @@
 package com.julesmeister.orbitandchill.ui.components.common
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +44,8 @@ fun CompactToggle(
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .clickable { onToggle(!isOption1Selected) }
+            .clickable(role = Role.Switch) { onToggle(!isOption1Selected) }
+            .semantics { stateDescription = if (isOption1Selected) option1 else option2 }
             .background(
                 if (isOption1Selected) activeColor else inactiveColor
             )

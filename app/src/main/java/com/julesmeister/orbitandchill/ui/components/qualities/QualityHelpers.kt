@@ -63,10 +63,9 @@ fun getOrdinalHouse(house: Int): String {
     }
 }
 
-// Get planet color from AppColors
-fun getPlanetColor(planetName: String): Color {
-    return com.julesmeister.orbitandchill.ui.components.AppColors.Planets.fromName(planetName)
-}
+// Shared readable planet colours (AppColors.Planets had pastels such as Moon #C0C0C0 at 1.8:1).
+fun getPlanetColor(planetName: String): Color =
+    com.julesmeister.orbitandchill.ui.components.OrbitPalette.planet(planetName)
 
 // Format degree display
 fun formatDegree(longitude: Double): String {

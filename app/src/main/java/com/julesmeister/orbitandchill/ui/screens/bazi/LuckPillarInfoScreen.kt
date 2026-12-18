@@ -104,7 +104,7 @@ private fun IntroCard() {
         description = overview.description
     ) {
         OrbitBadgeRow {
-            OrbitTonalBadge(text = "10-Year Cycles", icon = Icons.AutoMirrored.Filled.TrendingUp, color = Color(0xFF6366F1))
+            OrbitTonalBadge(text = "10-Year Cycles", icon = Icons.AutoMirrored.Filled.TrendingUp, color = Color(0xFF4F46E5))
             OrbitTonalBadge(text = "Life Phases", icon = Icons.Default.Psychology, color = Color(0xFF8B5CF6))
             OrbitTonalBadge(text = "Energy Shifts", icon = Icons.Default.AutoAwesome, color = Color(0xFFEC4899))
         }

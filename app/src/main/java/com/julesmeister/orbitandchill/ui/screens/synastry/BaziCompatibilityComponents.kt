@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.screens.synastry
 
+import com.julesmeister.orbitandchill.ui.components.readableOnLight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -153,7 +154,7 @@ fun OverallBaziCompatibilityCard(score: Int) {
                         text = getCompatibilityLabel(score),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = scoreColor,
+                        color = scoreColor.readableOnLight(),
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                     )
                 }
@@ -195,7 +196,7 @@ fun BaziScoreCard(
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = color,
+                            tint = color.readableOnLight(),
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -203,7 +204,7 @@ fun BaziScoreCard(
                             text = position.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = color
+                            color = color.readableOnLight()
                         )
                     }
                     Text(
@@ -216,7 +217,7 @@ fun BaziScoreCard(
                     text = "${position.score}%",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = color
+                    color = color.readableOnLight()
                 )
             }
 
@@ -260,7 +261,7 @@ fun BaziInsightsCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = color,
+                    tint = color.readableOnLight(),
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -268,7 +269,7 @@ fun BaziInsightsCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = color
+                    color = color.readableOnLight()
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -279,7 +280,7 @@ fun BaziInsightsCard(
                 ) {
                     Text(
                         text = "•",
-                        color = color,
+                        color = color.readableOnLight(),
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(end = 12.dp)
                     )

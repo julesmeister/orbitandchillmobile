@@ -163,7 +163,11 @@ object AppColors {
      */
     fun getElementOrQualityColor(name: String?): Color? {
         if (name == null) return null
-        return Elements.fromName(name) ?: Qualities.fromName(name)
+        return when (name) {
+            "Fire", "Earth", "Air", "Water" -> OrbitPalette.element(name)
+            "Cardinal", "Fixed", "Mutable" -> OrbitPalette.quality(name)
+            else -> null
+        }
     }
 
     // ── Planet Colors ───────────────────────────────────────────────

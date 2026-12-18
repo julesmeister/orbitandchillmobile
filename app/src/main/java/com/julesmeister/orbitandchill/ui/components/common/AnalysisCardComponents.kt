@@ -2,6 +2,7 @@
 
 package com.julesmeister.orbitandchill.ui.components.common
 
+import com.julesmeister.orbitandchill.ui.components.OrbitPalette
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -512,55 +513,12 @@ enum class ImportanceLevel {
     CRITICAL, MAJOR, SUPPORTING, CONTEXTUAL
 }
 
-fun getElementColor(element: String): Color {
-    return when (element) {
-        "Fire" -> Color(0xFFFF6B6B)
-        "Earth" -> Color(0xFF66BB6A)
-        "Air" -> Color(0xFF42A5F5)
-        "Water" -> Color(0xFF29B6F6)
-        else -> Color(0xFF9E9E9E)
-    }
-}
+// Delegates to the shared readable palette (the old pastels such as Moon #FFF59D and Gemini #FFEB3B
+// were 1.1–1.5:1 when used as text).
+fun getElementColor(element: String): Color = OrbitPalette.element(element)
 
-fun getPlanetColor(planet: String): Color {
-    return when (planet) {
-        "Sun" -> Color(0xFFFFB74D)
-        "Moon" -> Color(0xFFFFF59D)
-        "Mercury" -> Color(0xFF80CBC4)
-        "Venus" -> Color(0xFFFF80AB)
-        "Mars" -> Color(0xFFFF5252)
-        "Jupiter" -> Color(0xFF9575CD)
-        "Saturn" -> Color(0xFF90A4AE)
-        "Uranus" -> Color(0xFF4DD0E1)
-        "Neptune" -> Color(0xFF7986CB)
-        "Pluto" -> Color(0xFF7B1FA2)
-        else -> Color(0xFFB0BEC5)
-    }
-}
+fun getPlanetColor(planet: String): Color = OrbitPalette.planet(planet)
 
-fun getSignColor(sign: String): Color {
-    return when (sign) {
-        "Aries" -> Color(0xFFFF5252)
-        "Taurus" -> Color(0xFF66BB6A)
-        "Gemini" -> Color(0xFFFFEB3B)
-        "Cancer" -> Color(0xFF42A5F5)
-        "Leo" -> Color(0xFFFFB74D)
-        "Virgo" -> Color(0xFF8BC34A)
-        "Libra" -> Color(0xFFF48FB1)
-        "Scorpio" -> Color(0xFF7B1FA2)
-        "Sagittarius" -> Color(0xFFFF9800)
-        "Capricorn" -> Color(0xFF5D4037)
-        "Aquarius" -> Color(0xFF00BCD4)
-        "Pisces" -> Color(0xFF7986CB)
-        else -> Color(0xFF9E9E9E)
-    }
-}
+fun getSignColor(sign: String): Color = OrbitPalette.sign(sign)
 
-fun getModeColor(mode: String): Color {
-    return when (mode) {
-        "Cardinal" -> Color(0xFFEF5350)
-        "Fixed" -> Color(0xFF66BB6A)
-        "Mutable" -> Color(0xFF42A5F5)
-        else -> Color(0xFF9E9E9E)
-    }
-}
+fun getModeColor(mode: String): Color = OrbitPalette.quality(mode)

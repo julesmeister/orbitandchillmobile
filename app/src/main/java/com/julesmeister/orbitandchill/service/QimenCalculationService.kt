@@ -53,15 +53,6 @@ object QimenCalculationService {
         "春分", "清明", "谷雨", "立夏", "小满", "芒种"
     )
 
-    private val JIU_XING = listOf("天蓬", "天任", "天冲", "天辅", "天英", "天芮", "天柱", "天心", "天禽")
-
-    private val XING_ORIGIN = mapOf(
-        "天蓬" to 1, "天任" to 8, "天冲" to 3, "天辅" to 4,
-        "天英" to 9, "天芮" to 2, "天柱" to 7, "天心" to 6, "天禽" to 5
-    )
-
-    private val BA_MEN = listOf("休", "生", "伤", "杜", "景", "死", "惊", "开")
-
     private val MEN_ORIGIN = mapOf(
         "休" to 1, "生" to 8, "伤" to 3, "杜" to 4,
         "景" to 9, "死" to 2, "惊" to 7, "开" to 6
@@ -82,6 +73,12 @@ object QimenCalculationService {
     private val GONG_NAMES = mapOf(
         1 to "坎", 2 to "坤", 3 to "震", 4 to "巽",
         5 to "中", 6 to "乾", 7 to "兑", 8 to "艮", 9 to "离"
+    )
+
+    /** Earthly branch → the outer palace it sits in on the 后天 (Later Heaven) ring. */
+    private val BRANCH_PALACE = mapOf(
+        "子" to 1, "丑" to 8, "寅" to 8, "卯" to 3, "辰" to 4, "巳" to 4,
+        "午" to 9, "未" to 2, "申" to 2, "酉" to 7, "戌" to 6, "亥" to 6
     )
 
     private val XUN_SHOU_YI_MAP = mapOf(
@@ -112,12 +109,15 @@ object QimenCalculationService {
         val sanYuan = getSanYuan(dayGanzhi)
         val juNumber = getJuShu(jieqi, sanYuan)
 
-        val (zhiFuStar, zhiFuGong) = getZhiFu(juNumber, hourGanzhi, isYangDun)
-        val (zhiShiDoor, zhiShiGong) = getZhiShi(juNumber, hourGanzhi, isYangDun)
-
-        val pan = createPan(juNumber, hourGanzhi, isYangDun, zhiFuStar, zhiFuGong, zhiShiDoor, zhiShiGong)
+        val plate = buildPlate(juNumber, isYangDun, hourGanzhi)
+        val zhiFuStar = plate.zhiFuStar
+        val zhiShiDoor = plate.zhiShiDoor
+        val pan = plate.pan
 
         val analysis = generateAnalysis(dayGanzhi, hourGanzhi, pan, juNumber, isYangDun, jieqi)
+
+        val voidBranches = voidBranches(hourGanzhi)
+        val horseBranch = horseBranch(hourGanzhi.getOrNull(1)?.toString().orEmpty())
 
         return QimenChart(
             juNumber = juNumber,
@@ -131,9 +131,38 @@ object QimenCalculationService {
             zhiFuStar = zhiFuStar,
             zhiShiDoor = zhiShiDoor,
             pan = pan,
-            analysis = analysis
+            analysis = analysis,
+            voidBranches = voidBranches,
+            voidPalaces = voidBranches.mapNotNull { BRANCH_PALACE[it] }.toSet(),
+            horseBranch = horseBranch,
+            horsePalace = BRANCH_PALACE[horseBranch] ?: 0
         )
     }
+
+    // ===== VOID (空亡) & HORSE STAR (马星) =====
+
+    /**
+     * 空亡 of a pillar: each 旬 (ten-day cycle) pairs ten stems with ten of the twelve branches;
+     * the two branches left over are void. The 旬 head is 甲 + the branch at (index / 10) * 10.
+     * e.g. any pillar in the 甲子 xun → 戌亥, in 甲戌 → 申酉.
+     */
+    internal fun voidBranches(ganzhi: String): List<String> {
+        val idx = JIA_ZI.indexOf(ganzhi)
+        if (idx < 0) return emptyList()
+        val xunHeadBranch = ((idx / 10) * 10) % 12
+        return listOf(DI_ZHI[(xunHeadBranch + 10) % 12], DI_ZHI[(xunHeadBranch + 11) % 12])
+    }
+
+    /** 驿马 by triad: 申子辰 → 寅, 寅午戌 → 申, 巳酉丑 → 亥, 亥卯未 → 巳. */
+    internal fun horseBranch(branch: String): String = when (branch) {
+        "申", "子", "辰" -> "寅"
+        "寅", "午", "戌" -> "申"
+        "巳", "酉", "丑" -> "亥"
+        "亥", "卯", "未" -> "巳"
+        else -> ""
+    }
+
+    internal fun palaceOfBranch(branch: String): Int = BRANCH_PALACE[branch] ?: 0
 
     // ===== SOLAR TERM CALCULATION =====
 
@@ -346,22 +375,17 @@ object QimenCalculationService {
 
     // ===== JU NUMBER & SAN YUAN =====
 
-    private fun getSanYuan(dayGanzhi: String): String {
-        val shangYuan = setOf("甲子", "甲午", "己卯", "己酉")
-        val zhongYuan = setOf("甲寅", "甲申", "己巳", "己亥")
-        val xiaYuan = setOf("甲辰", "甲戌", "己丑", "己未")
-
-        if (dayGanzhi in shangYuan) return "上元"
-        if (dayGanzhi in zhongYuan) return "中元"
-        if (dayGanzhi in xiaYuan) return "下元"
-
+    /**
+     * 上/中/下元 by the day's 符头 (the most recent 甲 or 己 day, i.e. every fifth pillar):
+     * 符头 on 子午卯酉 → 上元, 寅申巳亥 → 中元, 辰戌丑未 → 下元. The cycle repeats every 15 days.
+     */
+    internal fun getSanYuan(dayGanzhi: String): String {
         val idx = JIA_ZI.indexOf(dayGanzhi)
         if (idx < 0) return "上元"
-
-        val yuanIdx = idx % 20
-        return when {
-            yuanIdx < 5 -> "上元"
-            yuanIdx < 10 -> "中元"
+        val fuTouBranch = DI_ZHI[((idx / 5) * 5) % 12]
+        return when (fuTouBranch) {
+            "子", "午", "卯", "酉" -> "上元"
+            "寅", "申", "巳", "亥" -> "中元"
             else -> "下元"
         }
     }
@@ -384,223 +408,105 @@ object QimenCalculationService {
         return 1
     }
 
-    // ===== ZHI FU & ZHI SHI =====
+    // ===== PLATE (转盘 rotating-plate method, 中五寄坤二) =====
+
+    /** The eight outer palaces in clockwise order on the Luo Shu plate (South at top): 坎艮震巽离坤兑乾. */
+    private val RING = listOf(1, 8, 3, 4, 9, 2, 7, 6)
+
+    private val GODS = listOf("值符", "螣蛇", "太阴", "六合", "白虎", "玄武", "九地", "九天")
+
+    internal data class Plate(
+        val pan: List<QimenPosition>,
+        val zhiFuStar: String,
+        val zhiFuGong: Int,
+        val zhiShiDoor: String,
+        val starTargetGong: Int,
+        val doorTargetGong: Int
+    )
+
+    private fun ringShift(palace: Int, steps: Int): Int =
+        RING[((RING.indexOf(palace) + steps) % 8 + 8) % 8]
+
+    private fun lodge(palace: Int): Int = if (palace == 5) 2 else palace
+
+    /**
+     * 地盘: 戊己庚辛壬癸丁丙乙 laid from the Ju palace — forward through 1…9 in Yang Dun,
+     * backward in Yin Dun (the centre palace takes its turn like the others).
+     */
+    internal fun earthPlate(juNumber: Int, isYangDun: Boolean): Map<Int, String> =
+        (1..9).associateWith { p ->
+            val step = if (isYangDun) p - juNumber else juNumber - p
+            SAN_QI_LIU_YI[(step % 9 + 9) % 9]
+        }
 
     private fun getXunShou(ganzhi: String): String {
         val idx = JIA_ZI.indexOf(ganzhi)
         if (idx < 0) return "甲子"
-        val xunIdx = (idx / 10) * 10
-        return JIA_ZI[xunIdx]
+        return JIA_ZI[(idx / 10) * 10]
     }
 
-    private fun getDiPanLiuYi(juNumber: Int, isYangDun: Boolean): Map<Int, String> {
-        val diPan = mutableMapOf<Int, String>()
-        val liuYi = listOf("戊", "己", "庚", "辛", "壬", "癸", "丁", "丙", "乙")
-
-        val gongOrder = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9)
-        val startIdx = juNumber - 1
-
-        for (i in gongOrder.indices) {
-            val gong = gongOrder[i]
-            val idx = if (isYangDun) {
-                (startIdx + i) % 9
-            } else {
-                ((startIdx - i) % 9 + 9) % 9
-            }
-            diPan[gong] = liuYi[idx]
-        }
-
-        return diPan
-    }
-
-    private fun getZhiFu(juNumber: Int, hourGanzhi: String, isYangDun: Boolean): Pair<String, Int> {
+    /**
+     * Builds the four plates for one hour:
+     * 1. 值符/值使 = home star and door of the earth-plate palace holding the hour's 旬首 遁仪.
+     * 2. 天盘: the 值符 star flies to the palace where the hour stem sits on the earth plate (甲 hides
+     *    under its 遁仪); the other stars turn with it around the ring, each carrying its home
+     *    palace's earth stem as its heaven stem. 天禽 rides with 天芮.
+     * 3. 人盘: the 值使 door steps once per hour since the 旬首 through palaces 1…9 (forward in Yang,
+     *    backward in Yin); the other doors turn with it around the ring.
+     * 4. 神盘: 值符 god sits with the 值符 star; the rest follow clockwise in Yang, anticlockwise in Yin.
+     */
+    internal fun buildPlate(juNumber: Int, isYangDun: Boolean, hourGanzhi: String): Plate {
+        val earth = earthPlate(juNumber, isYangDun)
         val xunShou = getXunShou(hourGanzhi)
-        val xunShouYi = XUN_SHOU_YI_MAP[xunShou] ?: "戊"
+        val dunYi = XUN_SHOU_YI_MAP[xunShou] ?: "戊"
 
-        val diPan = getDiPanLiuYi(juNumber, isYangDun)
+        // 值符 / 值使 from the palace hiding the 旬首
+        val zhiFuGong = earth.entries.first { it.value == dunYi }.key
+        val zhiFuStar = GONG_XING_MAP[zhiFuGong] ?: "天蓬"            // 5 → 天禽
+        val zhiShiDoor = XING_MEN_MAP[zhiFuStar] ?: "休"               // 天禽 → 死
 
-        var zhiFuGong = 1
-        for ((gong, yi) in diPan) {
-            if (yi == xunShouYi) {
-                zhiFuGong = gong
-                break
-            }
+        // 天盘: stars turn so the 值符 star lands on the hour stem's earth palace
+        val hourStem = hourGanzhi.getOrNull(0)?.toString().orEmpty()
+        val lookupStem = if (hourStem == "甲") dunYi else hourStem
+        val hourStemGong = earth.entries.firstOrNull { it.value == lookupStem }?.key ?: zhiFuGong
+        val starTarget = lodge(hourStemGong)
+        val starSteps = RING.indexOf(starTarget) - RING.indexOf(lodge(zhiFuGong))
+
+        val starAt = mutableMapOf<Int, String>()        // palace → star
+        val heavenAt = mutableMapOf<Int, String>()      // palace → heaven stem(s)
+        for (home in RING) {
+            val dest = ringShift(home, starSteps)
+            starAt[dest] = GONG_XING_MAP.getValue(home)
+            // 天芮 carries 天禽 (and the centre's stem) along with it
+            heavenAt[dest] = if (home == 2) earth.getValue(2) + earth.getValue(5) else earth.getValue(home)
         }
 
-        val zhiFuStar = GONG_XING_MAP[zhiFuGong] ?: "天蓬"
+        // 人盘: 值使 steps through 1…9 once per hour of the 旬
+        val hourInXun = (JIA_ZI.indexOf(hourGanzhi) - JIA_ZI.indexOf(xunShou)).coerceAtLeast(0)
+        val walked = if (isYangDun) zhiFuGong - 1 + hourInXun else zhiFuGong - 1 - hourInXun
+        val doorTarget = lodge((walked % 9 + 9) % 9 + 1)
+        val doorHome = MEN_ORIGIN.getValue(zhiShiDoor)
+        val doorSteps = RING.indexOf(doorTarget) - RING.indexOf(doorHome)
+        val doorAt = MEN_ORIGIN.entries.associate { (door, home) -> ringShift(home, doorSteps) to door }
 
-        return zhiFuStar to zhiFuGong
-    }
+        // 神盘: gods start at the 值符 star and run clockwise (Yang) or anticlockwise (Yin)
+        val godAt = GODS.withIndex().associate { (i, god) ->
+            ringShift(starTarget, if (isYangDun) i else -i) to god
+        }
 
-    private fun getZhiShi(juNumber: Int, hourGanzhi: String, isYangDun: Boolean): Pair<String, Int> {
-        val (zhiFuStar, zhiFuGong) = getZhiFu(juNumber, hourGanzhi, isYangDun)
-
-        val zhiShiDoor = XING_MEN_MAP[zhiFuStar] ?: "休"
-        val zhiShiGong = MEN_ORIGIN[zhiShiDoor] ?: 1
-
-        return zhiShiDoor to zhiShiGong
-    }
-
-    // ===== PAN CREATION =====
-
-    private fun createPan(
-        juNumber: Int,
-        hourGanzhi: String,
-        isYangDun: Boolean,
-        zhiFuStar: String,
-        zhiFuGong: Int,
-        zhiShiDoor: String,
-        zhiShiGong: Int
-    ): List<QimenPosition> {
-        val diPan = getDiPanLiuYi(juNumber, isYangDun)
-
-        val tianPanStars = calculateTianPanStars(juNumber, hourGanzhi, isYangDun, zhiFuStar, zhiFuGong)
-        val renPanDoors = calculateRenPanDoors(juNumber, hourGanzhi, isYangDun, zhiShiDoor, zhiShiGong)
-        val shenPanGods = calculateShenPanGods(tianPanStars, isYangDun)
-        val tianPanStems = calculateTianPanStems(tianPanStars, juNumber, isYangDun)
-
-        val positions = mutableListOf<QimenPosition>()
-
-        for (gong in 1..9) {
-            val actualGong = if (gong == 5) 2 else gong
-
-            positions.add(
-                QimenPosition(
-                    position = gong,
-                    gongName = GONG_NAMES[gong] ?: "中",
-                    star = tianPanStars[gong] ?: "天蓬",
-                    door = renPanDoors[actualGong] ?: "休",
-                    god = shenPanGods[gong] ?: "值符",
-                    earthStem = diPan[gong] ?: "戊",
-                    heavenStem = tianPanStems[gong] ?: "戊"
-                )
+        val pan = (1..9).map { p ->
+            val isCentre = p == 5
+            QimenPosition(
+                position = p,
+                gongName = GONG_NAMES[p] ?: "中",
+                star = if (isCentre) "" else starAt.getValue(p),
+                door = if (isCentre) "" else doorAt.getValue(p),
+                god = if (isCentre) "" else godAt.getValue(p),
+                earthStem = earth.getValue(p),
+                heavenStem = if (isCentre) "" else heavenAt.getValue(p)
             )
         }
-
-        return positions
-    }
-
-    private fun calculateTianPanStars(
-        juNumber: Int,
-        hourGanzhi: String,
-        isYangDun: Boolean,
-        zhiFuStar: String,
-        zhiFuGong: Int
-    ): Map<Int, String> {
-        val xingOrder = listOf("天蓬", "天任", "天冲", "天辅", "天英", "天芮", "天柱", "天心", "天禽")
-
-        val zhiFuOrigin = XING_ORIGIN[zhiFuStar] ?: 1
-        val offset = ((zhiFuGong - zhiFuOrigin) % 9 + 9) % 9
-
-        val stars = mutableMapOf<Int, String>()
-
-        for (xing in xingOrder) {
-            val origin = XING_ORIGIN[xing] ?: 1
-            val newGong = if (isYangDun) {
-                ((origin - 1 + offset) % 9) + 1
-            } else {
-                ((origin - 1 - offset) % 9 + 9) % 9 + 1
-            }
-
-            if (newGong == 5) {
-                stars[2] = xing
-            } else {
-                stars[newGong] = xing
-            }
-        }
-
-        return stars
-    }
-
-    private fun calculateRenPanDoors(
-        juNumber: Int,
-        hourGanzhi: String,
-        isYangDun: Boolean,
-        zhiShiDoor: String,
-        zhiShiGong: Int
-    ): Map<Int, String> {
-        val hourZhi = hourGanzhi[1].toString()
-        val hourZhiIdx = DI_ZHI.indexOf(hourZhi)
-        val hourNum = if (hourZhiIdx == 0) 0 else hourZhiIdx
-
-        val zhiShiLuoGong = if (isYangDun) {
-            ((zhiShiGong - 1 + hourNum) % 9) + 1
-        } else {
-            ((zhiShiGong - 1 - hourNum) % 9 + 9) % 9 + 1
-        }
-
-        val actualZhiShiGong = if (zhiShiLuoGong == 5) 2 else zhiShiLuoGong
-
-        val menOrder = BA_MEN
-        val zhiShiIdx = menOrder.indexOf(zhiShiDoor)
-
-        val doors = mutableMapOf<Int, String>()
-
-        for (i in menOrder.indices) {
-            val relPos = ((i - zhiShiIdx) % 8 + 8) % 8
-
-            val gong = if (isYangDun) {
-                ((actualZhiShiGong - 1 + relPos) % 9) + 1
-            } else {
-                ((actualZhiShiGong - 1 - relPos) % 9 + 9) % 9 + 1
-            }
-
-            val actualGong = if (gong == 5) 2 else gong
-            doors[actualGong] = menOrder[i]
-        }
-
-        return doors
-    }
-
-    private fun calculateShenPanGods(
-        tianPanStars: Map<Int, String>,
-        isYangDun: Boolean
-    ): Map<Int, String> {
-        val zhiFuGong = tianPanStars.entries.find { it.value == "天禽" || it.value == "天蓬" }?.key ?: 1
-
-        val shenOrder = if (isYangDun) {
-            listOf("值符", "螣蛇", "太阴", "六合", "白虎", "玄武", "九地", "九天")
-        } else {
-            listOf("值符", "九天", "九地", "玄武", "白虎", "六合", "太阴", "螣蛇")
-        }
-
-        val gods = mutableMapOf<Int, String>()
-        gods[zhiFuGong] = "值符"
-
-        for (i in 1 until shenOrder.size) {
-            val gong = if (isYangDun) {
-                ((zhiFuGong - 1 + i) % 9) + 1
-            } else {
-                ((zhiFuGong - 1 - i) % 9 + 9) % 9 + 1
-            }
-
-            val actualGong = if (gong == 5) {
-                if (isYangDun) 6 else 4
-            } else gong
-
-            if (actualGong !in gods) {
-                gods[actualGong] = shenOrder[i]
-            }
-        }
-
-        return gods
-    }
-
-    private fun calculateTianPanStems(
-        tianPanStars: Map<Int, String>,
-        juNumber: Int,
-        isYangDun: Boolean
-    ): Map<Int, String> {
-        val diPan = getDiPanLiuYi(juNumber, isYangDun)
-
-        val stems = mutableMapOf<Int, String>()
-
-        for ((gong, star) in tianPanStars) {
-            val origin = XING_ORIGIN[star] ?: 1
-            stems[gong] = diPan[origin] ?: "戊"
-        }
-
-        return stems
+        return Plate(pan, zhiFuStar, zhiFuGong, zhiShiDoor, starTarget, doorTarget)
     }
 
     // ===== ANALYSIS =====

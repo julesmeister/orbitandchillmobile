@@ -106,7 +106,7 @@ internal fun VariablesCard(variables: Variables) {
                             subtitle = "How you see the world",
                             value = variables.perspective.displayName,
                             description = variables.perspective.description,
-                            color = Color(0xFF6366F1)
+                            color = Color(0xFF4F46E5)
                         )
                         VariableSection(
                             title = "Awareness",
@@ -140,7 +140,7 @@ internal fun VariablesCard(variables: Variables) {
                     subtitle = "How you see the world",
                     value = variables.perspective.displayName,
                     description = variables.perspective.description,
-                    color = Color(0xFF6366F1)
+                    color = Color(0xFF4F46E5)
                 )
 
                 VariableSection(

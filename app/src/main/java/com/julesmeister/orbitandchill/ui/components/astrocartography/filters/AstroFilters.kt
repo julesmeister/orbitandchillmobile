@@ -30,6 +30,7 @@ import com.julesmeister.orbitandchill.data.*
 import com.julesmeister.orbitandchill.ui.components.FilterSpacing
 import com.julesmeister.orbitandchill.ui.components.HangingLabelCard
 import com.julesmeister.orbitandchill.ui.components.WavyDivider
+import com.julesmeister.orbitandchill.ui.components.astrocartography.AstroStyle
 
 /**
  * Filter components for Astrocartography
@@ -56,12 +57,11 @@ fun BirthLocationCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                FilledIconButton(
-                    onClick = { },
-                    modifier = Modifier.size(40.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Place,
@@ -238,12 +238,8 @@ fun FilterSection(
                 ) {
                     lineTypes.forEach { (type, label) ->
                         val isSelected = type in selectedLineTypes
-                        val typeColor = when (type) {
-                            AstroLineType.MC -> Color(0xFF4CAF50) // Green
-                            AstroLineType.IC -> Color(0xFF2196F3) // Blue
-                            AstroLineType.AC -> Color(0xFFFF9800) // Orange
-                            AstroLineType.DC -> Color(0xFF9C27B0) // Purple
-                        }
+                        // Same accents as the legend and map lines, so a chip matches its line.
+                        val typeColor = AstroStyle.lineAccent(type)
 
                         FilterChip(
                             selected = isSelected,

@@ -125,8 +125,10 @@ fun BirthPlaceSection(
             errorText = if (birthPlaceError) "Birth place is required" else null,
             icon = Icons.Default.Place,
             onIconClick = onLocationSearchClick,
+            iconContentDescription = "Search for a city",
             trailingIcon = Icons.Default.Map,
             onTrailingIconClick = onMapClick,
+            trailingIconContentDescription = "Pick location on map",
             helperText = if (hasSelectedCoordinates) "Location confirmed" else "Type a city, or use the map search for a precise place"
         )
 

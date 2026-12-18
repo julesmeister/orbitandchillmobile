@@ -20,7 +20,7 @@ val OrbitOnSurfaceVariant = Color(0xFF64748B)
 val OrbitOutline = Color(0xFFE2E8F0)
 val OrbitSelectorBg = Color(0xFFE8EDF2)
 val OrbitSurfaceBg = Color(0xFFF1F5F9)
-val OrbitPrimary = Color(0xFF6366F1)
+val OrbitPrimary = Color(0xFF4F46E5)  // indigo-600: white text 6.3:1 (was #6366F1 at 4.47:1)
 val OrbitPrimaryContainer = Color(0xFFE0E7FF)
 val OrbitError = Color(0xFFEF4444)
 val OrbitWhite = Color.White
@@ -41,13 +41,13 @@ val OrbitCardBg = Color(0xFF5C6BC0).copy(alpha = 0.12f)
 val OrbitCardGradientColors = listOf(Color(0xFF5C6BC0).copy(alpha = 0.08f), Color(0xFF5C6BC0).copy(alpha = 0.12f))
 
 val OrbitCardGradientVertical = listOf(
-    Color(0xFF6366F1).copy(alpha = 0.06f),
+    Color(0xFF4F46E5).copy(alpha = 0.06f),
     Color(0xFF5C6BC0).copy(alpha = 0.10f),
     Color(0xFF5C6BC0).copy(alpha = 0.05f)
 )
 
-val OrbitCardBorder = Color(0xFF6366F1).copy(alpha = 0.10f)
-val OrbitSectionHighlight = Color(0xFF6366F1).copy(alpha = 0.18f)
+val OrbitCardBorder = Color(0xFF4F46E5).copy(alpha = 0.10f)
+val OrbitSectionHighlight = Color(0xFF4F46E5).copy(alpha = 0.18f)
 val OrbitPrimarySoftBg = OrbitPrimary.copy(alpha = OrbitAlphaSubtle)
 val OrbitPrimaryStrong = Color(0xFF4338CA)
 val OrbitPrimaryLabel = OrbitPrimary

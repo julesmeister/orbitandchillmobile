@@ -1,5 +1,6 @@
 package com.julesmeister.orbitandchill.ui.components
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,7 +69,7 @@ fun FormDatePicker(
                     )
                     else Modifier
                 )
-                .clickable { showDialog = true }
+                .clickable(role = Role.Button) { showDialog = true }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,

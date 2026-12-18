@@ -114,8 +114,8 @@ internal fun RankBadge(rank: Int) {
     
     val textColor = when (rank) {
         1 -> Color(0xFF3D2A0C)
-        2 -> Color(0xFF707070) // Dark silver  
-        3 -> Color(0xFF8B4513) // Dark bronze
+        2 -> Color(0xFF2B2B2B) // near-black on silver (7.8:1; was 2.7:1)
+        3 -> Color(0xFF3B1E08) // dark brown on bronze (4.9:1; was 2.3:1)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     
@@ -202,7 +202,7 @@ internal fun EnergyBar(
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             fontSize = if (isCompact) 8.sp else 9.sp,
-            color = energyLevel.color.copy(alpha = 0.85f)
+            color = energyLevel.color
         )
         
         // Segmented bar - 10 segments

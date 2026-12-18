@@ -19,7 +19,13 @@ data class QimenChart(
     val zhiFuStar: String, // 值符星
     val zhiShiDoor: String, // 值使门
     val pan: List<QimenPosition>,
-    val analysis: QimenAnalysis
+    val analysis: QimenAnalysis,
+    /** 空亡: the two hour-xun void branches and the palaces they fall in. */
+    val voidBranches: List<String> = emptyList(),
+    val voidPalaces: Set<Int> = emptySet(),
+    /** 马星 (驿马): the hour's horse branch and its palace; 0 when unknown. */
+    val horseBranch: String = "",
+    val horsePalace: Int = 0
 )
 
 data class QimenPosition(
