@@ -25,11 +25,11 @@ data class PanchakaResult(
 )
 
 enum class GhatakaType(val label: String, val effect: String) {
-    MoonSign("Moon Sign", "injury on reputation"),
-    TithiGroup("Tithi Group", "injury is more mental and emotional"),
-    WeekDay("Weekday", "injury is more physical"),
-    MoonConstellation("Moon Constellation", "injury is more mental and emotional"),
-    Lagna("Lagna (Ascendant)", "injury is more physical")
+    MoonSign("Moon sign", "harm to your reputation"),
+    TithiGroup("Lunar day", "emotional strain"),
+    WeekDay("Weekday", "physical strain or minor injury"),
+    MoonConstellation("Moon's star", "emotional strain"),
+    Lagna("Rising sign", "physical strain or minor injury")
 }
 
 data class GhatakaResult(
@@ -68,15 +68,15 @@ object VedicMuhurthaService {
     )
 
     val TARABALA_DESCRIPTIONS = mapOf(
-        "Janma" to "Danger to body",
-        "Sampat" to "Wealth and prosperity",
-        "Vipat" to "Dangers, losses and accidents",
-        "Kshema" to "Prosperity",
-        "Pratyak" to "Obstacles",
-        "Sadhana" to "Realisation of ambitions",
-        "Naidhana" to "Dangers",
-        "Mitra" to "Good",
-        "ParamaMitra" to "Very favourable"
+        "Janma" to "Your own birth star returns: a sensitive day for health",
+        "Sampat" to "A day linked to wealth and gains",
+        "Vipat" to "A day linked to losses and mishaps",
+        "Kshema" to "A day of wellbeing and prosperity",
+        "Pratyak" to "A day of obstacles and pushback",
+        "Sadhana" to "A day for achieving what you set out to do",
+        "Naidhana" to "The most difficult star of the cycle",
+        "Mitra" to "A friendly, supportive day",
+        "ParamaMitra" to "A very friendly, supportive day"
     )
 
     val TARABALA_NATURES = mapOf(
@@ -165,11 +165,11 @@ object VedicMuhurthaService {
 
         val name = TARABALA_NAMES[tarabalaIndex]
         val cycleText = when (cycle) {
-            1 -> "full effect"
-            2 -> "fifty percent effect"
-            else -> "almost negligible effect"
+            1 -> "felt at full strength"
+            2 -> "felt at about half strength"
+            else -> "only faintly felt"
         }
-        val description = "${TARABALA_DESCRIPTIONS[name]}. $cycleText."
+        val description = "${TARABALA_DESCRIPTIONS[name]}, $cycleText."
 
         return TarabalaResult(
             name = name,
@@ -187,11 +187,10 @@ object VedicMuhurthaService {
 
         val isBad = houseFromMoon in listOf(6, 8, 12)
         val description = if (isBad)
-            "Moon in ${ordinal(houseFromMoon)} from Janma Rasi — not favourable. " +
-            "Exceptions: Chandrashtama (8th) shows no evil when Moon is waxing and occupies a benefic sign, " +
-            "or when there is Tarabala. The sting is lost when Moon and the 8th lord are friends."
+            "Today's Moon is ${ordinal(houseFromMoon)} from your birth Moon sign, a weaker spot. " +
+            "The effect softens when the Moon is growing brighter or the star strength is good."
         else
-            "Moon in ${ordinal(houseFromMoon)} from Janma Rasi — good Chandrabala."
+            "Today's Moon is ${ordinal(houseFromMoon)} from your birth Moon sign, a supportive spot."
 
         return ChandrabalaResult(
             houseFromMoon = houseFromMoon,
@@ -225,9 +224,11 @@ object VedicMuhurthaService {
             else -> "Shubha (auspicious)" to true
         }
 
-        val description = "Panchaka: $name. For matters of ordinary importance such as interviewing superiors " +
-                "or going on short journeys, a favourable Tarabala will do and there is no need to consider the Panchaka. " +
-                "But for very important ceremonies such as marriage, nuptials, entry into new houses, etc., this should be carefully looked into."
+        val description = if (isGood)
+            "A clear five-fold check. Traditionally this matters most for big occasions like weddings or moving house."
+        else
+            "Flags ${name.substringAfter("(").substringBefore(")")}. Traditionally this matters most for big occasions " +
+                "like weddings or moving house, less for everyday matters."
 
         return PanchakaResult(name = name, isGood = isGood, description = description)
     }

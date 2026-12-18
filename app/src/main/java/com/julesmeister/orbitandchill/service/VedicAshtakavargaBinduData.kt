@@ -1,11 +1,26 @@
 package com.julesmeister.orbitandchill.service
 
+/**
+ * Ashtakavarga bindu meanings: each planet scores 0–8 support points.
+ * Texts are plain-language summaries of the classical results.
+ */
 object VedicAshtakavargaBinduData {
 
     data class BinduResult(val bindu: Int, val description: String)
 
+    /** What a planet's score speaks about. */
+    val PLANET_AREAS = mapOf(
+        "Sun" to "status and vitality",
+        "Moon" to "emotional wellbeing",
+        "Mars" to "energy and property",
+        "Mercury" to "mind and business",
+        "Jupiter" to "growth and wealth",
+        "Venus" to "love and comfort",
+        "Saturn" to "work and stability"
+    )
+
     fun getDescription(planet: String, bindu: Int): String {
-        return BINDU_DATA[planet]?.get(bindu) ?: "No data"
+        return BINDU_DATA[planet]?.get(bindu) ?: ""
     }
 
     fun getResults(planet: String, bindu: Int): BinduResult {
@@ -14,81 +29,81 @@ object VedicAshtakavargaBinduData {
 
     private val BINDU_DATA = mapOf(
         "Sun" to mapOf(
-            8 to "wealth and prosperity and royal favour",
-            7 to "welfare, happiness and pomp",
-            6 to "rising power",
-            5 to "wealth",
-            4 to "both good and bad will be equal",
-            3 to "fatigue through journey",
-            2 to "sinful actions",
-            1 to "severe sickness",
-            0 to "death"
+            8 to "Very strong: wealth, success and favour from people in power.",
+            7 to "Strong: wellbeing, happiness and a sense of occasion.",
+            6 to "Rising influence and growing confidence.",
+            5 to "Good for earning money.",
+            4 to "Balanced: good and bad in equal measure.",
+            3 to "Tiring, with effort spent on travel or chasing things.",
+            2 to "Weak: a pull toward poor choices.",
+            1 to "Very weak: health and vitality need the most care.",
+            0 to "No support: the hardest placement for status and vitality."
         ),
         "Moon" to mapOf(
-            8 to "happiness, prosperity and help from relatives",
-            7 to "gain of clothes, agreeable food and gain of perfumes",
-            6 to "study of Mantras and association with religious heads",
-            5 to "courage and mental satisfaction",
-            4 to "misery and ill-health",
-            3 to "quarrels with relations",
-            2 to "quarrels brought about by one's wife and one's wealth",
-            1 to "irreparable losses",
-            0 to "sorrow and extreme panic"
+            8 to "Very strong: happiness, prosperity and help from family.",
+            7 to "Strong: comfort, good food and small pleasures.",
+            6 to "Supports study, reflection and spiritual company.",
+            5 to "Courage and a contented mind.",
+            4 to "Below average: low mood and minor health dips.",
+            3 to "Prone to quarrels with relatives.",
+            2 to "Weak: tension at home and over money.",
+            1 to "Very weak: losses are harder to recover from.",
+            0 to "No support: worry and unease run high."
         ),
         "Mars" to mapOf(
-            8 to "gain of landed property and moneys, acquisition of a house and victory",
-            7 to "prosperity through brothers",
-            6 to "favour through kings",
-            5 to "pleasing experiences",
-            4 to "good and bad in equal proportion",
-            3 to "separation from brothers and women",
-            2 to "quarrels due to wife and wealth",
-            1 to "disease, as smallpox, etc.",
-            0 to "disease in the stomach, fits and exhaustion"
+            8 to "Very strong: land, money, a home and victories.",
+            7 to "Strong: success with the help of siblings.",
+            6 to "Favour from people in power.",
+            5 to "Pleasant, energising experiences.",
+            4 to "Balanced: good and bad in equal measure.",
+            3 to "Distance from siblings or a partner.",
+            2 to "Weak: quarrels over relationships and money.",
+            1 to "Very weak: more prone to illness and inflammation.",
+            0 to "No support: stomach trouble and exhaustion."
         ),
         "Mercury" to mapOf(
-            8 to "respect from rulers",
-            7 to "increase of wealth and learning",
-            6 to "success attending all efforts",
-            5 to "reconciliation with relation",
-            4 to "want of spirit in everything",
-            3 to "anxiety through disturbed thoughts",
-            2 to "diseases caused by mental worry",
-            1 to "imprisonment by force and unexpected calamities",
-            0 to "unexpected loss of everything and consequent mental worries"
+            8 to "Very strong: respect from people in authority.",
+            7 to "Strong: wealth and learning grow.",
+            6 to "Efforts tend to succeed.",
+            5 to "Good for patching things up with relatives.",
+            4 to "Below average: low motivation.",
+            3 to "A busy, unsettled mind.",
+            2 to "Weak: stress shows up in health.",
+            1 to "Very weak: unexpected setbacks.",
+            0 to "No support: sudden losses and lingering worry."
         ),
         "Jupiter" to mapOf(
-            8 to "sovereignty, ownership and kingly prosperity",
-            7 to "gain of wealth and happiness",
-            6 to "gain of clothes, vehicles and gold",
-            5 to "ruin to enemies, accomplishment of desired objects",
-            4 to "gain and loss in equal measure",
-            3 to "nervous debility and ear diseases",
-            2 to "royal frowns",
-            1 to "loss of wealth and relations",
-            0 to "derangement of the mind, loss of wealth and children"
+            8 to "Very strong: authority, ownership and great prosperity.",
+            7 to "Strong: wealth and happiness.",
+            6 to "Gains like clothes, vehicles and gold.",
+            5 to "Goals reached and rivals defeated.",
+            4 to "Balanced: gains and losses in equal measure.",
+            3 to "Below average: nervous strain.",
+            2 to "Weak: disfavour from people in power.",
+            1 to "Very weak: losses of money and support.",
+            0 to "No support: mental strain and losses."
         ),
         "Venus" to mapOf(
-            8 to "comfort from good clothes, women, flowers and wholesome food",
-            7 to "gain of ornaments and pearls",
-            6 to "happiness from agreeable wife",
-            5 to "meeting with friends",
-            4 to "equal dose of good and bad",
-            3 to "quarrel with the people of the locality and relatives",
-            2 to "diseases and dismissal from service",
-            1 to "fear from water and poison",
-            0 to "all sorts of calamities"
+            8 to "Very strong: comfort, beauty, romance and good food.",
+            7 to "Strong: jewellery and valuable gifts.",
+            6 to "Happiness with a partner.",
+            5 to "Good times with friends.",
+            4 to "Balanced: good and bad in equal measure.",
+            3 to "Friction with neighbours and relatives.",
+            2 to "Weak: health dips and job instability.",
+            1 to "Very weak: more prone to accidents and illness.",
+            0 to "No support: the hardest placement for love and comfort."
         ),
         "Saturn" to mapOf(
-            8 to "acquisition of administrative control over a village or town",
-            7 to "acquisition of servants and domestic animals",
-            6 to "popularity with thieves, hill tribes and army chief",
-            5 to "gain of grain",
-            4 to "good and bad equal",
-            3 to "loss of wealth, servants, women and happiness",
-            2 to "imprisonment, fear and disease",
-            1 to "dirty fallen life",
-            0 to "ill-luck in everything"
+            8 to "Very strong: authority and control over large affairs.",
+            7 to "Strong: reliable helpers and resources.",
+            6 to "Popular with tough, practical people.",
+            5 to "Steady material gains.",
+            4 to "Balanced: good and bad in equal measure.",
+            3 to "Losses of money, help and happiness.",
+            2 to "Weak: restriction, fear and illness.",
+            1 to "Very weak: a hard, worn-down stretch.",
+            0 to "No support: bad luck in most things."
         )
     )
 }

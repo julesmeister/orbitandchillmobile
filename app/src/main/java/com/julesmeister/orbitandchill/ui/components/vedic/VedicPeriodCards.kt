@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.julesmeister.orbitandchill.ui.components.vedic
 
 import androidx.compose.foundation.background
@@ -13,7 +15,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.julesmeister.orbitandchill.data.BirthNakshatraResult
 import com.julesmeister.orbitandchill.data.DasaPeriod
+import com.julesmeister.orbitandchill.data.VedicEventNature
+import com.julesmeister.orbitandchill.service.vedic.VedicPeriodMeanings
 import com.julesmeister.orbitandchill.ui.components.AccentSectionCard
+import com.julesmeister.orbitandchill.ui.components.TintedChip
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 import com.julesmeister.orbitandchill.ui.components.OrbitAccent
 import com.julesmeister.orbitandchill.ui.components.TintedCircleText
 import com.julesmeister.orbitandchill.ui.components.TintedItem
@@ -41,20 +48,69 @@ fun FocusedPeriodsCard(allPeriods: List<DasaPeriod>, focusedDate: LocalDateTime)
     val periods = periodsAt(allPeriods, focusedDate)
     if (periods.isEmpty()) return
     AccentSectionCard(label = "On ${focusedDate.format(DateTimeFormatter.ofPattern("d MMM yyyy"))}", accent = VedicStyle.Focus) {
+        InShort(periods)
         Text(
             "The planets in charge of this time, from the long background chapter down to the shorter phases inside it.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        periods.forEach { PeriodTile(it) }
+        periods.forEach { PeriodTile(it, focusedDate) }
+    }
+}
+
+/** One-sentence summary combining the chapter and the current phase. */
+@Composable
+private fun InShort(periods: List<DasaPeriod>) {
+    val major = periods.first()
+    val sub = periods.getOrNull(1)
+    val majorTheme = VedicPeriodMeanings.theme(major.lord) ?: return
+    val nature = sub?.nature ?: major.nature
+    val tone = when (nature) {
+        VedicEventNature.Good -> "Traditionally a favorable stretch."
+        VedicEventNature.Bad -> "Traditionally a more demanding stretch."
+        else -> "Traditionally a mixed stretch."
+    }
+    val text = buildString {
+        append("A ${major.lord.name} chapter (${majorTheme.headline.lowercase()})")
+        if (sub != null && sub.lord != major.lord) {
+            val subTheme = VedicPeriodMeanings.theme(sub.lord)
+            append(", currently coloured by a ${sub.lord.name} phase")
+            if (subTheme != null) append(" (${subTheme.headline.substringBefore(",").lowercase()})")
+        }
+        append(". ")
+        append(tone)
+    }
+    TintedItem(tint = VedicStyle.natureColor(nature), active = true, spacing = 2.dp) {
+        Text("In short", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = VedicStyle.natureColor(nature))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+private fun lengthText(p: DasaPeriod): String {
+    val days = p.durationDays
+    return when {
+        days >= 365 -> "%.1f years".format(days / 365.25).replace(".0 ", " ")
+        days >= 60 -> "${(days / 30.44).roundToInt()} months"
+        days >= 14 -> "${(days / 7).roundToInt()} weeks"
+        else -> "${days.roundToInt().coerceAtLeast(1)} days"
+    }
+}
+
+private fun remainingText(p: DasaPeriod, at: LocalDateTime): String {
+    val left = ChronoUnit.DAYS.between(at, p.endTime).toDouble()
+    return when {
+        left >= 365 -> "%.1f years to go".format(left / 365.25)
+        left >= 60 -> "${(left / 30.44).roundToInt()} months to go"
+        else -> "${left.roundToInt().coerceAtLeast(1)} days to go"
     }
 }
 
 @Composable
-private fun PeriodTile(p: DasaPeriod) {
+private fun PeriodTile(p: DasaPeriod, at: LocalDateTime) {
     val tint = VedicStyle.planetColor(p.lord)
     val level = VedicStyle.level(p.level)
     val fmt = DateTimeFormatter.ofPattern("MMM yyyy")
+    val theme = if (p.level == 1) VedicPeriodMeanings.theme(p.lord) else null
     TintedItem(tint = tint, active = p.level == 1) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TintedCircleText(VedicStyle.planetShort(p.lord), tint, size = 36.dp)
@@ -72,6 +128,18 @@ private fun PeriodTile(p: DasaPeriod) {
                 )
             }
             NaturePill(p.nature)
+        }
+        Text(
+            "Lasts ${lengthText(p)} · ${remainingText(p, at)}",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = tint
+        )
+        if (theme != null) {
+            Text(theme.headline, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                theme.areas.forEach { TintedChip(it, tint) }
+            }
         }
         if (p.description.isNotBlank()) {
             Text(

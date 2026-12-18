@@ -12,6 +12,8 @@ import com.julesmeister.orbitandchill.data.PlanetName
 import com.julesmeister.orbitandchill.data.VedicEventNature
 import com.julesmeister.orbitandchill.service.GocharaResult
 import com.julesmeister.orbitandchill.service.VedicAshtakavargaBinduData
+import com.julesmeister.orbitandchill.service.VedicGocharaData
+import androidx.compose.ui.text.withStyle
 import com.julesmeister.orbitandchill.service.VedicMuhurthaData
 import com.julesmeister.orbitandchill.ui.components.AccentSectionCard
 import com.julesmeister.orbitandchill.ui.components.OrbitAccent
@@ -19,6 +21,7 @@ import com.julesmeister.orbitandchill.ui.components.TintedCircleText
 import com.julesmeister.orbitandchill.ui.components.TintedItem
 
 private val PLANETS_7 = listOf("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+private val SLOW_FIRST = listOf("Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon")
 
 private fun ordinal(n: Int) = "$n" + when {
     n % 100 in 11..13 -> "th"
@@ -33,11 +36,11 @@ private fun ordinal(n: Int) = "$n" + when {
 fun GocharaCard(results: List<GocharaResult>) {
     AccentSectionCard(label = "Planets Moving Through Your Chart", accent = OrbitAccent.Amber) {
         Text(
-            "Counted from your birth Moon (gochara). Shows the five strongest effects around the focused date.",
+            "Where each planet sits on the focused date, counted from your birth Moon sign (gochara). Slow planets come first because their effects last longest.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        results.sortedByDescending { it.nature.ordinal }.take(5).forEach { r ->
+        results.sortedBy { SLOW_FIRST.indexOf(it.planet.name).let { i -> if (i < 0) 99 else i } }.forEach { r ->
             val tint = VedicStyle.planetColor(r.planet)
             TintedItem(tint = VedicStyle.natureColor(r.nature)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -51,6 +54,13 @@ fun GocharaCard(results: List<GocharaResult>) {
                     )
                     NaturePill(r.nature)
                 }
+                val area = VedicGocharaData.HOUSE_AREAS[r.house]
+                val stay = VedicGocharaData.STAY[r.planet.name]
+                Text(
+                    listOfNotNull(area?.let { "Area: $it" }, stay?.let { "stays $it" }).joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text(r.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
             }
         }
@@ -73,6 +83,11 @@ fun DayQualityCard(m: VedicMuhurthaData) {
             val five = if (m.panchaka.isGood) VedicEventNature.Good else VedicEventNature.Bad
             CheckTile("Five-fold check", "Panchaka", m.panchaka.name.substringBefore(" ("), five, Modifier.weight(1f))
         }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            CheckNote("Star strength", m.tarabala.description)
+            CheckNote("Moon strength", m.chandrabala.description)
+            CheckNote("Five-fold check", m.panchaka.description)
+        }
         if (m.ghataka.isActive) {
             m.ghataka.types.forEach { type ->
                 TintedItem(tint = VedicStyle.Challenging, spacing = 2.dp) {
@@ -82,6 +97,18 @@ fun DayQualityCard(m: VedicMuhurthaData) {
             }
         }
     }
+}
+
+@Composable
+private fun CheckNote(label: String, text: String) {
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append("$label: ") }
+            append(text)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface
+    )
 }
 
 @Composable
@@ -117,7 +144,10 @@ fun StrengthScoresCard(scores: Map<String, Int>) {
                         modifier = Modifier.padding(start = 10.dp).width(32.dp))
                 }
                 Text(
-                    VedicAshtakavargaBinduData.getDescription(p, s).replaceFirstChar { it.uppercase() },
+                    listOfNotNull(
+                        VedicAshtakavargaBinduData.PLANET_AREAS[p]?.let { "${it.replaceFirstChar { c -> c.uppercase() }}." },
+                        VedicAshtakavargaBinduData.getDescription(p, s)
+                    ).joinToString(" "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 76.dp)
